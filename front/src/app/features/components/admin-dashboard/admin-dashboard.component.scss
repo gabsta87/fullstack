@@ -420,6 +420,12 @@ ion-modal.image-preview-modal {
   color: var(--ion-text-color);
 }
 
+// Items waiting for an admin (messages, certifications, reports)
+.tab-count.pending {
+  background: var(--ion-color-danger, #eb445a);
+  color: #fff;
+}
+
 // ── Tables that take the width of their content (services, zones) ──
 .actions-col { width: 1%; white-space: nowrap; text-align: left; }
 

@@ -26,5 +26,8 @@ describe('input limits', () => {
   it('mirrors the backend password policy', () => {
     expect(InputLimits.PASSWORD_MIN).toBe(8);
     expect(InputLimits.PASSWORD_MAX).toBe(72);
+    // Support messages (serv: InputLimits.SUPPORT_SUBJECT_MAX / SUPPORT_MESSAGE_MAX)
+    expect(InputLimits.SUPPORT_SUBJECT_MAX).toBe(150);
+    expect(InputLimits.SUPPORT_MESSAGE_MAX).toBe(4000);
   });
 });

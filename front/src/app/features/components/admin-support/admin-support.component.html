@@ -1,0 +1,145 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <!-- Filters: state (buttons) and search -->
+  <div class="support-filters">
+    <div class="state-filter" role="group" [attr.aria-label]="t.admin?.support?.col_status">
+      @for (f of filters; track f) {
+        <button type="button" [class.active]="filter === f" [attr.aria-pressed]="filter === f" (click)="setFilter(f)">
+          {{ f === 'PENDING' ? t.admin?.support?.filter_pending : (f === 'HANDLED' ? t.admin?.support?.filter_handled : t.admin?.support?.filter_all) }}
+        </button>
+      }
+    </div>
+    <div class="search">
+      <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+      <input type="search" [value]="search" (input)="onSearch($any($event.target).value)"
+             (keydown.escape)="clearSearch()" maxlength="100"
+             [placeholder]="t.admin?.support?.search_placeholder" [attr.aria-label]="t.admin?.support?.search_placeholder">
+    </div>
+    @if (search) {
+      <ion-button fill="clear" size="small" (click)="clearSearch()">
+        <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+        {{ t.common?.clear }}
+      </ion-button>
+    }
+  </div>
+
+  <div class="support-layout" [class.has-detail]="detail">
+    <!-- ── Inbox (oldest conversation first) ───────────────────────────── -->
+    <div class="inbox">
+      @if (tickets === null) {
+        <div class="state-msg"><ion-spinner name="crescent"></ion-spinner></div>
+      } @else if (tickets.length === 0) {
+        <p class="state-msg">{{ filter === 'PENDING' && !search ? t.admin?.support?.empty_pending : t.admin?.support?.empty }}</p>
+      } @else {
+        @for (ticket of tickets; track ticket.id) {
+          <button type="button" class="inbox-row" [class.active]="detail?.ticket?.id === ticket.id" (click)="open(ticket.id)">
+            <span class="row-line">
+              <span class="row-user">
+                <strong>{{ displayName(ticket.user) }}</strong>
+                <span class="role">{{ roleLabel(ticket.user.role, t) }}</span>
+              </span>
+              <span class="row-date" [title]="t.admin?.support?.col_last_message">{{ ticket.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </span>
+            <span class="row-subject">#{{ ticket.id }} · {{ ticket.subject }}</span>
+            <span class="row-line meta">
+              <span [class]="'status status-' + ticket.status.toLowerCase()">{{ t.admin?.support?.[statusKey(ticket.status)] }}</span>
+              <span>{{ ticket.messageCount }} {{ t.admin?.support?.messages_count }}</span>
+              @if (ticket.userTicketCount > 1) {
+                <span>· {{ ticket.userTicketCount }} {{ t.admin?.support?.user_tickets }}</span>
+              }
+              @if (ticket.handledBy && ticket.status !== 'OPEN') {
+                <span class="handled-by">· {{ t.admin?.support?.col_handled_by }} {{ ticket.handledBy.name }}</span>
+              }
+            </span>
+          </button>
+        }
+      }
+    </div>
+
+    <!-- ── Conversation ────────────────────────────────────────────────── -->
+    <div class="conversation">
+      @if (detail; as d) {
+        <header class="conv-head">
+          <div class="conv-title">
+            <h3>#{{ d.ticket.id }} · {{ d.ticket.subject }}</h3>
+            <span [class]="'status status-' + d.ticket.status.toLowerCase()">{{ t.admin?.support?.[statusKey(d.ticket.status)] }}</span>
+          </div>
+          <div class="conv-user">
+            <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+            <button type="button" class="link" (click)="openAccount(d.ticket.user)">{{ displayName(d.ticket.user) }}</button>
+            <span class="role">{{ roleLabel(d.ticket.user.role, t) }}</span>
+            @if (d.ticket.user.email) { <span class="muted">{{ d.ticket.user.email }}</span> }
+            @if (d.ticket.user.banned) { <span class="flag">{{ t.common?.banned }}</span> }
+            @if (d.ticket.user.locked) { <span class="flag">{{ t.common?.locked }}</span> }
+            <span class="muted id">{{ d.ticket.user.id }}</span>
+          </div>
+        </header>
+
+        <div class="thread" #thread>
+          @for (m of d.messages; track m.id) {
+            <div class="bubble" [class.admin]="m.fromAdmin" [class.user]="!m.fromAdmin">
+              <span class="bubble-author">
+                {{ m.fromAdmin ? (m.admin?.name ?? t.admin?.support?.deleted_admin) : displayName(d.ticket.user) }}
+              </span>
+              <p class="bubble-text">{{ m.content }}</p>
+              <span class="bubble-date">{{ m.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+          }
+        </div>
+
+        @if (d.ticket.handledBy && d.ticket.status !== 'OPEN') {
+          <p class="handled-note">
+            {{ t.admin?.support?.[statusKey(d.ticket.status)] }} · {{ t.admin?.support?.col_handled_by }}
+            <strong>{{ d.ticket.handledBy.name }}</strong>
+            @if (d.ticket.handledAt) { · {{ d.ticket.handledAt | date:'dd.MM.yyyy HH:mm' }} }
+          </p>
+        }
+
+        <form class="reply-form" (ngSubmit)="sendReply()">
+          <textarea name="reply" rows="4" [(ngModel)]="reply" [maxlength]="limits.SUPPORT_MESSAGE_MAX"
+                    [placeholder]="t.admin?.support?.reply_placeholder" [attr.aria-label]="t.admin?.support?.reply_placeholder"
+                    (keydown)="onReplyKeydown($event)"></textarea>
+          @if (errorKey) {
+            <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
+          }
+          <div class="actions">
+            @if (d.ticket.status === 'OPEN') {
+              <ion-button fill="outline" color="medium" [disabled]="busy" (click)="markHandled()">
+                <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                {{ t.admin?.support?.mark_handled }}
+              </ion-button>
+            } @else {
+              <ion-button fill="outline" color="medium" [disabled]="busy" (click)="reopen()">
+                <ion-icon slot="start" name="refresh-outline"></ion-icon>
+                {{ t.admin?.support?.reopen }}
+              </ion-button>
+            }
+            <span class="counter">{{ reply.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+            <ion-button type="submit" [disabled]="busy || !canSend(reply, limits.SUPPORT_MESSAGE_MAX)">
+              @if (busy) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+              <ion-icon slot="start" name="send-outline"></ion-icon>
+              {{ t.admin?.support?.send }}
+            </ion-button>
+          </div>
+        </form>
+
+        @if (d.otherTickets.length) {
+          <div class="others">
+            <div class="others-head">
+              <h4>{{ t.admin?.support?.other_tickets }} ({{ d.otherTickets.length }})</h4>
+              <button type="button" class="link" (click)="showUserTickets(d.ticket.user.id)">{{ t.admin?.support?.show_user_tickets }}</button>
+            </div>
+            @for (o of d.otherTickets; track o.id) {
+              <button type="button" class="other-row" (click)="open(o.id)">
+                <span class="row-subject">#{{ o.id }} · {{ o.subject }}</span>
+                <span [class]="'status status-' + o.status.toLowerCase()">{{ t.admin?.support?.[statusKey(o.status)] }}</span>
+                <span class="row-date">{{ o.lastMessageAt | date:'dd.MM.yyyy' }}</span>
+              </button>
+            }
+          </div>
+        }
+      } @else {
+        <p class="state-msg hint">{{ t.admin?.support?.select_hint }}</p>
+      }
+    </div>
+  </div>
+}
