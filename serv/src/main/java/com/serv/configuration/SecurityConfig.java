@@ -87,6 +87,8 @@ public class SecurityConfig {
                         .requestMatchers("/account/admin/**").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers("/account/worker/**").hasRole("WORKER")
                         .requestMatchers("/account/client/**").hasRole("CLIENT")
+                        // Support messages: visitors and advertisers write, admins answer from /admin/support
+                        .requestMatchers("/account/support/**").hasAnyRole("CLIENT", "WORKER")
                         .requestMatchers("/account/**").authenticated()
 
                         // Anything not listed above is closed.

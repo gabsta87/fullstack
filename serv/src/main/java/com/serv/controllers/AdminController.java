@@ -23,7 +23,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.time.LocalDateTime;
-import tools.jackson.databind.ObjectMapper;
 
 import java.util.Comparator;
 import java.util.List;
@@ -53,8 +52,8 @@ public class AdminController {
     private final UserCleanupService userCleanupService;
     private final ReportRepository reportRepository;
     private final com.serv.services.MediaStorageService mediaStorageService;
-    private final ObjectMapper objectMapper;
     private final com.serv.services.SettingsService settingsService;
+    private final com.serv.services.AdminAuditService adminAuditService;
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamAdmin(Admin adminArg) {
@@ -742,27 +741,6 @@ public class AdminController {
     }
 
     private void saveAuditEntry(Admin admin, String actionType, Object target, String details, Map<String, ?> extraSnapshot) {
-        // Full details (may contain personal data) stay in the audit table; the log only keeps who did what.
-        log.info("ADMIN {} by admin {}{}", actionType, admin.getId(),
-                target instanceof VenusUser u ? " on account " + u.getId() : "");
-        AdminAuditLog log = new AdminAuditLog();
-        log.setAdmin(admin);
-        log.setActionType(actionType);
-        log.setDetails(details);
-        log.setCreatedAt(LocalDateTime.now());
-
-        switch (target) {
-            case VenusUser venusUser -> log.setTarget(venusUser);
-            case GeographicZone geographicZone -> log.setTarget(geographicZone);
-            case Service service -> log.setTarget(service);
-            case LegalText legalText -> log.setTarget(legalText);
-            // Snapshot of something deleted, stored in a JSON column: always serialized, never built by hand
-            case Map<?, ?> snapshot -> log.setTarget(objectMapper.writeValueAsString(snapshot));
-            default -> throw new IllegalArgumentException("Unsupported audit target: " + target.getClass().getSimpleName());
-        }
-        if (extraSnapshot != null) log.setTarget(objectMapper.writeValueAsString(extraSnapshot));
-
-        auditLogRepository.save(log);
-        sseStreamService.broadcastAdminEvent("AUDIT_LOG_UPDATED", actionType);
+        adminAuditService.log(admin, actionType, target, details, extraSnapshot);
     }
 }

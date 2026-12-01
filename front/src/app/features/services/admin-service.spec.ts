@@ -72,6 +72,8 @@ describe('AdminService live updates (SSE)', () => {
     });
     service = TestBed.inject(AdminService);
     httpMock = TestBed.inject(HttpTestingController);
+    // An admin login loads the "to handle" counters (header and tab badges)
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(0, 0, 0));
   });
 
   afterEach(() => {
@@ -79,6 +81,10 @@ describe('AdminService live updates (SSE)', () => {
     restore();
     localStorage.removeItem('auth_token');
   });
+
+  function counts(messages: number, certifications: number, reports: number) {
+    return { messages, certifications, reports, total: messages + certifications + reports };
+  }
 
   it('reloads the users once when other admins change accounts, and the audit log on any action', fakeAsync(() => {
     const seen: number[] = [];
@@ -96,6 +102,7 @@ describe('AdminService live updates (SSE)', () => {
     httpMock.expectOne(`${api}/users`).flush([{}, {}]);
     httpMock.expectOne(`${api}/logs`).flush([]);
     httpMock.match(`${api}/certification-requests`).forEach(r => r.flush([]));
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(0, 0, 0)); // a certification changed
     expect(seen).toEqual([1, 2]);
   }));
 
@@ -105,6 +112,7 @@ describe('AdminService live updates (SSE)', () => {
     expect(FakeEventSource.instances[0].closed).toBeTrue();
     auth$.next(true);
     expect(FakeEventSource.instances.length).toBe(2);
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(0, 0, 0));
   });
 
   it('never opens the admin stream for another role', () => {
@@ -112,5 +120,39 @@ describe('AdminService live updates (SSE)', () => {
     user = { role: UserRole.WORKER };
     auth$.next(true);
     expect(FakeEventSource.instances.length).toBe(1);
+    httpMock.expectNone(`${api}/pending-counts`); // nor the admin counters
+  });
+
+  it('keeps the "to handle" counters live: messages, certifications and reports', () => {
+    let latest: any = null;
+    service.pendingCounts$.subscribe(c => latest = c);
+    const changedTickets: number[] = [];
+    service.supportChanged$.subscribe(id => changedTickets.push(id));
+    const stream = FakeEventSource.instances[0];
+
+    stream.emit('SUPPORT_UPDATED', 12);
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(1, 0, 0));
+    expect(latest.total).toBe(1);
+    expect(changedTickets).toEqual([12]); // the inbox reloads
+
+    stream.emit('REPORT_UPDATED', 3);
+    httpMock.match(`${api}/reports-summary`).forEach(r => r.flush([])); // only loaded while displayed
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(1, 0, 2));
+    expect(latest.reports).toBe(2);
+
+    stream.emit('CERTIFICATION_UPDATED', 5);
+    httpMock.match(`${api}/certification-requests`).forEach(r => r.flush([]));
+    httpMock.match(`${api}/users`).forEach(r => r.flush([]));
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(1, 1, 2));
+    expect(latest).toEqual(counts(1, 1, 2));
+  });
+
+  it('logging out clears the counters', () => {
+    let latest: any = null;
+    service.pendingCounts$.subscribe(c => latest = c);
+    FakeEventSource.instances[0].emit('SUPPORT_UPDATED', 1);
+    httpMock.expectOne(`${api}/pending-counts`).flush(counts(4, 0, 0));
+    auth$.next(false);
+    expect(latest.total).toBe(0);
   });
 });

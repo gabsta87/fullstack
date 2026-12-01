@@ -239,7 +239,8 @@
         "services": "Services",
         "zones": "Zones",
         "logs": "Logs",
-        "admins": "Administration"
+        "admins": "Administration",
+        "messages": "Messages"
       },
       "roles": {
         "all": "All roles",
@@ -349,6 +350,35 @@
         "unit_months": "months",
         "unit_mb": "MB",
         "save": "Save"
+      },
+      "support": {
+        "filter_pending": "To handle",
+        "filter_handled": "Handled",
+        "filter_all": "All",
+        "search_placeholder": "Search: name, email, id, request number, subject",
+        "empty": "No message matches.",
+        "empty_pending": "No message to handle.",
+        "col_last_message": "Last message",
+        "col_user": "User",
+        "col_subject": "Subject",
+        "col_status": "Status",
+        "col_handled_by": "Handled by",
+        "messages_count": "messages",
+        "user_tickets": "requests",
+        "other_tickets": "Other requests from this user",
+        "reply_placeholder": "Reply to the user…",
+        "send": "Send reply",
+        "mark_handled": "Mark as handled",
+        "reopen": "Reopen",
+        "view_profile": "View profile",
+        "show_user_tickets": "All their requests",
+        "deleted_admin": "Deleted admin",
+        "select_hint": "Pick a conversation in the list.",
+        "status_open": "To handle",
+        "status_answered": "Answered",
+        "status_closed": "Handled without reply",
+        "user_side": "User",
+        "pending_title": "To handle"
       }
     },
     "messages": {
@@ -463,6 +493,31 @@
       "admin_ban_confirm": "Ban {name}? The advertiser is logged out and the profile disappears from the site.",
       "admin_comment_delete_confirm": "Delete the comment of {author}?",
       "admin_action_error": "The action failed. Try again."
+    },
+    "support": {
+      "title": "Messages",
+      "subtitle": "Write to the Venus team: a question, a problem, a suggestion. We answer you here.",
+      "new_ticket": "New request",
+      "subject": "Subject",
+      "subject_placeholder": "E.g. problem with my certification",
+      "message": "Message",
+      "message_placeholder": "Describe your request…",
+      "send": "Send",
+      "empty": "You haven't written to the team yet.",
+      "status_open": "Waiting for an answer",
+      "status_answered": "Answered",
+      "status_closed": "Handled",
+      "team": "Venus team",
+      "you": "You",
+      "reply_placeholder": "Your message…",
+      "back": "Back to messages",
+      "select_hint": "Pick a conversation or write a new request.",
+      "closed_hint": "This request was handled. Write below to reopen it.",
+      "new_reply": "New reply",
+      "error_open_limit": "You already have 5 requests waiting for an answer. Wait for a reply before opening a new one.",
+      "error_rate_limit": "Too many messages sent. Try again in a while.",
+      "error_full": "This conversation is full: open a new request.",
+      "error_generic": "The message could not be sent. Please try again."
     }
   },
   "fr": {
@@ -705,7 +760,8 @@
         "services": "Services",
         "zones": "Zones",
         "logs": "Logs",
-        "admins": "Administration"
+        "admins": "Administration",
+        "messages": "Messages"
       },
       "roles": {
         "all": "Tous les rôles",
@@ -815,6 +871,35 @@
         "unit_months": "mois",
         "unit_mb": "Mo",
         "save": "Enregistrer"
+      },
+      "support": {
+        "filter_pending": "À traiter",
+        "filter_handled": "Traités",
+        "filter_all": "Tous",
+        "search_placeholder": "Rechercher : nom, e-mail, id, n° de demande, sujet",
+        "empty": "Aucun message ne correspond.",
+        "empty_pending": "Aucun message à traiter.",
+        "col_last_message": "Dernier message",
+        "col_user": "Utilisateur",
+        "col_subject": "Sujet",
+        "col_status": "Statut",
+        "col_handled_by": "Traité par",
+        "messages_count": "messages",
+        "user_tickets": "demandes",
+        "other_tickets": "Autres demandes de cet utilisateur",
+        "reply_placeholder": "Répondre à l'utilisateur…",
+        "send": "Envoyer la réponse",
+        "mark_handled": "Marquer comme traité",
+        "reopen": "Rouvrir",
+        "view_profile": "Voir le profil",
+        "show_user_tickets": "Toutes ses demandes",
+        "deleted_admin": "Admin supprimé",
+        "select_hint": "Choisissez une conversation dans la liste.",
+        "status_open": "À traiter",
+        "status_answered": "Répondu",
+        "status_closed": "Traité sans réponse",
+        "user_side": "Utilisateur",
+        "pending_title": "À traiter"
       }
     },
     "messages": {
@@ -929,6 +1014,31 @@
       "admin_ban_confirm": "Bannir {name} ? L'annonceur est déconnecté et le profil disparaît du site.",
       "admin_comment_delete_confirm": "Supprimer le commentaire de {author} ?",
       "admin_action_error": "L'action a échoué. Réessayez."
+    },
+    "support": {
+      "title": "Messages",
+      "subtitle": "Écrivez à l'équipe Venus : une question, un problème, une suggestion. Nous vous répondons ici.",
+      "new_ticket": "Nouvelle demande",
+      "subject": "Sujet",
+      "subject_placeholder": "Ex. : problème avec ma certification",
+      "message": "Message",
+      "message_placeholder": "Décrivez votre demande…",
+      "send": "Envoyer",
+      "empty": "Vous n'avez encore écrit aucun message à l'équipe.",
+      "status_open": "En attente de réponse",
+      "status_answered": "Répondu",
+      "status_closed": "Traité",
+      "team": "Équipe Venus",
+      "you": "Vous",
+      "reply_placeholder": "Votre message…",
+      "back": "Retour aux messages",
+      "select_hint": "Choisissez une conversation ou écrivez une nouvelle demande.",
+      "closed_hint": "Cette demande a été traitée. Écrivez ci-dessous pour la rouvrir.",
+      "new_reply": "Nouvelle réponse",
+      "error_open_limit": "Vous avez déjà 5 demandes en attente de réponse. Attendez une réponse avant d'en ouvrir une nouvelle.",
+      "error_rate_limit": "Trop de messages envoyés. Réessayez dans un moment.",
+      "error_full": "Cette conversation est pleine : ouvrez une nouvelle demande.",
+      "error_generic": "Le message n'a pas pu être envoyé. Réessayez."
     }
   },
   "de": {
@@ -1166,7 +1276,8 @@
         "services": "Dienstleistungen",
         "zones": "Zonen",
         "logs": "Logs",
-        "admins": "Administration"
+        "admins": "Administration",
+        "messages": "Nachrichten"
       },
       "roles": {
         "all": "Alle Rollen",
@@ -1276,6 +1387,35 @@
         "unit_months": "Monate",
         "unit_mb": "MB",
         "save": "Speichern"
+      },
+      "support": {
+        "filter_pending": "Zu bearbeiten",
+        "filter_handled": "Erledigt",
+        "filter_all": "Alle",
+        "search_placeholder": "Suchen: Name, E-Mail, ID, Anfragenummer, Betreff",
+        "empty": "Keine passende Nachricht.",
+        "empty_pending": "Keine Nachricht zu bearbeiten.",
+        "col_last_message": "Letzte Nachricht",
+        "col_user": "Benutzer",
+        "col_subject": "Betreff",
+        "col_status": "Status",
+        "col_handled_by": "Bearbeitet von",
+        "messages_count": "Nachrichten",
+        "user_tickets": "Anfragen",
+        "other_tickets": "Weitere Anfragen dieses Benutzers",
+        "reply_placeholder": "Dem Benutzer antworten…",
+        "send": "Antwort senden",
+        "mark_handled": "Als erledigt markieren",
+        "reopen": "Wieder öffnen",
+        "view_profile": "Profil ansehen",
+        "show_user_tickets": "Alle seine Anfragen",
+        "deleted_admin": "Gelöschter Admin",
+        "select_hint": "Wählen Sie eine Unterhaltung aus der Liste.",
+        "status_open": "Zu bearbeiten",
+        "status_answered": "Beantwortet",
+        "status_closed": "Ohne Antwort erledigt",
+        "user_side": "Benutzer",
+        "pending_title": "Zu bearbeiten"
       }
     },
     "messages": {
@@ -1390,6 +1530,31 @@
       "admin_ban_confirm": "{name} sperren? Das Konto wird abgemeldet und das Profil verschwindet von der Website.",
       "admin_comment_delete_confirm": "Den Kommentar von {author} löschen?",
       "admin_action_error": "Die Aktion ist fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "support": {
+      "title": "Nachrichten",
+      "subtitle": "Schreiben Sie dem Venus-Team: eine Frage, ein Problem, ein Vorschlag. Wir antworten Ihnen hier.",
+      "new_ticket": "Neue Anfrage",
+      "subject": "Betreff",
+      "subject_placeholder": "z. B. Problem mit meiner Zertifizierung",
+      "message": "Nachricht",
+      "message_placeholder": "Beschreiben Sie Ihre Anfrage…",
+      "send": "Senden",
+      "empty": "Sie haben dem Team noch nicht geschrieben.",
+      "status_open": "Wartet auf Antwort",
+      "status_answered": "Beantwortet",
+      "status_closed": "Erledigt",
+      "team": "Venus-Team",
+      "you": "Sie",
+      "reply_placeholder": "Ihre Nachricht…",
+      "back": "Zurück zu den Nachrichten",
+      "select_hint": "Wählen Sie eine Unterhaltung oder schreiben Sie eine neue Anfrage.",
+      "closed_hint": "Diese Anfrage wurde erledigt. Schreiben Sie unten, um sie wieder zu öffnen.",
+      "new_reply": "Neue Antwort",
+      "error_open_limit": "Sie haben bereits 5 Anfragen, die auf eine Antwort warten. Warten Sie auf eine Antwort, bevor Sie eine neue stellen.",
+      "error_rate_limit": "Zu viele Nachrichten gesendet. Versuchen Sie es später erneut.",
+      "error_full": "Diese Unterhaltung ist voll: Stellen Sie eine neue Anfrage.",
+      "error_generic": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen."
     }
   },
   "es": {
@@ -1627,7 +1792,8 @@
         "services": "Servicios",
         "zones": "Zonas",
         "logs": "Logs",
-        "admins": "Administración"
+        "admins": "Administración",
+        "messages": "Mensajes"
       },
       "roles": {
         "all": "Todos los roles",
@@ -1737,6 +1903,35 @@
         "unit_months": "meses",
         "unit_mb": "MB",
         "save": "Guardar"
+      },
+      "support": {
+        "filter_pending": "Por atender",
+        "filter_handled": "Atendidos",
+        "filter_all": "Todos",
+        "search_placeholder": "Buscar: nombre, correo, id, n.º de solicitud, asunto",
+        "empty": "Ningún mensaje coincide.",
+        "empty_pending": "Ningún mensaje por atender.",
+        "col_last_message": "Último mensaje",
+        "col_user": "Usuario",
+        "col_subject": "Asunto",
+        "col_status": "Estado",
+        "col_handled_by": "Atendido por",
+        "messages_count": "mensajes",
+        "user_tickets": "solicitudes",
+        "other_tickets": "Otras solicitudes de este usuario",
+        "reply_placeholder": "Responder al usuario…",
+        "send": "Enviar respuesta",
+        "mark_handled": "Marcar como atendido",
+        "reopen": "Reabrir",
+        "view_profile": "Ver perfil",
+        "show_user_tickets": "Todas sus solicitudes",
+        "deleted_admin": "Admin eliminado",
+        "select_hint": "Elige una conversación de la lista.",
+        "status_open": "Por atender",
+        "status_answered": "Respondido",
+        "status_closed": "Atendido sin respuesta",
+        "user_side": "Usuario",
+        "pending_title": "Por atender"
       }
     },
     "messages": {
@@ -1851,6 +2046,31 @@
       "admin_ban_confirm": "¿Expulsar a {name}? Se cierra su sesión y el perfil desaparece del sitio.",
       "admin_comment_delete_confirm": "¿Eliminar el comentario de {author}?",
       "admin_action_error": "La acción ha fallado. Inténtelo de nuevo."
+    },
+    "support": {
+      "title": "Mensajes",
+      "subtitle": "Escribe al equipo de Venus: una pregunta, un problema, una sugerencia. Te respondemos aquí.",
+      "new_ticket": "Nueva solicitud",
+      "subject": "Asunto",
+      "subject_placeholder": "Ej.: problema con mi certificación",
+      "message": "Mensaje",
+      "message_placeholder": "Describe tu solicitud…",
+      "send": "Enviar",
+      "empty": "Aún no has escrito al equipo.",
+      "status_open": "Esperando respuesta",
+      "status_answered": "Respondido",
+      "status_closed": "Atendido",
+      "team": "Equipo de Venus",
+      "you": "Tú",
+      "reply_placeholder": "Tu mensaje…",
+      "back": "Volver a los mensajes",
+      "select_hint": "Elige una conversación o escribe una nueva solicitud.",
+      "closed_hint": "Esta solicitud fue atendida. Escribe abajo para reabrirla.",
+      "new_reply": "Nueva respuesta",
+      "error_open_limit": "Ya tienes 5 solicitudes esperando respuesta. Espera una respuesta antes de abrir otra.",
+      "error_rate_limit": "Demasiados mensajes enviados. Inténtalo de nuevo más tarde.",
+      "error_full": "Esta conversación está llena: abre una nueva solicitud.",
+      "error_generic": "No se pudo enviar el mensaje. Inténtalo de nuevo."
     }
   },
   "pt": {
@@ -2088,7 +2308,8 @@
         "services": "Serviços",
         "zones": "Zonas",
         "logs": "Logs",
-        "admins": "Administração"
+        "admins": "Administração",
+        "messages": "Mensagens"
       },
       "roles": {
         "all": "Todas as funções",
@@ -2198,6 +2419,35 @@
         "unit_months": "meses",
         "unit_mb": "MB",
         "save": "Guardar"
+      },
+      "support": {
+        "filter_pending": "A tratar",
+        "filter_handled": "Tratados",
+        "filter_all": "Todos",
+        "search_placeholder": "Pesquisar: nome, e-mail, id, n.º do pedido, assunto",
+        "empty": "Nenhuma mensagem corresponde.",
+        "empty_pending": "Nenhuma mensagem a tratar.",
+        "col_last_message": "Última mensagem",
+        "col_user": "Utilizador",
+        "col_subject": "Assunto",
+        "col_status": "Estado",
+        "col_handled_by": "Tratado por",
+        "messages_count": "mensagens",
+        "user_tickets": "pedidos",
+        "other_tickets": "Outros pedidos deste utilizador",
+        "reply_placeholder": "Responder ao utilizador…",
+        "send": "Enviar resposta",
+        "mark_handled": "Marcar como tratado",
+        "reopen": "Reabrir",
+        "view_profile": "Ver perfil",
+        "show_user_tickets": "Todos os seus pedidos",
+        "deleted_admin": "Admin eliminado",
+        "select_hint": "Escolha uma conversa na lista.",
+        "status_open": "A tratar",
+        "status_answered": "Respondido",
+        "status_closed": "Tratado sem resposta",
+        "user_side": "Utilizador",
+        "pending_title": "A tratar"
       }
     },
     "messages": {
@@ -2312,6 +2562,31 @@
       "admin_ban_confirm": "Banir {name}? A sessão é terminada e o perfil desaparece do site.",
       "admin_comment_delete_confirm": "Eliminar o comentário de {author}?",
       "admin_action_error": "A ação falhou. Tente novamente."
+    },
+    "support": {
+      "title": "Mensagens",
+      "subtitle": "Escreva à equipa Venus: uma pergunta, um problema, uma sugestão. Respondemos aqui.",
+      "new_ticket": "Novo pedido",
+      "subject": "Assunto",
+      "subject_placeholder": "Ex.: problema com a minha certificação",
+      "message": "Mensagem",
+      "message_placeholder": "Descreva o seu pedido…",
+      "send": "Enviar",
+      "empty": "Ainda não escreveu à equipa.",
+      "status_open": "A aguardar resposta",
+      "status_answered": "Respondido",
+      "status_closed": "Tratado",
+      "team": "Equipa Venus",
+      "you": "Você",
+      "reply_placeholder": "A sua mensagem…",
+      "back": "Voltar às mensagens",
+      "select_hint": "Escolha uma conversa ou escreva um novo pedido.",
+      "closed_hint": "Este pedido foi tratado. Escreva abaixo para o reabrir.",
+      "new_reply": "Nova resposta",
+      "error_open_limit": "Já tem 5 pedidos a aguardar resposta. Aguarde uma resposta antes de abrir outro.",
+      "error_rate_limit": "Demasiadas mensagens enviadas. Tente novamente daqui a pouco.",
+      "error_full": "Esta conversa está cheia: abra um novo pedido.",
+      "error_generic": "Não foi possível enviar a mensagem. Tente novamente."
     }
   },
   "it": {
@@ -2549,7 +2824,8 @@
         "services": "Servizi",
         "zones": "Zone",
         "logs": "Log",
-        "admins": "Amministrazione"
+        "admins": "Amministrazione",
+        "messages": "Messaggi"
       },
       "roles": {
         "all": "Tutti i ruoli",
@@ -2659,6 +2935,35 @@
         "unit_months": "mesi",
         "unit_mb": "MB",
         "save": "Salva"
+      },
+      "support": {
+        "filter_pending": "Da gestire",
+        "filter_handled": "Gestiti",
+        "filter_all": "Tutti",
+        "search_placeholder": "Cerca: nome, e-mail, id, n. richiesta, oggetto",
+        "empty": "Nessun messaggio corrisponde.",
+        "empty_pending": "Nessun messaggio da gestire.",
+        "col_last_message": "Ultimo messaggio",
+        "col_user": "Utente",
+        "col_subject": "Oggetto",
+        "col_status": "Stato",
+        "col_handled_by": "Gestito da",
+        "messages_count": "messaggi",
+        "user_tickets": "richieste",
+        "other_tickets": "Altre richieste di questo utente",
+        "reply_placeholder": "Rispondi all'utente…",
+        "send": "Invia risposta",
+        "mark_handled": "Segna come gestito",
+        "reopen": "Riapri",
+        "view_profile": "Vedi profilo",
+        "show_user_tickets": "Tutte le sue richieste",
+        "deleted_admin": "Admin eliminato",
+        "select_hint": "Scegli una conversazione dall'elenco.",
+        "status_open": "Da gestire",
+        "status_answered": "Risposto",
+        "status_closed": "Gestito senza risposta",
+        "user_side": "Utente",
+        "pending_title": "Da gestire"
       }
     },
     "messages": {
@@ -2773,6 +3078,31 @@
       "admin_ban_confirm": "Bannare {name}? La sessione viene chiusa e il profilo scompare dal sito.",
       "admin_comment_delete_confirm": "Eliminare il commento di {author}?",
       "admin_action_error": "L'azione non è riuscita. Riprova."
+    },
+    "support": {
+      "title": "Messaggi",
+      "subtitle": "Scrivi al team Venus: una domanda, un problema, un suggerimento. Ti rispondiamo qui.",
+      "new_ticket": "Nuova richiesta",
+      "subject": "Oggetto",
+      "subject_placeholder": "Es.: problema con la mia certificazione",
+      "message": "Messaggio",
+      "message_placeholder": "Descrivi la tua richiesta…",
+      "send": "Invia",
+      "empty": "Non hai ancora scritto al team.",
+      "status_open": "In attesa di risposta",
+      "status_answered": "Risposto",
+      "status_closed": "Gestito",
+      "team": "Team Venus",
+      "you": "Tu",
+      "reply_placeholder": "Il tuo messaggio…",
+      "back": "Torna ai messaggi",
+      "select_hint": "Scegli una conversazione o scrivi una nuova richiesta.",
+      "closed_hint": "Questa richiesta è stata gestita. Scrivi qui sotto per riaprirla.",
+      "new_reply": "Nuova risposta",
+      "error_open_limit": "Hai già 5 richieste in attesa di risposta. Attendi una risposta prima di aprirne un'altra.",
+      "error_rate_limit": "Troppi messaggi inviati. Riprova tra poco.",
+      "error_full": "Questa conversazione è piena: apri una nuova richiesta.",
+      "error_generic": "Impossibile inviare il messaggio. Riprova."
     }
   },
   "ru": {
@@ -3010,7 +3340,8 @@
         "services": "Услуги",
         "zones": "Зоны",
         "logs": "Журнал",
-        "admins": "Администрирование"
+        "admins": "Администрирование",
+        "messages": "Сообщения"
       },
       "roles": {
         "all": "Все роли",
@@ -3120,6 +3451,35 @@
         "unit_months": "мес.",
         "unit_mb": "МБ",
         "save": "Сохранить"
+      },
+      "support": {
+        "filter_pending": "К обработке",
+        "filter_handled": "Обработанные",
+        "filter_all": "Все",
+        "search_placeholder": "Поиск: имя, e-mail, id, номер запроса, тема",
+        "empty": "Нет подходящих сообщений.",
+        "empty_pending": "Нет сообщений к обработке.",
+        "col_last_message": "Последнее сообщение",
+        "col_user": "Пользователь",
+        "col_subject": "Тема",
+        "col_status": "Статус",
+        "col_handled_by": "Обработал",
+        "messages_count": "сообщений",
+        "user_tickets": "запросов",
+        "other_tickets": "Другие запросы этого пользователя",
+        "reply_placeholder": "Ответить пользователю…",
+        "send": "Отправить ответ",
+        "mark_handled": "Отметить как обработанное",
+        "reopen": "Открыть снова",
+        "view_profile": "Открыть профиль",
+        "show_user_tickets": "Все его запросы",
+        "deleted_admin": "Удалённый админ",
+        "select_hint": "Выберите диалог в списке.",
+        "status_open": "К обработке",
+        "status_answered": "Отвечено",
+        "status_closed": "Обработано без ответа",
+        "user_side": "Пользователь",
+        "pending_title": "К обработке"
       }
     },
     "messages": {
@@ -3234,6 +3594,31 @@
       "admin_ban_confirm": "Забанить {name}? Сеанс будет завершён, а профиль исчезнет с сайта.",
       "admin_comment_delete_confirm": "Удалить комментарий {author}?",
       "admin_action_error": "Действие не удалось. Попробуйте ещё раз."
+    },
+    "support": {
+      "title": "Сообщения",
+      "subtitle": "Напишите команде Venus: вопрос, проблема, предложение. Мы ответим здесь.",
+      "new_ticket": "Новый запрос",
+      "subject": "Тема",
+      "subject_placeholder": "Напр.: проблема с моей сертификацией",
+      "message": "Сообщение",
+      "message_placeholder": "Опишите ваш запрос…",
+      "send": "Отправить",
+      "empty": "Вы ещё не писали команде.",
+      "status_open": "Ожидает ответа",
+      "status_answered": "Отвечено",
+      "status_closed": "Обработано",
+      "team": "Команда Venus",
+      "you": "Вы",
+      "reply_placeholder": "Ваше сообщение…",
+      "back": "Назад к сообщениям",
+      "select_hint": "Выберите диалог или напишите новый запрос.",
+      "closed_hint": "Этот запрос обработан. Напишите ниже, чтобы открыть его снова.",
+      "new_reply": "Новый ответ",
+      "error_open_limit": "У вас уже 5 запросов, ожидающих ответа. Дождитесь ответа, прежде чем открыть новый.",
+      "error_rate_limit": "Слишком много сообщений. Повторите попытку позже.",
+      "error_full": "Этот диалог заполнен: откройте новый запрос.",
+      "error_generic": "Не удалось отправить сообщение. Повторите попытку."
     }
   },
   "ua": {
@@ -3471,7 +3856,8 @@
         "services": "Послуги",
         "zones": "Зони",
         "logs": "Журнал",
-        "admins": "Адміністрування"
+        "admins": "Адміністрування",
+        "messages": "Повідомлення"
       },
       "roles": {
         "all": "Усі ролі",
@@ -3581,6 +3967,35 @@
         "unit_months": "міс.",
         "unit_mb": "МБ",
         "save": "Зберегти"
+      },
+      "support": {
+        "filter_pending": "До опрацювання",
+        "filter_handled": "Опрацьовані",
+        "filter_all": "Усі",
+        "search_placeholder": "Пошук: ім'я, e-mail, id, номер запиту, тема",
+        "empty": "Немає відповідних повідомлень.",
+        "empty_pending": "Немає повідомлень до опрацювання.",
+        "col_last_message": "Останнє повідомлення",
+        "col_user": "Користувач",
+        "col_subject": "Тема",
+        "col_status": "Статус",
+        "col_handled_by": "Опрацював",
+        "messages_count": "повідомлень",
+        "user_tickets": "запитів",
+        "other_tickets": "Інші запити цього користувача",
+        "reply_placeholder": "Відповісти користувачу…",
+        "send": "Надіслати відповідь",
+        "mark_handled": "Позначити як опрацьоване",
+        "reopen": "Відкрити знову",
+        "view_profile": "Переглянути профіль",
+        "show_user_tickets": "Усі його запити",
+        "deleted_admin": "Видалений адмін",
+        "select_hint": "Виберіть розмову зі списку.",
+        "status_open": "До опрацювання",
+        "status_answered": "Відповіли",
+        "status_closed": "Опрацьовано без відповіді",
+        "user_side": "Користувач",
+        "pending_title": "До опрацювання"
       }
     },
     "messages": {
@@ -3695,6 +4110,31 @@
       "admin_ban_confirm": "Забанити {name}? Сеанс буде завершено, а профіль зникне з сайту.",
       "admin_comment_delete_confirm": "Видалити коментар {author}?",
       "admin_action_error": "Дію не виконано. Спробуйте ще раз."
+    },
+    "support": {
+      "title": "Повідомлення",
+      "subtitle": "Напишіть команді Venus: запитання, проблема, пропозиція. Ми відповімо тут.",
+      "new_ticket": "Новий запит",
+      "subject": "Тема",
+      "subject_placeholder": "Напр.: проблема з моєю сертифікацією",
+      "message": "Повідомлення",
+      "message_placeholder": "Опишіть ваш запит…",
+      "send": "Надіслати",
+      "empty": "Ви ще не писали команді.",
+      "status_open": "Очікує відповіді",
+      "status_answered": "Відповіли",
+      "status_closed": "Опрацьовано",
+      "team": "Команда Venus",
+      "you": "Ви",
+      "reply_placeholder": "Ваше повідомлення…",
+      "back": "Назад до повідомлень",
+      "select_hint": "Виберіть розмову або напишіть новий запит.",
+      "closed_hint": "Цей запит опрацьовано. Напишіть нижче, щоб відкрити його знову.",
+      "new_reply": "Нова відповідь",
+      "error_open_limit": "У вас уже 5 запитів, що очікують відповіді. Дочекайтеся відповіді, перш ніж відкрити новий.",
+      "error_rate_limit": "Забагато повідомлень. Спробуйте пізніше.",
+      "error_full": "Ця розмова заповнена: відкрийте новий запит.",
+      "error_generic": "Не вдалося надіслати повідомлення. Спробуйте ще раз."
     }
   },
   "ar": {
@@ -3932,7 +4372,8 @@
         "services": "الخدمات",
         "zones": "المناطق",
         "logs": "السجلات",
-        "admins": "الإدارة"
+        "admins": "الإدارة",
+        "messages": "الرسائل"
       },
       "roles": {
         "all": "جميع الأدوار",
@@ -4042,6 +4483,35 @@
         "unit_months": "أشهر",
         "unit_mb": "ميغابايت",
         "save": "حفظ"
+      },
+      "support": {
+        "filter_pending": "للمعالجة",
+        "filter_handled": "تمت معالجتها",
+        "filter_all": "الكل",
+        "search_placeholder": "بحث: الاسم، البريد، المعرّف، رقم الطلب، الموضوع",
+        "empty": "لا توجد رسالة مطابقة.",
+        "empty_pending": "لا توجد رسائل للمعالجة.",
+        "col_last_message": "آخر رسالة",
+        "col_user": "المستخدم",
+        "col_subject": "الموضوع",
+        "col_status": "الحالة",
+        "col_handled_by": "عالجه",
+        "messages_count": "رسائل",
+        "user_tickets": "طلبات",
+        "other_tickets": "طلبات أخرى لهذا المستخدم",
+        "reply_placeholder": "الرد على المستخدم…",
+        "send": "إرسال الرد",
+        "mark_handled": "تعليم كمعالج",
+        "reopen": "إعادة فتح",
+        "view_profile": "عرض الملف",
+        "show_user_tickets": "كل طلباته",
+        "deleted_admin": "مشرف محذوف",
+        "select_hint": "اختر محادثة من القائمة.",
+        "status_open": "للمعالجة",
+        "status_answered": "تم الرد",
+        "status_closed": "عولج دون رد",
+        "user_side": "المستخدم",
+        "pending_title": "للمعالجة"
       }
     },
     "messages": {
@@ -4156,6 +4626,31 @@
       "admin_ban_confirm": "حظر {name}؟ سيتم تسجيل الخروج وسيختفي الملف الشخصي من الموقع.",
       "admin_comment_delete_confirm": "حذف تعليق {author}؟",
       "admin_action_error": "فشل الإجراء. حاول مرة أخرى."
+    },
+    "support": {
+      "title": "الرسائل",
+      "subtitle": "اكتب إلى فريق Venus: سؤال، مشكلة، اقتراح. نرد عليك هنا.",
+      "new_ticket": "طلب جديد",
+      "subject": "الموضوع",
+      "subject_placeholder": "مثال: مشكلة في توثيق حسابي",
+      "message": "الرسالة",
+      "message_placeholder": "صف طلبك…",
+      "send": "إرسال",
+      "empty": "لم تكتب إلى الفريق بعد.",
+      "status_open": "بانتظار الرد",
+      "status_answered": "تم الرد",
+      "status_closed": "تمت المعالجة",
+      "team": "فريق Venus",
+      "you": "أنت",
+      "reply_placeholder": "رسالتك…",
+      "back": "العودة إلى الرسائل",
+      "select_hint": "اختر محادثة أو اكتب طلبًا جديدًا.",
+      "closed_hint": "تمت معالجة هذا الطلب. اكتب أدناه لإعادة فتحه.",
+      "new_reply": "رد جديد",
+      "error_open_limit": "لديك بالفعل 5 طلبات بانتظار الرد. انتظر ردًا قبل فتح طلب جديد.",
+      "error_rate_limit": "تم إرسال رسائل كثيرة جدًا. حاول مرة أخرى بعد قليل.",
+      "error_full": "هذه المحادثة ممتلئة: افتح طلبًا جديدًا.",
+      "error_generic": "تعذر إرسال الرسالة. حاول مرة أخرى."
     }
   }
 }

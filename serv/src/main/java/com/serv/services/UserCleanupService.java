@@ -1,5 +1,6 @@
 package com.serv.services;
 
+import com.serv.database.entities.Admin;
 import com.serv.database.entities.Client;
 import com.serv.database.entities.VenusUser;
 import com.serv.database.entities.Worker;
@@ -22,6 +23,8 @@ public class UserCleanupService {
     private final AdminAuditLogRepository adminAuditLogRepository;
     private final ClientRepository clientRepository;
     private final UserRepository userRepository;
+    private final SupportTicketRepository supportTicketRepository;
+    private final SupportMessageRepository supportMessageRepository;
 
     @Transactional
     public void deleteUserCompletely(VenusUser user) {
@@ -58,6 +61,13 @@ public class UserCleanupService {
         }
 
         // 2. Cleanup common to every user type
+        // The user's support conversations are personal data: deleted with the account (messages cascade).
+        supportTicketRepository.deleteAll(supportTicketRepository.findByAuthorId(user.getId()));
+        if (user instanceof Admin) {
+            // An admin's replies stay in the users' conversations, without the link to the deleted account
+            supportMessageRepository.clearAuthor(user.getId());
+            supportTicketRepository.clearHandledBy(user.getId());
+        }
         adminAuditLogRepository.nullifyUserTarget(user.getId());
         passwordResetTokenRepository.deleteAllByUserId(user.getId());
 

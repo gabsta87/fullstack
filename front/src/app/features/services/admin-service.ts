@@ -9,6 +9,7 @@ import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/c
 import {AuthService} from "./auth.service";
 import {UserRole} from "../models/roles";
 import {AdminWorkerReport} from "../models/items.model";
+import {AdminSupportTicket, AdminSupportTicketDetail, NO_PENDING, PendingCounts, TicketFilter} from "../models/support.model";
 
 @Injectable({
   providedIn: 'root'
@@ -38,6 +39,13 @@ export class AdminService {
     const id = String(event.data ?? '').replace(/^"|"$/g, '');
     if (id) this.zone.run(() => this.workerChanged$.next(id));
   }
+
+  private pendingCountsSubject = new BehaviorSubject<PendingCounts>(NO_PENDING);
+  /** Messages, certifications and reports waiting for an admin (header and dashboard badges), kept live. */
+  readonly pendingCounts$ = this.pendingCountsSubject.asObservable();
+
+  /** Id of a support ticket that changed (new message, reply, closed, reopened): the inbox reloads. */
+  readonly supportChanged$ = new Subject<number>();
 
   private usersRefresh$ = new Subject<void>();
   private certificationRefresh$ = new BehaviorSubject<void>(undefined);
@@ -101,8 +109,10 @@ export class AdminService {
       const role = this.authService.getUser()?.role;
       if (isAuth && (role === UserRole.ADMIN || role === UserRole.SUPER_ADMIN)) {
         this.initAdminSseListener();
+        this.refreshPendingCounts();
       } else if (!isAuth) {
         this.closeAdminStream();
+        this.pendingCountsSubject.next(NO_PENDING);
       }
     });
   }
@@ -127,6 +137,7 @@ export class AdminService {
         this.zone.run(() => {
           this.refreshCertifications();
           this.refreshUsers(); // The users table shows the certification status
+          this.refreshPendingCounts();
         });
       });
     });
@@ -151,7 +162,18 @@ export class AdminService {
     });
 
     this.adminEventSource.addEventListener('REPORT_UPDATED', () => {
-      this.zone.run(() => this.refreshReports());
+      this.zone.run(() => {
+        this.refreshReports();
+        this.refreshPendingCounts();
+      });
+    });
+
+    // Support messages: a user wrote, or an admin replied / closed / reopened
+    this.adminEventSource.addEventListener('SUPPORT_UPDATED', (event) => {
+      this.zone.run(() => {
+        this.refreshPendingCounts();
+        this.supportChanged$.next(Number((event as MessageEvent).data));
+      });
     });
 
     // 2. Service management events
@@ -194,6 +216,39 @@ export class AdminService {
 
   public refreshReports() {
     this.reportsRefresh$.next();
+  }
+
+  public refreshPendingCounts() {
+    this.http.get<PendingCounts>(`${this.apiUrl}/pending-counts`).subscribe({
+      next: counts => this.pendingCountsSubject.next(counts),
+      error: err => console.warn('Could not load the pending counts', err),
+    });
+  }
+
+  // ── Support messages ──────────────────────────────────────────────────────
+
+  /** Inbox, oldest conversation first. {@code q}: user name, email or id, ticket number (#12), subject. */
+  getSupportTickets(status: TicketFilter, q: string): Observable<AdminSupportTicket[]> {
+    let params = new HttpParams().set('status', status);
+    if (q.trim()) params = params.set('q', q.trim());
+    return this.http.get<AdminSupportTicket[]>(`${this.apiUrl}/support/tickets`, {params});
+  }
+
+  getSupportTicket(id: number): Observable<AdminSupportTicketDetail> {
+    return this.http.get<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}`);
+  }
+
+  replyToSupportTicket(id: number, content: string): Observable<AdminSupportTicketDetail> {
+    return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}/messages`, {content});
+  }
+
+  /** Handled without a reply: leaves the "to handle" list. */
+  closeSupportTicket(id: number): Observable<AdminSupportTicketDetail> {
+    return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}/close`, {});
+  }
+
+  reopenSupportTicket(id: number): Observable<AdminSupportTicketDetail> {
+    return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}/reopen`, {});
   }
 
   public closeAdminStream() {

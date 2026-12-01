@@ -16,7 +16,9 @@ import {
 } from "ionicons/icons";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {IonPopover} from "@ionic/angular/standalone";
-import {environment} from "../../../../environments/environment";
+import {SupportService} from "../../services/support.service";
+import {AdminService} from "../../services/admin-service";
+import {PendingCounts} from "../../models/support.model";
 
 @Component({
     selector: 'app-header',
@@ -29,14 +31,21 @@ export class HeaderComponent {
 
   @ViewChild('langPopover') langPopover!: IonPopover;
 
-  supportEmail = environment.supportEmail;
+  /** Admin replies the user has not read yet. */
+  readonly unreadSupport$;
+  /** What the admins still have to handle. */
+  readonly pendingCounts$;
 
   constructor(
     public authService: AuthService,
     private router: Router,
     private modalCtrl: ModalController,
-    public langService: LanguageManagerService
+    public langService: LanguageManagerService,
+    supportService: SupportService,
+    adminService: AdminService,
   ) {
+    this.unreadSupport$ = supportService.unreadCount$;
+    this.pendingCounts$ = adminService.pendingCounts$;
     addIcons({
       personCircleOutline, logOutOutline, logInOutline, buildOutline, mailOutline, personAddOutline
     });
@@ -54,6 +63,17 @@ export class HeaderComponent {
     this.authService.logout().subscribe(() => {
       this.router.navigate(['/']);
     });
+  }
+
+  /** Visitors and advertisers write to the admins; admins answer from the dashboard. */
+  get canContactSupport(): boolean {
+    return SupportService.canWrite(this.authService.getUser()?.role);
+  }
+
+  /** e.g. "To handle: 2 Messages · 1 Certifications · 0 Reports" (labels of the dashboard tabs). */
+  pendingTooltip(p: PendingCounts, t: any): string {
+    return `${t.admin?.support?.pending_title}: ${p.messages} ${t.admin?.tabs?.messages} · `
+      + `${p.certifications} ${t.admin?.tabs?.certifications} · ${p.reports} ${t.admin?.tabs?.reports}`;
   }
 
   async openAdmin() {

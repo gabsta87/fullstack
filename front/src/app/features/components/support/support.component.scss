@@ -1,0 +1,310 @@
+.support-content {
+  --background: var(--bg);
+}
+
+// Wide screens: list (left) and conversation (right) side by side
+.support-page {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  align-items: start;
+}
+
+.ticket-list,
+.ticket-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  min-width: 0;
+}
+
+// ── List ─────────────────────────────────────────────────────────────────────
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h1 {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--text);
+  }
+
+  .new-btn {
+    margin: 0;
+    --border-radius: 8px;
+    --box-shadow: none;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+.intro {
+  margin: 8px 0 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.empty,
+.loading {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ticket-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-dashed); }
+  &.active { border-color: var(--accent-2); background: var(--accent-light); }
+  &.unread .row-subject { font-weight: 700; }
+}
+
+.row-top,
+.row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.row-subject {
+  font-weight: 600;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.unread-pill {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--ion-color-danger, #eb445a);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+
+  &.status-open { background: #fff4e0; color: #8a5a00; }
+  &.status-answered { background: var(--green-bg); color: var(--green); }
+  &.status-closed { background: var(--border-soft); color: var(--text-mid); }
+}
+
+// ── Conversation / form ──────────────────────────────────────────────────────
+.back-link {
+  display: none; // phones only
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px -4px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.conversation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 16px 2px;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+
+  &.mine {
+    align-self: flex-end;
+    background: var(--accent-light);
+    border-bottom-right-radius: 4px;
+  }
+
+  &.support {
+    align-self: flex-start;
+    background: var(--bg);
+    border-bottom-left-radius: 4px;
+  }
+}
+
+.bubble-author {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  margin-bottom: 4px;
+}
+
+.bubble-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  white-space: pre-line; // keeps the user's line breaks (text only: never interpreted as HTML)
+  overflow-wrap: anywhere;
+}
+
+.bubble-date {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.closed-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 0 0 8px;
+}
+
+.new-form,
+.reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h2 { margin: 0 0 8px; font-size: 1.1rem; }
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-top: 6px;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    resize: vertical;
+
+    &:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  }
+}
+
+.reply-form {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+
+  ion-button { margin: 0; text-transform: none; letter-spacing: 0; --box-shadow: none; }
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-danger, #eb445a);
+}
+
+.select-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 60px 16px;
+  color: var(--text-muted);
+  text-align: center;
+
+  ion-icon { font-size: 3rem; opacity: 0.4; }
+}
+
+// ── Phones: one panel at a time ──────────────────────────────────────────────
+@media (max-width: 767px) {
+  .support-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .back-link { display: inline-flex; }
+
+  .support-page:not(.has-detail) .ticket-detail { display: none; }
+  .support-page.has-detail .ticket-list { display: none; }
+
+  .thread { max-height: none; }
+  .bubble { max-width: 92%; }
+}

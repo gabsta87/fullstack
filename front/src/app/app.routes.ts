@@ -17,6 +17,7 @@ import {serviceObservableResolver} from "./features/resolver/service-observable-
 import {geographicZoneObservableResolver} from "./features/resolver/geographic-zone-observable-resolver";
 import {logsObservableResolver} from "./features/resolver/logs-observable-resolver";
 import {certificationsObservableResolver} from "./features/resolver/certifications-observable-resolver";
+import {supportUserGuard} from "./features/guards/support-user.guard";
 
 export const routes: Routes = [
   {
@@ -53,6 +54,10 @@ export const routes: Routes = [
       locations:  geographicZonesResolver,
     }, canActivate: [authGuard, workerOnlyGuard] },
   { path: 'reset-password', component: ResetPasswordComponent },
+  // "Contact us": visitors' and advertisers' conversations with the admins
+  { path: 'messages',
+    loadComponent: () => import('./features/components/support/support.component').then(m => m.SupportComponent),
+    canActivate: [authGuard, supportUserGuard] },
   { path: 'admin-dashboard',
     loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard],
     resolve: {

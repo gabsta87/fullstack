@@ -30,11 +30,13 @@ import {Router} from "@angular/router";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {profileIssueKeys} from "../../utils/error-messages";
 import {HeaderComponent} from "../header/header.component";
+import {AdminSupportComponent} from "../admin-support/admin-support.component";
+import {PendingCounts} from "../../models/support.model";
 
 @Component({
     selector: 'app-admin-dashboard',
     imports: [CommonModule, FormsModule, IonicModule, TableModule, InputTextModule, TagModule, Select,
-        HeaderComponent],
+        HeaderComponent, AdminSupportComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-dashboard.component.scss']
@@ -43,7 +45,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /** Object URL of the private certification photo currently displayed (released on close). */
   private certificationObjectUrl: string | null = null;
 
-  currentTab: 'users' | 'certifications' | 'reports' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
+  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
+
+  /** Messages, certifications and reports waiting for an admin: red badges on their tabs. */
+  get pendingCounts$(): Observable<PendingCounts> {
+    return this.adminService.pendingCounts$;
+  }
 
   users$!: Observable<AdminUser[]>;
   pendingCertificationRequests$!: Observable<CertificationRequest[]>;
@@ -106,11 +113,16 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (log.targetType === UserRole.WORKER) {
       this.viewProfile({ id: log.targetId, role: UserRole.WORKER });
     } else {
-      this.usersSearch = log.targetEmail || log.targetId;
-      this.selectedRole = null;
-      this.pendingUserSearch = this.usersSearch;
-      this.currentTab = 'users';
+      this.showUserInTable(log.targetEmail || log.targetId);
     }
+  }
+
+  /** The users table, searched on this account (email or id). */
+  showUserInTable(query: string) {
+    this.usersSearch = query;
+    this.selectedRole = null;
+    this.pendingUserSearch = query;
+    this.currentTab = 'users';
   }
 
   isAccountTarget(log: AdminLog): boolean {

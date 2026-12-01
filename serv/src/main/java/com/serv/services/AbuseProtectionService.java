@@ -1,11 +1,13 @@
 package com.serv.services;
 
+import com.serv.common.InputLimits;
 import com.serv.database.entities.Email;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.UUID;
 
 /**
  * Throttles sensitive authentication flows per account (email), which cannot be bypassed by
@@ -26,6 +28,7 @@ public class AbuseProtectionService {
 
     private final RateLimiter loginFailures;
     private final RateLimiter resetRequests;
+    private final RateLimiter supportMessages;
 
     public AbuseProtectionService() {
         this(Clock.systemUTC());
@@ -34,6 +37,7 @@ public class AbuseProtectionService {
     AbuseProtectionService(Clock clock) {
         this.loginFailures = new RateLimiter(MAX_LOGIN_FAILURES, LOGIN_WINDOW, clock);
         this.resetRequests = new RateLimiter(MAX_RESET_REQUESTS, RESET_WINDOW, clock);
+        this.supportMessages = new RateLimiter(InputLimits.SUPPORT_MESSAGES_PER_HOUR, Duration.ofHours(1), clock);
     }
 
     public boolean isLoginBlocked(String email) {
@@ -53,15 +57,22 @@ public class AbuseProtectionService {
         return resetRequests.tryAcquire(key(email));
     }
 
+    /** @return false if this account sent too many support messages (new tickets included) in the last hour */
+    public boolean trySupportMessage(UUID userId) {
+        return supportMessages.tryAcquire(userId.toString());
+    }
+
     public void clearAll() {
         loginFailures.clear();
         resetRequests.clear();
+        supportMessages.clear();
     }
 
     @Scheduled(fixedRate = 10 * 60 * 1000L)
     public void evictExpired() {
         loginFailures.evictExpired();
         resetRequests.evictExpired();
+        supportMessages.evictExpired();
     }
 
     private static String key(String email) {
