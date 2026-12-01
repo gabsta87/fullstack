@@ -13,11 +13,15 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
-- On a de la place sur la modale du texte légal d'accueil (pour l'age). On pourrait mettre la liste des drapeaux pour que l'utilisateur puisse cliquer sur un drapeau, et voir le texte dans sa langue
-- Sur la page Profile, il faudrait afficher bien visible si le profil est certifié
-- bug sur les signalements (ils n'apparaissent plus chez les admins)
-- profile management (sur mobile), inverser photo de profil et zone de drop pour qu'on puisse voir la zone de photo de profil depuis la liste de photos sans devoir scroller
 - Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
+
+Branche du huitième lot : `fix/batch-8`.
+
+- [x] serv+front : bug sur les signalements (ils n'apparaissent plus chez les admins) — *un visiteur dont le signalement avait été classé ne pouvait plus jamais signaler ce profil : le serveur refusait (409) et la page cachait l'erreur, donc rien n'arrivait chez les admins. Un nouveau signalement rouvre maintenant l'ancien (nouveau motif, « à traiter », nouvelle date ; le texte classé reste dans le journal) ; les admins sont prévenus en direct ; la page affiche une erreur si l'envoi échoue, et annuler ne dit plus « motif obligatoire »*
+- [x] front : sur la page Profile, afficher bien visible si le profil est certifié — *pastille verte « Profil certifié » sous le nom (bulle explicative au survol), seulement tant que la certification est valide ; le profil public n'envoyait pas cette information (corrigé côté serveur, testé avec les certifications valides et expirées)*
+- [x] front : profile management (sur mobile), inverser photo de profil et zone de dépôt — *sur téléphone : zone de dépôt d'abord, puis la photo de profil en ligne compacte juste au-dessus de la liste des photos*
+- [x] front : modale du texte légal d'accueil, drapeaux pour lire le texte dans sa langue — *un drapeau change aussi la langue du site (titre et boutons suivent) ; l'acceptation est enregistrée pour le texte affiché*
+- [x] docker : **trouvé en vérifiant** — après un déploiement, le navigateur pouvait garder l'ancienne version du site (aucune règle de cache sur `index.html`). nginx : `index.html` et les fichiers comme les traductions toujours revalidés, fichiers JS/CSS (nom avec empreinte) gardés un an
 
 Branche du septième lot : `fix/batch-7`.
 
