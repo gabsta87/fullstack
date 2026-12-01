@@ -20,3 +20,37 @@
   display: grid;
   gap: 8px;
 }
+
+// Flags: read the notice in another language
+.notice-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.flag-btn {
+  display: inline-flex;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s, border-color 0.15s;
+
+  img {
+    width: 30px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    display: block;
+  }
+
+  &:hover,
+  &:focus-visible { opacity: 1; }
+  &.active { opacity: 1; border-color: var(--accent, #c8956c); }
+  &.loading { opacity: 0.4; cursor: progress; }
+}
