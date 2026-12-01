@@ -179,7 +179,9 @@
       "admin_title": "Administration",
       "admin_unavailable": "Unavailable",
       "admin_unban": "Lift the ban",
-      "admin_unlock": "Unlock"
+      "admin_unlock": "Unlock",
+      "certified": "Certified profile",
+      "certified_hint": "The Venus team checked that this person matches the photos."
     },
     "reset_password": {
       "title": "New password",
@@ -701,7 +703,9 @@
       "admin_title": "Administration",
       "admin_unavailable": "Indisponible",
       "admin_unban": "Lever le bannissement",
-      "admin_unlock": "Déverrouiller"
+      "admin_unlock": "Déverrouiller",
+      "certified": "Profil certifié",
+      "certified_hint": "L'équipe Venus a vérifié que cette personne correspond aux photos."
     },
     "reset_password": {
       "title": "Nouveau mot de passe",
@@ -1218,7 +1222,9 @@
       "admin_title": "Administration",
       "admin_unavailable": "Nicht verfügbar",
       "admin_unban": "Sperre aufheben",
-      "admin_unlock": "Entsperren"
+      "admin_unlock": "Entsperren",
+      "certified": "Zertifiziertes Profil",
+      "certified_hint": "Das Venus-Team hat geprüft, dass diese Person den Fotos entspricht."
     },
     "reset_password": {
       "title": "Neues Passwort",
@@ -1735,7 +1741,9 @@
       "admin_title": "Administración",
       "admin_unavailable": "No disponible",
       "admin_unban": "Levantar la expulsión",
-      "admin_unlock": "Desbloquear"
+      "admin_unlock": "Desbloquear",
+      "certified": "Perfil certificado",
+      "certified_hint": "El equipo de Venus verificó que esta persona corresponde a las fotos."
     },
     "reset_password": {
       "title": "Nueva contraseña",
@@ -2252,7 +2260,9 @@
       "admin_title": "Administração",
       "admin_unavailable": "Indisponível",
       "admin_unban": "Levantar o banimento",
-      "admin_unlock": "Desbloquear"
+      "admin_unlock": "Desbloquear",
+      "certified": "Perfil certificado",
+      "certified_hint": "A equipa Venus verificou que esta pessoa corresponde às fotos."
     },
     "reset_password": {
       "title": "Nova palavra-passe",
@@ -2769,7 +2779,9 @@
       "admin_title": "Amministrazione",
       "admin_unavailable": "Non disponibile",
       "admin_unban": "Revoca il ban",
-      "admin_unlock": "Sblocca"
+      "admin_unlock": "Sblocca",
+      "certified": "Profilo certificato",
+      "certified_hint": "Il team Venus ha verificato che questa persona corrisponde alle foto."
     },
     "reset_password": {
       "title": "Nuova password",
@@ -3286,7 +3298,9 @@
       "admin_title": "Администрирование",
       "admin_unavailable": "Недоступно",
       "admin_unban": "Снять бан",
-      "admin_unlock": "Разблокировать"
+      "admin_unlock": "Разблокировать",
+      "certified": "Профиль подтверждён",
+      "certified_hint": "Команда Venus проверила, что этот человек соответствует фотографиям."
     },
     "reset_password": {
       "title": "Новый пароль",
@@ -3803,7 +3817,9 @@
       "admin_title": "Адміністрування",
       "admin_unavailable": "Недоступно",
       "admin_unban": "Зняти бан",
-      "admin_unlock": "Розблокувати"
+      "admin_unlock": "Розблокувати",
+      "certified": "Профіль підтверджено",
+      "certified_hint": "Команда Venus перевірила, що ця людина відповідає фотографіям."
     },
     "reset_password": {
       "title": "Новий пароль",
@@ -4320,7 +4336,9 @@
       "admin_title": "الإدارة",
       "admin_unavailable": "غير متاح",
       "admin_unban": "رفع الحظر",
-      "admin_unlock": "إلغاء القفل"
+      "admin_unlock": "إلغاء القفل",
+      "certified": "ملف موثّق",
+      "certified_hint": "تحقق فريق Venus من أن هذا الشخص يطابق الصور."
     },
     "reset_password": {
       "title": "كلمة مرور جديدة",

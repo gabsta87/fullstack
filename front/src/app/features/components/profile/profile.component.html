@@ -24,6 +24,12 @@
                 (click)="openFirstPhoto()">
               <div class="hero-info">
                 <h1 class="worker-name">{{ worker.username }}</h1>
+                @if (worker.isCertified) {
+                  <p class="certified-pill" [title]="t.worker_profile?.certified_hint">
+                    <ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>
+                    {{ t.worker_profile?.certified }}
+                  </p>
+                }
                 @if (worker.geographicZone?.name) {
                   <p class="location">
                     <ion-icon name="location-outline"></ion-icon>

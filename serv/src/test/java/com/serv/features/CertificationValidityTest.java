@@ -46,8 +46,10 @@ class CertificationValidityTest extends IntegrationTest {
                 .content(toJson(Map.of("requestId", req.getId(), "approved", approved, "comment", "test"))));
     }
 
-    /** Gallery badge of a worker. */
+    /** Certified badge of a worker, in the gallery and on the public profile page. */
     private ResultActions galleryBadge(Worker w, boolean expected) throws Exception {
+        mvc.perform(get("/workers/" + w.getId())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.isCertified").value(expected));
         return mvc.perform(get("/workers")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == '" + w.getId() + "')].isCertified").value(expected));
     }

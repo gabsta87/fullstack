@@ -35,7 +35,8 @@ import {
   trashOutline,
   banOutline,
   lockClosedOutline,
-  lockOpenOutline
+  lockOpenOutline,
+  shieldCheckmark
 } from 'ionicons/icons';
 import {Comment, PhotoItem, VideoItem} from '../../models/items.model';
 import {WorkerPublicFullProfile} from "../../models/user.model";
@@ -104,7 +105,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
       bodyOutline, timeOutline, womanOutline, personOutline,
-      alertCircleOutline, shieldCheckmarkOutline, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
+      alertCircleOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
     });
   }
 

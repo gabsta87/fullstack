@@ -29,6 +29,8 @@ public record WorkerPublicFullProfileDTO(
         List<VideoDTO>    videos,
         List<String>      languages,
         String            certifiedAt,
+        /** Certification valid today (an expired one is not shown as certified). */
+        Boolean           isCertified,
         List<CommentDTO>  comments,
         List<SpokenLanguageDTO> spokenLanguages
 ) {
@@ -57,6 +59,7 @@ public record WorkerPublicFullProfileDTO(
                 w.getVideos() != null ? w.getVideos().stream().filter(com.serv.database.entities.Video::isReady).map(VideoDTO::from).toList() : List.of(),
                 w.getSpokenLanguages().stream().map(WorkerLanguage::toString).toList(),
                 w.getCertifiedAt() != null ? w.getCertifiedAt().toString() : null,
+                w.isCertified(),
                 w.getComments() != null ? w.getComments().stream().map(CommentDTO::from).toList() : List.of(),
                 w.getSpokenLanguages().stream()
                         .map(SpokenLanguageDTO::from)
