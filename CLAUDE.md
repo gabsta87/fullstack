@@ -31,6 +31,16 @@ docker logs -f venus-backend                                        # logs du ba
 docker compose -p venus-local --env-file .env.local down            # arrêt (les données restent dans les volumes)
 ```
 
+### E-mails de test (Mailtrap)
+
+Les e-mails (vérification de compte, mot de passe oublié, invitation d'admin…) partent par SMTP. Pour les tests,
+une boîte **Mailtrap Email Testing** les attrape tous : rien n'arrive dans de vraies boîtes, on les lit sur mailtrap.io.
+
+- Local : remplir `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_SENDER`, `FRONTEND_URL` dans `.env.local` (voir `.env.example`), puis relancer la stack.
+- Staging : mêmes valeurs dans les secrets GitHub `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_SENDER` (vides = serveur de production par défaut).
+- Les identifiants Mailtrap restent secrets (la boîte contient des liens de réinitialisation valides) : jamais dans un fichier versionné.
+- Pour exiger la vérification par e-mail avant d'utiliser un compte : `EMAIL_VERIFICATION_REQUIRED=true`.
+
 ### Logs
 
 - Backend : SLF4J uniquement (un test interdit `System.out` / `printStackTrace`). Chaque ligne porte l'id de requête (`[a1b2c3d4]`, aussi renvoyé dans l'en-tête `X-Request-Id`).

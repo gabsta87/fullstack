@@ -55,6 +55,16 @@ services:
       # Session length (ISO-8601 duration, e.g. P30D = 30 days)
       APP_JWT_EXPIRATION: ${JWT_EXPIRATION:-P30D}
       JWT_SECRET: ${JWT_SECRET}
+
+      # Outgoing email (verification, password reset, admin invitations...). Defaults: the production
+      # SMTP server. For tests, point to a catch-all inbox such as Mailtrap (see .env.example).
+      SPRING_MAIL_HOST: ${MAIL_HOST:-mail.infomaniak.com}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASS: ${MAIL_PASS:-}
+      APP_MAIL_SENDER: ${MAIL_SENDER:-no-reply@venustest.synology.me}
+      # Address used in the links of the emails (the local stack uses http://localhost:8888)
+      APP_FRONTEND_URL: ${FRONTEND_URL:-https://venustest.synology.me}
       
       # Configuration pour la stabilité au démarrage
       SPRING_DATASOURCE_TESTONBORROW: "true"
