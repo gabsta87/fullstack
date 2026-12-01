@@ -492,7 +492,8 @@
       "media_unsupported": "Not a supported photo or video: {names}",
       "admin_ban_confirm": "Ban {name}? The advertiser is logged out and the profile disappears from the site.",
       "admin_comment_delete_confirm": "Delete the comment of {author}?",
-      "admin_action_error": "The action failed. Try again."
+      "admin_action_error": "The action failed. Try again.",
+      "report_error": "The report could not be sent. Please try again."
     },
     "support": {
       "title": "Messages",
@@ -1013,7 +1014,8 @@
       "media_unsupported": "Format de photo ou de vidéo non pris en charge : {names}",
       "admin_ban_confirm": "Bannir {name} ? L'annonceur est déconnecté et le profil disparaît du site.",
       "admin_comment_delete_confirm": "Supprimer le commentaire de {author} ?",
-      "admin_action_error": "L'action a échoué. Réessayez."
+      "admin_action_error": "L'action a échoué. Réessayez.",
+      "report_error": "Le signalement n'a pas pu être envoyé. Réessayez."
     },
     "support": {
       "title": "Messages",
@@ -1529,7 +1531,8 @@
       "media_unsupported": "Kein unterstütztes Foto- oder Videoformat: {names}",
       "admin_ban_confirm": "{name} sperren? Das Konto wird abgemeldet und das Profil verschwindet von der Website.",
       "admin_comment_delete_confirm": "Den Kommentar von {author} löschen?",
-      "admin_action_error": "Die Aktion ist fehlgeschlagen. Bitte erneut versuchen."
+      "admin_action_error": "Die Aktion ist fehlgeschlagen. Bitte erneut versuchen.",
+      "report_error": "Die Meldung konnte nicht gesendet werden. Bitte erneut versuchen."
     },
     "support": {
       "title": "Nachrichten",
@@ -2045,7 +2048,8 @@
       "media_unsupported": "Formato de foto o vídeo no admitido: {names}",
       "admin_ban_confirm": "¿Expulsar a {name}? Se cierra su sesión y el perfil desaparece del sitio.",
       "admin_comment_delete_confirm": "¿Eliminar el comentario de {author}?",
-      "admin_action_error": "La acción ha fallado. Inténtelo de nuevo."
+      "admin_action_error": "La acción ha fallado. Inténtelo de nuevo.",
+      "report_error": "No se pudo enviar la denuncia. Inténtalo de nuevo."
     },
     "support": {
       "title": "Mensajes",
@@ -2561,7 +2565,8 @@
       "media_unsupported": "Formato de foto ou vídeo não suportado: {names}",
       "admin_ban_confirm": "Banir {name}? A sessão é terminada e o perfil desaparece do site.",
       "admin_comment_delete_confirm": "Eliminar o comentário de {author}?",
-      "admin_action_error": "A ação falhou. Tente novamente."
+      "admin_action_error": "A ação falhou. Tente novamente.",
+      "report_error": "Não foi possível enviar a denúncia. Tente novamente."
     },
     "support": {
       "title": "Mensagens",
@@ -3077,7 +3082,8 @@
       "media_unsupported": "Formato di foto o video non supportato: {names}",
       "admin_ban_confirm": "Bannare {name}? La sessione viene chiusa e il profilo scompare dal sito.",
       "admin_comment_delete_confirm": "Eliminare il commento di {author}?",
-      "admin_action_error": "L'azione non è riuscita. Riprova."
+      "admin_action_error": "L'azione non è riuscita. Riprova.",
+      "report_error": "Impossibile inviare la segnalazione. Riprova."
     },
     "support": {
       "title": "Messaggi",
@@ -3593,7 +3599,8 @@
       "media_unsupported": "Неподдерживаемый формат фото или видео: {names}",
       "admin_ban_confirm": "Забанить {name}? Сеанс будет завершён, а профиль исчезнет с сайта.",
       "admin_comment_delete_confirm": "Удалить комментарий {author}?",
-      "admin_action_error": "Действие не удалось. Попробуйте ещё раз."
+      "admin_action_error": "Действие не удалось. Попробуйте ещё раз.",
+      "report_error": "Не удалось отправить жалобу. Повторите попытку."
     },
     "support": {
       "title": "Сообщения",
@@ -4109,7 +4116,8 @@
       "media_unsupported": "Непідтримуваний формат фото чи відео: {names}",
       "admin_ban_confirm": "Забанити {name}? Сеанс буде завершено, а профіль зникне з сайту.",
       "admin_comment_delete_confirm": "Видалити коментар {author}?",
-      "admin_action_error": "Дію не виконано. Спробуйте ще раз."
+      "admin_action_error": "Дію не виконано. Спробуйте ще раз.",
+      "report_error": "Не вдалося надіслати скаргу. Спробуйте ще раз."
     },
     "support": {
       "title": "Повідомлення",
@@ -4625,7 +4633,8 @@
       "media_unsupported": "صيغة صورة أو فيديو غير مدعومة: {names}",
       "admin_ban_confirm": "حظر {name}؟ سيتم تسجيل الخروج وسيختفي الملف الشخصي من الموقع.",
       "admin_comment_delete_confirm": "حذف تعليق {author}؟",
-      "admin_action_error": "فشل الإجراء. حاول مرة أخرى."
+      "admin_action_error": "فشل الإجراء. حاول مرة أخرى.",
+      "report_error": "تعذر إرسال البلاغ. حاول مرة أخرى."
     },
     "support": {
       "title": "الرسائل",

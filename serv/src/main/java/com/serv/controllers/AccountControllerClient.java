@@ -36,6 +36,7 @@ public class AccountControllerClient {
     private final ReportRepository reportRepository;
     private final CommentRepository commentRepository;
     private final com.serv.services.AvailabilityAlertService availabilityAlertService;
+    private final com.serv.services.SseStreamService sseStreamService;
 
     @GetMapping("/me")
     @Transactional(readOnly = true)
@@ -105,15 +106,20 @@ public class AccountControllerClient {
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Targeted announcer not found")
         );
 
+        // One report per visitor and profile: a new report updates the pending one, or reopens a dismissed one
+        // (the dismissed text stays in the admin audit log). It waits for an admin again in both cases.
         Report r = reportRepository.findByWorkerAndAuthor(w, c).orElse(null);
-        if(r == null){
+        if (r == null) {
             r = new Report(w, c, body.reason().trim());
-            reportRepository.save(r);
-        }else if(r.getStatus() == ReportStatus.PENDING){
+        } else {
+            if (r.getStatus() != ReportStatus.PENDING) {
+                r.setStatus(ReportStatus.PENDING);
+                r.setCreatedAt(java.time.LocalDateTime.now());
+            }
             r.setReason(body.reason().trim());
-        }else{
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Account already reported");
         }
+        reportRepository.save(r);
+        sseStreamService.broadcastAdminEvent("REPORT_UPDATED", r.getId()); // reports tab and "to handle" badges
 
         return ResponseEntity.ok(ReportDTO.from(r));
     }

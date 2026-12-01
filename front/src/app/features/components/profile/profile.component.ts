@@ -265,12 +265,18 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   async report(): Promise<void> {
     const reason = prompt(this.languageService.msg('report_reason_prompt'));
+    if (reason === null || !this.worker?.id) return; // cancelled
 
-    if(reason && this.worker?.id){
-      await this.clientAccountService.reportAccount(reason,this.worker?.id);
-      alert(this.languageService.msg('report_sent'));
-    }else{
+    if (!reason.trim()) {
       alert(this.languageService.msg('report_reason_required'));
+      return;
+    }
+    try {
+      await this.clientAccountService.reportAccount(reason.trim(), this.worker.id);
+      alert(this.languageService.msg('report_sent'));
+    } catch (err) {
+      console.error('Could not send the report', err);
+      alert(this.languageService.msg('report_error'));
     }
   }
 
