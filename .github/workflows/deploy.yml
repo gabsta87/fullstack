@@ -79,6 +79,12 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_ROOT_PASSWORD: ${{ secrets.DB_ROOT_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          # Outgoing email; empty secrets keep the defaults of docker-compose.yml
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_SENDER: ${{ secrets.MAIL_SENDER }}
         run: |
           if [ "${#JWT_SECRET}" -lt 32 ]; then echo "JWT_SECRET secret is missing or shorter than 32 characters" >&2; exit 1; fi
           cd /volume1/docker/venus
