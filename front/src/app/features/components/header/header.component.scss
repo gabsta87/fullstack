@@ -132,6 +132,9 @@
 
   ion-icon { font-size: 1.25em; }
 
+  // The badge sticks out on the right: keep it off the button's text
+  &:has(.badge) { margin-inline-end: 12px; }
+
   .badge {
     position: absolute;
     top: -7px;
