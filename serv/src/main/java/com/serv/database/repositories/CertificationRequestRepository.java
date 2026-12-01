@@ -16,6 +16,9 @@ public interface CertificationRequestRepository extends JpaRepository<Certificat
 
     List<CertificationRequest> findByStatus(CertificationStatus status);
 
+    /** Requests waiting for an admin (dashboard counter). */
+    long countByStatus(CertificationStatus status);
+
     void deleteByWorkerId(UUID workerId);
 
     @NonNull

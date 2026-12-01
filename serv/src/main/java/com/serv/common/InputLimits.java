@@ -33,5 +33,17 @@ public final class InputLimits {
     public static final String SITE_LANGUAGE_PATTERN = "fr|en|de|es|pt|it|ru|ua|ar";
     public static final int LIST_MAX = 50;
 
+    // Support messages (users -> admins)
+    public static final int SUPPORT_SUBJECT_MAX = 150;
+    public static final int SUPPORT_MESSAGE_MAX = 4000;
+    /** Tickets waiting for an admin at the same time, per user. */
+    public static final int SUPPORT_OPEN_TICKETS_MAX = 5;
+    /** Messages in one ticket (both sides). */
+    public static final int SUPPORT_MESSAGES_PER_TICKET_MAX = 200;
+    /** Messages a user can send per hour, new tickets included. */
+    public static final int SUPPORT_MESSAGES_PER_HOUR = 20;
+    /** Admin search text in the support inbox. */
+    public static final int SEARCH_MAX = 100;
+
     public static final int MAX_CREDIT_DAYS = 3650;
 }
