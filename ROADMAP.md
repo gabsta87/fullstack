@@ -13,6 +13,12 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
+- On a de la place sur la modale du texte légal d'accueil (pour l'age). On pourrait mettre la liste des drapeaux pour que l'utilisateur puisse cliquer sur un drapeau, et voir le texte dans sa langue
+- Sur la page Profile, il faudrait afficher bien visible si le profil est certifié
+- bug sur les signalements (ils n'apparaissent plus chez les admins)
+- profile management (sur mobile), inverser photo de profil et zone de drop pour qu'on puisse voir la zone de photo de profil depuis la liste de photos sans devoir scroller
+- Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
+
 Branche du septième lot : `fix/batch-7`.
 
 - [x] front : si photos et vidéos sont mélangés sur Profile, il faut mettre le titre à média — *le titre suit le contenu : « Photos », « Vidéos », ou « Médias » quand les deux sont présents (9 langues)*
@@ -121,6 +127,7 @@ Branche du deuxième lot : `fix/batch-2`.
 | ~~`feat/admin-settings`~~ | ✅ Onglet « Administration » : réglages modifiables sans redéploiement | *fait : table `app_settings`, `GET/PUT /admin/settings` (tous les admins), tout ou rien, chaque modification dans le journal avec l'ancienne et la nouvelle valeur, mise à jour en direct chez les autres admins. Réglages : validité d'une certification (8 mois), ouverture du renouvellement (2 mois avant la fin), stockage par compte gratuit (50 Mo, photos et vidéos ensemble ; le réduire ne supprime rien, seuls les nouveaux envois sont bloqués). Les paliers payants gardent leurs limites codées en dur (jamais sous la limite gratuite) jusqu'à la tarification. Le bouton du menu s'appelle « Dashboard », l'onglet « Administration » regroupe réglages et équipe* |
 | ~~`feat/back-online-alert`~~ | ✅ « Me notifier son retour » | *fait : bouton visible pour un visiteur connecté sur un profil indisponible ; un seul e-mail au prochain retour (profil disponible **et** public), dans la langue du site au moment de l'abonnement, envoyé en arrière-plan après l'enregistrement ; l'alerte se termine alors (pas de lien de désabonnement nécessaire : on se désabonne avec le même bouton en attendant). Alertes supprimées avec le compte du visiteur ou de l'annonceur ; 200 alertes max par visiteur* |
 | ~~`feat/support-messages`~~ | ✅ Messagerie du site : visiteurs et annonceurs écrivent aux admins | *fait : « Nous contacter » ouvre la page Messages (au lieu d'un e-mail). Une demande = une discussion (sujet + messages) ; elle est « à traiter » tant que l'utilisateur a écrit en dernier, jusqu'à une réponse d'un admin ou « Marquer comme traité » ; réécrire la rouvre. L'utilisateur voit « Équipe Venus », les admins voient quel admin a répondu (et le dernier qui l'a traitée). Onglet admin « Messages » : du plus ancien au plus récent (dernier message), filtres À traiter / Traités / Tous, recherche par nom, e-mail, id, n° de demande (#12) ou sujet ; les demandes d'un même utilisateur sont regroupées (nombre sur chaque ligne, « Autres demandes » dans la discussion, « Toutes ses demandes »). Badges rouges : bouton Dashboard (total, détail au survol) et onglets Messages / Certifications / Signalements ; pastille sur « Nous contacter » quand une réponse n'est pas lue. Tout en direct (SSE). Réponses, clôtures et réouvertures dans le journal admin. Limites : 5 demandes en attente par compte, 200 messages par discussion, 20 messages par heure. Discussions supprimées avec le compte. **Pas d'e-mail** quand un admin répond (l'utilisateur le voit en revenant sur le site) : à décider* |
+| `feat/phone-directory` | Annuaire téléphonique annoté pour la sécurité des annonceurs (service séparé, hébergé dans un autre pays) | voir le détail sous le tableau ; **décisions et avis juridique en attente** |
 | `feat/comment-moderation` | Signalement de commentaires par les annonceurs + modération admin | |
 | `feat/age-certification` | Certification de l'âge par les admins | voir aussi §6 (mineurs) |
 | ~~`feat/certification-validity`~~ | ✅ Validité des certifications (anciennement `feat/certification-expiration`) | *rien à expirer, aucune tâche planifiée : la validité se calcule à chaque lecture. À l'approbation, le serveur fixe la date de fin et celle d'ouverture du renouvellement d'après les réglages ; modifier les réglages ensuite ne change pas les certifications en cours (comme une date d'expiration sur un document). **Bug corrigé** : « Renouveler » était proposé à partir de 6 mois mais le serveur refusait (409) tant que la certification était valide ; le renouvellement est maintenant possible pendant sa période, et le badge reste jusqu'à la validation (un refus laisse la certification en cours). Les admins voient « Expirée » et la date de fin, et ne peuvent plus révoquer une certification expirée. Les certifications existantes ont reçu la règle des 8 mois au démarrage. Pas d'e-mail de rappel (décision du propriétaire)* |
@@ -130,6 +137,31 @@ Branche du deuxième lot : `fix/batch-2`.
 | `feat/admin-users-table` | Alléger la table utilisateurs de l'admin-dashboard (lente à charger) sans perdre le filtrage sur l'ensemble des utilisateurs | piste : pagination + filtrage côté serveur (endpoint paginé `GET /admin/users?page&size&q&role&status`), DTO de liste allégé (détails chargés à l'ouverture d'une ligne), index SQL sur les colonnes filtrées |
 | ~~`feat/clear-filters`~~ | ✅ Croix / touche Échap pour annuler le filtrage courant | *fait : galerie — Échap vide le nom (déjà en place), croix dans le champ nom, bouton « Effacer » (icône croix) qui remet tous les filtres à zéro, région comprise ; admin — table utilisateurs et journal : Échap vide la recherche, bouton « Effacer » dès qu'un filtre est actif. Les autres tables admin n'ont pas de filtre* |
 | `feat/availability-calendar` | Les annonceurs affichent leurs jours de disponibilité à venir dans un calendrier, visible par les clients sur leur profil | affichage seul : les RDV ne sont jamais gérés par le site, visiteur et annonceur s'arrangent entre eux |
+
+### Annuaire téléphonique (`feat/phone-directory`)
+
+**Demande (propriétaire).** Pour la sécurité des annonceuses/eurs, un annuaire hébergé sur un serveur dans un autre pays répertorie les numéros de téléphone connus des annonceurs. Un annonceur peut noter un numéro (de 1 à 5) avec un commentaire optionnel, et demander si un numéro y figure : il reçoit alors l'ensemble des avis le concernant. Un admin modère les messages enregistrés. Pour inciter à alimenter l'annuaire, l'accès au contenu demande de publier régulièrement : durée d'accès initiale réglable dans le dashboard admin (en jours), puis l'accès nécessite de publier. Nouvel onglet dans profile-management.
+
+Catégories proposées (plusieurs possibles par avis) : hygiène · négociation / radinerie · comportement bizarre / mythomanie · dangerosité · drogue / alcoolémie · voleur · violence · non-respect des prestations / viol · harcèlement · autre (commentaire obligatoire).
+
+**Décidé**
+- Contre les fausses accusations : les avis négatifs d'un numéro ne sont affichés qu'à partir de **deux avis négatifs** (d'annonceurs différents) ; en dessous, rien de négatif n'est montré.
+- Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur.
+
+**Proposition technique** (à valider)
+- Service Spring Boot séparé, dossier `directory/` du même dépôt (Dockerfile et workflow de déploiement propres, déclenché seulement par `directory/`).
+- Jamais appelé par les navigateurs : seul le backend Venus l'interroge (authentification serveur à serveur) et applique comptes, droits d'accès et limites.
+- Numéros normalisés (format international) puis stockés **hachés avec une clé secrète** (HMAC) : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base.
+- Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis.
+- Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration).
+- Remplace « Signalement de numéros de clients » de la §6.
+
+**À décider**
+- **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
+- Pays et hébergeur de l'annuaire.
+- Règle d'accès : qu'est-ce que « publier » (noter un numéro ?), à quelle fréquence (ex. chaque avis ouvre 30 jours d'accès) ?
+- Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
+- Seuil « négatif » : note ≤ 2 ?
 
 ## 3. Chantiers transverses (branches `chore/…`)
 
@@ -180,7 +212,7 @@ Branche du deuxième lot : `fix/batch-2`.
 - **Favoris** les admins et annonceurs ont-ils les droits des visiteurs ? peuvent-ils avoir des favoris ?
 - **Admin** Les admins ont-ils besoin de l'onglet compte ? 
 - **Certification** : une fois certifié, les photos doivent-elles rester figées ? (seule la suppression est autorisée pour l'instant) pour éviter la fraude ? Peut-être laisse un certain nombre de slots photos libres de changements après certification, genre 2 ou 3.
-- **Signalement de numéros de clients** par les annonceurs + outil « Vérifier un numéro » dans l'espace annonceur (plutôt qu'une app mobile)
+- **Signalement de numéros de clients** par les annonceurs + outil « Vérifier un numéro » dans l'espace annonceur (plutôt qu'une app mobile) — *→ remplacé par l'annuaire téléphonique (`feat/phone-directory`, §2)*
 - **Serveur stateless / montée en charge** : pouvoir lancer plusieurs instances du backend. État actuellement gardé en mémoire à déplacer (DB ou Redis) : flux SSE (`SseStreamService`), limitation des connexions (`AbuseProtectionService`), tâches planifiées (`@Scheduled`, à exécuter sur une seule instance), future file de tarification. Les médias sont sur disque local → stockage partagé (cf. Azure Blob en §7).
 - **Super Admin** (sans la partie paiement) : tous les droits admin, ajout/suppression d'admins
 - **Super-admins entre eux** : un super-admin peut bannir / supprimer un admin (sauf lui-même) ; peut-il le faire sur un autre super-admin ? Aujourd'hui non (refusé par le serveur). Il faudra une façon de retirer un super-admin (au moins par un accès direct à la base, ou une règle « deux super-admins doivent valider »)
