@@ -49,8 +49,11 @@
     display: block;
   }
 
-  &:hover,
-  &:focus-visible { opacity: 1; }
-  &.active { opacity: 1; border-color: var(--accent, #c8956c); }
+  &:hover { opacity: 1; }
+  // Keyboard focus (the modal focuses its first button when it opens): thin dotted outline,
+  // clearly different from the selected language
+  &:focus { outline: none; }
+  &:focus-visible { opacity: 1; outline: 1px dotted var(--text-muted, #8c7d75); outline-offset: 2px; }
+  &.active { opacity: 1; border-color: var(--accent, #c8956c); background: var(--accent-light, #f5ede6); }
   &.loading { opacity: 0.4; cursor: progress; }
 }
