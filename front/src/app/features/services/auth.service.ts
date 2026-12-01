@@ -1,7 +1,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import {BehaviorSubject, Observable, of, Subject} from 'rxjs';
 import { tap, map, catchError } from 'rxjs/operators';
 import { environment } from "../../../environments/environment";
 import { BaseUser } from '../models/user.model';
@@ -22,6 +22,10 @@ export class AuthService {
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
 
   private eventSource: EventSource | null = null;
+
+  /** Id of a support ticket an admin answered, closed or reopened (live, from the account stream). */
+  private supportUpdatesSubject = new Subject<number>();
+  public supportUpdates$ = this.supportUpdatesSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -99,6 +103,10 @@ export class AuthService {
       this.zone.run(() => {
         this.applyAccountUpdate(JSON.parse(event.data));
       });
+    });
+
+    this.eventSource.addEventListener('support-update', (event: MessageEvent) => {
+      this.zone.run(() => this.supportUpdatesSubject.next(Number(event.data)));
     });
 
     this.eventSource.addEventListener('session-expired', () => {

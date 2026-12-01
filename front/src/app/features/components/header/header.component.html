@@ -10,11 +10,16 @@
     </ion-buttons>
 
     <ion-buttons slot="end">
-      <!-- Contact button, only for registered users -->
-      @if ((authService.isAuthenticated$ | async)) {
+      <!-- Contact: visitors and advertisers write to the admins from the site (admins answer from the dashboard) -->
+      @if ((authService.isAuthenticated$ | async) && canContactSupport) {
         @if (langService.currentLanguage$ | async; as t) {
-          <ion-button [href]="'mailto:' + supportEmail" fill="clear" class="nav-link-btn">
-            <ion-icon name="mail-outline" slot="start"></ion-icon>
+          <ion-button routerLink="/messages" fill="clear" class="nav-link-btn">
+            <span class="icon-with-badge" slot="start">
+              <ion-icon name="mail-outline"></ion-icon>
+              @if ((unreadSupport$ | async); as unread) {
+                <span class="badge" [attr.aria-label]="unread + ' ' + t.support?.new_reply">{{ unread }}</span>
+              }
+            </span>
             <span class="btn-label">{{ t.common?.contact_us }}</span>
           </ion-button>
         }
@@ -40,8 +45,16 @@
         }
         @if (authService.isAuthenticated$ | async) {
           @if (authService.isAdmin) {
-            <ion-button (click)="openAdmin()" fill="clear" class="nav-link-btn">
-              <ion-icon name="build-outline" slot="start"></ion-icon>
+            @let pending = pendingCounts$ | async;
+            <!-- Red badge: messages + certifications + reports waiting for an admin (details in the tooltip) -->
+            <ion-button (click)="openAdmin()" fill="clear" class="nav-link-btn"
+                        [title]="pending?.total ? pendingTooltip(pending!, t) : ''">
+              <span class="icon-with-badge" slot="start">
+                <ion-icon name="build-outline"></ion-icon>
+                @if (pending?.total) {
+                  <span class="badge" [attr.aria-label]="pendingTooltip(pending!, t)">{{ pending!.total }}</span>
+                }
+              </span>
               <span class="btn-label">{{ t.header?.dashboard || 'Dashboard' }}</span>
             </ion-button>
           }

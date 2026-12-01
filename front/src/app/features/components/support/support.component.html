@@ -1,0 +1,124 @@
+<app-header></app-header>
+
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-content class="support-content content-with-bottom-spacing">
+    <div class="support-page" [class.has-detail]="selected || composing">
+
+      <!-- ── Conversations list ─────────────────────────────────────────── -->
+      <aside class="ticket-list">
+        <div class="list-head">
+          <h1>{{ t.support?.title }}</h1>
+          <ion-button size="small" class="new-btn" (click)="startNew()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            {{ t.support?.new_ticket }}
+          </ion-button>
+        </div>
+        <p class="intro">{{ t.support?.subtitle }}</p>
+
+        @if (tickets === null) {
+          <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
+        } @else if (tickets.length === 0) {
+          <p class="empty">{{ t.support?.empty }}</p>
+        } @else {
+          <ul>
+            @for (ticket of tickets; track ticket.id) {
+              <li>
+                <button type="button" class="ticket-row" [class.active]="selected?.id === ticket.id"
+                        [class.unread]="ticket.unread" (click)="open(ticket.id)">
+                  <span class="row-top">
+                    <span class="row-subject">{{ ticket.subject }}</span>
+                    @if (ticket.unread) {
+                      <span class="unread-pill">{{ t.support?.new_reply }}</span>
+                    }
+                  </span>
+                  <span class="row-bottom">
+                    <span [class]="'status status-' + ticket.status.toLowerCase()">
+                      {{ t.support?.[statusKey(ticket.status)] }}
+                    </span>
+                    <span class="row-date">{{ ticket.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </aside>
+
+      <!-- ── New request / open conversation ────────────────────────────── -->
+      <section class="ticket-detail">
+        @if (composing) {
+          <button type="button" class="back-link" (click)="backToList()">
+            <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
+          </button>
+          <form class="new-form" (ngSubmit)="sendNew()">
+            <h2>{{ t.support?.new_ticket }}</h2>
+            <label for="support-subject">{{ t.support?.subject }}</label>
+            <input id="support-subject" name="subject" type="text" [(ngModel)]="subject"
+                   [maxlength]="limits.SUPPORT_SUBJECT_MAX" [placeholder]="t.support?.subject_placeholder" required>
+            <span class="counter">{{ subject.length }} / {{ limits.SUPPORT_SUBJECT_MAX }}</span>
+
+            <label for="support-message">{{ t.support?.message }}</label>
+            <textarea id="support-message" name="message" rows="8" [(ngModel)]="message"
+                      [maxlength]="limits.SUPPORT_MESSAGE_MAX" [placeholder]="t.support?.message_placeholder" required></textarea>
+            <span class="counter">{{ message.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+
+            @if (errorKey) {
+              <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
+            }
+            <div class="form-actions">
+              <ion-button type="submit"
+                          [disabled]="sending || !canSend(subject, limits.SUPPORT_SUBJECT_MAX) || !canSend(message, limits.SUPPORT_MESSAGE_MAX)">
+                @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+                <ion-icon slot="start" name="send-outline"></ion-icon>
+                {{ t.support?.send }}
+              </ion-button>
+            </div>
+          </form>
+        } @else if (selected) {
+          <button type="button" class="back-link" (click)="backToList()">
+            <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
+          </button>
+          <header class="conversation-head">
+            <h2>{{ selected.subject }}</h2>
+            <span [class]="'status status-' + selected.status.toLowerCase()">{{ t.support?.[statusKey(selected.status)] }}</span>
+          </header>
+
+          <div class="thread" #thread>
+            @for (m of selected.messages ?? []; track m.id) {
+              <div class="bubble" [class.mine]="!m.fromSupport" [class.support]="m.fromSupport">
+                <span class="bubble-author">{{ m.fromSupport ? t.support?.team : t.support?.you }}</span>
+                <p class="bubble-text">{{ m.content }}</p>
+                <span class="bubble-date">{{ m.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+              </div>
+            }
+          </div>
+
+          @if (selected.status === 'CLOSED') {
+            <p class="closed-hint">{{ t.support?.closed_hint }}</p>
+          }
+          <form class="reply-form" (ngSubmit)="sendReply()">
+            <textarea name="reply" rows="3" [(ngModel)]="reply" [maxlength]="limits.SUPPORT_MESSAGE_MAX"
+                      [placeholder]="t.support?.reply_placeholder" [attr.aria-label]="t.support?.message"
+                      (keydown)="onReplyKeydown($event)"></textarea>
+            @if (errorKey) {
+              <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
+            }
+            <div class="form-actions">
+              <span class="counter">{{ reply.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+              <ion-button type="submit" [disabled]="sending || !canSend(reply, limits.SUPPORT_MESSAGE_MAX)">
+                @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+                <ion-icon slot="start" name="send-outline"></ion-icon>
+                {{ t.support?.send }}
+              </ion-button>
+            </div>
+          </form>
+        } @else {
+          <div class="select-hint">
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+            <p>{{ t.support?.select_hint }}</p>
+          </div>
+        }
+      </section>
+    </div>
+  </ion-content>
+}

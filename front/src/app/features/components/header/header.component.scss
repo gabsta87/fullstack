@@ -118,5 +118,36 @@
       margin-inline-end: 0;
       font-size: 20px;
     }
+
+    .icon-with-badge { margin-inline-end: 0; }
+  }
+}
+
+// Small red counter on a button's icon (unread support replies, admin items to handle)
+.icon-with-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 6px;
+
+  ion-icon { font-size: 1.25em; }
+
+  .badge {
+    position: absolute;
+    top: -7px;
+    right: -10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--ion-color-danger, #eb445a);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+    letter-spacing: 0;
   }
 }
