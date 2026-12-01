@@ -1,2 +1,16 @@
+# Build output (rebuilt inside the image)
 build/
 .gradle/
+
+# Local-only configuration and secrets: never baked into an image
+# (the Docker stack runs the "prod" profile, configured by environment variables)
+src/main/resources/application-dev.properties
+secrets.properties
+*.env
+.env*
+
+# Local data and editor files
+uploads/
+.idea/
+.vscode/
+.DS_Store
