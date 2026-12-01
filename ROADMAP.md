@@ -13,7 +13,9 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
-- Si photos et vidéos sont mélangés sur Profile, il faut mettre le titre à média. Auparavant les deux étaient séparés. Donc soit on sépare, soit on change le titre.
+Branche du septième lot : `fix/batch-7`.
+
+- [x] front : si photos et vidéos sont mélangés sur Profile, il faut mettre le titre à média — *le titre suit le contenu : « Photos », « Vidéos », ou « Médias » quand les deux sont présents (9 langues)*
 
 Branche du sixième lot : `fix/batch-6`.
 

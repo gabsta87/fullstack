@@ -134,8 +134,9 @@
             <!-- Gallery: clickable thumbnails (photos then videos) -->
             @if (worker.photos.length || worker.videos.length) {
               <section class="profile-card media-card">
+                <!-- Title follows the content: "Photos", "Videos", or "Media" when both are shown -->
                 <h3>
-                  {{ t.common?.photos }}
+                  {{ worker.photos.length && worker.videos.length ? t.common?.media : (worker.videos.length ? t.common?.videos : t.common?.photos) }}
                   <span class="count">{{ (worker.photos.length || 0) + (worker.videos.length || 0) }}</span>
                 </h3>
                 <div class="gallery-grid">
