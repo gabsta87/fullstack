@@ -71,6 +71,12 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.PUT, "/admin/settings"),
                 new Endpoint(HttpMethod.GET, "/admin/certification-photos/" + ID + "/" + ID + ".jpg"),
                 new Endpoint(HttpMethod.GET, "/admin/stream"),
+                new Endpoint(HttpMethod.GET, "/admin/support/tickets"),
+                new Endpoint(HttpMethod.GET, "/admin/support/tickets/1"),
+                new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/messages"),
+                new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/close"),
+                new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/reopen"),
+                new Endpoint(HttpMethod.GET, "/admin/pending-counts"),
                 new Endpoint(HttpMethod.GET, "/account/admin/me")
         );
     }
@@ -107,6 +113,18 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.POST, "/account/client/report-account"),
                 new Endpoint(HttpMethod.POST, "/account/client/comment"),
                 new Endpoint(HttpMethod.DELETE, "/account/client/comment/1")
+        );
+    }
+
+    /** Support messages: written by visitors and advertisers, never by admins (they answer from /admin/support). */
+    static Stream<Endpoint> supportEndpoints() {
+        return Stream.of(
+                new Endpoint(HttpMethod.GET, "/account/support/tickets"),
+                new Endpoint(HttpMethod.POST, "/account/support/tickets"),
+                new Endpoint(HttpMethod.GET, "/account/support/tickets/1"),
+                new Endpoint(HttpMethod.POST, "/account/support/tickets/1/messages"),
+                new Endpoint(HttpMethod.POST, "/account/support/tickets/1/read"),
+                new Endpoint(HttpMethod.GET, "/account/support/unread-count")
         );
     }
 
@@ -193,6 +211,18 @@ class AuthorizationMatrixTest extends IntegrationTest {
         assertThat(statusOf(e, bearer(worker))).isEqualTo(403);
         assertThat(statusOf(e, bearer(admin))).isEqualTo(403);
         assertThat(statusOf(e, bearer(client))).isNotIn(401, 403);
+    }
+
+    // ── Support messages (visitors and advertisers) ──────────────────────────
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("supportEndpoints")
+    @DisplayName("Support endpoints: anonymous -> 401, admin -> 403, client and worker pass")
+    void supportEndpoints_clientsAndWorkers(Endpoint e) throws Exception {
+        assertThat(statusOf(e, null)).isEqualTo(401);
+        assertThat(statusOf(e, bearer(admin))).isEqualTo(403);
+        assertThat(statusOf(e, bearer(client))).isNotIn(401, 403);
+        assertThat(statusOf(e, bearer(worker))).isNotIn(401, 403);
     }
 
     // ── Any authenticated user ───────────────────────────────────────────────

@@ -24,6 +24,8 @@ class UserCleanupServiceTest {
     @Mock private AdminAuditLogRepository adminAuditLogRepository;
     @Mock private ClientRepository clientRepository;
     @Mock private UserRepository userRepository;
+    @Mock private SupportTicketRepository supportTicketRepository;
+    @Mock private SupportMessageRepository supportMessageRepository;
 
     @InjectMocks
     private UserCleanupService userCleanupService;
@@ -48,6 +50,9 @@ class UserCleanupServiceTest {
         verify(certificationRequestRepository, times(1)).deleteByWorkerId(worker.getId());
         verify(adminAuditLogRepository, times(1)).nullifyUserTarget(worker.getId());
         verify(passwordResetTokenRepository, times(1)).deleteAllByUserId(worker.getId());
+        verify(supportTicketRepository, times(1)).findByAuthorId(worker.getId());
+        verify(supportTicketRepository, times(1)).deleteAll(anyList());
+        verifyNoInteractions(supportMessageRepository); // only an admin's replies are detached
         verify(userRepository, times(1)).delete(worker);
     }
 }
