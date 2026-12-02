@@ -7,7 +7,7 @@ Hosted on its own server, in another country than the Venus site.
 ## Privacy by design
 
 - **No phone number travels or is stored.** The browser sends SHA-256 of the normalized number
-  (international format); Venus forwards that hash; this service stores only an HMAC of it
+  (E.164, e.g. `+41791234567`: lowercase hex, see `front/.../utils/directory.ts`); Venus forwards that hash; this service stores only an HMAC of it
   with its own secret (`DIRECTORY_HASH_KEY`). Without that key, the database cannot be matched
   against phone numbers. Never change the key once data exists.
 - **No account identity.** Authors are pseudonyms computed by Venus (`authorRef`). Lookups never say
