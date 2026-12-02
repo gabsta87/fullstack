@@ -13,4 +13,6 @@ public interface GeographicZoneRepository extends JpaRepository<GeographicZone, 
     Optional<GeographicZone> findByName(String name);
 
     List<GeographicZone> findByParentId(Integer parentId);
+
+    List<GeographicZone> findByNameIgnoreCase(String name);
 }

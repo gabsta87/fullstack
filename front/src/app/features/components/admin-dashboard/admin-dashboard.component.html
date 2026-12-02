@@ -10,13 +10,13 @@
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.users }}</span><span class="tab-count">{{ (users$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
         @let pending = pendingCounts$ | async;
-        <!-- Certifications: every listed request waits for an admin, so the count turns red when > 0 -->
+        <!-- Certifications, reports and messages: one count per tab (items waiting for an admin), red when > 0 -->
         <ion-segment-button value="certifications">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.certifications }}</span><span class="tab-count" [class.pending]="pending?.certifications">{{ (pendingCertificationRequests$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
-        <!-- Reports: all reports in grey, the ones waiting for an admin in red -->
+        <!-- Reports: active reports, red when some wait for an admin -->
         <ion-segment-button value="reports">
-          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.reports }}</span><span class="tab-count">{{ (totalReportsCount$ | async) || 0 }}</span>@if (pending?.reports) {<span class="tab-count pending" [title]="t.admin?.support?.pending_title">{{ pending!.reports }}</span>}</ion-label>
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.reports }}</span><span class="tab-count" [class.pending]="pending?.reports" [title]="t.admin?.support?.pending_title">{{ (totalReportsCount$ | async) || 0 }}</span></ion-label>
         </ion-segment-button>
         <!-- Messages: conversations waiting for an admin -->
         <ion-segment-button value="messages">

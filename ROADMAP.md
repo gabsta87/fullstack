@@ -13,10 +13,13 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
-- Empêcher la création de zones qui existent déjà (par les admins)
-- Empêcher la création de services qui existent déjà (par les admins)
-- Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
-- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur). Soit on peut modifier les lignes dans la table users pour avoir des cases à cocher sur les admins par les super-admins (les admins voient les cases et leur état, mais ne peuvent pas modifier), soit on crée un onglet pour les super-admins avec la gestion des admins. On pourrait ensuite imaginer que les super-admins peuvent voir les salaires de chaque admin.
+*(Dashboard admin pour mobile et droits des admins : déplacés dans la rubrique 2, `feat/admin-mobile` et `feat/admin-rights`.)*
+
+Branche du neuvième lot : `fix/batch-9`.
+
+- [x] front : admin dashboard — sur l'onglet Signalements, le badge rouge répétait le nombre de l'onglet — *un seul nombre, en rouge tant que des signalements attendent (comme Certifications et Messages)*
+- [x] serv+front : empêcher la création de zones qui existent déjà — *refusé (409, message dans les 9 langues) si une région du même nom existe sous le même parent, sans tenir compte des majuscules ni des espaces autour ; aussi au renommage et au déplacement. Le même nom reste possible sous deux parents différents (« Centre » dans deux villes)*
+- [x] serv+front : empêcher la création de services qui existent déjà — *le refus existait mais dépendait de la base (MySQL ignore les majuscules, pas les tests) : comparaison sans tenir compte des majuscules, à la création et au renommage ; message clair au lieu de « impossible de créer »*
 
 Branche du huitième lot : `fix/batch-8`.
 
@@ -144,6 +147,8 @@ Branche du deuxième lot : `fix/batch-2`.
 | `feat/admin-users-table` | Alléger la table utilisateurs de l'admin-dashboard (lente à charger) sans perdre le filtrage sur l'ensemble des utilisateurs | piste : pagination + filtrage côté serveur (endpoint paginé `GET /admin/users?page&size&q&role&status`), DTO de liste allégé (détails chargés à l'ouverture d'une ligne), index SQL sur les colonnes filtrées |
 | ~~`feat/clear-filters`~~ | ✅ Croix / touche Échap pour annuler le filtrage courant | *fait : galerie — Échap vide le nom (déjà en place), croix dans le champ nom, bouton « Effacer » (icône croix) qui remet tous les filtres à zéro, région comprise ; admin — table utilisateurs et journal : Échap vide la recherche, bouton « Effacer » dès qu'un filtre est actif. Les autres tables admin n'ont pas de filtre* |
 | `feat/availability-calendar` | Les annonceurs affichent leurs jours de disponibilité à venir dans un calendrier, visible par les clients sur leur profil | affichage seul : les RDV ne sont jamais gérés par le site, visiteur et annonceur s'arrangent entre eux |
+| `feat/admin-mobile` | Dashboard admin utilisable sur mobile : swipes latéraux entre les onglets | surtout traiter les demandes de certification, les signalements et les messages (éventuellement consulter les logs). Gros chantier (tables PrimeNG à remplacer par des cartes sur petit écran) : déplacé depuis la rubrique 1 |
+| `feat/admin-rights` | Les super-admins gèrent les droits des admins | droits de base, puis droits séparés : textes légaux, gestion des autres admins, réglages du site (stockage par annonceur, annuaire…). Soit des cases à cocher sur les lignes admin de la table utilisateurs (visibles par les admins, modifiables par les super-admins seulement), soit un onglet réservé aux super-admins. Plus tard : salaires des admins visibles par les super-admins. Aujourd'hui aucun super-admin n'existe en local : il faudra un moyen d'en désigner un (l'adresse de l'annuaire leur est déjà réservée). Déplacé depuis la rubrique 1 |
 
 ### Annuaire téléphonique (`feat/phone-directory`)
 

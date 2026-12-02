@@ -348,7 +348,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         description: description ? description.trim() : undefined
       }));
     } catch (err: any) {
-      alert(this.languageService.msg('admin_service_create_error'));
+      alert(this.languageService.msg(err?.status === 409 ? 'admin_service_exists' : 'admin_service_create_error'));
     }
   }
 
@@ -370,7 +370,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         description: description.trim()
       }));
     } catch (err:any) {
-      alert(this.languageService.msg('admin_service_update_error'));
+      alert(this.languageService.msg(err?.status === 409 ? 'admin_service_exists' : 'admin_service_update_error'));
     }
   }
 
@@ -396,7 +396,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         ...(parentId !== null ? { parentId } : {})
       }));
     } catch (err: any) {
-      alert(this.languageService.msg('admin_zone_create_error'));
+      alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_exists' : 'admin_zone_create_error'));
     }
   }
 
@@ -411,7 +411,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         parentId: zone.parentId
       }));
     } catch (err: any) {
-      alert(this.languageService.msg('admin_zone_update_error'));
+      alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_exists' : 'admin_zone_update_error'));
     }
   }
 
