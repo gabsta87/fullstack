@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.Language;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -19,6 +21,7 @@ public class WorkerLanguage {
 
     @EqualsAndHashCode.Include
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "language", nullable = false)
     private Language language;
 

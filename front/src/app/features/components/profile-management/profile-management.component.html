@@ -144,8 +144,9 @@
                   </ion-row>
                   <ion-row>
                     <!-- Localisation -->
-                    <ion-col size="12" [class.invalid-selector-box]="isFieldMissing('geographicZoneId', me)">
+                    <ion-col size="12">
                       <zone-selector
+                        [invalid]="isFieldMissing('geographicZoneId', me)"
                         [zones]="allLocations"
                         [allowAllOption]="true"
                         [selectedParentId]="parentZoneId"
@@ -181,11 +182,20 @@
                     <ion-col size="12" size-sm="6">
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('birthday', me)">
                         <ion-label position="stacked">{{ t.common?.birthdate }} *</ion-label>
+                        <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet) -->
                         <ion-input type="date"
                           [(ngModel)]="profileForm.birthdate"
-                          (ionInput)="updateProfileField('birthdate', $event.detail.value)">
+                          [min]="birthdateBounds.min" [max]="birthdateBounds.max"
+                          (ionFocus)="birthdateErrorKey = null"
+                          (ionBlur)="saveBirthdate($event)"
+                          (keyup.enter)="saveBirthdate($event)">
                         </ion-input>
                       </ion-item>
+                      @if (birthdateErrorKey) {
+                        <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>
+                      } @else if (isMinorBirthdate(lastServerState.birthdate)) {
+                        <p class="field-message error">{{ languageService.msg('birthdate_minor') }}</p>
+                      }
                     </ion-col>
                   </ion-row>
                   <ion-row>

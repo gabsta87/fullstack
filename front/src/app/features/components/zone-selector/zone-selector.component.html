@@ -1,7 +1,8 @@
 @if (langService.currentLanguage$ | async; as t) {
   <div [class.filter-banner-mode]="isFilterBanner" [class.form-profile-mode]="!isFilterBanner">
     <div class="zone-col">
-      <ion-item lines="none" [class.filter-input-item]="isFilterBanner" [class.venus-input]="!isFilterBanner">
+      <ion-item lines="none" [class.filter-input-item]="isFilterBanner" [class.venus-input]="!isFilterBanner"
+        [class.invalid-item]="invalid">
         @if (showIcons) {
           <ion-icon name="location-outline" slot="start" class="filter-icon"></ion-icon>
         }

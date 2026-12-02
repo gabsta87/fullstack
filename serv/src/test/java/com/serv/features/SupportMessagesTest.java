@@ -216,7 +216,30 @@ class SupportMessagesTest extends IntegrationTest {
                 .andExpect(jsonPath("$.messages").value(1))
                 .andExpect(jsonPath("$.reports").value(1))
                 .andExpect(jsonPath("$.certifications").value(0))
+                .andExpect(jsonPath("$.minors").value(0))
                 .andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    @DisplayName("Advertisers declaring an age under 18 are counted for the admins until one of them is banned")
+    void pendingCounts_minors() throws Exception {
+        Admin admin = createAdmin("admin@venus.test");
+        Worker minor = createVisibleWorker("minor@venus.test");
+        minor.setBirthdate(java.time.LocalDate.now().minusYears(17));
+        workerRepository.save(minor);
+        Worker almost = createVisibleWorker("eighteen@venus.test");
+        almost.setBirthdate(java.time.LocalDate.now().minusYears(18)); // 18 today: adult
+        workerRepository.save(almost);
+
+        mvc.perform(get("/admin/pending-counts").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.minors").value(1))
+                .andExpect(jsonPath("$.total").value(1));
+
+        minor.setBanned(true);
+        workerRepository.save(minor);
+        mvc.perform(get("/admin/pending-counts").header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.minors").value(0));
     }
 
     // ── Privacy ──────────────────────────────────────────────────────────────

@@ -6,10 +6,10 @@
     <!-- Same look as the tabs of the account and profile management pages -->
     <ion-toolbar class="venus-tabs admin-tabs">
       <ion-segment [(ngModel)]="currentTab" mode="md">
-        <ion-segment-button value="users">
-          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.users }}</span><span class="tab-count">{{ (users$ | async)?.length || 0 }}</span></ion-label>
-        </ion-segment-button>
         @let pending = pendingCounts$ | async;
+        <ion-segment-button value="users">
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.users }}</span><span class="tab-count">{{ (users$ | async)?.length || 0 }}</span>@if (pending?.minors) {<span class="tab-count pending" [title]="languageService.msg('admin_minors_pending', { count: pending?.minors ?? 0 })">{{ pending?.minors }}</span>}</ion-label>
+        </ion-segment-button>
         <!-- Certifications, reports and messages: one count per tab (items waiting for an admin), red when > 0 -->
         <ion-segment-button value="certifications">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.certifications }}</span><span class="tab-count" [class.pending]="pending?.certifications">{{ (pendingCertificationRequests$ | async)?.length || 0 }}</span></ion-label>

@@ -48,6 +48,7 @@ public class SupportService {
     private final SupportMessageRepository messageRepository;
     private final CertificationRequestRepository certificationRequestRepository;
     private final ReportRepository reportRepository;
+    private final WorkerRepository workerRepository;
     private final UserRepository userRepository;
     private final AbuseProtectionService abuseProtection;
     private final SseStreamService sseStreamService;
@@ -204,7 +205,8 @@ public class SupportService {
         return PendingCountsDTO.of(
                 ticketRepository.countByStatus(TicketStatus.OPEN),
                 certificationRequestRepository.countByStatus(CertificationStatus.PENDING_APPROVAL),
-                reportRepository.countByStatus(ReportStatus.PENDING));
+                reportRepository.countByStatus(ReportStatus.PENDING),
+                workerRepository.countMinorsNotBanned(java.time.LocalDate.now().minusYears(18)));
     }
 
     private SupportTicket findAny(Long ticketId) {

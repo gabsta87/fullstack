@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.serv.common.*;
 import jakarta.persistence.*;
@@ -57,15 +59,19 @@ public class Worker extends VenusUser {
     private List<Service> services = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "body_type", length = 16)
     private BodyType bodyType;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "eye_color")
     private EyeColor eyeColor;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "hair_color")
     private HairColor hairColor;
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "gender")
     private Gender gender;
 
@@ -178,6 +184,11 @@ public class Worker extends VenusUser {
     }
 
 
+    /** A birthdate is set and gives an age under 18 (the profile is then hidden). */
+    public boolean isMinor() {
+        return birthdate != null && getAge() < 18;
+    }
+
     public int getAge() {
         if (this.birthdate == null) return 0;
         return java.time.Period.between(this.birthdate, java.time.LocalDate.now()).getYears();
@@ -186,6 +197,7 @@ public class Worker extends VenusUser {
 
     // Option A: subscription tier
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private SubscriptionTier subscriptionTier = SubscriptionTier.BASIC; // BASIC, STANDARD, PREMIUM
 
     // Option B: extra storage bought separately (in bytes)
@@ -234,7 +246,7 @@ public class Worker extends VenusUser {
         if (birthdate == null) issues.add("BIRTHDATE");
         if (services == null || services.isEmpty()) issues.add("SERVICES");
         if (photos == null || photos.isEmpty()) issues.add("PHOTOS");
-        if (birthdate != null && getAge() < 18) issues.add("MINOR");
+        if (isMinor()) issues.add("MINOR");
         if (isBanned()) issues.add("BANNED");
         if (isLocked()) issues.add("LOCKED");
         if (isHidden) issues.add("HIDDEN");

@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.TableNames;
 import com.serv.common.ReportStatus;
 import jakarta.persistence.*;
@@ -35,6 +37,7 @@ public class Report {
     private String reason;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(nullable = false)
     private ReportStatus status = ReportStatus.PENDING;
 

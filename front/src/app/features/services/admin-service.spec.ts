@@ -83,7 +83,7 @@ describe('AdminService live updates (SSE)', () => {
   });
 
   function counts(messages: number, certifications: number, reports: number) {
-    return { messages, certifications, reports, total: messages + certifications + reports };
+    return { messages, certifications, reports, minors: 0, total: messages + certifications + reports };
   }
 
   it('reloads the users once when other admins change accounts, and the audit log on any action', fakeAsync(() => {
@@ -102,7 +102,10 @@ describe('AdminService live updates (SSE)', () => {
     httpMock.expectOne(`${api}/users`).flush([{}, {}]);
     httpMock.expectOne(`${api}/logs`).flush([]);
     httpMock.match(`${api}/certification-requests`).forEach(r => r.flush([]));
-    httpMock.expectOne(`${api}/pending-counts`).flush(counts(0, 0, 0)); // a certification changed
+    // A certification changed (at once), accounts changed (once for the burst: minors are counted)
+    const pending = httpMock.match(`${api}/pending-counts`);
+    expect(pending.length).toBe(2);
+    pending.forEach(r => r.flush(counts(0, 0, 0)));
     expect(seen).toEqual([1, 2]);
   }));
 

@@ -53,6 +53,7 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
 import {formatPhone} from "../../utils/phone";
+import {birthdateBounds, birthdateError, isMinorBirthdate} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
 import {sortByMastery} from "../../utils/languages";
@@ -82,6 +83,11 @@ export class ProfileManagementComponent implements OnInit {
 
   // Profile form
   lastServerState: WorkerProfileUpdate = {};
+
+  /** Date picker limited to adults; typing any date stays possible (checked when the field is left). */
+  readonly birthdateBounds = birthdateBounds();
+  readonly isMinorBirthdate = isMinorBirthdate;
+  birthdateErrorKey: string | null = null;
   profileForm: WorkerProfileUpdate = {};
 
   /** Files are being dragged over the page: the drop zone turns green and takes them wherever they are dropped. */
@@ -397,6 +403,23 @@ export class ProfileManagementComponent implements OnInit {
     const phone = sanitizePhone(value ?? '');
     await this.updateProfileField('phone', phone);
     this.profileForm.phone = formatPhone(this.lastServerState.phone);
+  }
+
+  /**
+   * Saves the birthdate once the field is left. A half-typed date (the native input then reports bad input)
+   * or an impossible one is not sent: the field keeps what was typed and shows why.
+   */
+  async saveBirthdate(event: Event) {
+    const native = await (event.target as HTMLIonInputElement | null)?.getInputElement?.();
+    const value = (native?.value ?? this.profileForm.birthdate ?? '') as string;
+    if (native?.validity?.badInput) {
+      this.birthdateErrorKey = 'birthdate_invalid';
+      return;
+    }
+    this.birthdateErrorKey = birthdateError(value);
+    if (this.birthdateErrorKey) return;
+    this.profileForm.birthdate = value;
+    await this.updateProfileField('birthdate', value);
   }
 
   async updateProfileField(field: keyof WorkerProfileUpdate, value: any) {
