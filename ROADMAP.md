@@ -16,7 +16,7 @@ Nouveaux éléments
 - Empêcher la création de zones qui existent déjà (par les admins)
 - Empêcher la création de services qui existent déjà (par les admins)
 - Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
-- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur).
+- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur). Soit on peut modifier les lignes dans la table users pour avoir des cases à cocher sur les admins par les super-admins (les admins voient les cases et leur état, mais ne peuvent pas modifier), soit on crée un onglet pour les super-admins avec la gestion des admins. On pourrait ensuite imaginer que les super-admins peuvent voir les salaires de chaque admin.
 
 Branche du huitième lot : `fix/batch-8`.
 
