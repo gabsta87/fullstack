@@ -13,6 +13,10 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
+- En supprimant le message concernant la limite des 18 ans, on permet aux admins d'avoir une chance de détecter les annonces illégales. Il faut donc désactiver le message qui prévient l'annonceur de ce qu'il faut faire pour être publié. 
+- Le profil mineur doit être mieux visible pour les admins. soit le background de la ligne en rouge, soit la date de naissance en rouge, et il faudrait un mécanisme pour que les admins puissent voir tous les profils mineurs. On pourrait ajouter un drop-down list pour que les admins puissent filtrer les profils mineurs, signalés, bannis, certification refusée...
+- la colonne certification du admin-dashboard devrait proposer un lien pour ouvrir la certification, notamment si l'état requière une action de la part des admins. On devrait pouvoir également vérifier les certifs qui ont été refusées.
+
 Branche du dixième lot : `fix/batch-10`.
 
 - [x] serv : **trouvé en testant l'annuaire** — Hibernate crée les champs enum en colonnes `ENUM` MySQL et `ddl-auto: update` n'y ajoute jamais les nouvelles valeurs (enregistrer une valeur ajoutée côté Java donnait une erreur 500) — *toutes les colonnes enum (17 : réglages, statuts, langues, apparence, abonnement…) passent en VARCHAR (`@JdbcTypeCode(SqlTypes.VARCHAR)`) ; Hibernate convertit les colonnes existantes au démarrage, vérifié sur MySQL : données et nullabilité conservées*
