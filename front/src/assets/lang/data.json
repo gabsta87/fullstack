@@ -263,7 +263,19 @@
         "btn_revoke": "Revoke",
         "empty_users": "No users found.",
         "tooltip_banned": "Banned account cannot log in or be seen by visitors",
-        "tooltip_locked": "Locked account cannot perform certain actions or be seen"
+        "tooltip_locked": "Locked account cannot perform certain actions or be seen",
+        "status_filter_placeholder": "Filter by status",
+        "status_filter": {
+          "MINOR": "Under 18",
+          "REPORTED": "Reported",
+          "BANNED": "Banned",
+          "LOCKED": "Locked",
+          "HIDDEN": "Hidden",
+          "INCOMPLETE": "Incomplete profile",
+          "CERT_PENDING": "Certification to review",
+          "CERT_REJECTED": "Certification refused"
+        },
+        "open_certification": "Open the certification"
       },
       "certif_tab": {
         "empty_certifs": "No pending certification requests 🎉",
@@ -282,7 +294,10 @@
         "comment_label": "Comment or reason (required to reject / request more info)",
         "comment_placeholder": "Ex: The code on the board is blurry...",
         "btn_approve": "Approve",
-        "btn_reject": "Request info / Reject"
+        "btn_reject": "Request info / Reject",
+        "status_label": "Status:",
+        "refusal_reason_label": "Refusal reason:",
+        "processed_on": "Reviewed on"
       },
       "reports_tab": {
         "title": "Reported Advertisers",
@@ -564,7 +579,6 @@
       "admin_directory_config_forbidden": "Super admins only.",
       "directory_rating_interval": "At most one review every {minutes} minutes.",
       "birthdate_invalid": "Invalid date: enter a complete date in the past.",
-      "birthdate_minor": "You must be 18 to publish a profile: yours stays invisible. Correct the date if it is a mistake.",
       "admin_minors_pending": "{count} advertiser(s) declaring an age under 18 (profile invisible)"
     },
     "support": {
@@ -903,7 +917,19 @@
         "btn_revoke": "Révoquer",
         "empty_users": "Aucun utilisateur trouvé.",
         "tooltip_banned": "Un compte banni ne peut pas se connecter ni être vu par les visiteurs",
-        "tooltip_locked": "Un compte verrouillé ne peut pas effectuer certaines actions ni être vu"
+        "tooltip_locked": "Un compte verrouillé ne peut pas effectuer certaines actions ni être vu",
+        "status_filter_placeholder": "Filtrer par état",
+        "status_filter": {
+          "MINOR": "Moins de 18 ans",
+          "REPORTED": "Signalés",
+          "BANNED": "Bannis",
+          "LOCKED": "Bloqués",
+          "HIDDEN": "Masqués",
+          "INCOMPLETE": "Profil incomplet",
+          "CERT_PENDING": "Certification à traiter",
+          "CERT_REJECTED": "Certification refusée"
+        },
+        "open_certification": "Ouvrir la certification"
       },
       "certif_tab": {
         "empty_certifs": "Aucune demande de certification en attente 🎉",
@@ -922,7 +948,10 @@
         "comment_label": "Commentaire ou motif (requis pour refuser / demander plus d'infos)",
         "comment_placeholder": "Ex: Le code sur le panneau est flou...",
         "btn_approve": "Approuver",
-        "btn_reject": "Demander + d'infos / Refuser"
+        "btn_reject": "Demander + d'infos / Refuser",
+        "status_label": "État :",
+        "refusal_reason_label": "Motif du refus :",
+        "processed_on": "Traitée le"
       },
       "reports_tab": {
         "title": "Annonceurs signalés",
@@ -1204,7 +1233,6 @@
       "admin_directory_config_forbidden": "Réservé aux super-admins.",
       "directory_rating_interval": "Un avis toutes les {minutes} minutes au plus.",
       "birthdate_invalid": "Date invalide : entrez une date complète et passée (jj/mm/aaaa).",
-      "birthdate_minor": "Vous devez avoir 18 ans pour publier une annonce : votre profil reste invisible. Corrigez la date si c'est une erreur.",
       "admin_minors_pending": "{count} annonceur(s) déclarant moins de 18 ans (profil invisible)"
     },
     "support": {
@@ -1538,7 +1566,19 @@
         "btn_revoke": "Widerrufen",
         "empty_users": "Keine Benutzer gefunden.",
         "tooltip_banned": "Ein gesperrtes Konto kann sich nicht anmelden",
-        "tooltip_locked": "Ein blockiertes Konto kann bestimmte Aktionen nicht ausführen"
+        "tooltip_locked": "Ein blockiertes Konto kann bestimmte Aktionen nicht ausführen",
+        "status_filter_placeholder": "Nach Zustand filtern",
+        "status_filter": {
+          "MINOR": "Unter 18",
+          "REPORTED": "Gemeldet",
+          "BANNED": "Gesperrt (Bann)",
+          "LOCKED": "Blockiert",
+          "HIDDEN": "Ausgeblendet",
+          "INCOMPLETE": "Unvollständiges Profil",
+          "CERT_PENDING": "Zu prüfende Zertifizierung",
+          "CERT_REJECTED": "Zertifizierung abgelehnt"
+        },
+        "open_certification": "Zertifizierung öffnen"
       },
       "certif_tab": {
         "empty_certifs": "Keine ausstehenden Zertifizierungsanfragen 🎉",
@@ -1557,7 +1597,10 @@
         "comment_label": "Kommentar oder Grund (Erforderlich für Ablehnung)",
         "comment_placeholder": "Z.B.: Der Code ist unscharf...",
         "btn_approve": "Genehmigen",
-        "btn_reject": "Infos anfordern / Ablehnen"
+        "btn_reject": "Infos anfordern / Ablehnen",
+        "status_label": "Zustand:",
+        "refusal_reason_label": "Ablehnungsgrund:",
+        "processed_on": "Geprüft am"
       },
       "reports_tab": {
         "title": "Gemeldete Inserenten",
@@ -1839,7 +1882,6 @@
       "admin_directory_config_forbidden": "Nur für Super-Admins.",
       "directory_rating_interval": "Höchstens eine Bewertung alle {minutes} Minuten.",
       "birthdate_invalid": "Ungültiges Datum: Geben Sie ein vollständiges, vergangenes Datum ein.",
-      "birthdate_minor": "Sie müssen 18 Jahre alt sein, um ein Profil zu veröffentlichen: Ihres bleibt unsichtbar. Korrigieren Sie das Datum, falls es ein Fehler ist.",
       "admin_minors_pending": "{count} Inserent·in(nen) mit einem Alter unter 18 (Profil unsichtbar)"
     },
     "support": {
@@ -2173,7 +2215,19 @@
         "btn_revoke": "Revocar",
         "empty_users": "No se encontraron usuarios.",
         "tooltip_banned": "Una cuenta baneada no puede iniciar sesión",
-        "tooltip_locked": "Una cuenta bloqueada no puede realizar ciertas acciones"
+        "tooltip_locked": "Una cuenta bloqueada no puede realizar ciertas acciones",
+        "status_filter_placeholder": "Filtrar por estado",
+        "status_filter": {
+          "MINOR": "Menores de 18",
+          "REPORTED": "Denunciados",
+          "BANNED": "Expulsados",
+          "LOCKED": "Bloqueados",
+          "HIDDEN": "Ocultos",
+          "INCOMPLETE": "Perfil incompleto",
+          "CERT_PENDING": "Certificación por revisar",
+          "CERT_REJECTED": "Certificación rechazada"
+        },
+        "open_certification": "Abrir la certificación"
       },
       "certif_tab": {
         "empty_certifs": "No hay solicitudes de certificación pendientes 🎉",
@@ -2192,7 +2246,10 @@
         "comment_label": "Comentario o motivo (Requerido para rechazar)",
         "comment_placeholder": "Ej: El código no se lee claramente...",
         "btn_approve": "Aprobar",
-        "btn_reject": "Pedir más info / Rechazar"
+        "btn_reject": "Pedir más info / Rechazar",
+        "status_label": "Estado:",
+        "refusal_reason_label": "Motivo del rechazo:",
+        "processed_on": "Revisada el"
       },
       "reports_tab": {
         "title": "Anunciantes denunciados",
@@ -2474,7 +2531,6 @@
       "admin_directory_config_forbidden": "Reservado a los superadministradores.",
       "directory_rating_interval": "Como máximo una opinión cada {minutes} minutos.",
       "birthdate_invalid": "Fecha no válida: introduzca una fecha completa y pasada.",
-      "birthdate_minor": "Debe tener 18 años para publicar un perfil: el suyo permanece invisible. Corrija la fecha si es un error.",
       "admin_minors_pending": "{count} anunciante(s) que declaran menos de 18 años (perfil invisible)"
     },
     "support": {
@@ -2808,7 +2864,19 @@
         "btn_revoke": "Revogar",
         "empty_users": "Nenhum utilizador encontrado.",
         "tooltip_banned": "Uma conta banida não pode iniciar sessão",
-        "tooltip_locked": "Uma conta bloqueada não pode realizar certas ações"
+        "tooltip_locked": "Uma conta bloqueada não pode realizar certas ações",
+        "status_filter_placeholder": "Filtrar por estado",
+        "status_filter": {
+          "MINOR": "Menores de 18",
+          "REPORTED": "Denunciados",
+          "BANNED": "Banidos",
+          "LOCKED": "Bloqueados",
+          "HIDDEN": "Ocultos",
+          "INCOMPLETE": "Perfil incompleto",
+          "CERT_PENDING": "Certificação a rever",
+          "CERT_REJECTED": "Certificação recusada"
+        },
+        "open_certification": "Abrir a certificação"
       },
       "certif_tab": {
         "empty_certifs": "Sem pedidos de certificação pendentes 🎉",
@@ -2827,7 +2895,10 @@
         "comment_label": "Comentário ou motivo (Obrigatório para recusar)",
         "comment_placeholder": "Ex: O código está desfocado...",
         "btn_approve": "Aprovar",
-        "btn_reject": "Pedir mais informações / Recusar"
+        "btn_reject": "Pedir mais informações / Recusar",
+        "status_label": "Estado:",
+        "refusal_reason_label": "Motivo da recusa:",
+        "processed_on": "Revista em"
       },
       "reports_tab": {
         "title": "Anunciantes denunciados",
@@ -3109,7 +3180,6 @@
       "admin_directory_config_forbidden": "Reservado aos super-administradores.",
       "directory_rating_interval": "No máximo uma avaliação a cada {minutes} minutos.",
       "birthdate_invalid": "Data inválida: introduza uma data completa e passada.",
-      "birthdate_minor": "Tem de ter 18 anos para publicar um perfil: o seu fica invisível. Corrija a data se for um erro.",
       "admin_minors_pending": "{count} anunciante(s) que declaram menos de 18 anos (perfil invisível)"
     },
     "support": {
@@ -3443,7 +3513,19 @@
         "btn_revoke": "Revoca",
         "empty_users": "Nessun utente trovato.",
         "tooltip_banned": "Un account bannato non può accedere",
-        "tooltip_locked": "Un account bloccato non può eseguire determinate azioni"
+        "tooltip_locked": "Un account bloccato non può eseguire determinate azioni",
+        "status_filter_placeholder": "Filtra per stato",
+        "status_filter": {
+          "MINOR": "Minori di 18 anni",
+          "REPORTED": "Segnalati",
+          "BANNED": "Banditi",
+          "LOCKED": "Bloccati",
+          "HIDDEN": "Nascosti",
+          "INCOMPLETE": "Profilo incompleto",
+          "CERT_PENDING": "Certificazione da esaminare",
+          "CERT_REJECTED": "Certificazione rifiutata"
+        },
+        "open_certification": "Apri la certificazione"
       },
       "certif_tab": {
         "empty_certifs": "Nessuna richiesta di certificazione in attesa 🎉",
@@ -3462,7 +3544,10 @@
         "comment_label": "Commento o motivo (Richiesto per rifiutare)",
         "comment_placeholder": "Es: Il codice sulla foto non è chiaro...",
         "btn_approve": "Approva",
-        "btn_reject": "Richiedi info / Rifiuta"
+        "btn_reject": "Richiedi info / Rifiuta",
+        "status_label": "Stato:",
+        "refusal_reason_label": "Motivo del rifiuto:",
+        "processed_on": "Esaminata il"
       },
       "reports_tab": {
         "title": "Inserzionisti segnalati",
@@ -3744,7 +3829,6 @@
       "admin_directory_config_forbidden": "Riservato ai super-admin.",
       "directory_rating_interval": "Al massimo una recensione ogni {minutes} minuti.",
       "birthdate_invalid": "Data non valida: inserisci una data completa e passata.",
-      "birthdate_minor": "Devi avere 18 anni per pubblicare un profilo: il tuo resta invisibile. Correggi la data se è un errore.",
       "admin_minors_pending": "{count} inserzionista/i che dichiarano meno di 18 anni (profilo invisibile)"
     },
     "support": {
@@ -4078,7 +4162,19 @@
         "btn_revoke": "Отозвать",
         "empty_users": "Пользователи не найдены.",
         "tooltip_banned": "Заблокированный аккаунт не может войти в систему",
-        "tooltip_locked": "Замороженный аккаунт ограничен в действиях"
+        "tooltip_locked": "Замороженный аккаунт ограничен в действиях",
+        "status_filter_placeholder": "Фильтр по состоянию",
+        "status_filter": {
+          "MINOR": "Младше 18",
+          "REPORTED": "С жалобами",
+          "BANNED": "Забанены",
+          "LOCKED": "Заблокированы",
+          "HIDDEN": "Скрыты",
+          "INCOMPLETE": "Неполный профиль",
+          "CERT_PENDING": "Сертификация на проверке",
+          "CERT_REJECTED": "Сертификация отклонена"
+        },
+        "open_certification": "Открыть сертификацию"
       },
       "certif_tab": {
         "empty_certifs": "Нет ожидающих запросов на сертификацию 🎉",
@@ -4097,7 +4193,10 @@
         "comment_label": "Комментарий или причина (Обязательно при отказе)",
         "comment_placeholder": "Например: Код на фото нечитаем...",
         "btn_approve": "Одобрить",
-        "btn_reject": "Запросить доп. инфо / Отклонить"
+        "btn_reject": "Запросить доп. инфо / Отклонить",
+        "status_label": "Состояние:",
+        "refusal_reason_label": "Причина отказа:",
+        "processed_on": "Проверено"
       },
       "reports_tab": {
         "title": "Рекламодатели с жалобами",
@@ -4379,7 +4478,6 @@
       "admin_directory_config_forbidden": "Только для суперадминистраторов.",
       "directory_rating_interval": "Не чаще одного отзыва в {minutes} мин.",
       "birthdate_invalid": "Неверная дата: введите полную прошедшую дату.",
-      "birthdate_minor": "Чтобы опубликовать профиль, вам должно быть 18 лет: ваш профиль остаётся невидимым. Исправьте дату, если это ошибка.",
       "admin_minors_pending": "Рекламодателей младше 18 лет: {count} (профиль невидим)"
     },
     "support": {
@@ -4713,7 +4811,19 @@
         "btn_revoke": "Окликати",
         "empty_users": "Користувачів не знайдено.",
         "tooltip_banned": "Заблокований акаунт не може увійти до системи",
-        "tooltip_locked": "Заморожений акаунт обмежений у діях"
+        "tooltip_locked": "Заморожений акаунт обмежений у діях",
+        "status_filter_placeholder": "Фільтр за станом",
+        "status_filter": {
+          "MINOR": "Молодші 18",
+          "REPORTED": "Зі скаргами",
+          "BANNED": "Забанені",
+          "LOCKED": "Заблоковані",
+          "HIDDEN": "Приховані",
+          "INCOMPLETE": "Неповний профіль",
+          "CERT_PENDING": "Сертифікація на перевірці",
+          "CERT_REJECTED": "Сертифікацію відхилено"
+        },
+        "open_certification": "Відкрити сертифікацію"
       },
       "certif_tab": {
         "empty_certifs": "Немає очікуваних запитів на сертифікацію 🎉",
@@ -4732,7 +4842,10 @@
         "comment_label": "Коментар або причина (Обов'язково при відмові)",
         "comment_placeholder": "Наприклад: Код на фото нечитабельний...",
         "btn_approve": "Схвалити",
-        "btn_reject": "Запросити додаткову інформацію / Відхилити"
+        "btn_reject": "Запросити додаткову інформацію / Відхилити",
+        "status_label": "Стан:",
+        "refusal_reason_label": "Причина відмови:",
+        "processed_on": "Перевірено"
       },
       "reports_tab": {
         "title": "Рекламодавці зі скаргами",
@@ -5014,7 +5127,6 @@
       "admin_directory_config_forbidden": "Лише для суперадміністраторів.",
       "directory_rating_interval": "Не частіше одного відгуку на {minutes} хв.",
       "birthdate_invalid": "Невірна дата: введіть повну минулу дату.",
-      "birthdate_minor": "Щоб опублікувати профіль, вам має бути 18 років: ваш профіль залишається невидимим. Виправте дату, якщо це помилка.",
       "admin_minors_pending": "Рекламодавців молодше 18 років: {count} (профіль невидимий)"
     },
     "support": {
@@ -5348,7 +5460,19 @@
         "btn_revoke": "إلغاء",
         "empty_users": "لم يتم العثور على أي مستخدمين.",
         "tooltip_banned": "الحساب المحظور لا يمكنه تسجيل الدخول ولا يمكن للزوار رؤيته",
-        "tooltip_locked": "الحساب المقفل لا يمكنه تنفيذ إجراءات معينة ولا يمكن رؤيته"
+        "tooltip_locked": "الحساب المقفل لا يمكنه تنفيذ إجراءات معينة ولا يمكن رؤيته",
+        "status_filter_placeholder": "التصفية حسب الحالة",
+        "status_filter": {
+          "MINOR": "دون 18 عامًا",
+          "REPORTED": "مُبلَّغ عنهم",
+          "BANNED": "محظورون",
+          "LOCKED": "مقفلون",
+          "HIDDEN": "مخفيون",
+          "INCOMPLETE": "ملف غير مكتمل",
+          "CERT_PENDING": "توثيق بانتظار المراجعة",
+          "CERT_REJECTED": "توثيق مرفوض"
+        },
+        "open_certification": "فتح التوثيق"
       },
       "certif_tab": {
         "empty_certifs": "لا توجد طلبات اعتماد معلقة 🎉",
@@ -5367,7 +5491,10 @@
         "comment_label": "تعليق أو سبب (مطلوب للرفض / طلب مزيد من المعلومات)",
         "comment_placeholder": "مثال: الرمز الموجود على السبورة غير واضح...",
         "btn_approve": "الموافقة",
-        "btn_reject": "طلب معلومات / الرفض"
+        "btn_reject": "طلب معلومات / الرفض",
+        "status_label": "الحالة:",
+        "refusal_reason_label": "سبب الرفض:",
+        "processed_on": "رُوجع في"
       },
       "reports_tab": {
         "title": "المعلنين المبلغ عنهم",
@@ -5649,7 +5776,6 @@
       "admin_directory_config_forbidden": "مخصص للمشرفين العامين.",
       "directory_rating_interval": "تقييم واحد كحد أقصى كل {minutes} دقيقة.",
       "birthdate_invalid": "تاريخ غير صالح: أدخل تاريخًا كاملًا في الماضي.",
-      "birthdate_minor": "يجب أن يكون عمرك 18 عامًا لنشر ملف: يبقى ملفك غير ظاهر. صحّح التاريخ إن كان خطأ.",
       "admin_minors_pending": "{count} معلن يصرّح بعمر أقل من 18 عامًا (ملف غير ظاهر)"
     },
     "support": {

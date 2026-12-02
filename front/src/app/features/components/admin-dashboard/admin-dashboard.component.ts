@@ -33,7 +33,10 @@ import {
       chevronDownOutline
 } from "ionicons/icons";
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
-import { switchMap, tap } from "rxjs/operators";
+import { startWith, switchMap, tap } from "rxjs/operators";
+import {
+  certificationNeedsAction, filterUsersByStatus, hasCertificationToOpen, isMinorUser, USER_STATUS_FILTERS, UserStatusFilter
+} from "../../utils/admin-users";
 import { AdminLog, AdminSetting, CertificationRequest, Service } from "../../models/common.model";
 import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
@@ -74,6 +77,30 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   users$!: Observable<AdminUser[]>;
+  /** The users table: users$ narrowed by the status filter (the role and search filters are the table's own). */
+  displayedUsers$!: Observable<AdminUser[]>;
+  userStatusFilter: UserStatusFilter | null = null;
+  private userStatusFilter$ = new BehaviorSubject<UserStatusFilter | null>(null);
+  readonly isMinorUser = isMinorUser;
+  readonly certificationNeedsAction = certificationNeedsAction;
+  readonly hasCertificationToOpen = hasCertificationToOpen;
+
+  setUserStatusFilter(filter: UserStatusFilter | null): void {
+    this.userStatusFilter = filter;
+    this.userStatusFilter$.next(filter);
+  }
+
+  /** The red minors badge of the users tab: the tab, filtered on minors. */
+  showMinors(event: Event): void {
+    event.stopPropagation();
+    this.setUserStatusFilter('MINOR');
+    this.currentTab = 'users';
+  }
+
+  get userStatusOptions() {
+    const labels = this.languageService.currentLanguage$.value?.admin?.users_tab?.status_filter;
+    return USER_STATUS_FILTERS.map(value => ({ label: labels?.[value] ?? value, value }));
+  }
   pendingCertificationRequests$!: Observable<CertificationRequest[]>;
   reportsSummary$!: Observable<AdminWorkerReport[]>;
   services$!: Observable<Service[]>;
@@ -142,6 +169,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   showUserInTable(query: string) {
     this.usersSearch = query;
     this.selectedRole = null;
+    this.setUserStatusFilter(null);
     this.pendingUserSearch = query;
     this.currentTab = 'users';
   }
@@ -155,6 +183,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   selectedWorkerDetails: WorkerPrivateProfile | null = null;
   isCertifModalOpen: boolean = false;
   currentCertifRequestId: number | null = null;
+  /** The modal shows an already reviewed request: no approve / reject. */
+  certifReadOnly = false;
   adminComment: string = '';
 
   private submitCertification$ = new Subject<{ requestId: number; approved: boolean; comment: string }>();
@@ -167,6 +197,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   clearUserFilters(table: { filterGlobal(value: string, mode: string): void; filter(value: unknown, field: string, mode: string): void }): void {
     this.usersSearch = '';
     this.selectedRole = null;
+    this.setUserStatusFilter(null);
     table.filterGlobal('', 'contains');
     table.filter(null, 'role', 'equals');
   }
@@ -266,6 +297,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   ngOnInit() {
     // Users come from the service's reactive stream
     this.users$ = this.adminService.users$;
+    const reportedIds$ = this.adminService.reportsSummary$.pipe(
+      map(list => new Set((list || []).filter(w => w.reportCount > 0).map(w => w.workerId))),
+      startWith(new Set<string>())
+    );
+    this.displayedUsers$ = combineLatest([this.users$, reportedIds$, this.userStatusFilter$]).pipe(
+      map(([users, reportedIds, filter]) => filterUsersByStatus(users || [], filter, reportedIds))
+    );
 
     // Newest first (sorted by the server); filtered by admin, action and target
     this.auditLogs$ = this.adminService.getAuditLogs();
@@ -461,36 +499,64 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
     this.currentCertifRequestId = request.id;
     this.adminComment = '';
+    this.certifReadOnly = false;
 
     try {
       await firstValueFrom(this.adminService.lockCertificationReview(request.id, true));
-
-      const workerDetails = await firstValueFrom(
-        this.adminService.getWorkerPrivateProfile(request.workerId)
-      );
-
-      const formattedCertifUrl = await this.adminService.loadCertificationPhoto(request.certificationPhotoUrl);
-      this.certificationObjectUrl = formattedCertifUrl.startsWith('blob:') ? formattedCertifUrl : null;
-
-      this.selectedWorkerDetails = {
-        ...workerDetails,
-        certificationRequest: workerDetails.certificationRequest
-          ? { ...workerDetails.certificationRequest, certificationPhotoUrl: formattedCertifUrl }
-          : workerDetails.certificationRequest,
-        certificationRequestId: request.id,
-        verificationCode: request.verificationCode,
-        certificationPhotoUrl: formattedCertifUrl
-      } as any;
-
-      const galleryUrls = (workerDetails.photos || []).map(p => p.mainThumbUrl);
-      this.certificationPreviewList = [formattedCertifUrl, ...galleryUrls];
-
-      this.isCertifModalOpen = true;
+      await this.showCertification(request);
     } catch (err) {
       console.error('Could not lock or load the request', err);
       alert(this.languageService.msg('admin_request_open_error'));
       this.currentCertifRequestId = null;
     }
+  }
+
+  /**
+   * From the users table: a request waiting for an admin opens for review (locked, like in the certifications tab);
+   * an approved or refused one opens read-only, with the refusal reason.
+   */
+  async openUserCertification(user: AdminUser) {
+    try {
+      const workerDetails = await firstValueFrom(this.adminService.getWorkerPrivateProfile(user.id));
+      const request = workerDetails.certificationRequest;
+      if (!request) {
+        alert(this.languageService.msg('admin_request_open_error'));
+        return;
+      }
+      if (request.status === 'PENDING_APPROVAL') {
+        await this.openCertificationModal(request);
+        return;
+      }
+      this.currentCertifRequestId = null;
+      this.adminComment = '';
+      this.certifReadOnly = true;
+      await this.showCertification(request, workerDetails);
+    } catch (err) {
+      console.error('Could not load the certification', err);
+      alert(this.languageService.msg('admin_request_open_error'));
+    }
+  }
+
+  /** Loads the private photo and opens the certification modal. */
+  private async showCertification(request: CertificationRequest, details?: WorkerPrivateProfile) {
+    const workerDetails = details ?? await firstValueFrom(this.adminService.getWorkerPrivateProfile(request.workerId));
+    const formattedCertifUrl = await this.adminService.loadCertificationPhoto(request.certificationPhotoUrl);
+    this.certificationObjectUrl = formattedCertifUrl.startsWith('blob:') ? formattedCertifUrl : null;
+
+    this.selectedWorkerDetails = {
+      ...workerDetails,
+      certificationRequest: workerDetails.certificationRequest
+        ? { ...workerDetails.certificationRequest, certificationPhotoUrl: formattedCertifUrl }
+        : workerDetails.certificationRequest,
+      certificationRequestId: request.id,
+      verificationCode: request.verificationCode,
+      certificationPhotoUrl: formattedCertifUrl
+    } as any;
+
+    const galleryUrls = (workerDetails.photos || []).map(p => p.mainThumbUrl);
+    this.certificationPreviewList = [formattedCertifUrl, ...galleryUrls];
+
+    this.isCertifModalOpen = true;
   }
 
   async closeCertificationModal() {
@@ -503,6 +569,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.isCertifModalOpen = false;
+    this.certifReadOnly = false;
     this.selectedWorkerDetails = null;
     if (this.certificationObjectUrl) {
       URL.revokeObjectURL(this.certificationObjectUrl);

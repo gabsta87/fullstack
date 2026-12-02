@@ -530,3 +530,9 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 .cell-sub { font-size: 0.78rem; color: var(--ion-color-medium); overflow-wrap: anywhere; }
 .report-reason { max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
 .dismissed-report-row td { color: var(--ion-color-medium); }
+
+/* Advertisers declaring an age under 18: the whole row and the birthdate in red */
+.minor-row > td { background: rgba(var(--ion-color-danger-rgb), 0.12); }
+.minor-birthdate { color: var(--ion-color-danger); font-weight: 700; }
+/* The segment button ignores pointer events on its label: the badge takes them back */
+.clickable-count { cursor: pointer; pointer-events: auto; }
