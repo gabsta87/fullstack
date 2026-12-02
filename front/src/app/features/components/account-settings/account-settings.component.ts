@@ -1,12 +1,22 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {AlertController, IonicModule} from '@ionic/angular';
+import {
+  AlertController,
+  IonButton,
+  IonCol,
+  IonGrid,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonRow,
+  IonSpinner,
+} from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 @Component({
     selector: 'account-settings',
-    imports: [CommonModule, IonicModule, FormsModule],
+    imports: [CommonModule, IonButton, IonCol, IonGrid, IonInput, IonItem, IonLabel, IonRow, IonSpinner, FormsModule],
     templateUrl: './account-settings.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account-settings.component.scss']

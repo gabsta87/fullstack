@@ -1,6 +1,6 @@
 import {Component, ChangeDetectionStrategy, OnInit} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import {ModalController} from "@ionic/angular/standalone";
+import {ModalController} from "@ionic/angular";
 import {firstValueFrom} from "rxjs";
 import {CommonService} from "./features/services/common-service";
 import {LanguageManagerService} from "./features/services/language-manager.service";

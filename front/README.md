@@ -1,6 +1,6 @@
 # Venus front
 
-Angular 22 (standalone components, `@angular/build` application builder), Ionic 8, PrimeNG 22 (admin tables).
+Angular 22 (standalone components, `@angular/build` application builder), Ionic 9, PrimeNG 22 (admin tables).
 Node 24 (`.nvmrc`). In production the build is served by nginx (`nginx.conf`), which also proxies `/api` to the backend.
 
 ```bash
@@ -18,10 +18,10 @@ npx ng test --watch=false --browsers=ChromeHeadless    # Karma + Jasmine
 | `features/guards`, `features/resolver` | Route protection and data loaded before a page opens |
 | `features/interceptors` | `JwtInterceptor`: adds the token and the site language to API requests only |
 | `features/utils` | Small pure helpers (input limits, phone formatting, error-message mapping), unit-tested |
-| `ionic-elements.ts` | Registers every `<ion-*>` tag used in templates (a CI check fails if one is missing) |
 
 ## Rules
 
+- **Ionic** (9, standalone components): a component imports from `@ionic/angular` the class of every `<ion-*>` tag of its template (`<ion-segment>` → `IonSegment`), otherwise the tag stays inert. `node scripts/check-ionic-imports.mjs` checks it (also in CI); `@ionic/angular/lazy` and the deprecated `IonicModule` are refused.
 - **Texts**: every UI text goes through `src/assets/lang/data.json` (9 languages). Templates use the current
   translation object `t`; code uses `languageService.msg('key', { param })` (`messages.*` section). Server error texts
   are never shown as is: map the HTTP status to a message key (see `utils/error-messages.ts`).
