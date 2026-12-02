@@ -327,7 +327,7 @@ public class AdminController {
         if (isUpdate) {
             Service existing = serviceRepository.findById(service.id()).orElse(null);
             if (existing == null) return ResponseEntity.notFound().build();
-            if (serviceRepository.findByName(trimmedName).filter(other -> !other.getId().equals(existing.getId())).isPresent()) {
+            if (serviceNameTaken(trimmedName, existing.getId())) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Service already exists");
             }
 
@@ -339,7 +339,7 @@ public class AdminController {
 
             logAdminAction(admin, "UPDATE_SERVICE", existing, String.format("Service %s renamed to %s", oldName, existing.getName()));
         } else {
-            if (serviceRepository.findByName(trimmedName).isPresent()) {
+            if (serviceNameTaken(trimmedName, null)) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Service already exists");
             }
             Service newService = new Service();
@@ -506,6 +506,9 @@ public class AdminController {
                 newZone.setParent(null);
             }
 
+            if (zoneNameTaken(newZone.getName(), newZone.getParent(), null)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Region already exists.");
+            }
             savedZone = geographicZoneRepository.save(newZone);
 
             logAdminAction(admin,"ZONE_CREATED", savedZone,"Zone "+ region.name() +" with "+ (newZone.getParent() != null ? newZone.getParent().getName() : "no parent") +" created");
@@ -529,6 +532,9 @@ public class AdminController {
                 zone.setParent(null); // Becomes a root zone
             }
 
+            if (zoneNameTaken(region.name().trim(), zone.getParent(), zone.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Region already exists.");
+            }
             zone.setName(region.name().trim());
             geographicZoneRepository.save(zone);
 
@@ -541,6 +547,22 @@ public class AdminController {
         sseStreamService.broadcastAdminEvent("REGIONS_UPDATED", updatedZones);
 
         return ResponseEntity.ok(updatedZones);
+    }
+
+    /** Another service has this name, whatever the case. */
+    private boolean serviceNameTaken(String name, Integer exceptId) {
+        return serviceRepository.findByNameIgnoreCase(name).stream().anyMatch(s -> !s.getId().equals(exceptId));
+    }
+
+    /**
+     * Another region has this name (whatever the case) under the same parent. The same name under two
+     * different parents stays possible (e.g. "Centre" in two cities).
+     */
+    private boolean zoneNameTaken(String name, GeographicZone parent, Integer exceptId) {
+        Integer parentId = parent == null ? null : parent.getId();
+        return geographicZoneRepository.findByNameIgnoreCase(name).stream()
+                .anyMatch(z -> !z.getId().equals(exceptId)
+                        && java.util.Objects.equals(z.getParent() == null ? null : z.getParent().getId(), parentId));
     }
 
     // COMMENTS
