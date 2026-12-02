@@ -26,6 +26,7 @@ class UserCleanupServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private SupportTicketRepository supportTicketRepository;
     @Mock private SupportMessageRepository supportMessageRepository;
+    @Mock private DirectoryAccessRepository directoryAccessRepository;
 
     @InjectMocks
     private UserCleanupService userCleanupService;
@@ -48,6 +49,7 @@ class UserCleanupServiceTest {
 
         verify(storageService, times(1)).deleteAllForUser(worker.getId());
         verify(certificationRequestRepository, times(1)).deleteByWorkerId(worker.getId());
+        verify(directoryAccessRepository).deleteById(worker.getId());
         verify(adminAuditLogRepository, times(1)).nullifyUserTarget(worker.getId());
         verify(passwordResetTokenRepository, times(1)).deleteAllByUserId(worker.getId());
         verify(supportTicketRepository, times(1)).findByAuthorId(worker.getId());
