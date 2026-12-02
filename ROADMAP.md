@@ -13,6 +13,8 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
+- Empêcher la création de zones qui existent déjà (par les admins)
+- Empêcher la création de services qui existent déjà (par les admins)
 - Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
 - Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur).
 
