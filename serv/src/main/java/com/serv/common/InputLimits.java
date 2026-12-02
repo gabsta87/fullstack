@@ -46,4 +46,13 @@ public final class InputLimits {
     public static final int SEARCH_MAX = 100;
 
     public static final int MAX_CREDIT_DAYS = 3650;
+
+    // Phone directory (same limits as the directory service)
+    /** SHA-256 of the normalized phone number, computed in the browser, lower-case hex. */
+    public static final String PHONE_HASH_PATTERN = "^[0-9a-f]{64}$";
+    public static final int DIRECTORY_COMMENT_MAX = 1000;
+    public static final int DIRECTORY_HIDE_REASON_MAX = 500;
+    public static final int DIRECTORY_CATEGORIES_MAX = 10;
+    public static final int DIRECTORY_PAGE_MAX = 100;
+    public static final int DIRECTORY_URL_MAX = 255;
 }

@@ -1,0 +1,75 @@
+package com.serv.dto;
+
+import com.serv.common.DirectoryCategory;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Phone directory data. The first records mirror the directory service's answers (read from it and sent
+ * on as they are); the admin ones add the author's account, which only Venus knows.
+ */
+public final class DirectoryDTO {
+
+    private DirectoryDTO() {}
+
+    /** What an advertiser sees about a number: counts, average, reasons and unsigned reviews. */
+    public record LookupResult(
+            boolean known,
+            int ratings,
+            int positive,
+            int neutral,
+            int negative,
+            Double averageScore,
+            Map<DirectoryCategory, Integer> categories,
+            List<Review> reviews,
+            MyRating mine
+    ) {}
+
+    public record Review(int score, Set<DirectoryCategory> categories, String comment, Instant date) {}
+
+    /** The advertiser's own rating (also shown when an admin hid it). */
+    public record MyRating(int score, Set<DirectoryCategory> categories, String comment, Instant date, boolean hidden) {}
+
+    /** A rating as stored in the directory: the author is a pseudonym, the number an entry id. */
+    public record ModerationRating(Long id, Long entryId, String authorRef, int score, Set<DirectoryCategory> categories,
+                                   String comment, Instant createdAt, Instant updatedAt,
+                                   boolean hidden, String hiddenReason, Instant hiddenAt) {}
+
+    public record Page<T>(List<T> items, long total, int page, int size) {}
+
+    /** A new rating (a number the author had not rated yet) or a change. */
+    public record Saved(MyRating rating, boolean created) {}
+
+    // ── Venus side ───────────────────────────────────────────────────────────
+
+    /**
+     * Where the advertiser stands.
+     *
+     * @param available     false while the directory is not set up (address or keys missing)
+     * @param accessUntil   end of the current access (initial period or last new rating)
+     * @param nextRatingAt  when the next rating may be sent, null if now
+     */
+    public record Status(boolean available, boolean hasAccess, Instant accessUntil, Instant nextRatingAt,
+                         int accessDaysPerRating, int ratingIntervalMinutes) {}
+
+    /** The author of a rating, for the admins. Null when the account was deleted. */
+    public record Author(String id, String username, String email, boolean banned, boolean locked) {}
+
+    public record AdminRating(Long id, Long entryId, Author author, int score, Set<DirectoryCategory> categories,
+                              String comment, Instant createdAt, Instant updatedAt,
+                              boolean hidden, String hiddenReason, Instant hiddenAt) {
+        public static AdminRating of(ModerationRating r, Author author) {
+            return new AdminRating(r.id(), r.entryId(), author, r.score(), r.categories(), r.comment(),
+                    r.createdAt(), r.updatedAt(), r.hidden(), r.hiddenReason(), r.hiddenAt());
+        }
+    }
+
+    /**
+     * @param keysConfigured both server keys are set (environment variables, never shown)
+     * @param reachable      the directory answered its health check; null when no address is set
+     */
+    public record Config(String url, boolean keysConfigured, Boolean reachable) {}
+}

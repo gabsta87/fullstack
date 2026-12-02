@@ -1,0 +1,63 @@
+package com.serv.controllers;
+
+import com.serv.database.entities.Admin;
+import com.serv.dto.DirectoryDTO.AdminRating;
+import com.serv.dto.DirectoryDTO.Config;
+import com.serv.dto.DirectoryDTO.Page;
+import com.serv.requests.DirectoryRequests;
+import com.serv.services.directory.DirectoryService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+/**
+ * Phone directory moderation: ratings with their author's account, hide / show / delete (all in the
+ * admin log). Changing the directory's address is for super admins only ({@code SecurityConfig}): the
+ * server key is sent to it.
+ */
+@RestController
+@RequestMapping("/admin/directory")
+@RequiredArgsConstructor
+public class AdminDirectoryController {
+
+    private final DirectoryService directoryService;
+
+    @GetMapping("/ratings")
+    public Page<AdminRating> ratings(@RequestParam(required = false) UUID workerId,
+                                     @RequestParam(required = false) Long entryId,
+                                     @RequestParam(required = false) Boolean hidden,
+                                     @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "50") int size) {
+        return directoryService.search(workerId, entryId, hidden, page, size);
+    }
+
+    @PostMapping("/ratings/{ratingId}/hide")
+    public AdminRating hide(@PathVariable long ratingId, @Valid @RequestBody(required = false) DirectoryRequests.Hide body,
+                            Admin admin) {
+        return directoryService.hide(admin, ratingId, body == null ? null : body.reason());
+    }
+
+    @PostMapping("/ratings/{ratingId}/unhide")
+    public AdminRating unhide(@PathVariable long ratingId, Admin admin) {
+        return directoryService.unhide(admin, ratingId);
+    }
+
+    @DeleteMapping("/ratings/{ratingId}")
+    public ResponseEntity<Void> delete(@PathVariable long ratingId, Admin admin) {
+        directoryService.delete(admin, ratingId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/config")
+    public Config config() {
+        return directoryService.config();
+    }
+
+    @PutMapping("/config")
+    public Config updateConfig(@Valid @RequestBody DirectoryRequests.Config body, Admin admin) {
+        return directoryService.updateConfig(admin, body.url());
+    }
+}
