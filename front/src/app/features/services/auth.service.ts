@@ -173,6 +173,7 @@ export class AuthService {
 
   get isAuthenticated(): boolean { return this.isAuthenticatedSubject.value; }
   get isAdmin(): boolean { return this.currentAccount?.role === UserRole.ADMIN || this.currentAccount?.role === UserRole.SUPER_ADMIN; }
+  get isSuperAdmin(): boolean { return this.currentAccount?.role === UserRole.SUPER_ADMIN; }
   getUser(): BaseUser | null { return this.currentAccount; }
   setRedirectUrl(url: string) { this.redirectUrl = url; }
 }

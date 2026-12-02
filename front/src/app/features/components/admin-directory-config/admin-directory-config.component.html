@@ -1,0 +1,38 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <h2>{{ t.admin?.directory?.config_title }}</h2>
+  <p class="dc-hint">{{ canEdit ? t.admin?.directory?.config_subtitle : t.admin?.directory?.config_super_admin_only }}</p>
+  @if (config) {
+    <form class="dc-form" (ngSubmit)="save()">
+      <label for="directory-url" class="dc-label">{{ t.admin?.directory?.config_url }}</label>
+      <input pInputText id="directory-url" name="url" type="url" autocomplete="off" placeholder="https://"
+             [maxlength]="urlMax" [readonly]="!canEdit" [class.invalid]="draftInvalid"
+             [(ngModel)]="draft" (ngModelChange)="message = null" />
+      <div class="dc-state">
+        <span [class.bad]="!config.keysConfigured">
+          {{ config.keysConfigured ? t.admin?.directory?.config_keys_ok : t.admin?.directory?.config_keys_missing }}
+        </span>
+        @if (config.reachable !== null) {
+          <span [class.bad]="!config.reachable">
+            {{ config.reachable ? t.admin?.directory?.config_reachable : t.admin?.directory?.config_unreachable }}
+          </span>
+        }
+      </div>
+      @if (canEdit) {
+        <div class="dc-actions">
+          @if (draftInvalid) {
+            <span class="dc-status error">{{ languageService.msg('admin_directory_config_invalid') }}</span>
+          } @else if (message) {
+            <span class="dc-status" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</span>
+          }
+          <ion-button type="submit" size="small" [disabled]="saving || !changed || draftInvalid">
+            {{ t.admin?.settings?.save }}
+          </ion-button>
+        </div>
+      } @else if (message) {
+        <span class="dc-status error">{{ languageService.msg(message.key) }}</span>
+      }
+    </form>
+  } @else if (message) {
+    <span class="dc-status error">{{ languageService.msg(message.key) }}</span>
+  }
+}

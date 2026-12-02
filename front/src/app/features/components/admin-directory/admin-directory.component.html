@@ -1,0 +1,126 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div class="admin-directory">
+    <div class="ad-head">
+      <div>
+        <h2>{{ t.admin?.directory?.title }}</h2>
+        <p class="admin-subtitle-text">{{ t.admin?.directory?.subtitle }}</p>
+      </div>
+      <ion-button size="small" fill="clear" (click)="load()" [disabled]="busy" [title]="t.admin?.directory?.refresh">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="ad-filters">
+      <div class="ad-segment" role="group">
+        @for (f of hiddenFilters; track f) {
+          <button type="button" [class.on]="hiddenFilter === f" [attr.aria-pressed]="hiddenFilter === f" (click)="setHidden(f)">
+            {{ t.admin?.directory?.['filter_' + f] }}
+          </button>
+        }
+      </div>
+      @if (author) {
+        <span class="ad-filter-chip">
+          <ion-icon name="person-outline"></ion-icon>
+          {{ author.username || author.email }}
+          <button type="button" (click)="clearAuthor()" [attr.aria-label]="t.admin?.directory?.clear_filter">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </span>
+      }
+      @if (entryId !== null) {
+        <span class="ad-filter-chip">
+          <ion-icon name="call-outline"></ion-icon>
+          {{ t.admin?.directory?.number }} #{{ entryId }}
+          <button type="button" (click)="clearNumber()" [attr.aria-label]="t.admin?.directory?.clear_filter">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </span>
+      }
+      <span class="ad-total">{{ languageService.msg('admin_directory_total', { count: total }) }}</span>
+    </div>
+
+    @if (errorKey) {
+      <p class="ad-error">{{ languageService.msg(errorKey) }}</p>
+    }
+
+    @if (items === null) {
+      <div class="ad-loading"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (!items.length && !errorKey) {
+      <p class="ad-empty">{{ t.admin?.directory?.empty }}</p>
+    } @else {
+      <ul class="ad-list">
+        @for (r of items; track r.id) {
+          <li [class.hidden]="r.hidden">
+            <div class="ad-row-head">
+              <span [class]="'ad-score ' + scoreTone(r.score)">{{ r.score }}/5</span>
+              <span class="ad-date">{{ formatDate(r.updatedAt) }}</span>
+              @if (r.hidden) {
+                <span class="ad-badge">{{ t.admin?.directory?.hidden_badge }}</span>
+              }
+            </div>
+
+            @if (r.categories.length) {
+              <div class="ad-chips">
+                @for (c of r.categories; track c) {
+                  <span class="ad-chip">{{ t.directory?.categories?.[c] }}</span>
+                }
+              </div>
+            }
+            @if (r.comment) {
+              <p class="ad-comment">{{ r.comment }}</p>
+            }
+            @if (r.hidden) {
+              <p class="ad-hidden-reason">
+                {{ t.admin?.directory?.hidden_on }} {{ formatDate(r.hiddenAt) }}@if (r.hiddenReason) { · {{ r.hiddenReason }}}
+              </p>
+            }
+
+            <div class="ad-row-foot">
+              <div class="ad-author">
+                @if (r.author; as a) {
+                  <strong>{{ a.username || '—' }}</strong>
+                  <span>{{ a.email }}</span>
+                  @if (a.banned) { <span class="ad-badge danger">{{ t.admin?.directory?.banned }}</span> }
+                  @if (a.locked) { <span class="ad-badge">{{ t.admin?.directory?.locked }}</span> }
+                } @else {
+                  <em>{{ t.admin?.directory?.deleted_account }}</em>
+                }
+              </div>
+              <div class="ad-actions">
+                @if (r.author; as a) {
+                  @if (author?.id !== a.id) {
+                    <ion-button size="small" fill="clear" (click)="byAuthor(a)">{{ t.admin?.directory?.by_author }}</ion-button>
+                  }
+                  <ion-button size="small" fill="clear" (click)="openAccount(a)">{{ t.admin?.directory?.show_account }}</ion-button>
+                }
+                @if (entryId !== r.entryId) {
+                  <ion-button size="small" fill="clear" (click)="byNumber(r.entryId)">{{ t.admin?.directory?.by_number }}</ion-button>
+                }
+                @if (r.hidden) {
+                  <ion-button size="small" fill="outline" (click)="unhide(r)" [disabled]="busy">
+                    <ion-icon slot="start" name="eye-outline"></ion-icon>{{ t.admin?.directory?.unhide }}
+                  </ion-button>
+                } @else {
+                  <ion-button size="small" fill="outline" color="warning" (click)="hide(r)" [disabled]="busy">
+                    <ion-icon slot="start" name="eye-off-outline"></ion-icon>{{ t.admin?.directory?.hide }}
+                  </ion-button>
+                }
+                <ion-button size="small" fill="outline" color="danger" (click)="remove(r)" [disabled]="busy">
+                  <ion-icon slot="start" name="trash-outline"></ion-icon>{{ t.common?.delete }}
+                </ion-button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (pageCount > 1) {
+        <div class="ad-pages">
+          <ion-button size="small" fill="clear" (click)="goTo(page - 1)" [disabled]="busy || page === 0">‹</ion-button>
+          <span>{{ page + 1 }} / {{ pageCount }}</span>
+          <ion-button size="small" fill="clear" (click)="goTo(page + 1)" [disabled]="busy || page + 1 >= pageCount">›</ion-button>
+        </div>
+      }
+    }
+  </div>
+}
