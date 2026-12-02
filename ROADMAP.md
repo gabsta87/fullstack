@@ -13,9 +13,9 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
-*(Dashboard admin pour mobile et droits des admins : déplacés dans la rubrique 2, `feat/admin-mobile` et `feat/admin-rights`.)*
-
 - [ ] serv : **trouvé en testant l'annuaire** — Hibernate crée les champs enum en colonnes `ENUM` MySQL et `ddl-auto: update` n'y ajoute jamais les nouvelles valeurs : enregistrer une valeur ajoutée côté Java donne une erreur 500 (« Data truncated »). Corrigé pour `app_settings.name` (les 3 réglages de l'annuaire ne pouvaient pas être enregistrés) ; 16 autres colonnes restent concernées (langues, statuts des signalements / tickets / vidéos / certifications, apparence…) : ajouter une langue ou un statut casserait de la même façon. Les passer en VARCHAR comme `app_settings.name` (`@JdbcTypeCode(SqlTypes.VARCHAR)` : Hibernate convertit la colonne au démarrage, données conservées) — branche `fix/enum-columns`
+- [ ] front : bug graphique du bord rouge pour marquer une région non-validée sur profile-management (cf. /Users/principal/Downloads/bug_region.png)
+- [ ] front : bug avec le champ date de naissance. on ne peut pas écrire une date. Je pense que le temps de mise à jour est trop rapide, et du coup la date envoyée est considérée comme non valide, et du coup le champ est réinitialisé. Il faut que ce champ ne soit updaté vers le serveur qu'une fois qu'on perd le focus sur le champ (ou que la date soit complète, si on a une autre manière de le vérifier). D'autre part, en cliquant sur le calendrier, on a toujours les dates futures qui s'affichent (cf /Users/principal/Downloads/dates_futures.png). Je veux tout de même qu'il soit possible d'écrire avec le clavier. Autre bug. Si une date invalide est passée par erreur (profil de moins de 18 ans, comme le jour courant par exemple), il devient impossible de modifier la date. On obtient l'erreur 401 unauthorized. Donc je suppose que le profil devient banni ou bloqué. Il faut laisser à l'utilisateur le temps de corriger sa date s'il se trompe. Donc si un worker déclare une date qui confirme moins de 18 ans, il ne faut pas bloquer le compte pour lui permettre de modifier. Par contre, s'il laisse 18 ans, le profil ne doit pas être visible. Les admins devraient avoir une notification.
 
 Branche du neuvième lot : `fix/batch-9`.
 
