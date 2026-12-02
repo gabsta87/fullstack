@@ -192,7 +192,7 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
   - [x] MySQL 9.7 LTS sur un volume neuf (`db-data-mysql97`) : les données de test repartent de zéro. L'ancien volume peut être supprimé sur le NAS : `docker volume rm venus_db-data`. **Le jour où il y aura de vraies données (Infomaniak)** : sauvegarder avant toute montée MySQL, une LTS à la fois.
   - [ ] `chore/ionic-standalone` : 9 composants importent encore `@ionic/angular` (`IonicModule`, contrôleurs) alors que l'appli démarre en standalone. Migrer vers `@ionic/angular/standalone` (import des composants utilisés), ce qui supprime l'avertissement Vite du chargeur paresseux et, à terme, `ionic-elements.ts`. Comparaison visuelle nécessaire ; à faire avant Ionic 9
   - [ ] Ionic 8 → 9 (majeure, changements visuels possibles) : branche dédiée avec comparaison visuelle
-  - [ ] Java 21 → 25 LTS (21 reste supporté jusqu'en 2029 : pas urgent ; nécessite aussi Gradle 9)
+  - [x] `chore/java-25` — Java 21 → 25 LTS et Gradle 8.14 → 9.9.3 (serv et annuaire) : toolchain, images Docker, CI ; JDK 25 téléchargé automatiquement par Gradle s'il manque
   - [x] `@angular/material` retiré (dans `chore/refactoring`)
 
 ## 4. Sécurité — suites de l'audit (`chore/tests`)
