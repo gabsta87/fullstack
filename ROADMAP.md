@@ -11,11 +11,11 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
-Nouveaux éléments
+Branche du onzième lot : `fix/batch-11`.
 
-- En supprimant le message concernant la limite des 18 ans, on permet aux admins d'avoir une chance de détecter les annonces illégales. Il faut donc désactiver le message qui prévient l'annonceur de ce qu'il faut faire pour être publié. 
-- Le profil mineur doit être mieux visible pour les admins. soit le background de la ligne en rouge, soit la date de naissance en rouge, et il faudrait un mécanisme pour que les admins puissent voir tous les profils mineurs. On pourrait ajouter un drop-down list pour que les admins puissent filtrer les profils mineurs, signalés, bannis, certification refusée...
-- la colonne certification du admin-dashboard devrait proposer un lien pour ouvrir la certification, notamment si l'état requière une action de la part des admins. On devrait pouvoir également vérifier les certifs qui ont été refusées.
+- [x] front : en supprimant le message concernant la limite des 18 ans, les admins ont une chance de détecter les annonces illégales : le message qui prévenait l'annonceur est désactivé — *plus aucun message sous la date de naissance d'un mineur (le profil reste invisible sans explication ; la raison « mineur » n'est visible que des admins)*
+- [x] front : profil mineur mieux visible pour les admins, et filtre des profils — *ligne en fond rouge et date de naissance en rouge gras ; nouvelle liste « Filtrer par état » à côté du filtre de rôle : moins de 18 ans, signalés (signalements en attente), bannis, bloqués, masqués, profil incomplet, certification à traiter, certification refusée ; le badge rouge des mineurs sur l'onglet Utilisateurs applique le filtre « moins de 18 ans »*
+- [x] front : la colonne certification du admin-dashboard propose un lien pour ouvrir la certification, et les certifications refusées se vérifient — *bouton bouclier (orange quand une action est requise) dès qu'une photo existe : une demande en attente s'ouvre en modération (verrouillée comme dans l'onglet Certifications) ; une demande certifiée ou refusée s'ouvre en lecture seule (photo, code attendu, autres photos, état, date et motif du refus) ; aucun nouvel endpoint, le profil privé admin contient déjà la demande*
 
 Branche du dixième lot : `fix/batch-10`.
 

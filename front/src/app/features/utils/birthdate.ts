@@ -31,8 +31,3 @@ export function birthdateError(value: string | null | undefined, today = new Dat
   if (value > isoDate(today) || value < birthdateBounds(today).min) return 'birthdate_invalid';
   return null;
 }
-
-/** A valid birthdate giving an age under 18 (the profile then stays invisible). */
-export function isMinorBirthdate(value: string | null | undefined, today = new Date()): boolean {
-  return !!value && !birthdateError(value, today) && value > birthdateBounds(today).max;
-}

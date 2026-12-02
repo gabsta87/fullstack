@@ -193,8 +193,6 @@
                       </ion-item>
                       @if (birthdateErrorKey) {
                         <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>
-                      } @else if (isMinorBirthdate(lastServerState.birthdate)) {
-                        <p class="field-message error">{{ languageService.msg('birthdate_minor') }}</p>
                       }
                     </ion-col>
                   </ion-row>
