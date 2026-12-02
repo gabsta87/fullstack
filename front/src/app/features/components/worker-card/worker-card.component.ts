@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {Router} from '@angular/router';
 import {CommonModule} from '@angular/common';
-import {IonBadge, IonCard, IonCardContent, IonIcon, IonRippleEffect} from '@ionic/angular/standalone';
+import {IonBadge, IonCard, IonCardContent, IonIcon, IonRippleEffect} from '@ionic/angular';
 import {WorkerService} from '../../services/worker.service';
 import {WorkerMinimalProfile} from "../../models/user.model";
 import {addIcons} from "ionicons";

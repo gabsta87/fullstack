@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { IonItem, IonRange } from '@ionic/angular/standalone';
+import { IonItem, IonRange } from '@ionic/angular';
 import {LanguageManagerService} from "../../services/language-manager.service";
 import { AsyncPipe } from "@angular/common";
 

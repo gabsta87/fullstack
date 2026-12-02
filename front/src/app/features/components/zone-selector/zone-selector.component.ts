@@ -7,7 +7,7 @@ import {
   IonLabel,
   IonSelect,
   IonSelectOption,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { locationOutline, businessOutline } from 'ionicons/icons';
 import { GeographicZone } from "../../models/filter.model";

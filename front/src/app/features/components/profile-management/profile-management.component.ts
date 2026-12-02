@@ -26,7 +26,7 @@ import {
   IonSpinner,
   IonTextarea,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {FormsModule} from "@angular/forms";
 import {HeaderComponent} from "../header/header.component";
 import {filter, firstValueFrom, map, Observable} from "rxjs";
@@ -46,7 +46,7 @@ import {GeographicZone} from "../../models/filter.model";
 import {ZoneSelectorComponent} from "../zone-selector/zone-selector.component";
 import {ServiceInfoComponent} from "../service-info/service-info.component";
 import {CertificationStatus, Service} from "../../models/common.model";
-import {ModalController} from "@ionic/angular/standalone";
+import {ModalController} from "@ionic/angular";
 import {CertificationModalComponent} from "../certification-modal/certification-modal.component";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";

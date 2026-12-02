@@ -1,5 +1,5 @@
 import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {ModalController} from "@ionic/angular/standalone";
+import {ModalController} from "@ionic/angular";
 import {addIcons} from "ionicons";
 import {alertCircleOutline, cloudUploadOutline, sendOutline, refreshOutline} from "ionicons/icons";
 import {CommonModule} from "@angular/common";
@@ -12,7 +12,7 @@ import {
   IonIcon,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 
 @Component({
     selector: 'app-certification-modal',

@@ -10,7 +10,7 @@ import {
   IonLabel,
   IonRow,
   IonSpinner,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";

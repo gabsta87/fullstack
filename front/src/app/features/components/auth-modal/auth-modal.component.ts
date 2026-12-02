@@ -14,10 +14,10 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {AuthService} from '../../services/auth.service';
 import {RegisterService} from '../../services/register.service';
-import {LoadingController} from "@ionic/angular/standalone";
+import {LoadingController} from "@ionic/angular";
 import {ForgotPasswordComponent} from "../forgot-password/forgot-password.component";
 import {UserRole} from "../../models/roles";
 import {LanguageManagerService} from "../../services/language-manager.service";

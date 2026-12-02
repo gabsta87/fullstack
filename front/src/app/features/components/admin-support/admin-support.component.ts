@@ -6,7 +6,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
 import {Subject} from 'rxjs';
 import {debounceTime, distinctUntilChanged} from 'rxjs/operators';
-import {IonButton, IonIcon, IonSpinner} from '@ionic/angular/standalone';
+import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {
   checkmarkDoneOutline, closeCircleOutline, personOutline, refreshOutline, searchOutline, sendOutline

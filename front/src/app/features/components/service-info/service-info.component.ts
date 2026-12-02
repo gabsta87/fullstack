@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
 
-import {IonIcon, IonPopover} from '@ionic/angular/standalone';
+import {IonIcon, IonPopover} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {informationCircleOutline} from 'ionicons/icons';
 import {Service} from '../../models/common.model';

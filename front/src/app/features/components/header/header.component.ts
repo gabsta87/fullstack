@@ -15,7 +15,7 @@ import {
   IonPopover,
   IonText,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {AuthModalComponent} from "../auth-modal/auth-modal.component";
 import {firstValueFrom} from "rxjs";
 import {addIcons} from "ionicons";

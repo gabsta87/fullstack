@@ -14,7 +14,7 @@ import {
   IonSpinner,
   IonTextarea,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import {ClientAccountService} from '../../services/client-account.service';
 import {WorkerCardComponent} from '../worker-card/worker-card.component';
 import {HeaderComponent} from '../header/header.component';

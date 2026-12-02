@@ -5,7 +5,7 @@ import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} f
 import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { routes } from './app.routes';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import {JwtInterceptor, TOKEN_STORAGE_KEY} from "./features/interceptors/jwt.interceptor";
 import {AuthService} from "./features/services/auth.service";
 import {restoreSession} from "./features/utils/session-restore";
