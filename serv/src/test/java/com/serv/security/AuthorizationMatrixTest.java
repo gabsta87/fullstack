@@ -77,6 +77,11 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/close"),
                 new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/reopen"),
                 new Endpoint(HttpMethod.GET, "/admin/pending-counts"),
+                new Endpoint(HttpMethod.GET, "/admin/directory/ratings"),
+                new Endpoint(HttpMethod.POST, "/admin/directory/ratings/1/hide"),
+                new Endpoint(HttpMethod.POST, "/admin/directory/ratings/1/unhide"),
+                new Endpoint(HttpMethod.DELETE, "/admin/directory/ratings/1"),
+                new Endpoint(HttpMethod.GET, "/admin/directory/config"),
                 new Endpoint(HttpMethod.GET, "/account/admin/me")
         );
     }
@@ -96,7 +101,11 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.DELETE, "/account/worker/videos/" + ID),
                 new Endpoint(HttpMethod.PATCH, "/account/worker/photos/" + ID + "/main"),
                 new Endpoint(HttpMethod.PATCH, "/account/worker/photos/reorder"),
-                new Endpoint(HttpMethod.POST, "/account/worker/spoken-languages")
+                new Endpoint(HttpMethod.POST, "/account/worker/spoken-languages"),
+                new Endpoint(HttpMethod.GET, "/account/worker/directory/status"),
+                new Endpoint(HttpMethod.POST, "/account/worker/directory/lookup"),
+                new Endpoint(HttpMethod.PUT, "/account/worker/directory/rating"),
+                new Endpoint(HttpMethod.POST, "/account/worker/directory/rating/remove")
         );
     }
 
@@ -125,6 +134,13 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.POST, "/account/support/tickets/1/messages"),
                 new Endpoint(HttpMethod.POST, "/account/support/tickets/1/read"),
                 new Endpoint(HttpMethod.GET, "/account/support/unread-count")
+        );
+    }
+
+    /** Super admins only: the phone directory's address receives the server key. */
+    static Stream<Endpoint> superAdminEndpoints() {
+        return Stream.of(
+                new Endpoint(HttpMethod.PUT, "/admin/directory/config")
         );
     }
 
@@ -223,6 +239,19 @@ class AuthorizationMatrixTest extends IntegrationTest {
         assertThat(statusOf(e, bearer(admin))).isEqualTo(403);
         assertThat(statusOf(e, bearer(client))).isNotIn(401, 403);
         assertThat(statusOf(e, bearer(worker))).isNotIn(401, 403);
+    }
+
+    // ── Super admins ─────────────────────────────────────────────────────────
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("superAdminEndpoints")
+    @DisplayName("Super admin endpoints: anonymous -> 401, client/worker/admin -> 403")
+    void superAdminEndpoints_onlySuperAdmins(Endpoint e) throws Exception {
+        assertThat(statusOf(e, null)).isEqualTo(401);
+        assertThat(statusOf(e, bearer(client))).isEqualTo(403);
+        assertThat(statusOf(e, bearer(worker))).isEqualTo(403);
+        assertThat(statusOf(e, bearer(admin))).isEqualTo(403);
+        assertThat(statusOf(e, bearer(createSuperAdmin("root@venus.test")))).isNotIn(401, 403);
     }
 
     // ── Any authenticated user ───────────────────────────────────────────────

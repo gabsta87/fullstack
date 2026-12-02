@@ -25,6 +25,7 @@ public class UserCleanupService {
     private final UserRepository userRepository;
     private final SupportTicketRepository supportTicketRepository;
     private final SupportMessageRepository supportMessageRepository;
+    private final DirectoryAccessRepository directoryAccessRepository;
 
     @Transactional
     public void deleteUserCompletely(VenusUser user) {
@@ -58,6 +59,8 @@ public class UserCleanupService {
             worker.getServices().clear();
             userRepository.save(worker);
             certificationRequestRepository.deleteByWorkerId(worker.getId());
+            // Phone directory: the ratings stay in the directory, but nothing links them to the account any more
+            directoryAccessRepository.deleteById(worker.getId());
         }
 
         // 2. Cleanup common to every user type

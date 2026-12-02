@@ -22,6 +22,9 @@
         <ion-segment-button value="messages">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.messages }}</span><span class="tab-count" [class.pending]="pending?.messages" [title]="t.admin?.support?.pending_title">{{ pending?.messages || 0 }}</span></ion-label>
         </ion-segment-button>
+        <ion-segment-button value="directory">
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.directory }}</span></ion-label>
+        </ion-segment-button>
         <ion-segment-button value="services">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.services }}</span><span class="tab-count">{{ (services$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
@@ -516,6 +519,10 @@
     @if (currentTab === 'messages') {
       <admin-support (showUser)="showUserInTable($event)"></admin-support>
     }
+    <!-- TAB: PHONE DIRECTORY MODERATION -->
+    @if (currentTab === 'directory') {
+      <admin-directory (showUser)="showUserInTable($event)"></admin-directory>
+    }
 
     @if (currentTab === 'services') {
       <div>
@@ -742,6 +749,9 @@
             </form>
           </section>
         }
+        <section class="settings-card ion-margin-bottom">
+          <admin-directory-config></admin-directory-config>
+        </section>
         <div class="tab-header-flex ion-margin-bottom">
           <div>
             <h2>{{ t.admin?.admins_tab?.title }}</h2>

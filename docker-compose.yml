@@ -65,6 +65,10 @@ services:
       APP_MAIL_SENDER: ${MAIL_SENDER:-no-reply@venustest.synology.me}
       # Address used in the links of the emails (the local stack uses http://localhost:8888)
       APP_FRONTEND_URL: ${FRONTEND_URL:-https://venustest.synology.me}
+      # Phone directory (separate service): unset = unavailable. The address is set in the dashboard.
+      DIRECTORY_API_KEY: ${DIRECTORY_API_KEY:-}
+      DIRECTORY_AUTHOR_KEY: ${DIRECTORY_AUTHOR_KEY:-}
+      DIRECTORY_ALLOW_HTTP: ${DIRECTORY_ALLOW_HTTP:-false}
       
       # Configuration pour la stabilité au démarrage
       SPRING_DATASOURCE_TESTONBORROW: "true"

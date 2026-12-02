@@ -50,12 +50,14 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 import {profileIssueKeys} from "../../utils/error-messages";
 import {HeaderComponent} from "../header/header.component";
 import {AdminSupportComponent} from "../admin-support/admin-support.component";
+import {AdminDirectoryComponent} from "../admin-directory/admin-directory.component";
+import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
 
 @Component({
     selector: 'app-admin-dashboard',
     imports: [CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
-        HeaderComponent, AdminSupportComponent],
+        HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-dashboard.component.scss']
@@ -64,7 +66,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /** Object URL of the private certification photo currently displayed (released on close). */
   private certificationObjectUrl: string | null = null;
 
-  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
+  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
 
   /** Messages, certifications and reports waiting for an admin: red badges on their tabs. */
   get pendingCounts$(): Observable<PendingCounts> {
@@ -198,7 +200,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   settingUnit(key: string, t: any): string {
-    return key === 'STORAGE_LIMIT_MB' ? t.admin?.settings?.unit_mb : t.admin?.settings?.unit_months;
+    if (key === 'STORAGE_LIMIT_MB') return t.admin?.settings?.unit_mb;
+    if (key.includes('_DAYS')) return t.admin?.settings?.unit_days;
+    if (key.includes('_MINUTES')) return t.admin?.settings?.unit_minutes;
+    return t.admin?.settings?.unit_months;
   }
 
   async saveSettings(settings: AdminSetting[]) {

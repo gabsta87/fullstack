@@ -11,6 +11,7 @@ import com.directory.service.DirectoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -31,9 +32,11 @@ public class DirectoryController {
 
     // ── Advertisers ──────────────────────────────────────────────────────────
 
+    /** 201 for a new rating (Venus opens the author's access to the directory on it), 200 for a change. */
     @PutMapping("/ratings")
-    public MyRating rate(@Valid @RequestBody RatingRequest body) {
-        return service.rate(body);
+    public ResponseEntity<MyRating> rate(@Valid @RequestBody RatingRequest body) {
+        DirectoryService.Saved saved = service.rate(body);
+        return ResponseEntity.status(saved.created() ? HttpStatus.CREATED : HttpStatus.OK).body(saved.rating());
     }
 
     @PostMapping("/ratings/remove")

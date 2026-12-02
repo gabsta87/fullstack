@@ -35,6 +35,10 @@ public final class TableNames {
     public static final String SUPPORT_TICKETS = "support_tickets";
     public static final String SUPPORT_MESSAGES = "support_messages";
 
+    // Phone directory (the ratings themselves live in the separate directory service)
+    public static final String DIRECTORY_ACCESS = "directory_access";
+    public static final String DIRECTORY_CONFIG = "directory_config";
+
     // Reference data
     public static final String SERVICES = "services";
     public static final String GEOGRAPHIC_ZONES = "geographic_zones";

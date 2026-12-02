@@ -1,0 +1,202 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div class="directory fade-in">
+    <header class="dir-head">
+      <h2>{{ t.directory?.title }}</h2>
+      <p class="dir-intro">{{ t.directory?.intro }}</p>
+    </header>
+
+    <!-- Access -->
+    @if (statusError) {
+      <p class="dir-banner error">{{ languageService.msg(statusError) }}</p>
+    } @else if (!status) {
+      <div class="dir-loading"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (!status.available) {
+      <p class="dir-banner muted">{{ t.directory?.unavailable }}</p>
+    } @else {
+      <div class="dir-banner" [class.ok]="status.hasAccess" [class.locked]="!status.hasAccess">
+        <ion-icon [name]="status.hasAccess ? 'checkmark-circle-outline' : 'lock-closed-outline'"></ion-icon>
+        <div>
+          @if (status.hasAccess) {
+            <strong>{{ languageService.msg('directory_access_until', { date: formatDate(status.accessUntil, true) }) }}</strong>
+          } @else {
+            <strong>{{ t.directory?.no_access }}</strong>
+          }
+          <span>
+            {{ languageService.msg('directory_access_rule', { days: status.accessDaysPerRating }) }}
+            @if (status.ratingIntervalMinutes > 0) {
+              {{ languageService.msg('directory_rating_interval', { minutes: status.ratingIntervalMinutes }) }}
+            }
+          </span>
+          @if (canWait) {
+            <span>{{ languageService.msg('directory_next_rating', { date: formatDate(status.nextRatingAt, true) }) }}</span>
+          }
+        </div>
+      </div>
+
+      <!-- Number -->
+      <form class="dir-search" (ngSubmit)="status.hasAccess ? search() : openRating()">
+        <label for="dir-phone">{{ t.directory?.phone_label }}</label>
+        <div class="dir-search-row">
+          <input id="dir-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="25"
+                 [placeholder]="t.directory?.phone_placeholder"
+                 [ngModel]="phoneInput" (ngModelChange)="onPhoneTyping($event)"
+                 [class.invalid]="phoneInvalid" />
+          <ion-button type="button" (click)="search()" [disabled]="!normalized || busy || !status.hasAccess">
+            <ion-icon slot="start" name="search-outline"></ion-icon>
+            {{ t.directory?.btn_search }}
+          </ion-button>
+          <ion-button type="button" fill="outline" (click)="openRating()" [disabled]="!normalized || busy">
+            <ion-icon slot="start" name="star-outline"></ion-icon>
+            {{ t.directory?.btn_rate }}
+          </ion-button>
+        </div>
+        @if (phoneInvalid) {
+          <span class="dir-hint error">{{ t.directory?.phone_invalid }}</span>
+        } @else if (normalized) {
+          <span class="dir-hint">{{ formatPhone(normalized) }}</span>
+        } @else {
+          <span class="dir-hint">{{ t.directory?.privacy }}</span>
+        }
+      </form>
+
+      <!-- Messages of the search; those of the rating form are shown next to its buttons -->
+      @if (!ratingOpen) {
+        @if (errorKey) {
+          <p class="dir-banner error">{{ languageService.msg(errorKey) }}</p>
+        }
+        @if (successKey) {
+          <p class="dir-banner ok">{{ languageService.msg(successKey) }}</p>
+        }
+      }
+
+      @if (current && !stale) {
+        <!-- Result -->
+        @if (lookup) {
+          <section class="dir-card">
+            <h3>{{ formatPhone(current.e164) }}</h3>
+            @if (!lookup.known) {
+              <p class="dir-muted">{{ t.directory?.unknown }}</p>
+            } @else {
+              <div class="dir-summary">
+                <div class="dir-count positive"><strong>{{ lookup.positive }}</strong><span>{{ t.directory?.positive }}</span></div>
+                <div class="dir-count neutral"><strong>{{ lookup.neutral }}</strong><span>{{ t.directory?.neutral }}</span></div>
+                <div class="dir-count negative"><strong>{{ lookup.negative }}</strong><span>{{ t.directory?.negative }}</span></div>
+                <div class="dir-count"><strong>{{ lookup.averageScore }}/5</strong><span>{{ t.directory?.average }}</span></div>
+              </div>
+              @let share = positiveShare(lookup);
+              @if (share !== null) {
+                <div class="dir-ratio" [attr.aria-label]="languageService.msg('directory_positive_share', { share: share })">
+                  <span class="bar positive" [style.width.%]="lookup.positive * 100 / lookup.ratings"></span>
+                  <span class="bar neutral" [style.width.%]="lookup.neutral * 100 / lookup.ratings"></span>
+                  <span class="bar negative" [style.width.%]="lookup.negative * 100 / lookup.ratings"></span>
+                </div>
+                <p class="dir-muted small">{{ languageService.msg('directory_positive_share', { share: share }) }}</p>
+              }
+              @if (categoryCounts(lookup).length) {
+                <h4>{{ t.directory?.reasons }}</h4>
+                <div class="dir-chips">
+                  @for (c of categoryCounts(lookup); track c.category) {
+                    <span class="dir-chip">{{ t.directory?.categories?.[c.category] }} · {{ c.count }}</span>
+                  }
+                </div>
+              }
+              <h4>{{ t.directory?.reviews }}</h4>
+              <ul class="dir-reviews">
+                @for (r of lookup.reviews; track $index) {
+                  <li>
+                    <div class="dir-review-head">
+                      <span class="dir-score" [class]="'dir-score ' + scoreTone(r.score)">{{ r.score }}/5</span>
+                      <span class="dir-muted small">{{ formatDate(r.date) }}</span>
+                    </div>
+                    @if (r.categories.length) {
+                      <div class="dir-chips">
+                        @for (c of r.categories; track c) {
+                          <span class="dir-chip small">{{ t.directory?.categories?.[c] }}</span>
+                        }
+                      </div>
+                    }
+                    @if (r.comment) {
+                      <p class="dir-comment">{{ r.comment }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            <p class="dir-muted small">
+              <ion-icon name="information-circle-outline"></ion-icon> {{ t.directory?.negatives_note }}
+            </p>
+            @if (!ratingOpen) {
+              <ion-button size="small" fill="outline" (click)="ratingOpen = true">
+                {{ mine ? t.directory?.btn_edit_mine : t.directory?.btn_rate }}
+              </ion-button>
+            }
+          </section>
+        }
+
+        <!-- My rating -->
+        @if (ratingOpen) {
+          <section class="dir-card">
+            <h3>{{ mine ? t.directory?.my_rating_edit : t.directory?.my_rating_new }} · {{ formatPhone(current.e164) }}</h3>
+            @if (mine?.hidden) {
+              <p class="dir-banner muted">{{ t.directory?.my_rating_hidden }}</p>
+            }
+            <form (ngSubmit)="save()">
+              <span class="dir-label">{{ t.directory?.score_label }}</span>
+              <div class="dir-stars" role="radiogroup" [attr.aria-label]="t.directory?.score_label">
+                @for (s of scores; track s) {
+                  <button type="button" role="radio" [attr.aria-checked]="score === s" [attr.aria-label]="s + '/5'"
+                          [class.on]="score !== null && s <= score" (click)="setScore(s)">
+                    <ion-icon [name]="score !== null && s <= score ? 'star' : 'star-outline'"></ion-icon>
+                  </button>
+                }
+                @if (score !== null) {
+                  <span class="dir-score" [class]="'dir-score ' + scoreTone(score)">{{ t.directory?.['score_' + scoreTone(score)] }}</span>
+                }
+              </div>
+
+              @if (categoriesAllowed()) {
+                <span class="dir-label">{{ t.directory?.reasons_label }}</span>
+                <div class="dir-chips">
+                  @for (c of categories; track c) {
+                    <button type="button" class="dir-chip toggle" [class.on]="selected.includes(c)"
+                            [attr.aria-pressed]="selected.includes(c)" (click)="toggleCategory(c)">
+                      {{ t.directory?.categories?.[c] }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <label class="dir-label" for="dir-comment">
+                {{ t.directory?.comment_label }}
+                @if (!selected.includes('OTHER')) { <span class="dir-muted">{{ t.common?.optional }}</span> }
+              </label>
+              <textarea id="dir-comment" name="comment" rows="3" [maxlength]="commentMax"
+                        [placeholder]="t.directory?.comment_placeholder"
+                        [(ngModel)]="comment" (ngModelChange)="successKey = null"></textarea>
+              <span class="dir-hint">{{ comment.length }} / {{ commentMax }}</span>
+
+              <div class="dir-actions">
+                @if (formError && score !== null) {
+                  <span class="dir-hint error">{{ languageService.msg(formError) }}</span>
+                } @else if (errorKey) {
+                  <span class="dir-hint error">{{ languageService.msg(errorKey) }}</span>
+                } @else if (successKey) {
+                  <span class="dir-hint success">{{ languageService.msg(successKey) }}</span>
+                }
+                @if (mine) {
+                  <ion-button type="button" color="danger" fill="clear" size="small" (click)="remove()" [disabled]="busy">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    {{ t.directory?.btn_remove }}
+                  </ion-button>
+                }
+                <ion-button type="submit" size="small" [disabled]="busy || !!formError || canWait">
+                  {{ mine ? t.directory?.btn_update : t.directory?.btn_save }}
+                </ion-button>
+              </div>
+            </form>
+          </section>
+        }
+      }
+    }
+  </div>
+}

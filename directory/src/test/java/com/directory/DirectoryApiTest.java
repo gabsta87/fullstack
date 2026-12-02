@@ -104,7 +104,7 @@ class DirectoryApiTest {
     @DisplayName("Neither the number nor the browser's hash is stored: only a keyed HMAC of it")
     void nothingReadableStored() throws Exception {
         String hash = phone("+41791234567");
-        rate(hash, author(), 4, List.of(), "Polite").andExpect(status().isOk());
+        rate(hash, author(), 4, List.of(), "Polite").andExpect(status().isCreated());
 
         String stored = jdbc.queryForObject("select phone_key from phone_entries", String.class);
         assertThat(stored).hasSize(64).isNotEqualTo(hash).doesNotContain("41791234567");
@@ -128,7 +128,7 @@ class DirectoryApiTest {
     void oneRatingPerAuthor() throws Exception {
         String hash = phone("+41790000001");
         String me = author();
-        rate(hash, me, 5, List.of(), "Very kind").andExpect(status().isOk());
+        rate(hash, me, 5, List.of(), "Very kind").andExpect(status().isCreated());
         rate(hash, me, 3, List.of("NEGOTIATION"), "Haggled a lot").andExpect(status().isOk());
 
         JsonNode result = lookup(hash, author());
@@ -142,8 +142,8 @@ class DirectoryApiTest {
     @DisplayName("A single negative rating is not shown (nor counted); from two different authors, negatives appear")
     void negativesFromTwo() throws Exception {
         String hash = phone("+41790000002");
-        rate(hash, author(), 5, List.of(), "Fine").andExpect(status().isOk());
-        rate(hash, author(), 1, List.of("VIOLENCE"), "Hit me").andExpect(status().isOk());
+        rate(hash, author(), 5, List.of(), "Fine").andExpect(status().isCreated());
+        rate(hash, author(), 1, List.of("VIOLENCE"), "Hit me").andExpect(status().isCreated());
 
         JsonNode one = lookup(hash, author());
         assertThat(one.get("ratings").asInt()).isEqualTo(1);
@@ -151,7 +151,7 @@ class DirectoryApiTest {
         assertThat(one.get("categories").has("VIOLENCE")).isFalse();
         assertThat(one.toString()).doesNotContain("Hit me");
 
-        rate(hash, author(), 2, List.of("VIOLENCE", "THEFT"), null).andExpect(status().isOk());
+        rate(hash, author(), 2, List.of("VIOLENCE", "THEFT"), null).andExpect(status().isCreated());
         JsonNode two = lookup(hash, author());
         assertThat(two.get("ratings").asInt()).isEqualTo(3);
         assertThat(two.get("positive").asInt()).isEqualTo(1);
@@ -166,7 +166,7 @@ class DirectoryApiTest {
     void mineAlwaysVisible() throws Exception {
         String hash = phone("+41790000003");
         String me = author();
-        rate(hash, me, 1, List.of("HARASSMENT"), null).andExpect(status().isOk());
+        rate(hash, me, 1, List.of("HARASSMENT"), null).andExpect(status().isCreated());
 
         JsonNode result = lookup(hash, me);
         assertThat(result.get("known").asBoolean()).isFalse(); // a single negative: nothing public
@@ -179,7 +179,7 @@ class DirectoryApiTest {
     void reviewsAnonymous() throws Exception {
         String hash = phone("+41790000004");
         String writer = author();
-        rate(hash, writer, 4, List.of(), "OK").andExpect(status().isOk());
+        rate(hash, writer, 4, List.of(), "OK").andExpect(status().isCreated());
         assertThat(lookup(hash, author()).toString()).doesNotContain(writer);
     }
 
@@ -188,7 +188,7 @@ class DirectoryApiTest {
     void removeRating() throws Exception {
         String hash = phone("+41790000005");
         String me = author();
-        rate(hash, me, 4, List.of(), null).andExpect(status().isOk());
+        rate(hash, me, 4, List.of(), null).andExpect(status().isCreated());
         String body = json.writeValueAsString(Map.of("phoneHash", hash, "authorRef", me));
         mvc.perform(withKey(post("/api/v1/ratings/remove")).content(body)).andExpect(status().isNoContent());
         assertThat(entryRepository.count()).isZero();
@@ -204,7 +204,7 @@ class DirectoryApiTest {
         rate(hash, author(), 5, List.of("HYGIENE"), null).andExpect(status().isBadRequest());
         rate(hash, author(), 2, List.of("OTHER"), null).andExpect(status().isBadRequest());
         rate(hash, author(), 2, List.of("OTHER"), "   ").andExpect(status().isBadRequest());
-        rate(hash, author(), 2, List.of("OTHER"), "Something else").andExpect(status().isOk());
+        rate(hash, author(), 2, List.of("OTHER"), "Something else").andExpect(status().isCreated());
     }
 
     @ParameterizedTest(name = "{0}")
@@ -248,9 +248,9 @@ class DirectoryApiTest {
         String writer = author();
         String a = phone("+41790000010");
         String b = phone("+41790000011");
-        rate(a, writer, 1, List.of("THEFT"), "Stole my phone").andExpect(status().isOk());
-        rate(b, writer, 5, List.of(), "Lovely").andExpect(status().isOk());
-        rate(a, author(), 2, List.of("THEFT"), null).andExpect(status().isOk());
+        rate(a, writer, 1, List.of("THEFT"), "Stole my phone").andExpect(status().isCreated());
+        rate(b, writer, 5, List.of(), "Lovely").andExpect(status().isCreated());
+        rate(a, author(), 2, List.of("THEFT"), null).andExpect(status().isCreated());
 
         JsonNode page = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings").param("authorRef", writer)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());

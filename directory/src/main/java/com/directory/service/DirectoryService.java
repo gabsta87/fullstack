@@ -55,8 +55,11 @@ public class DirectoryService {
 
     // ── Advertisers (through Venus) ─────────────────────────────────────────
 
+    /** A saved rating, and whether it is a new one (a number this author had not rated yet). */
+    public record Saved(MyRating rating, boolean created) {}
+
     @Transactional
-    public MyRating rate(RatingRequest request) {
+    public Saved rate(RatingRequest request) {
         Set<Category> categories = request.categories() == null ? Set.of() : request.categories();
         String comment = request.comment() == null || request.comment().isBlank() ? null : request.comment().trim();
         if (request.score() >= 4 && !categories.isEmpty()) {
@@ -75,7 +78,7 @@ public class DirectoryService {
         ratingRepository.save(rating);
 
         log.info("Rating {} {} on entry {}", rating.getId(), isNew ? "created" : "updated", entry.getId());
-        return MyRating.of(rating);
+        return new Saved(MyRating.of(rating), isNew);
     }
 
     /** The author withdraws their rating. A number left without any rating is forgotten. */

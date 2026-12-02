@@ -42,6 +42,7 @@ import {
   eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline
 } from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
+import {DirectoryComponent} from "../directory/directory.component";
 import {GeographicZone} from "../../models/filter.model";
 import {ZoneSelectorComponent} from "../zone-selector/zone-selector.component";
 import {ServiceInfoComponent} from "../service-info/service-info.component";
@@ -61,7 +62,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/fil
 
 @Component({
     selector: 'app-profile-management',
-    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent,
+    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent,
       CdkDropList, CdkDrag, CdkDragPlaceholder],
     templateUrl: './profile-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -69,7 +70,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/fil
 })
 export class ProfileManagementComponent implements OnInit {
 
-  activeTab     : 'profile' | 'photos' | 'settings' | 'subscription' = 'profile';
+  activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'subscription' = 'profile';
 
   currentUser$! : Observable<WorkerPrivateProfile>;
   allServices!  : Service[];

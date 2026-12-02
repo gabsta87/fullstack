@@ -83,6 +83,8 @@ public abstract class IntegrationTest {
     @MockitoBean protected JavaMailSender mailSender;
     /** ffmpeg is not needed by the tests: each video test says what the "transcoder" does. */
     @MockitoBean protected com.serv.services.video.VideoTranscoder videoTranscoder;
+    /** The phone directory is a separate service: each directory test says what it answers. */
+    @MockitoBean protected com.serv.services.directory.DirectoryClient directoryClient;
 
     @BeforeEach
     void resetState() throws IOException {
