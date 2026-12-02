@@ -1,0 +1,86 @@
+package com.directory.api;
+
+import com.directory.api.Requests.HideRequest;
+import com.directory.api.Requests.PhoneAndAuthor;
+import com.directory.api.Requests.RatingRequest;
+import com.directory.api.Responses.LookupResult;
+import com.directory.api.Responses.ModerationRating;
+import com.directory.api.Responses.MyRating;
+import com.directory.api.Responses.PageResult;
+import com.directory.service.DirectoryService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/**
+ * Directory API, for the Venus backend only (header {@code X-Directory-Key}).
+ * Phone hashes always travel in request bodies, never in URLs (which end up in access logs).
+ */
+@Validated
+@RestController
+@RequestMapping("/api/v1")
+@RequiredArgsConstructor
+public class DirectoryController {
+
+    private final DirectoryService service;
+
+    // ── Advertisers ──────────────────────────────────────────────────────────
+
+    @PutMapping("/ratings")
+    public MyRating rate(@Valid @RequestBody RatingRequest body) {
+        return service.rate(body);
+    }
+
+    @PostMapping("/ratings/remove")
+    public ResponseEntity<Void> remove(@Valid @RequestBody PhoneAndAuthor body) {
+        service.remove(body.phoneHash(), body.authorRef());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/lookup")
+    public LookupResult lookup(@Valid @RequestBody PhoneAndAuthor body) {
+        return service.lookup(body.phoneHash(), body.authorRef());
+    }
+
+    // ── Moderation ───────────────────────────────────────────────────────────
+
+    @GetMapping("/moderation/ratings")
+    public PageResult<ModerationRating> search(
+            @RequestParam(required = false) @Pattern(regexp = Requests.AUTHOR_REF) String authorRef,
+            @RequestParam(required = false) Long entryId,
+            @RequestParam(required = false) Boolean hidden,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return service.search(authorRef, entryId, hidden, page, size);
+    }
+
+    @PostMapping("/moderation/ratings/{ratingId}/hide")
+    public ModerationRating hide(@PathVariable Long ratingId, @Valid @RequestBody(required = false) HideRequest body) {
+        return service.hide(ratingId, body == null ? null : body.reason());
+    }
+
+    @PostMapping("/moderation/ratings/{ratingId}/unhide")
+    public ModerationRating unhide(@PathVariable Long ratingId) {
+        return service.unhide(ratingId);
+    }
+
+    @DeleteMapping("/moderation/ratings/{ratingId}")
+    public ResponseEntity<Void> delete(@PathVariable Long ratingId) {
+        service.delete(ratingId);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Docker health check (no key needed, says nothing about the data). */
+    @RestController
+    static class Health {
+        @GetMapping("/health")
+        Map<String, String> health() {
+            return Map.of("status", "UP");
+        }
+    }
+}

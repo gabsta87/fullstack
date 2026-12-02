@@ -22,7 +22,7 @@ public record AdminSupportTicketDTO(
         UserRef user,
         AdminRef handledBy,
         Instant handledAt,
-        /** All the tickets of this user, this one included. */
+        // All the tickets of this user, this one included
         long userTicketCount
 ) {
 

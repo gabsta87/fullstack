@@ -23,13 +23,13 @@ public record AdminUserDTO(
         String certificationStatus,
         String verificationCode,
         String certifiedAt,
-        /** Valid certification right now (the status can be a renewal in progress meanwhile). */
+        // Valid certification right now (the status can be a renewal in progress meanwhile)
         boolean certified,
         String certificationExpiresAt,
         String certificationRequestDate,
         Integer[] servicesId,
         GeographicZoneWithParentDTO geographicZone,
-        /** Why a worker profile is not public (see {@link Worker#profileIssues()}); empty otherwise. */
+        // Why a worker profile is not public (see {@link Worker#profileIssues()}); empty otherwise
         List<String> profileIssues
 ) {
     /**

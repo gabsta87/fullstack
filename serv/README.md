@@ -1,6 +1,6 @@
 # Venus backend
 
-Spring Boot 4.1 (Java 21, Gradle 8.14 Kotlin DSL), package `com.serv`.
+Spring Boot 4.1 (Java 25, Gradle 9.9 Kotlin DSL), package `com.serv`.
 
 ```bash
 ./gradlew bootRun     # profile from application.properties (dev data: TestDataInitializer, profile "dev")

@@ -13,8 +13,10 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 
 Nouveaux éléments
 
+- Empêcher la création de zones qui existent déjà (par les admins)
+- Empêcher la création de services qui existent déjà (par les admins)
 - Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
-- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur).
+- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur). Soit on peut modifier les lignes dans la table users pour avoir des cases à cocher sur les admins par les super-admins (les admins voient les cases et leur état, mais ne peuvent pas modifier), soit on crée un onglet pour les super-admins avec la gestion des admins. On pourrait ensuite imaginer que les super-admins peuvent voir les salaires de chaque admin.
 
 Branche du huitième lot : `fix/batch-8`.
 
@@ -160,12 +162,18 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 - Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis. OK pour les autres annonceurs. Les admins doivent voir l'identité des auteurs, et doivent pouvoir regarder tous les commentaires d'un auteur.
 - Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration). OK
 
+**Avancement (`feat/phone-directory`)**
+- [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
+- [ ] Étape 2 — backend Venus : client de l'annuaire (clé, adresse réglable dans l'onglet Administration, en https uniquement), pseudonyme des auteurs (clé propre à Venus, retrouvable par les admins), règles d'accès (durée initiale réglable, une note toutes les 45 minutes, une publication ouvre 5 jours non cumulables), endpoints annonceur et admin (+ matrice d'autorisations, journal admin)
+- [ ] Étape 3 — front : onglet « Annuaire » dans profile-management (saisie du numéro au format international, empreinte calculée dans le navigateur, résultat avec le rapport positifs / négatifs), onglet de modération dans le dashboard (identité des auteurs, tous les avis d'un auteur), 9 langues
+- [ ] Étape 4 — déploiement sur le serveur de l'annuaire (pays et hébergeur à choisir)
+
 **À décider**
 - **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
 - Pays et hébergeur de l'annuaire.
 - Règle d'accès : un annonceur ne peut noter qu'une fois chaque 45 minutes, une publication donne accès à 5 jours (non cumulable.)
 - Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
-- Seuil « négatif » : note ≤ 2 ?
+- Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
 
 ## 3. Chantiers transverses (branches `chore/…`)
 
@@ -184,7 +192,7 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
   - [x] MySQL 9.7 LTS sur un volume neuf (`db-data-mysql97`) : les données de test repartent de zéro. L'ancien volume peut être supprimé sur le NAS : `docker volume rm venus_db-data`. **Le jour où il y aura de vraies données (Infomaniak)** : sauvegarder avant toute montée MySQL, une LTS à la fois.
   - [ ] `chore/ionic-standalone` : 9 composants importent encore `@ionic/angular` (`IonicModule`, contrôleurs) alors que l'appli démarre en standalone. Migrer vers `@ionic/angular/standalone` (import des composants utilisés), ce qui supprime l'avertissement Vite du chargeur paresseux et, à terme, `ionic-elements.ts`. Comparaison visuelle nécessaire ; à faire avant Ionic 9
   - [ ] Ionic 8 → 9 (majeure, changements visuels possibles) : branche dédiée avec comparaison visuelle
-  - [ ] Java 21 → 25 LTS (21 reste supporté jusqu'en 2029 : pas urgent ; nécessite aussi Gradle 9)
+  - [x] `chore/java-25` — Java 21 → 25 LTS et Gradle 8.14 → 9.9.3 (serv et annuaire) : toolchain, images Docker, CI ; JDK 25 téléchargé automatiquement par Gradle s'il manque
   - [x] `@angular/material` retiré (dans `chore/refactoring`)
 
 ## 4. Sécurité — suites de l'audit (`chore/tests`)

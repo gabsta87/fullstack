@@ -9,7 +9,7 @@ public record PhotoDTO(
         String originalUrl,
         String mainThumbUrl,
         Integer sortOrder,
-        /** Bytes on disk (original and thumbnail): helps the advertiser choose within the storage limit. */
+        // Bytes on disk (original and thumbnail): helps the advertiser choose within the storage limit
         Long fileSize
 ) {
     public static PhotoDTO from(Photo p) {

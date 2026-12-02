@@ -29,7 +29,7 @@ public record WorkerPublicFullProfileDTO(
         List<VideoDTO>    videos,
         List<String>      languages,
         String            certifiedAt,
-        /** Certification valid today (an expired one is not shown as certified). */
+        // Certification valid today (an expired one is not shown as certified)
         Boolean           isCertified,
         List<CommentDTO>  comments,
         List<SpokenLanguageDTO> spokenLanguages

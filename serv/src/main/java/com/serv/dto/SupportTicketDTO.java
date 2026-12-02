@@ -18,7 +18,7 @@ public record SupportTicketDTO(
         Instant createdAt,
         Instant lastMessageAt,
         boolean unread,
-        /** Null in the list of tickets, filled when one ticket is opened. */
+        // Null in the list of tickets, filled when one ticket is opened
         List<Message> messages
 ) {
 
