@@ -1,4 +1,4 @@
-import { birthdateBounds, birthdateError, isMinorBirthdate, isoDate } from './birthdate';
+import { birthdateBounds, birthdateError, isoDate } from './birthdate';
 
 describe('birthdate utils', () => {
   const today = new Date(2026, 11, 2); // 2 December 2026
@@ -22,13 +22,5 @@ describe('birthdate utils', () => {
     for (const value of ['0002-11-02', '1994-02-30', '2026-12-03', '2030-01-01', '1906-12-01', '1994-5-12', 'abc']) {
       expect(birthdateError(value, today)).withContext(value).toBe('birthdate_invalid');
     }
-  });
-
-  it('detects minors (18 today is an adult)', () => {
-    expect(isMinorBirthdate('2026-12-02', today)).toBeTrue();
-    expect(isMinorBirthdate('2008-12-03', today)).toBeTrue();
-    expect(isMinorBirthdate('2008-12-02', today)).toBeFalse();
-    expect(isMinorBirthdate('', today)).toBeFalse();
-    expect(isMinorBirthdate('2030-01-01', today)).toBeFalse(); // invalid, not a minor
   });
 });

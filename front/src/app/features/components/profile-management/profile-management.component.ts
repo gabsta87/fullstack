@@ -53,7 +53,7 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
 import {formatPhone} from "../../utils/phone";
-import {birthdateBounds, birthdateError, isMinorBirthdate} from "../../utils/birthdate";
+import {birthdateBounds, birthdateError} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
 import {sortByMastery} from "../../utils/languages";
@@ -86,7 +86,6 @@ export class ProfileManagementComponent implements OnInit {
 
   /** Date picker limited to adults; typing any date stays possible (checked when the field is left). */
   readonly birthdateBounds = birthdateBounds();
-  readonly isMinorBirthdate = isMinorBirthdate;
   birthdateErrorKey: string | null = null;
   profileForm: WorkerProfileUpdate = {};
 
