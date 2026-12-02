@@ -18,7 +18,7 @@ public record AdminAuditLogDTO(
         String targetType,
         String targetId,
         String targetLabel,
-        /** Email of the targeted account (admins only see the log), to reach it from the log */
+        // Email of the targeted account (admins only see the log), to reach it from the log
         String targetEmail,
         String targetSnapshot,
         LocalDateTime createdAt

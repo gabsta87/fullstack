@@ -193,9 +193,6 @@ public class Worker extends VenusUser {
     private Long extraStoragePurchased = 0L;
 
     /**
-     * Centralized method to calculate the maximum storage allowed.
-     */
-    /**
      * Storage allowed for photos and videos together.
      *
      * @param freeLimitBytes limit of a free account, set by the admins ({@code STORAGE_LIMIT_MB})
