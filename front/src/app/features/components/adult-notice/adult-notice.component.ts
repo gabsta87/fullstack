@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {IonButton, IonContent, ModalController} from "@ionic/angular/standalone";
+import {IonButton, IonContent, ModalController} from "@ionic/angular";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {CommonService, LegalText} from "../../services/common-service";
 import {saveAcceptedNotice} from "../../utils/adult-notice";

@@ -3,7 +3,7 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
-import {IonButton, IonContent, IonIcon, IonSpinner} from '@ionic/angular/standalone';
+import {IonButton, IonContent, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {addOutline, chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
 import {HeaderComponent} from '../header/header.component';

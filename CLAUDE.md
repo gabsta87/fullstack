@@ -5,7 +5,7 @@ Il décrit le projet, les conventions et la façon de travailler ensemble.
 
 ## Le projet
 
-- **front/** : Angular 22 + Ionic 8 (+ PrimeNG 22), Node 24 (`front/.nvmrc`), servi par nginx.
+- **front/** : Angular 22 + Ionic 9 (+ PrimeNG 22), Node 24 (`front/.nvmrc`), servi par nginx.
 - **serv/** : Spring Boot 4.1 (Java 25, Gradle 9.9 Kotlin DSL), package `com.serv`.
 - **DB** : MySQL 9.7 LTS (`docker-compose.yml`, `ddl-auto: update`). Montées de version MySQL : une LTS à la fois, sauvegarde avant.
 - **Déploiement** : `.github/workflows/deploy.yml` — **chaque push sur `master` déploie sur le staging** (runner self-hosted sur le NAS).

@@ -2,7 +2,26 @@ import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy, Vi
 import { Table } from 'primeng/table';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AlertController, IonicModule } from '@ionic/angular';
+import {
+  AlertController,
+  IonBadge,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonModal,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
@@ -35,7 +54,7 @@ import {PendingCounts} from "../../models/support.model";
 
 @Component({
     selector: 'app-admin-dashboard',
-    imports: [CommonModule, FormsModule, IonicModule, TableModule, InputTextModule, TagModule, Select,
+    imports: [CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
         HeaderComponent, AdminSupportComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

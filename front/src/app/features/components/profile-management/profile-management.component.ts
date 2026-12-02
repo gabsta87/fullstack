@@ -1,7 +1,32 @@
 import {Component, OnInit, ChangeDetectionStrategy, HostListener} from '@angular/core';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
-import {IonicModule} from "@ionic/angular";
+import {
+  IonAvatar,
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCheckbox,
+  IonChip,
+  IonCol,
+  IonContent,
+  IonFabButton,
+  IonGrid,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonProgressBar,
+  IonRow,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+  IonTextarea,
+  IonToolbar,
+} from '@ionic/angular';
 import {FormsModule} from "@angular/forms";
 import {HeaderComponent} from "../header/header.component";
 import {filter, firstValueFrom, map, Observable} from "rxjs";
@@ -21,7 +46,7 @@ import {GeographicZone} from "../../models/filter.model";
 import {ZoneSelectorComponent} from "../zone-selector/zone-selector.component";
 import {ServiceInfoComponent} from "../service-info/service-info.component";
 import {CertificationStatus, Service} from "../../models/common.model";
-import {ModalController} from "@ionic/angular/standalone";
+import {ModalController} from "@ionic/angular";
 import {CertificationModalComponent} from "../certification-modal/certification-modal.component";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
@@ -36,7 +61,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/fil
 
 @Component({
     selector: 'app-profile-management',
-    imports: [CommonModule, FormsModule, IonicModule, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent,
+    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent,
       CdkDropList, CdkDrag, CdkDragPlaceholder],
     templateUrl: './profile-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

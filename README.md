@@ -6,7 +6,7 @@ profile; the site never handles appointments or exchanges between visitors and a
 
 | Part | Stack | Docs |
 |---|---|---|
-| `front/` | Angular 22, Ionic 8, PrimeNG 22, Node 24, served by nginx | [front/README.md](front/README.md) |
+| `front/` | Angular 22, Ionic 9, PrimeNG 22, Node 24, served by nginx | [front/README.md](front/README.md) |
 | `serv/` | Spring Boot 4.1, Java 25, Gradle 9.9 | [serv/README.md](serv/README.md) |
 | Database | MySQL 9.7 LTS (`ddl-auto: update`) | |
 | `ops/nas/` | Read-only log access to the staging NAS | [ops/nas/README.md](ops/nas/README.md) |
