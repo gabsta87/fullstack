@@ -165,7 +165,7 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 **Avancement (`feat/phone-directory`)**
 - [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
-- [ ] Étape 2 — backend Venus : client de l'annuaire (clé, adresse réglable dans l'onglet Administration, en https uniquement), pseudonyme des auteurs (clé propre à Venus, retrouvable par les admins), règles d'accès (durée initiale réglable, une note toutes les 45 minutes, une publication ouvre 5 jours non cumulables), endpoints annonceur et admin (+ matrice d'autorisations, journal admin)
+- [x] Étape 2 — backend Venus : client de l'annuaire (clé serveur, délais courts, jamais de redirection suivie), pseudonyme des auteurs (HMAC de l'id du compte avec une clé propre à Venus, gardé dans `directory_access` pour que les admins retrouvent l'auteur), règles d'accès (durée initiale à partir de la première visite, une note toutes les 45 minutes, nouvelle ou modifiée, un **nouvel** avis ouvre 5 jours comptés depuis lui, non cumulables ; retirer son avis reste toujours possible), compte verrouillé refusé. Réglages dans l'onglet Administration : durée initiale (7 jours par défaut), jours ouverts par avis (5), attente entre deux notes (45 min). Endpoints annonceur (`/account/worker/directory/…`) et admin (`/admin/directory/…` : avis avec l'identité de l'auteur, tous les avis d'un annonceur, masquer / réafficher / supprimer dans le journal admin). **Adresse de l'annuaire réglable par les super-admins seulement**, en https, sans identifiants ni paramètres : la clé serveur part vers cette adresse, un admin qui la changerait pourrait la récupérer et lire tout l'annuaire sans limite. Clés dans les variables `DIRECTORY_API_KEY` et `DIRECTORY_AUTHOR_KEY` (vides = annuaire indisponible). Testé de bout en bout sur la stack locale
 - [ ] Étape 3 — front : onglet « Annuaire » dans profile-management (saisie du numéro au format international, empreinte calculée dans le navigateur, résultat avec le rapport positifs / négatifs), onglet de modération dans le dashboard (identité des auteurs, tous les avis d'un auteur), 9 langues
 - [ ] Étape 4 — déploiement sur le serveur de l'annuaire (pays et hébergeur à choisir)
 
@@ -174,6 +174,9 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 - Pays et hébergeur de l'annuaire.
 - Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
 - Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
+- Durée d'accès initiale par défaut : 7 jours (réglable), comptée depuis la première visite de l'onglet. À confirmer.
+- Suppression d'un compte annonceur : ses avis restent dans l'annuaire, mais plus rien ne les relie au compte (les admins voient « compte supprimé »). Alternative : les supprimer avec le compte.
+- Il n'y a aujourd'hui aucun super-admin en local (et peut-être sur le staging) : il en faut un pour régler l'adresse de l'annuaire (voir aussi « droits des admins »).
 
 ## 3. Chantiers transverses (branches `chore/…`)
 
