@@ -1,7 +1,32 @@
 import {Component, OnInit, ChangeDetectionStrategy, HostListener} from '@angular/core';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
-import {IonicModule} from "@ionic/angular";
+import {
+  IonAvatar,
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCheckbox,
+  IonChip,
+  IonCol,
+  IonContent,
+  IonFabButton,
+  IonGrid,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonProgressBar,
+  IonRow,
+  IonSegment,
+  IonSegmentButton,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+  IonTextarea,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import {FormsModule} from "@angular/forms";
 import {HeaderComponent} from "../header/header.component";
 import {filter, firstValueFrom, map, Observable} from "rxjs";
@@ -36,7 +61,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/fil
 
 @Component({
     selector: 'app-profile-management',
-    imports: [CommonModule, FormsModule, IonicModule, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent,
+    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent,
       CdkDropList, CdkDrag, CdkDragPlaceholder],
     templateUrl: './profile-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

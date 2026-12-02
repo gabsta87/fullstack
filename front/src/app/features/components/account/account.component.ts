@@ -1,7 +1,20 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {IonicModule} from '@ionic/angular';
+import {
+  IonButton,
+  IonCol,
+  IonContent,
+  IonGrid,
+  IonIcon,
+  IonLabel,
+  IonRow,
+  IonSegment,
+  IonSegmentButton,
+  IonSpinner,
+  IonTextarea,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import {ClientAccountService} from '../../services/client-account.service';
 import {WorkerCardComponent} from '../worker-card/worker-card.component';
 import {HeaderComponent} from '../header/header.component';
@@ -21,7 +34,7 @@ import {Comment} from "../../models/items.model";
 
 @Component({
     selector: 'app-account',
-    imports: [CommonModule, FormsModule, IonicModule, WorkerCardComponent, HeaderComponent, AccountSettingsComponent],
+    imports: [CommonModule, FormsModule, IonButton, IonCol, IonContent, IonGrid, IonIcon, IonLabel, IonRow, IonSegment, IonSegmentButton, IonSpinner, IonTextarea, IonToolbar, WorkerCardComponent, HeaderComponent, AccountSettingsComponent],
     templateUrl: './account.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account.component.scss']

@@ -2,7 +2,20 @@ import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
 import {CommonModule} from "@angular/common";
-import {IonicModule, ModalController} from "@ionic/angular";
+import {
+  ModalController,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonPopover,
+  IonText,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import {AuthModalComponent} from "../auth-modal/auth-modal.component";
 import {firstValueFrom} from "rxjs";
 import {addIcons} from "ionicons";
@@ -15,14 +28,13 @@ import {
   personAddOutline
 } from "ionicons/icons";
 import {LanguageManagerService} from "../../services/language-manager.service";
-import {IonPopover} from "@ionic/angular/standalone";
 import {SupportService} from "../../services/support.service";
 import {AdminService} from "../../services/admin-service";
 import {PendingCounts} from "../../models/support.model";
 
 @Component({
     selector: 'app-header',
-    imports: [CommonModule, IonicModule, RouterLink],
+    imports: [CommonModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonPopover, IonText, IonToolbar, RouterLink],
     templateUrl: './header.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./header.component.scss']

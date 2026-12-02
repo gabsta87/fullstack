@@ -3,7 +3,18 @@ import {InputLimits} from "../../utils/input-limits";
 import {Component, ElementRef, Input, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
-import {AlertController, IonicModule, ModalController} from '@ionic/angular';
+import {
+  AlertController,
+  ModalController,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import {AuthService} from '../../services/auth.service';
 import {RegisterService} from '../../services/register.service';
 import {LoadingController} from "@ionic/angular/standalone";
@@ -13,7 +24,7 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 
 @Component({
     selector: 'app-auth-modal',
-    imports: [CommonModule, ReactiveFormsModule, FormsModule, IonicModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonSpinner, IonTitle, IonToolbar],
     templateUrl: './auth-modal.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./auth-modal.component.scss']

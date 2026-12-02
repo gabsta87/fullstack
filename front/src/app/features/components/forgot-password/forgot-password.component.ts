@@ -1,7 +1,7 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {AuthService} from "../../services/auth.service";
 import {IonButton, IonContent, IonInput, IonItem, LoadingController, ModalController} from "@ionic/angular/standalone";
-import {AlertController} from "@ionic/angular";
+import {AlertController} from "@ionic/angular/standalone";
 import {FormsModule} from "@angular/forms";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import { AsyncPipe } from "@angular/common";

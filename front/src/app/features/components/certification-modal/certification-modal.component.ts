@@ -4,14 +4,22 @@ import {addIcons} from "ionicons";
 import {alertCircleOutline, cloudUploadOutline, sendOutline, refreshOutline} from "ionicons/icons";
 import {CommonModule} from "@angular/common";
 import {LanguageManagerService} from "../../services/language-manager.service";
-import {IonicModule} from "@ionic/angular";
+import {
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 
 @Component({
     selector: 'app-certification-modal',
     templateUrl: './certification-modal.component.html',
     styleUrls: ['./certification-modal.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IonicModule, CommonModule]
+    imports: [IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, CommonModule]
 })
 export class CertificationModalComponent implements OnInit {
   @Input() verificationCode!: string;
