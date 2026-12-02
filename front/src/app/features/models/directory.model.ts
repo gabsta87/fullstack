@@ -81,6 +81,12 @@ export interface DirectoryConfig {
   url: string | null;
   keysConfigured: boolean;
   reachable: boolean | null;
+  /** DIRECTORY_API_KEY is set on the server: no pairing, no renewal. */
+  keyFromEnvironment: boolean;
+  /** When Venus paired with this address or last renewed its key (null: not paired). */
+  pairedAt: string | null;
+  /** DIRECTORY_ALLOW_HTTP: a local test stack may use an http address. */
+  httpAllowed: boolean;
 }
 
 export interface DirectoryRatingFilter {

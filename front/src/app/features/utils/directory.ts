@@ -69,3 +69,26 @@ export function scoreTone(score: number): 'positive' | 'neutral' | 'negative' {
 export function positiveShare(positive: number, total: number): number | null {
   return total > 0 ? Math.round(positive * 100 / total) : null;
 }
+
+/** Mirror of InputLimits.DIRECTORY_PAIRING_CODE_PATTERN: 12 letters or digits; dashes, spaces and case do not matter. */
+export function pairingCodeValid(code: string | null | undefined): boolean {
+  const value = code ?? '';
+  return value.length <= 32 && /^[ -]*([A-Za-z0-9][ -]*){12}$/.test(value);
+}
+
+/** Message key for a failed pairing or key renewal (data.json, messages.*). */
+export function pairingErrorKey(status: number | undefined): string {
+  switch (status) {
+    case 400: return 'admin_directory_pair_invalid';
+    case 403: return 'admin_directory_config_forbidden';
+    case 409: return 'admin_directory_pair_conflict';
+    case 410: return 'admin_directory_pair_expired';
+    case 422: return 'admin_directory_pair_wrong_code';
+    case 429: return 'admin_directory_pair_too_many';
+    case 0:
+    case 502:
+    case 503:
+    case 504: return 'admin_directory_pair_unreachable';
+    default: return 'admin_request_error';
+  }
+}

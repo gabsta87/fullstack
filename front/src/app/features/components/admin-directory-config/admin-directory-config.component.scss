@@ -58,3 +58,31 @@ input {
     color: var(--ion-color-danger);
   }
 }
+
+.dc-hint.warn {
+  color: var(--ion-color-warning-shade);
+}
+
+.dc-pairing {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .dc-hint {
+    margin: 0;
+  }
+}
+
+.dc-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+    max-width: 16rem;
+    font-family: monospace;
+    letter-spacing: 0.05em;
+  }
+}

@@ -8,13 +8,15 @@ import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {AuthService} from '../../services/auth.service';
 import {DirectoryConfig} from '../../models/directory.model';
+import {pairingCodeValid, pairingErrorKey} from '../../utils/directory';
 
 /** Mirror of InputLimits.DIRECTORY_URL_MAX (backend). */
 const URL_MAX = 255;
 
 /**
- * Address of the phone directory (Administration tab). Every admin sees it and whether the directory
- * answers; only super admins change it (the server key is sent to that address; the backend enforces it).
+ * Address of the phone directory and pairing (Administration tab). Every admin sees them and whether the
+ * directory answers; only super admins change them (the backend enforces it). Pairing: the directory writes a
+ * one-time code in its logs; with it, Venus gives the directory a key of its own (never shown here).
  */
 @Component({
   selector: 'admin-directory-config',
@@ -29,8 +31,11 @@ export class AdminDirectoryConfigComponent implements OnInit {
 
   config: DirectoryConfig | null = null;
   draft = '';
+  code = '';
   saving = false;
   message: { key: string; ok: boolean } | null = null;
+  /** Result of the last pairing or key renewal, shown next to its button. */
+  pairMessage: { key: string; ok: boolean } | null = null;
 
   constructor(private directory: DirectoryService, private auth: AuthService,
               public languageService: LanguageManagerService) {}
@@ -43,10 +48,26 @@ export class AdminDirectoryConfigComponent implements OnInit {
     return this.draft.trim() !== (this.config?.url ?? '');
   }
 
-  /** Same rule as the backend (https only; it also refuses credentials, parameters and fragments). */
+  /** Same rule as the backend (https, or http on a local test stack; no credentials, parameters or fragments). */
   get draftInvalid(): boolean {
     const url = this.draft.trim();
-    return url.length > 0 && (url.length > URL_MAX || !/^https:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i.test(url));
+    const scheme = this.config?.httpAllowed ? 'https?' : 'https';
+    return url.length > 0
+      && (url.length > URL_MAX || !new RegExp(`^${scheme}:\\/\\/[^\\s/?#@]+(\\/[^\\s?#]*)?$`, 'i').test(url));
+  }
+
+  get codeValid(): boolean {
+    return pairingCodeValid(this.code);
+  }
+
+  /** The pairing form: unpaired, or a new address typed (it will have to be paired). */
+  get showPairing(): boolean {
+    return this.canEdit && !!this.config && !this.config.keyFromEnvironment && (!this.config.pairedAt || this.changed);
+  }
+
+  /** A valid address to pair with. */
+  get canPair(): boolean {
+    return this.showPairing && this.draft.trim().length > 0 && !this.draftInvalid;
   }
 
   async ngOnInit(): Promise<void> {
@@ -63,6 +84,7 @@ export class AdminDirectoryConfigComponent implements OnInit {
     if (!this.canEdit || this.saving || !this.changed || this.draftInvalid) return;
     this.saving = true;
     this.message = null;
+    this.pairMessage = null;
     try {
       this.config = await this.directory.updateConfig(this.draft.trim() || null);
       this.draft = this.config.url ?? '';
@@ -74,6 +96,37 @@ export class AdminDirectoryConfigComponent implements OnInit {
           : status === 403 ? 'admin_directory_config_forbidden' : 'admin_request_error',
         ok: false,
       };
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  async pair(): Promise<void> {
+    if (!this.canPair || !this.codeValid || this.saving) return;
+    await this.run(async () => {
+      this.config = await this.directory.pair(this.draft.trim(), this.code.trim());
+      this.draft = this.config.url ?? '';
+      this.code = '';
+      return 'admin_directory_paired';
+    });
+  }
+
+  async renewKey(): Promise<void> {
+    if (!this.canEdit || !this.config?.pairedAt || this.saving) return;
+    await this.run(async () => {
+      this.config = await this.directory.renewKey();
+      return 'admin_directory_key_renewed';
+    });
+  }
+
+  private async run(action: () => Promise<string>): Promise<void> {
+    this.saving = true;
+    this.message = null;
+    this.pairMessage = null;
+    try {
+      this.pairMessage = { key: await action(), ok: true };
+    } catch (err) {
+      this.pairMessage = { key: pairingErrorKey((err as HttpErrorResponse)?.status), ok: false };
     } finally {
       this.saving = false;
     }

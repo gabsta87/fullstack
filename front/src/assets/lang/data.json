@@ -432,9 +432,17 @@
         "config_super_admin_only": "Only super admins can change this address (the server key is sent to it).",
         "config_url": "Address",
         "config_keys_ok": "Server keys configured",
-        "config_keys_missing": "Server keys missing (environment variables)",
+        "config_keys_missing": "Keys missing: pair the directory (or set the environment variables)",
         "config_reachable": "The directory answers",
-        "config_unreachable": "The directory does not answer"
+        "config_unreachable": "The directory does not answer",
+        "config_key_from_env": "Key set by DIRECTORY_API_KEY (no pairing)",
+        "config_paired_on": "Paired on",
+        "config_not_paired": "Not paired",
+        "config_url_change_unpairs": "Changing the address removes the key: the new address will have to be paired.",
+        "config_pairing_code": "Pairing code",
+        "config_pairing_hint": "When it starts unpaired, the directory writes a one-time code in its logs (docker logs directory), valid for 1 hour. With an expired code, the next attempt makes a new one appear there: no restart needed.",
+        "config_pair": "Pair",
+        "config_renew_key": "Renew the key"
       },
       "minors_label": "minors"
     },
@@ -579,7 +587,15 @@
       "admin_directory_config_forbidden": "Super admins only.",
       "directory_rating_interval": "At most one review every {minutes} minutes.",
       "birthdate_invalid": "Invalid date: enter a complete date in the past.",
-      "admin_minors_pending": "{count} advertiser(s) declaring an age under 18 (profile invisible)"
+      "admin_minors_pending": "{count} advertiser(s) declaring an age under 18 (profile invisible)",
+      "admin_directory_paired": "Paired: the directory now knows Venus' key.",
+      "admin_directory_key_renewed": "Key renewed.",
+      "admin_directory_pair_invalid": "Invalid address or code (12 letters or digits).",
+      "admin_directory_pair_wrong_code": "Wrong code: check it in the directory's logs.",
+      "admin_directory_pair_expired": "Code expired: a new one has just been written in the directory's logs.",
+      "admin_directory_pair_conflict": "The directory is already paired (or its key comes from DIRECTORY_API_KEY). To start over, see directory/README.md.",
+      "admin_directory_pair_too_many": "Too many attempts: wait 10 minutes.",
+      "admin_directory_pair_unreachable": "The directory does not answer at this address."
     },
     "support": {
       "title": "Messages",
@@ -1086,9 +1102,17 @@
         "config_super_admin_only": "Seuls les super-admins peuvent changer cette adresse (la clé du serveur y est envoyée).",
         "config_url": "Adresse",
         "config_keys_ok": "Clés du serveur configurées",
-        "config_keys_missing": "Clés du serveur manquantes (variables d’environnement)",
+        "config_keys_missing": "Clés manquantes : appairer l'annuaire (ou renseigner les variables d’environnement)",
         "config_reachable": "L'annuaire répond",
-        "config_unreachable": "L'annuaire ne répond pas"
+        "config_unreachable": "L'annuaire ne répond pas",
+        "config_key_from_env": "Clé fournie par DIRECTORY_API_KEY (pas d'appairage)",
+        "config_paired_on": "Appairé le",
+        "config_not_paired": "Non appairé",
+        "config_url_change_unpairs": "Changer l'adresse retire la clé : il faudra appairer la nouvelle adresse.",
+        "config_pairing_code": "Code d'appairage",
+        "config_pairing_hint": "Tant qu'il n'est pas appairé, l'annuaire écrit au démarrage un code à usage unique dans ses logs (docker logs directory), valable 1 heure. Avec un code expiré, la tentative suivante en fait apparaître un nouveau : pas besoin de redémarrer.",
+        "config_pair": "Appairer",
+        "config_renew_key": "Renouveler la clé"
       },
       "minors_label": "mineurs"
     },
@@ -1233,7 +1257,15 @@
       "admin_directory_config_forbidden": "Réservé aux super-admins.",
       "directory_rating_interval": "Un avis toutes les {minutes} minutes au plus.",
       "birthdate_invalid": "Date invalide : entrez une date complète et passée (jj/mm/aaaa).",
-      "admin_minors_pending": "{count} annonceur(s) déclarant moins de 18 ans (profil invisible)"
+      "admin_minors_pending": "{count} annonceur(s) déclarant moins de 18 ans (profil invisible)",
+      "admin_directory_paired": "Appairé : l'annuaire connaît maintenant la clé de Venus.",
+      "admin_directory_key_renewed": "Clé renouvelée.",
+      "admin_directory_pair_invalid": "Adresse ou code invalide (12 lettres ou chiffres).",
+      "admin_directory_pair_wrong_code": "Code erroné : vérifiez-le dans les logs de l'annuaire.",
+      "admin_directory_pair_expired": "Code expiré : un nouveau code vient d'être écrit dans les logs de l'annuaire.",
+      "admin_directory_pair_conflict": "L'annuaire est déjà appairé (ou sa clé vient de DIRECTORY_API_KEY). Pour recommencer, voir directory/README.md.",
+      "admin_directory_pair_too_many": "Trop de tentatives : attendez 10 minutes.",
+      "admin_directory_pair_unreachable": "L'annuaire ne répond pas à cette adresse."
     },
     "support": {
       "title": "Messages",
@@ -1735,9 +1767,17 @@
         "config_super_admin_only": "Nur Super-Admins können diese Adresse ändern (der Serverschlüssel wird dorthin gesendet).",
         "config_url": "Adresse",
         "config_keys_ok": "Serverschlüssel konfiguriert",
-        "config_keys_missing": "Serverschlüssel fehlen (Umgebungsvariablen)",
+        "config_keys_missing": "Schlüssel fehlen: Verzeichnis koppeln (oder die Umgebungsvariablen setzen)",
         "config_reachable": "Das Verzeichnis antwortet",
-        "config_unreachable": "Das Verzeichnis antwortet nicht"
+        "config_unreachable": "Das Verzeichnis antwortet nicht",
+        "config_key_from_env": "Schlüssel aus DIRECTORY_API_KEY (keine Kopplung)",
+        "config_paired_on": "Gekoppelt am",
+        "config_not_paired": "Nicht gekoppelt",
+        "config_url_change_unpairs": "Eine neue Adresse entfernt den Schlüssel: die neue Adresse muss gekoppelt werden.",
+        "config_pairing_code": "Kopplungscode",
+        "config_pairing_hint": "Solange es nicht gekoppelt ist, schreibt das Verzeichnis beim Start einen Einmalcode in seine Logs (docker logs directory), 1 Stunde gültig. Mit einem abgelaufenen Code erscheint beim nächsten Versuch ein neuer: kein Neustart nötig.",
+        "config_pair": "Koppeln",
+        "config_renew_key": "Schlüssel erneuern"
       },
       "minors_label": "Minderjährige"
     },
@@ -1882,7 +1922,15 @@
       "admin_directory_config_forbidden": "Nur für Super-Admins.",
       "directory_rating_interval": "Höchstens eine Bewertung alle {minutes} Minuten.",
       "birthdate_invalid": "Ungültiges Datum: Geben Sie ein vollständiges, vergangenes Datum ein.",
-      "admin_minors_pending": "{count} Inserent·in(nen) mit einem Alter unter 18 (Profil unsichtbar)"
+      "admin_minors_pending": "{count} Inserent·in(nen) mit einem Alter unter 18 (Profil unsichtbar)",
+      "admin_directory_paired": "Gekoppelt: das Verzeichnis kennt jetzt den Schlüssel von Venus.",
+      "admin_directory_key_renewed": "Schlüssel erneuert.",
+      "admin_directory_pair_invalid": "Ungültige Adresse oder ungültiger Code (12 Buchstaben oder Ziffern).",
+      "admin_directory_pair_wrong_code": "Falscher Code: prüfen Sie ihn in den Logs des Verzeichnisses.",
+      "admin_directory_pair_expired": "Code abgelaufen: ein neuer wurde gerade in die Logs des Verzeichnisses geschrieben.",
+      "admin_directory_pair_conflict": "Das Verzeichnis ist bereits gekoppelt (oder sein Schlüssel kommt aus DIRECTORY_API_KEY). Für einen Neustart siehe directory/README.md.",
+      "admin_directory_pair_too_many": "Zu viele Versuche: warten Sie 10 Minuten.",
+      "admin_directory_pair_unreachable": "Das Verzeichnis antwortet unter dieser Adresse nicht."
     },
     "support": {
       "title": "Nachrichten",
@@ -2384,9 +2432,17 @@
         "config_super_admin_only": "Solo los superadministradores pueden cambiar esta dirección (se le envía la clave del servidor).",
         "config_url": "Dirección",
         "config_keys_ok": "Claves del servidor configuradas",
-        "config_keys_missing": "Faltan las claves del servidor (variables de entorno)",
+        "config_keys_missing": "Faltan claves: vincule el directorio (o defina las variables de entorno)",
         "config_reachable": "El directorio responde",
-        "config_unreachable": "El directorio no responde"
+        "config_unreachable": "El directorio no responde",
+        "config_key_from_env": "Clave definida por DIRECTORY_API_KEY (sin vinculación)",
+        "config_paired_on": "Vinculado el",
+        "config_not_paired": "No vinculado",
+        "config_url_change_unpairs": "Cambiar la dirección elimina la clave: habrá que vincular la nueva dirección.",
+        "config_pairing_code": "Código de vinculación",
+        "config_pairing_hint": "Mientras no esté vinculado, el directorio escribe al arrancar un código de un solo uso en sus logs (docker logs directory), válido 1 hora. Con un código caducado, el siguiente intento hace aparecer uno nuevo: no hace falta reiniciar.",
+        "config_pair": "Vincular",
+        "config_renew_key": "Renovar la clave"
       },
       "minors_label": "menores"
     },
@@ -2531,7 +2587,15 @@
       "admin_directory_config_forbidden": "Reservado a los superadministradores.",
       "directory_rating_interval": "Como máximo una opinión cada {minutes} minutos.",
       "birthdate_invalid": "Fecha no válida: introduzca una fecha completa y pasada.",
-      "admin_minors_pending": "{count} anunciante(s) que declaran menos de 18 años (perfil invisible)"
+      "admin_minors_pending": "{count} anunciante(s) que declaran menos de 18 años (perfil invisible)",
+      "admin_directory_paired": "Vinculado: el directorio conoce ahora la clave de Venus.",
+      "admin_directory_key_renewed": "Clave renovada.",
+      "admin_directory_pair_invalid": "Dirección o código no válido (12 letras o cifras).",
+      "admin_directory_pair_wrong_code": "Código erróneo: compruébelo en los logs del directorio.",
+      "admin_directory_pair_expired": "Código caducado: se acaba de escribir uno nuevo en los logs del directorio.",
+      "admin_directory_pair_conflict": "El directorio ya está vinculado (o su clave viene de DIRECTORY_API_KEY). Para empezar de nuevo, vea directory/README.md.",
+      "admin_directory_pair_too_many": "Demasiados intentos: espere 10 minutos.",
+      "admin_directory_pair_unreachable": "El directorio no responde en esta dirección."
     },
     "support": {
       "title": "Mensajes",
@@ -3033,9 +3097,17 @@
         "config_super_admin_only": "Só os super-administradores podem alterar este endereço (a chave do servidor é-lhe enviada).",
         "config_url": "Endereço",
         "config_keys_ok": "Chaves do servidor configuradas",
-        "config_keys_missing": "Faltam as chaves do servidor (variáveis de ambiente)",
+        "config_keys_missing": "Chaves em falta: emparelhe o diretório (ou defina as variáveis de ambiente)",
         "config_reachable": "O diretório responde",
-        "config_unreachable": "O diretório não responde"
+        "config_unreachable": "O diretório não responde",
+        "config_key_from_env": "Chave definida por DIRECTORY_API_KEY (sem emparelhamento)",
+        "config_paired_on": "Emparelhado em",
+        "config_not_paired": "Não emparelhado",
+        "config_url_change_unpairs": "Mudar o endereço remove a chave: o novo endereço terá de ser emparelhado.",
+        "config_pairing_code": "Código de emparelhamento",
+        "config_pairing_hint": "Enquanto não estiver emparelhado, o diretório escreve ao arrancar um código de uso único nos seus logs (docker logs directory), válido 1 hora. Com um código expirado, a tentativa seguinte faz aparecer um novo: não é preciso reiniciar.",
+        "config_pair": "Emparelhar",
+        "config_renew_key": "Renovar a chave"
       },
       "minors_label": "menores"
     },
@@ -3180,7 +3252,15 @@
       "admin_directory_config_forbidden": "Reservado aos super-administradores.",
       "directory_rating_interval": "No máximo uma avaliação a cada {minutes} minutos.",
       "birthdate_invalid": "Data inválida: introduza uma data completa e passada.",
-      "admin_minors_pending": "{count} anunciante(s) que declaram menos de 18 anos (perfil invisível)"
+      "admin_minors_pending": "{count} anunciante(s) que declaram menos de 18 anos (perfil invisível)",
+      "admin_directory_paired": "Emparelhado: o diretório conhece agora a chave do Venus.",
+      "admin_directory_key_renewed": "Chave renovada.",
+      "admin_directory_pair_invalid": "Endereço ou código inválido (12 letras ou algarismos).",
+      "admin_directory_pair_wrong_code": "Código errado: verifique-o nos logs do diretório.",
+      "admin_directory_pair_expired": "Código expirado: acabou de ser escrito um novo nos logs do diretório.",
+      "admin_directory_pair_conflict": "O diretório já está emparelhado (ou a sua chave vem de DIRECTORY_API_KEY). Para recomeçar, veja directory/README.md.",
+      "admin_directory_pair_too_many": "Demasiadas tentativas: aguarde 10 minutos.",
+      "admin_directory_pair_unreachable": "O diretório não responde neste endereço."
     },
     "support": {
       "title": "Mensagens",
@@ -3682,9 +3762,17 @@
         "config_super_admin_only": "Solo i super-admin possono cambiare questo indirizzo (la chiave del server vi viene inviata).",
         "config_url": "Indirizzo",
         "config_keys_ok": "Chiavi del server configurate",
-        "config_keys_missing": "Chiavi del server mancanti (variabili d’ambiente)",
+        "config_keys_missing": "Chiavi mancanti: abbina l'elenco (o imposta le variabili d'ambiente)",
         "config_reachable": "L'elenco risponde",
-        "config_unreachable": "L'elenco non risponde"
+        "config_unreachable": "L'elenco non risponde",
+        "config_key_from_env": "Chiave impostata da DIRECTORY_API_KEY (nessun abbinamento)",
+        "config_paired_on": "Abbinato il",
+        "config_not_paired": "Non abbinato",
+        "config_url_change_unpairs": "Cambiare l'indirizzo rimuove la chiave: il nuovo indirizzo dovrà essere abbinato.",
+        "config_pairing_code": "Codice di abbinamento",
+        "config_pairing_hint": "Finché non è abbinato, l'elenco scrive all'avvio un codice monouso nei suoi log (docker logs directory), valido 1 ora. Con un codice scaduto, il tentativo successivo ne fa comparire uno nuovo: nessun riavvio necessario.",
+        "config_pair": "Abbina",
+        "config_renew_key": "Rinnova la chiave"
       },
       "minors_label": "minorenni"
     },
@@ -3829,7 +3917,15 @@
       "admin_directory_config_forbidden": "Riservato ai super-admin.",
       "directory_rating_interval": "Al massimo una recensione ogni {minutes} minuti.",
       "birthdate_invalid": "Data non valida: inserisci una data completa e passata.",
-      "admin_minors_pending": "{count} inserzionista/i che dichiarano meno di 18 anni (profilo invisibile)"
+      "admin_minors_pending": "{count} inserzionista/i che dichiarano meno di 18 anni (profilo invisibile)",
+      "admin_directory_paired": "Abbinato: l'elenco ora conosce la chiave di Venus.",
+      "admin_directory_key_renewed": "Chiave rinnovata.",
+      "admin_directory_pair_invalid": "Indirizzo o codice non valido (12 lettere o cifre).",
+      "admin_directory_pair_wrong_code": "Codice errato: verificalo nei log dell'elenco.",
+      "admin_directory_pair_expired": "Codice scaduto: un nuovo codice è appena stato scritto nei log dell'elenco.",
+      "admin_directory_pair_conflict": "L'elenco è già abbinato (o la sua chiave viene da DIRECTORY_API_KEY). Per ricominciare, vedi directory/README.md.",
+      "admin_directory_pair_too_many": "Troppi tentativi: attendi 10 minuti.",
+      "admin_directory_pair_unreachable": "L'elenco non risponde a questo indirizzo."
     },
     "support": {
       "title": "Messaggi",
@@ -4331,9 +4427,17 @@
         "config_super_admin_only": "Изменить этот адрес могут только суперадминистраторы (на него отправляется ключ сервера).",
         "config_url": "Адрес",
         "config_keys_ok": "Ключи сервера настроены",
-        "config_keys_missing": "Ключи сервера отсутствуют (переменные окружения)",
+        "config_keys_missing": "Нет ключей: выполните сопряжение со справочником (или задайте переменные окружения)",
         "config_reachable": "Справочник отвечает",
-        "config_unreachable": "Справочник не отвечает"
+        "config_unreachable": "Справочник не отвечает",
+        "config_key_from_env": "Ключ задан в DIRECTORY_API_KEY (без сопряжения)",
+        "config_paired_on": "Сопряжено",
+        "config_not_paired": "Не сопряжено",
+        "config_url_change_unpairs": "Смена адреса удаляет ключ: новый адрес нужно будет сопрячь.",
+        "config_pairing_code": "Код сопряжения",
+        "config_pairing_hint": "Пока сопряжения нет, справочник при запуске пишет одноразовый код в свои логи (docker logs directory), действующий 1 час. С просроченным кодом следующая попытка выводит там новый: перезапуск не нужен.",
+        "config_pair": "Сопрячь",
+        "config_renew_key": "Обновить ключ"
       },
       "minors_label": "несовершеннолетние"
     },
@@ -4478,7 +4582,15 @@
       "admin_directory_config_forbidden": "Только для суперадминистраторов.",
       "directory_rating_interval": "Не чаще одного отзыва в {minutes} мин.",
       "birthdate_invalid": "Неверная дата: введите полную прошедшую дату.",
-      "admin_minors_pending": "Рекламодателей младше 18 лет: {count} (профиль невидим)"
+      "admin_minors_pending": "Рекламодателей младше 18 лет: {count} (профиль невидим)",
+      "admin_directory_paired": "Сопряжено: справочник теперь знает ключ Venus.",
+      "admin_directory_key_renewed": "Ключ обновлён.",
+      "admin_directory_pair_invalid": "Неверный адрес или код (12 букв или цифр).",
+      "admin_directory_pair_wrong_code": "Неверный код: проверьте его в логах справочника.",
+      "admin_directory_pair_expired": "Код просрочен: новый код только что записан в логи справочника.",
+      "admin_directory_pair_conflict": "Справочник уже сопряжён (или его ключ задан в DIRECTORY_API_KEY). Чтобы начать заново, см. directory/README.md.",
+      "admin_directory_pair_too_many": "Слишком много попыток: подождите 10 минут.",
+      "admin_directory_pair_unreachable": "Справочник не отвечает по этому адресу."
     },
     "support": {
       "title": "Сообщения",
@@ -4980,9 +5092,17 @@
         "config_super_admin_only": "Змінити цю адресу можуть лише суперадміністратори (на неї надсилається ключ сервера).",
         "config_url": "Адреса",
         "config_keys_ok": "Ключі сервера налаштовано",
-        "config_keys_missing": "Ключі сервера відсутні (змінні середовища)",
+        "config_keys_missing": "Немає ключів: виконайте сполучення з довідником (або задайте змінні середовища)",
         "config_reachable": "Довідник відповідає",
-        "config_unreachable": "Довідник не відповідає"
+        "config_unreachable": "Довідник не відповідає",
+        "config_key_from_env": "Ключ задано в DIRECTORY_API_KEY (без сполучення)",
+        "config_paired_on": "Сполучено",
+        "config_not_paired": "Не сполучено",
+        "config_url_change_unpairs": "Зміна адреси видаляє ключ: нову адресу доведеться сполучити.",
+        "config_pairing_code": "Код сполучення",
+        "config_pairing_hint": "Поки сполучення немає, довідник під час запуску пише одноразовий код у свої логи (docker logs directory), дійсний 1 годину. З простроченим кодом наступна спроба виводить там новий: перезапуск не потрібен.",
+        "config_pair": "Сполучити",
+        "config_renew_key": "Оновити ключ"
       },
       "minors_label": "неповнолітні"
     },
@@ -5127,7 +5247,15 @@
       "admin_directory_config_forbidden": "Лише для суперадміністраторів.",
       "directory_rating_interval": "Не частіше одного відгуку на {minutes} хв.",
       "birthdate_invalid": "Невірна дата: введіть повну минулу дату.",
-      "admin_minors_pending": "Рекламодавців молодше 18 років: {count} (профіль невидимий)"
+      "admin_minors_pending": "Рекламодавців молодше 18 років: {count} (профіль невидимий)",
+      "admin_directory_paired": "Сполучено: довідник тепер знає ключ Venus.",
+      "admin_directory_key_renewed": "Ключ оновлено.",
+      "admin_directory_pair_invalid": "Неправильна адреса або код (12 літер чи цифр).",
+      "admin_directory_pair_wrong_code": "Неправильний код: перевірте його в логах довідника.",
+      "admin_directory_pair_expired": "Код прострочено: новий код щойно записано в логи довідника.",
+      "admin_directory_pair_conflict": "Довідник уже сполучено (або його ключ задано в DIRECTORY_API_KEY). Щоб почати знову, див. directory/README.md.",
+      "admin_directory_pair_too_many": "Забагато спроб: зачекайте 10 хвилин.",
+      "admin_directory_pair_unreachable": "Довідник не відповідає за цією адресою."
     },
     "support": {
       "title": "Повідомлення",
@@ -5629,9 +5757,17 @@
         "config_super_admin_only": "لا يمكن تغيير هذا العنوان إلا للمشرفين العامين (يُرسل إليه مفتاح الخادم).",
         "config_url": "العنوان",
         "config_keys_ok": "مفاتيح الخادم مُعدّة",
-        "config_keys_missing": "مفاتيح الخادم مفقودة (متغيرات البيئة)",
+        "config_keys_missing": "المفاتيح مفقودة: اربط الدليل (أو عيّن متغيرات البيئة)",
         "config_reachable": "الدليل يستجيب",
-        "config_unreachable": "الدليل لا يستجيب"
+        "config_unreachable": "الدليل لا يستجيب",
+        "config_key_from_env": "المفتاح محدد عبر DIRECTORY_API_KEY (بدون ربط)",
+        "config_paired_on": "تم الربط في",
+        "config_not_paired": "غير مربوط",
+        "config_url_change_unpairs": "تغيير العنوان يحذف المفتاح: يجب ربط العنوان الجديد.",
+        "config_pairing_code": "رمز الربط",
+        "config_pairing_hint": "ما دام غير مربوط، يكتب الدليل عند تشغيله رمزًا لمرة واحدة في سجلاته (docker logs directory)، صالحًا لمدة ساعة. مع رمز منتهي الصلاحية، تُظهر المحاولة التالية رمزًا جديدًا هناك: لا حاجة لإعادة التشغيل.",
+        "config_pair": "ربط",
+        "config_renew_key": "تجديد المفتاح"
       },
       "minors_label": "القاصرون"
     },
@@ -5776,7 +5912,15 @@
       "admin_directory_config_forbidden": "مخصص للمشرفين العامين.",
       "directory_rating_interval": "تقييم واحد كحد أقصى كل {minutes} دقيقة.",
       "birthdate_invalid": "تاريخ غير صالح: أدخل تاريخًا كاملًا في الماضي.",
-      "admin_minors_pending": "{count} معلن يصرّح بعمر أقل من 18 عامًا (ملف غير ظاهر)"
+      "admin_minors_pending": "{count} معلن يصرّح بعمر أقل من 18 عامًا (ملف غير ظاهر)",
+      "admin_directory_paired": "تم الربط: يعرف الدليل الآن مفتاح Venus.",
+      "admin_directory_key_renewed": "تم تجديد المفتاح.",
+      "admin_directory_pair_invalid": "عنوان أو رمز غير صالح (12 حرفًا أو رقمًا).",
+      "admin_directory_pair_wrong_code": "رمز خاطئ: تحقق منه في سجلات الدليل.",
+      "admin_directory_pair_expired": "انتهت صلاحية الرمز: كُتب للتو رمز جديد في سجلات الدليل.",
+      "admin_directory_pair_conflict": "الدليل مربوط مسبقًا (أو مفتاحه من DIRECTORY_API_KEY). للبدء من جديد، راجع directory/README.md.",
+      "admin_directory_pair_too_many": "محاولات كثيرة جدًا: انتظر 10 دقائق.",
+      "admin_directory_pair_unreachable": "الدليل لا يستجيب على هذا العنوان."
     },
     "support": {
       "title": "الرسائل",
