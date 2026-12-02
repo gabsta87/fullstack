@@ -638,9 +638,24 @@
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 }
 
+// Phones: drop zone first, then the profile photo slot right above the photo list
+// (a photo can be dragged onto it without scrolling), as a compact row
 @media (max-width: 480px) {
   .media-top { grid-template-columns: 1fr; }
-  .avatar-slot-frame { width: 110px; }
+  .drop-zone-column { order: 1; }
+  .avatar-slot {
+    order: 2;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "frame title" "frame hint";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    text-align: left;
+  }
+  .avatar-slot-title { grid-area: title; align-self: end; }
+  .avatar-slot-hint { grid-area: hint; align-self: start; }
+  .avatar-slot-frame { grid-area: frame; width: 72px; }
 }
 
 // Video not playable yet: processing (spinner) or failed (reason)

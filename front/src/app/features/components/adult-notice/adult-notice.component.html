@@ -1,5 +1,15 @@
 <ion-content class="ion-padding">
   <div class="adult-notice" role="dialog" aria-labelledby="adult-notice-title">
+    <!-- Read the notice in your language -->
+    <div class="notice-languages" role="group">
+      @for (lang of languageService.availableLanguages; track lang.code) {
+        <button type="button" class="flag-btn" [class.active]="lang.code === languageService.currentCode"
+                [class.loading]="loading === lang.code" [attr.aria-pressed]="lang.code === languageService.currentCode"
+                [attr.aria-label]="lang.label" [title]="lang.label" (click)="selectLanguage(lang.code)">
+          <img [src]="lang.flag" alt="" />
+        </button>
+      }
+    </div>
     <h1 id="adult-notice-title">{{ languageService.msg('adult_title') }}</h1>
     <p class="adult-notice-text">{{ text.content }}</p>
     <div class="adult-notice-actions">

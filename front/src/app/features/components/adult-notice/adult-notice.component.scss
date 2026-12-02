@@ -20,3 +20,40 @@
   display: grid;
   gap: 8px;
 }
+
+// Flags: read the notice in another language
+.notice-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.flag-btn {
+  display: inline-flex;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s, border-color 0.15s;
+
+  img {
+    width: 30px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    display: block;
+  }
+
+  &:hover { opacity: 1; }
+  // Keyboard focus (the modal focuses its first button when it opens): thin dotted outline,
+  // clearly different from the selected language
+  &:focus { outline: none; }
+  &:focus-visible { opacity: 1; outline: 1px dotted var(--text-muted, #8c7d75); outline-offset: 2px; }
+  &.active { opacity: 1; border-color: var(--accent, #c8956c); background: var(--accent-light, #f5ede6); }
+  &.loading { opacity: 0.4; cursor: progress; }
+}

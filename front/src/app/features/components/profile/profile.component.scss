@@ -95,6 +95,23 @@
     overflow-wrap: anywhere;
   }
 
+  // Valid certification: well visible under the name
+  .certified-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 6px 0 0;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    background: var(--green-bg, #eef6f1);
+    color: var(--green, #3a7d5a);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: help;
+
+    ion-icon { font-size: 1.05rem; }
+  }
+
   .location {
     display: flex;
     align-items: center;
