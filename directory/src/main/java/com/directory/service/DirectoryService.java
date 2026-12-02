@@ -174,9 +174,4 @@ public class DirectoryService {
         ratingRepository.flush();
         if (ratingRepository.countByEntry(entry) == 0) entryRepository.delete(entry);
     }
-
-    /** Tests reset the lookup counters between cases. */
-    void clearLimits() {
-        lookups.clear();
-    }
 }
