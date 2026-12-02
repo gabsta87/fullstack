@@ -184,6 +184,11 @@ public class Worker extends VenusUser {
     }
 
 
+    /** A birthdate is set and gives an age under 18 (the profile is then hidden). */
+    public boolean isMinor() {
+        return birthdate != null && getAge() < 18;
+    }
+
     public int getAge() {
         if (this.birthdate == null) return 0;
         return java.time.Period.between(this.birthdate, java.time.LocalDate.now()).getYears();
@@ -241,7 +246,7 @@ public class Worker extends VenusUser {
         if (birthdate == null) issues.add("BIRTHDATE");
         if (services == null || services.isEmpty()) issues.add("SERVICES");
         if (photos == null || photos.isEmpty()) issues.add("PHOTOS");
-        if (birthdate != null && getAge() < 18) issues.add("MINOR");
+        if (isMinor()) issues.add("MINOR");
         if (isBanned()) issues.add("BANNED");
         if (isLocked()) issues.add("LOCKED");
         if (isHidden) issues.add("HIDDEN");

@@ -1,7 +1,6 @@
 package com.serv.services;
 
 import com.serv.database.entities.Email;
-import com.serv.database.entities.Worker;
 import com.serv.database.repositories.PasswordResetTokenRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -66,10 +65,4 @@ public class MailService {
     public void purgeExpiredTokens() {
         passwordResetTokenRepository.deleteAllByExpiryDateBefore(java.time.Instant.now());
     }
-
-    public void sendAlertToLocalAuthorities(Worker worker) {
-        // Not implemented yet (see ROADMAP): only logged so that admins can act manually.
-        log.warn("SECURITY minor declared by worker {}: profile deactivated, authorities alert NOT sent (not implemented)", worker.getId());
-    }
-
 }

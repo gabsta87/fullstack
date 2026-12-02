@@ -36,6 +36,10 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     """)
     List<Worker> findValidActiveOrAvailableWorkers();
 
+    /** Advertisers declaring an age under 18 (born after {@code adultBirthdateLimit}) whom no admin banned yet. */
+    @Query("SELECT COUNT(w) FROM Worker w WHERE w.birthdate > :adultBirthdateLimit AND w.isBanned = false")
+    long countMinorsNotBanned(@Param("adultBirthdateLimit") java.time.LocalDate adultBirthdateLimit);
+
     int countByGeographicZoneId(int id);
 
     long countByGeographicZoneIdIn(List<Integer> ids);

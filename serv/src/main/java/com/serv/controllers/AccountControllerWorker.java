@@ -6,7 +6,6 @@ import com.serv.database.repositories.*;
 import com.serv.dto.WorkerFullProfileDTO;
 import com.serv.requests.UpdateWorkerProfile;
 import com.serv.requests.UpdateWorkerLanguage;
-import com.serv.services.MailService;
 import com.serv.services.MediaStorageService;
 import com.serv.services.SseStreamService;
 import jakarta.validation.Valid;
@@ -39,7 +38,6 @@ public class AccountControllerWorker {
     private final CertificationRequestRepository certificationRequestRepository;
     private final MediaStorageService mediaStorageService;
     private final SseStreamService sseStreamService;
-    private final MailService emailService;
     private final com.serv.services.AvailabilityAlertService availabilityAlertService;
     private final com.serv.services.video.VideoProcessingService videoProcessingService;
     private final com.serv.services.SettingsService settingsService;
@@ -210,6 +208,7 @@ public class AccountControllerWorker {
             }
         }
 
+        boolean wasMinor = worker.isMinor();
         if (req.birthdate() != null) {
             worker.parseAndSetBirthdate(req.birthdate()); // IllegalArgumentException -> 400
         }
@@ -226,18 +225,19 @@ public class AccountControllerWorker {
         if (mainPhoto != null) worker.setMainPhoto(mainPhoto);
         if (services != null) worker.setServices(services);
 
-        if (req.birthdate() != null && worker.getBirthdate() != null && worker.getAge() < 18) {
-            // Minors are silently deactivated and reported (returning an error could hinder an investigation).
-            log.warn("Worker {} declared an age under 18: profile deactivated", worker.getId());
-            worker.setLocked(true);
-            worker.setInvalid(true);
-            worker.setBanned(true);
-            this.emailService.sendAlertToLocalAuthorities(worker);
+        // A birthdate under 18 hides the profile (MINOR issue, see setWorkerProfileCompleteness) but does not
+        // lock the account: a typing mistake must stay correctable. The admins see it in their pending counts.
+        boolean isMinor = worker.isMinor();
+        if (isMinor && !wasMinor) {
+            log.warn("SECURITY worker {} declared an age under 18: profile hidden, admins notified", worker.getId());
+        } else if (wasMinor && !isMinor) {
+            log.info("Worker {} corrected a birthdate under 18", worker.getId());
         }
 
         this.setWorkerProfileCompleteness(worker);
 
         Worker savedWorker = workerRepository.save(worker);
+        if (isMinor != wasMinor) sseStreamService.broadcastAdminEvent("USERS_UPDATED", savedWorker.getId()); // pending counts
 
         return ResponseEntity.ok().body(WorkerFullProfileDTO.from(savedWorker));
     }

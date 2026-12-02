@@ -87,14 +87,21 @@ class WorkerProfileValidationTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("A minor's profile is deactivated and reported")
-    void minorDeactivated() throws Exception {
-        String birthdate = java.time.LocalDate.now().minusYears(16).toString();
-        patchProfile(Map.of("birthdate", birthdate)).andExpect(status().isOk());
+    @DisplayName("A birthdate under 18 hides the profile without locking the account, so a typing mistake can be corrected")
+    void minorHiddenButCorrectable() throws Exception {
+        patchProfile(Map.of("birthdate", java.time.LocalDate.now().toString())).andExpect(status().isOk());
         Worker w = fresh();
-        assertThat(w.isBanned()).isTrue();
-        assertThat(w.isLocked()).isTrue();
+        assertThat(w.isMinor()).isTrue();
         assertThat(w.isInvalid()).isTrue();
+        assertThat(w.isBanned()).isFalse();
+        assertThat(w.isLocked()).isFalse();
+        assertThat(w.isValid()).isFalse();
+
+        // The same token still works: the advertiser fixes the date
+        String adult = java.time.LocalDate.now().minusYears(30).toString();
+        patchProfile(Map.of("birthdate", adult)).andExpect(status().isOk());
+        assertThat(fresh().isMinor()).isFalse();
+        assertThat(fresh().getBirthdate()).hasToString(adult);
     }
 
     @Test
