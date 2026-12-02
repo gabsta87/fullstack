@@ -60,4 +60,16 @@ public class AdminDirectoryController {
     public Config updateConfig(@Valid @RequestBody DirectoryRequests.Config body, Admin admin) {
         return directoryService.updateConfig(admin, body.url());
     }
+
+    /** Super admins only: pairs with the directory at this address, with the code of its logs. */
+    @PostMapping("/pair")
+    public Config pair(@Valid @RequestBody DirectoryRequests.Pair body, Admin admin) {
+        return directoryService.pair(admin, body.url(), body.code());
+    }
+
+    /** Super admins only: replaces the paired key by a new one. */
+    @PostMapping("/renew-key")
+    public Config renewKey(Admin admin) {
+        return directoryService.renewKey(admin);
+    }
 }

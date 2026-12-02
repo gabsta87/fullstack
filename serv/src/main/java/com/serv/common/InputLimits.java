@@ -55,4 +55,7 @@ public final class InputLimits {
     public static final int DIRECTORY_CATEGORIES_MAX = 10;
     public static final int DIRECTORY_PAGE_MAX = 100;
     public static final int DIRECTORY_URL_MAX = 255;
+    /** Pairing code of the directory, as typed (dashes, spaces and case do not matter): 12 letters or digits. */
+    public static final int DIRECTORY_PAIRING_CODE_MAX = 32;
+    public static final String DIRECTORY_PAIRING_CODE_PATTERN = "^[ -]*([A-Za-z0-9][ -]*){12}$";
 }

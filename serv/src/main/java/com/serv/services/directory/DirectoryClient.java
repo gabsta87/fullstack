@@ -3,7 +3,7 @@ package com.serv.services.directory;
 import com.serv.common.DirectoryCategory;
 import com.serv.dto.DirectoryDTO.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,26 +33,59 @@ import java.util.Set;
 public class DirectoryClient {
 
     static final String KEY_HEADER = "X-Directory-Key";
-    /** Same minimum as the directory service. */
-    static final int KEY_MIN_LENGTH = 32;
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
 
     private final ObjectMapper json;
-    private final String apiKey;
+    private final DirectoryKeys keys;
     private final HttpClient http;
 
-    public DirectoryClient(ObjectMapper json, @Value("${app.directory.api-key:}") String apiKey) {
+    @Autowired
+    public DirectoryClient(ObjectMapper json, DirectoryKeys keys) {
         this.json = json;
-        this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.keys = keys;
         this.http = HttpClient.newBuilder()
                 .connectTimeout(CONNECT_TIMEOUT)
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
     }
 
+    /** With a fixed key (tests of the HTTP side). */
+    DirectoryClient(ObjectMapper json, String apiKey) {
+        this(json, DirectoryKeys.fixed(apiKey));
+    }
+
     public boolean hasKey() {
-        return apiKey.length() >= KEY_MIN_LENGTH;
+        return keys.hasApiKey();
+    }
+
+    // ── Pairing ──────────────────────────────────────────────────────────────
+
+    /**
+     * Gives the directory the one-time code of its logs and the key Venus will use (no key sent yet).
+     * Errors: 422 wrong code, 410 code expired (a new one is in the directory's logs), 409 the directory is
+     * already paired, 429 too many attempts, 400 invalid, 503 anything else.
+     */
+    public void pair(String baseUrl, String code, String newKey) {
+        Reply reply = exchange("POST", baseUrl + "/api/v1/pair", Map.of("code", code, "key", newKey), null);
+        switch (reply.status()) {
+            case 200 -> { return; }
+            case 400 -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request.");
+            case 403 -> {
+                log.warn("SECURITY the directory refused the pairing code");
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "Wrong pairing code.");
+            }
+            case 409 -> throw new ResponseStatusException(HttpStatus.CONFLICT, "The directory is already paired.");
+            case 410 -> throw new ResponseStatusException(HttpStatus.GONE, "Code expired: a new one is in the directory's logs.");
+            case 429 -> throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many attempts.");
+            default -> log.warn("DIRECTORY answered {} to the pairing", reply.status());
+        }
+        throw unavailable();
+    }
+
+    /** Replaces the current key (sent to authenticate the request) by a new one. */
+    public void changeKey(String baseUrl, String newKey) {
+        send("PUT", baseUrl + "/api/v1/partner/key", Map.of("key", newKey));
     }
 
     // ── Advertisers ──────────────────────────────────────────────────────────
@@ -125,11 +158,27 @@ public class DirectoryClient {
     private record Reply(int status, String body) {}
 
     private Reply send(String method, String url, Object body) {
-        if (!hasKey()) throw unavailable();
+        String apiKey = keys.apiKey();
+        if (apiKey.length() < DirectoryKeys.KEY_MIN_LENGTH) throw unavailable();
+        Reply reply = exchange(method, url, body, apiKey);
+        int status = reply.status();
+        if (status >= 200 && status < 300) return reply;
+        switch (status) {
+            case 400 -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request.");
+            case 404 -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found.");
+            case 429 -> throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many lookups today.");
+            case 401, 403 -> log.error("SECURITY the directory refused the server key ({})", status);
+            default -> log.warn("DIRECTORY answered {}", status);
+        }
+        throw unavailable();
+    }
+
+    /** One HTTP exchange; the key header only when a key is given. Unreachable: 503. */
+    private Reply exchange(String method, String url, Object body, String apiKey) {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(REQUEST_TIMEOUT)
-                .header(KEY_HEADER, apiKey)
                 .header("Accept", "application/json");
+        if (apiKey != null) request.header(KEY_HEADER, apiKey);
         if (body != null) {
             request.header("Content-Type", "application/json")
                     .method(method, HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
@@ -148,16 +197,7 @@ public class DirectoryClient {
             throw unavailable();
         }
 
-        int status = response.statusCode();
-        if (status >= 200 && status < 300) return new Reply(status, response.body());
-        switch (status) {
-            case 400 -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid request.");
-            case 404 -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found.");
-            case 429 -> throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many lookups today.");
-            case 401, 403 -> log.error("SECURITY the directory refused the server key ({})", status);
-            default -> log.warn("DIRECTORY answered {}", status);
-        }
-        throw unavailable();
+        return new Reply(response.statusCode(), response.body());
     }
 
     private static ResponseStatusException unavailable() {

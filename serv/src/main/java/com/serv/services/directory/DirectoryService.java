@@ -48,7 +48,6 @@ import java.util.stream.Collectors;
 @Service
 public class DirectoryService {
 
-    private static final int AUTHOR_KEY_MIN_LENGTH = 32;
     static final String CONFIG_UPDATED_EVENT = "SETTINGS_UPDATED";
 
     private final DirectoryClient client;
@@ -58,14 +57,13 @@ public class DirectoryService {
     private final SettingsService settings;
     private final AdminAuditService audit;
     private final SseStreamService sse;
-    private final String authorKey;
+    private final DirectoryKeys keys;
     private final boolean allowHttp;
 
     public DirectoryService(DirectoryClient client, DirectoryAccessRepository accessRepository,
                             DirectoryConfigRepository configRepository, UserRepository userRepository,
                             SettingsService settings, AdminAuditService audit, SseStreamService sse,
-                            @Value("${app.directory.author-key:}") String authorKey,
-                            @Value("${app.directory.allow-http:false}") boolean allowHttp) {
+                            DirectoryKeys keys, @Value("${app.directory.allow-http:false}") boolean allowHttp) {
         this.client = client;
         this.accessRepository = accessRepository;
         this.configRepository = configRepository;
@@ -73,7 +71,7 @@ public class DirectoryService {
         this.settings = settings;
         this.audit = audit;
         this.sse = sse;
-        this.authorKey = authorKey == null ? "" : authorKey.trim();
+        this.keys = keys;
         this.allowHttp = allowHttp;
     }
 
@@ -184,11 +182,64 @@ public class DirectoryService {
 
     @Transactional(readOnly = true)
     public Config config() {
-        String url = currentUrl();
-        return new Config(url, client.hasKey() && hasAuthorKey(), url == null ? null : client.isHealthy(url));
+        Optional<DirectoryConfig> stored = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID);
+        String url = stored.map(DirectoryConfig::getUrl).orElse(null);
+        LocalDateTime pairedAt = keys.apiKeyFromEnvironment() ? null : stored.map(DirectoryConfig::getPairedAt).orElse(null);
+        return new Config(url, client.hasKey() && hasAuthorKey(), url == null ? null : client.isHealthy(url),
+                keys.apiKeyFromEnvironment(), pairedAt, allowHttp);
     }
 
-    /** Super admins only (the server key is sent to this address). Empty removes the address. */
+    /**
+     * Super admins only. Pairs with the directory at this address: the code is the one written in its logs,
+     * the key is drawn here and stored once the directory accepted it (never logged nor returned).
+     */
+    @Transactional
+    public Config pair(Admin admin, String rawUrl, String code) {
+        String url = normalizeUrl(rawUrl, allowHttp);
+        if (url == null) throw invalidUrl();
+        if (keys.apiKeyFromEnvironment()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The key is set by DIRECTORY_API_KEY: no pairing.");
+        }
+        String key = DirectoryKeys.newKey();
+        client.pair(url, code, key);
+
+        DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElseGet(DirectoryConfig::new);
+        String previous = config.getUrl();
+        config.setUrl(url);
+        config.setApiKey(key);
+        config.setPairedAt(LocalDateTime.now());
+        config.setUpdatedAt(config.getPairedAt());
+        config.setUpdatedBy(admin.getId());
+        ensureAuthorKey(config);
+        configRepository.save(config);
+        audit.log(admin, "DIRECTORY_PAIRED", Map.of("type", "DIRECTORY", "url", url),
+                "Paired with the directory " + url + (Objects.equals(previous, url) ? "" : " (was " + previous + ")"), null);
+        sse.broadcastAdminEvent(CONFIG_UPDATED_EVENT, "");
+        return config();
+    }
+
+    /** Super admins only: a new key replaces the paired one (the current one authenticates the change). */
+    @Transactional
+    public Config renewKey(Admin admin) {
+        DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElse(null);
+        if (keys.apiKeyFromEnvironment() || config == null || config.getUrl() == null || config.getApiKey() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No paired directory.");
+        }
+        String key = DirectoryKeys.newKey();
+        client.changeKey(config.getUrl(), key);
+        config.setApiKey(key);
+        config.setPairedAt(LocalDateTime.now());
+        configRepository.save(config);
+        audit.log(admin, "DIRECTORY_KEY_RENEWED", Map.of("type", "DIRECTORY", "url", config.getUrl()),
+                "Directory key renewed", null);
+        sse.broadcastAdminEvent(CONFIG_UPDATED_EVENT, "");
+        return config();
+    }
+
+    /**
+     * Super admins only. Empty removes the address. A new address drops the paired key (it is never sent
+     * to another server): that directory must be paired, unless DIRECTORY_API_KEY is set.
+     */
     @Transactional
     public Config updateConfig(Admin admin, String rawUrl) {
         String url = normalizeUrl(rawUrl, allowHttp);
@@ -196,6 +247,9 @@ public class DirectoryService {
         String previous = config.getUrl();
         if (!Objects.equals(previous, url)) {
             config.setUrl(url);
+            config.setApiKey(null);
+            config.setPairedAt(null);
+            if (url != null) ensureAuthorKey(config);
             config.setUpdatedAt(LocalDateTime.now());
             config.setUpdatedBy(admin.getId());
             configRepository.save(config);
@@ -243,7 +297,7 @@ public class DirectoryService {
     String authorRefOf(UUID accountId) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(authorKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(keys.authorKey().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             byte[] digest = mac.doFinal(accountId.toString().getBytes(StandardCharsets.UTF_8));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
         } catch (GeneralSecurityException e) {
@@ -277,7 +331,12 @@ public class DirectoryService {
     }
 
     private boolean hasAuthorKey() {
-        return authorKey.length() >= AUTHOR_KEY_MIN_LENGTH;
+        return keys.hasAuthorKey();
+    }
+
+    /** Without DIRECTORY_AUTHOR_KEY, the pseudonyms' key is drawn once and kept (changing it would orphan the ratings). */
+    private void ensureAuthorKey(DirectoryConfig config) {
+        if (config.getAuthorKey() == null) config.setAuthorKey(DirectoryKeys.newKey());
     }
 
     private String currentUrl() {

@@ -85,6 +85,7 @@ public class SecurityConfig {
                         // Role-restricted areas
                         // The directory's address receives the server key: only super admins may change it
                         .requestMatchers(HttpMethod.PUT, "/admin/directory/config").hasRole(SUPER_ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/admin/directory/pair", "/admin/directory/renew-key").hasRole(SUPER_ADMIN)
                         .requestMatchers("/admin/**").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers("/account/admin/**").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers("/account/worker/**").hasRole("WORKER")

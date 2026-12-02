@@ -366,6 +366,22 @@ class DirectoryTest extends IntegrationTest {
         assertThat(statusJson(worker).get("available").asBoolean()).isFalse();
     }
 
+    @Test
+    @DisplayName("With DIRECTORY_API_KEY set: no pairing nor renewal from the dashboard")
+    void noPairingWithEnvironmentKey() throws Exception {
+        SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
+        mvc.perform(post("/admin/directory/pair").header("Authorization", bearer(superAdmin))
+                        .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", URL, "code", "ABCD-EFGH-JKMN"))))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(superAdmin))).andExpect(status().isConflict());
+        verify(directoryClient, never()).pair(any(), any(), any());
+        verify(directoryClient, never()).changeKey(any(), any());
+        JsonNode config = json.readTree(mvc.perform(get("/admin/directory/config").header("Authorization", bearer(superAdmin)))
+                .andReturn().getResponse().getContentAsString());
+        assertThat(config.get("keyFromEnvironment").asBoolean()).isTrue();
+        assertThat(config.get("pairedAt").isNull()).isTrue();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "http://directory.example.org",

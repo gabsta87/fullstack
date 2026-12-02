@@ -177,4 +177,34 @@ class DirectoryClientTest {
         assertThat(calls).containsExactly("POST /api/v1/moderation/ratings/3/hide", "POST /api/v1/moderation/ratings/3/unhide",
                 "DELETE /api/v1/moderation/ratings/3", "POST /api/v1/ratings/remove");
     }
+
+    // ── Pairing ──────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Pairing sends the code and the new key, without any key header; renewing authenticates with the current key")
+    void pairingRoutes() {
+        String newKey = "n".repeat(43);
+        DirectoryClient unpaired = new DirectoryClient(json, "");
+        answer(200, "{\"pairedAt\":\"2026-12-02T10:00:00Z\"}");
+        unpaired.pair(baseUrl, "ABCD-EFGH-JKLM", newKey);
+        answer(204, "");
+        client().changeKey(baseUrl, newKey);
+
+        assertThat(calls).containsExactly("POST /api/v1/pair", "PUT /api/v1/partner/key");
+        assertThat(keys).containsExactly("null", KEY);
+        assertThat(bodies.get(0)).contains("\"code\":\"ABCD-EFGH-JKLM\"").contains("\"key\":\"" + newKey + "\"");
+        assertThat(bodies.get(1)).isEqualTo("{\"key\":\"" + newKey + "\"}");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"403, 422", "410, 410", "409, 409", "429, 429", "400, 400", "401, 503", "500, 503", "302, 503"})
+    @DisplayName("Pairing errors: wrong code 422, expired code 410, already paired 409, others passed on or 'unavailable'")
+    void pairingErrors(int directoryStatus, int venusStatus) {
+        answer(directoryStatus, directoryStatus == 302 ? "" : "{\"error\":\"internal detail\"}");
+        assertThatThrownBy(() -> new DirectoryClient(json, "").pair(baseUrl, "ABCDEFGHJKLM", "n".repeat(43)))
+                .isInstanceOfSatisfying(ResponseStatusException.class, e -> {
+                    assertThat(e.getStatusCode().value()).isEqualTo(venusStatus);
+                    assertThat(e.getReason()).doesNotContain("internal detail");
+                });
+    }
 }

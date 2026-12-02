@@ -24,4 +24,10 @@ public final class DirectoryRequests {
 
     /** Empty or null removes the address (the directory is then unavailable). */
     public record Config(@Size(max = InputLimits.DIRECTORY_URL_MAX) String url) {}
+
+    /** Pairing: the directory's address and the one-time code written in its logs. */
+    public record Pair(
+            @NotBlank @Size(max = InputLimits.DIRECTORY_URL_MAX) String url,
+            @NotNull @Size(max = InputLimits.DIRECTORY_PAIRING_CODE_MAX) @Pattern(regexp = InputLimits.DIRECTORY_PAIRING_CODE_PATTERN) String code
+    ) {}
 }

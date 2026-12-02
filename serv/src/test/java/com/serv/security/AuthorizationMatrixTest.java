@@ -137,10 +137,12 @@ class AuthorizationMatrixTest extends IntegrationTest {
         );
     }
 
-    /** Super admins only: the phone directory's address receives the server key. */
+    /** Super admins only: the phone directory's address receives the server key (pairing, renewal). */
     static Stream<Endpoint> superAdminEndpoints() {
         return Stream.of(
-                new Endpoint(HttpMethod.PUT, "/admin/directory/config")
+                new Endpoint(HttpMethod.PUT, "/admin/directory/config"),
+                new Endpoint(HttpMethod.POST, "/admin/directory/pair"),
+                new Endpoint(HttpMethod.POST, "/admin/directory/renew-key")
         );
     }
 
