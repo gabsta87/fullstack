@@ -1,0 +1,70 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import {
+  DirectoryAdminRating, DirectoryConfig, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
+  DirectoryRatingRequest, DirectoryStatus
+} from '../models/directory.model';
+
+/**
+ * Phone directory, through the Venus backend (the browser never talks to the directory itself).
+ * Phone hashes always travel in request bodies, never in URLs.
+ */
+@Injectable({ providedIn: 'root' })
+export class DirectoryService {
+  private workerBase = `${environment.apiBase}/account/worker/directory`;
+  private adminBase = `${environment.apiBase}/admin/directory`;
+
+  constructor(private http: HttpClient) {}
+
+  // ── Advertisers ──
+
+  status(): Promise<DirectoryStatus> {
+    return firstValueFrom(this.http.get<DirectoryStatus>(`${this.workerBase}/status`));
+  }
+
+  lookup(phoneHash: string): Promise<DirectoryLookup> {
+    return firstValueFrom(this.http.post<DirectoryLookup>(`${this.workerBase}/lookup`, { phoneHash }));
+  }
+
+  /** Rates a number or changes one's rating; returns the new status (access, next rating). */
+  rate(request: DirectoryRatingRequest): Promise<DirectoryStatus> {
+    return firstValueFrom(this.http.put<DirectoryStatus>(`${this.workerBase}/rating`, request));
+  }
+
+  remove(phoneHash: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`${this.workerBase}/rating/remove`, { phoneHash }));
+  }
+
+  // ── Admins ──
+
+  ratings(filter: DirectoryRatingFilter, page: number, size: number): Promise<DirectoryPage<DirectoryAdminRating>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (filter.workerId) params = params.set('workerId', filter.workerId);
+    if (filter.entryId != null) params = params.set('entryId', filter.entryId);
+    if (filter.hidden != null) params = params.set('hidden', filter.hidden);
+    return firstValueFrom(this.http.get<DirectoryPage<DirectoryAdminRating>>(`${this.adminBase}/ratings`, { params }));
+  }
+
+  hide(ratingId: number, reason: string | null): Promise<DirectoryAdminRating> {
+    return firstValueFrom(this.http.post<DirectoryAdminRating>(`${this.adminBase}/ratings/${ratingId}/hide`, { reason }));
+  }
+
+  unhide(ratingId: number): Promise<DirectoryAdminRating> {
+    return firstValueFrom(this.http.post<DirectoryAdminRating>(`${this.adminBase}/ratings/${ratingId}/unhide`, {}));
+  }
+
+  delete(ratingId: number): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${this.adminBase}/ratings/${ratingId}`));
+  }
+
+  config(): Promise<DirectoryConfig> {
+    return firstValueFrom(this.http.get<DirectoryConfig>(`${this.adminBase}/config`));
+  }
+
+  /** Super admins only (the backend refuses the others). Empty removes the address. */
+  updateConfig(url: string | null): Promise<DirectoryConfig> {
+    return firstValueFrom(this.http.put<DirectoryConfig>(`${this.adminBase}/config`, { url }));
+  }
+}
