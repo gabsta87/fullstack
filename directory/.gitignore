@@ -4,3 +4,4 @@ build/
 .vscode/
 *.iml
 /src/main/resources/application-dev.properties
+.env

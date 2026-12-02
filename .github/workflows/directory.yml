@@ -1,0 +1,29 @@
+name: Directory tests
+
+# The phone directory is a separate service (deployed on its own server, not on the NAS).
+# Its tests run whenever it changes; deployment will be added once its server exists.
+on:
+  push:
+    branches: [ master ]
+    paths: [ 'directory/**', '.github/workflows/directory.yml' ]
+  pull_request:
+    paths: [ 'directory/**', '.github/workflows/directory.yml' ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: directory
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Run tests
+        run: ./gradlew test --no-daemon
