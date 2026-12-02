@@ -152,15 +152,16 @@ Branche du deuxième lot : `fix/batch-2`.
 Catégories proposées (plusieurs possibles par avis) : hygiène · négociation / radinerie · comportement bizarre / mythomanie · dangerosité · drogue / alcoolémie · voleur · violence · non-respect des prestations / viol · harcèlement · autre (commentaire obligatoire).
 
 **Décidé**
-- Contre les fausses accusations : les avis négatifs d'un numéro ne sont affichés qu'à partir de **deux avis négatifs** (d'annonceurs différents) ; en dessous, rien de négatif n'est montré.
-- Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur.
-
-**Proposition technique** (à valider)
-- Service Spring Boot séparé, dossier `directory/` du même dépôt (Dockerfile et workflow de déploiement propres, déclenché seulement par `directory/`). OK
-- Jamais appelé par les navigateurs : seul le backend Venus l'interroge (authentification serveur à serveur) et applique comptes, droits d'accès et limites. OK
-- Numéros normalisés (format international) puis stockés **hachés avec une clé secrète** (HMAC) : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base. (hashage au niveau du front, pour que le serveur ne reçoive même pas le numéro si nécessaire/possible) OK
-- Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis. OK pour les autres annonceurs. Les admins doivent voir l'identité des auteurs, et doivent pouvoir regarder tous les commentaires d'un auteur.
-- Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration). OK
+- **Service séparé** : application Spring Boot dans le dossier `directory/` du même dépôt, avec son Dockerfile et son workflow (déclenché seulement par `directory/`). *(fait, étape 1)*
+- **Jamais appelé par les navigateurs** : seul le backend Venus l'interroge, avec une clé serveur à serveur ; c'est Venus qui applique comptes, droits d'accès et limites. *(fait côté annuaire)*
+- **Aucun numéro en clair** : le navigateur normalise le numéro (format international) et envoie seulement son empreinte (SHA-256) ; Venus ne reçoit donc jamais le numéro. L'annuaire ne stocke qu'un HMAC de cette empreinte avec sa clé secrète : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base. *(fait côté annuaire)*
+- **Auteurs** : l'annuaire ne connaît qu'un pseudonyme par compte, et les avis montrés aux annonceurs ne sont jamais signés. **Les admins voient l'identité de l'auteur** de chaque avis et peuvent afficher **tous les avis d'un auteur** (Venus fait le lien pseudonyme → compte).
+- **Un avis par annonceur et par numéro**, modifiable et retirable. Raisons (catégories, plusieurs possibles) seulement pour les notes ≤ 3, « autre » avec un commentaire obligatoire. *(fait côté annuaire)*
+- **Contre les fausses accusations** : les avis négatifs d'un numéro ne sont affichés qu'à partir de **deux avis négatifs** (d'annonceurs différents) ; en dessous, rien de négatif n'est montré ni compté. *(fait côté annuaire)*
+- Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur. *(fait côté annuaire)*
+- **Modération** dans le dashboard admin : masquer (avec motif), réafficher, supprimer ; chaque action dans le journal admin. Recherches limitées par jour et journalisées (anti-aspiration). *(fait côté annuaire : 100 recherches par jour et par auteur)*
+- **Accès** : durée d'accès initiale réglable par les admins (en jours) ; ensuite un annonceur ne peut noter qu'une fois toutes les 45 minutes, et une publication donne accès pour 5 jours (non cumulable).
+- **Adresse de l'annuaire** réglable par les admins dans l'onglet Administration.
 
 **Avancement (`feat/phone-directory`)**
 - [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
@@ -171,7 +172,6 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 **À décider**
 - **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
 - Pays et hébergeur de l'annuaire.
-- Règle d'accès : un annonceur ne peut noter qu'une fois chaque 45 minutes, une publication donne accès à 5 jours (non cumulable.)
 - Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
 - Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
 
