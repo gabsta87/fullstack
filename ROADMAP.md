@@ -14,6 +14,7 @@ Branche suggérée : `fix/batch-1` (un commit par ligne, merge groupé).
 Nouveaux éléments
 
 - Admin dashboard pour mobile. Faire des swipes latéraux pour chaque onglet. Il faut principalement pouvoir gérer les demandes de certification, les signalements et les messages (et éventuellement consulter les logs)
+- Les super-admins doivent pouvoir gérer les droits des admins. Il y a des droits de base, puis il y a les droits pour modifier les textes légaux, pour gérer les autres admins, pour gérer les variables du site (limite de place par annonceur).
 
 Branche du huitième lot : `fix/batch-8`.
 
@@ -144,7 +145,7 @@ Branche du deuxième lot : `fix/batch-2`.
 
 ### Annuaire téléphonique (`feat/phone-directory`)
 
-**Demande (propriétaire).** Pour la sécurité des annonceuses/eurs, un annuaire hébergé sur un serveur dans un autre pays répertorie les numéros de téléphone connus des annonceurs. Un annonceur peut noter un numéro (de 1 à 5) avec un commentaire optionnel, et demander si un numéro y figure : il reçoit alors l'ensemble des avis le concernant. Un admin modère les messages enregistrés. Pour inciter à alimenter l'annuaire, l'accès au contenu demande de publier régulièrement : durée d'accès initiale réglable dans le dashboard admin (en jours), puis l'accès nécessite de publier. Nouvel onglet dans profile-management.
+**Demande (propriétaire).** Pour la sécurité des annonceuses/eurs, un annuaire hébergé sur un serveur dans un autre pays répertorie les numéros de téléphone connus des annonceurs. Un annonceur peut noter un numéro (de 1 à 5) avec un commentaire optionnel, et demander si un numéro y figure : il reçoit alors l'ensemble des avis le concernant. Un admin modère les messages enregistrés. Pour inciter à alimenter l'annuaire, l'accès au contenu demande de publier régulièrement : durée d'accès initiale réglable dans le dashboard admin (en jours), puis l'accès nécessite de publier. Nouvel onglet dans profile-management. L'adresse de cet annuaire pourrait être configurable par les admins dans leur onglet administration
 
 Catégories proposées (plusieurs possibles par avis) : hygiène · négociation / radinerie · comportement bizarre / mythomanie · dangerosité · drogue / alcoolémie · voleur · violence · non-respect des prestations / viol · harcèlement · autre (commentaire obligatoire).
 
@@ -153,17 +154,16 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 - Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur.
 
 **Proposition technique** (à valider)
-- Service Spring Boot séparé, dossier `directory/` du même dépôt (Dockerfile et workflow de déploiement propres, déclenché seulement par `directory/`).
-- Jamais appelé par les navigateurs : seul le backend Venus l'interroge (authentification serveur à serveur) et applique comptes, droits d'accès et limites.
-- Numéros normalisés (format international) puis stockés **hachés avec une clé secrète** (HMAC) : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base.
-- Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis.
-- Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration).
-- Remplace « Signalement de numéros de clients » de la §6.
+- Service Spring Boot séparé, dossier `directory/` du même dépôt (Dockerfile et workflow de déploiement propres, déclenché seulement par `directory/`). OK
+- Jamais appelé par les navigateurs : seul le backend Venus l'interroge (authentification serveur à serveur) et applique comptes, droits d'accès et limites. OK
+- Numéros normalisés (format international) puis stockés **hachés avec une clé secrète** (HMAC) : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base. (hashage au niveau du front, pour que le serveur ne reçoive même pas le numéro si nécessaire/possible) OK
+- Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis. OK pour les autres annonceurs. Les admins doivent voir l'identité des auteurs, et doivent pouvoir regarder tous les commentaires d'un auteur.
+- Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration). OK
 
 **À décider**
 - **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
 - Pays et hébergeur de l'annuaire.
-- Règle d'accès : qu'est-ce que « publier » (noter un numéro ?), à quelle fréquence (ex. chaque avis ouvre 30 jours d'accès) ?
+- Règle d'accès : un annonceur ne peut noter qu'une fois chaque 45 minutes, une publication donne accès à 5 jours (non cumulable.)
 - Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
 - Seuil « négatif » : note ≤ 2 ?
 
@@ -216,7 +216,6 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 - **Favoris** les admins et annonceurs ont-ils les droits des visiteurs ? peuvent-ils avoir des favoris ?
 - **Admin** Les admins ont-ils besoin de l'onglet compte ? 
 - **Certification** : une fois certifié, les photos doivent-elles rester figées ? (seule la suppression est autorisée pour l'instant) pour éviter la fraude ? Peut-être laisse un certain nombre de slots photos libres de changements après certification, genre 2 ou 3.
-- **Signalement de numéros de clients** par les annonceurs + outil « Vérifier un numéro » dans l'espace annonceur (plutôt qu'une app mobile) — *→ remplacé par l'annuaire téléphonique (`feat/phone-directory`, §2)*
 - **Serveur stateless / montée en charge** : pouvoir lancer plusieurs instances du backend. État actuellement gardé en mémoire à déplacer (DB ou Redis) : flux SSE (`SseStreamService`), limitation des connexions (`AbuseProtectionService`), tâches planifiées (`@Scheduled`, à exécuter sur une seule instance), future file de tarification. Les médias sont sur disque local → stockage partagé (cf. Azure Blob en §7).
 - **Super Admin** (sans la partie paiement) : tous les droits admin, ajout/suppression d'admins
 - **Super-admins entre eux** : un super-admin peut bannir / supprimer un admin (sauf lui-même) ; peut-il le faire sur un autre super-admin ? Aujourd'hui non (refusé par le serveur). Il faudra une façon de retirer un super-admin (au moins par un accès direct à la base, ou une règle « deux super-admins doivent valider »)
