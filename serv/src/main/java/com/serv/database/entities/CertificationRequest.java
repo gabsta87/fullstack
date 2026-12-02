@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.TableNames;
 import com.serv.common.CertificationStatus;
 import com.serv.database.listeners.CertificationRequestEventListener;
@@ -53,6 +55,7 @@ public class CertificationRequest {
     private Photo certificationPhoto;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "status", nullable = false, length = 24)
     private CertificationStatus status;
 

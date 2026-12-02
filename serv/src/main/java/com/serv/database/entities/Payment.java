@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.Currency;
 import com.serv.common.PaymentType;
 import com.serv.common.TableNames;
@@ -28,6 +30,7 @@ public class Payment {
     private String currency;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "payment_type")
     private PaymentType paymentType;
 

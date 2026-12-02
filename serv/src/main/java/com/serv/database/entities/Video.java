@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.TableNames;
 import com.serv.common.VideoStatus;
 import jakarta.persistence.*;
@@ -19,6 +21,7 @@ public class Video extends Media{
 
     /** Null for videos uploaded before processing existed: they count as ready. */
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(length = 12)
     private VideoStatus status;
 

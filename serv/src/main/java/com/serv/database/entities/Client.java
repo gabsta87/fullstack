@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.*;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -29,6 +31,7 @@ public class Client extends VenusUser {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = TableNames.CLIENT_PREFERRED_LANGUAGES, joinColumns = @JoinColumn(name = "client_id"))
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private Collection<Language> preferredLanguages;
 
     @ManyToMany(fetch = FetchType.EAGER)
@@ -40,15 +43,19 @@ public class Client extends VenusUser {
     private Collection<Service> preferredServices;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private BodyType preferredBodyType;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private HairColor preferredHairColor;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private EyeColor preferredEyeColor;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     private Gender preferredGender;
 
     private Integer preferredMinAge;

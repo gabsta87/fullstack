@@ -1,5 +1,7 @@
 package com.serv.database.entities;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import com.serv.common.InputLimits;
 import com.serv.common.TableNames;
 import com.serv.common.TicketStatus;
@@ -42,6 +44,7 @@ public class SupportTicket {
     private String subject;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(nullable = false, length = 16)
     private TicketStatus status = TicketStatus.OPEN;
 
