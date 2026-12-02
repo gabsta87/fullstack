@@ -420,7 +420,8 @@
         "config_keys_missing": "Server keys missing (environment variables)",
         "config_reachable": "The directory answers",
         "config_unreachable": "The directory does not answer"
-      }
+      },
+      "minors_label": "minors"
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -561,7 +562,10 @@
       "admin_directory_config_saved": "Address saved.",
       "admin_directory_config_invalid": "Invalid address: https, without credentials or parameters.",
       "admin_directory_config_forbidden": "Super admins only.",
-      "directory_rating_interval": "At most one review every {minutes} minutes."
+      "directory_rating_interval": "At most one review every {minutes} minutes.",
+      "birthdate_invalid": "Invalid date: enter a complete date in the past.",
+      "birthdate_minor": "You must be 18 to publish a profile: yours stays invisible. Correct the date if it is a mistake.",
+      "admin_minors_pending": "{count} advertiser(s) declaring an age under 18 (profile invisible)"
     },
     "support": {
       "title": "Messages",
@@ -1056,7 +1060,8 @@
         "config_keys_missing": "Clés du serveur manquantes (variables d’environnement)",
         "config_reachable": "L'annuaire répond",
         "config_unreachable": "L'annuaire ne répond pas"
-      }
+      },
+      "minors_label": "mineurs"
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1197,7 +1202,10 @@
       "admin_directory_config_saved": "Adresse enregistrée.",
       "admin_directory_config_invalid": "Adresse invalide : https, sans identifiants ni paramètres.",
       "admin_directory_config_forbidden": "Réservé aux super-admins.",
-      "directory_rating_interval": "Un avis toutes les {minutes} minutes au plus."
+      "directory_rating_interval": "Un avis toutes les {minutes} minutes au plus.",
+      "birthdate_invalid": "Date invalide : entrez une date complète et passée (jj/mm/aaaa).",
+      "birthdate_minor": "Vous devez avoir 18 ans pour publier une annonce : votre profil reste invisible. Corrigez la date si c'est une erreur.",
+      "admin_minors_pending": "{count} annonceur(s) déclarant moins de 18 ans (profil invisible)"
     },
     "support": {
       "title": "Messages",
@@ -1687,7 +1695,8 @@
         "config_keys_missing": "Serverschlüssel fehlen (Umgebungsvariablen)",
         "config_reachable": "Das Verzeichnis antwortet",
         "config_unreachable": "Das Verzeichnis antwortet nicht"
-      }
+      },
+      "minors_label": "Minderjährige"
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1828,7 +1837,10 @@
       "admin_directory_config_saved": "Adresse gespeichert.",
       "admin_directory_config_invalid": "Ungültige Adresse: https, ohne Zugangsdaten oder Parameter.",
       "admin_directory_config_forbidden": "Nur für Super-Admins.",
-      "directory_rating_interval": "Höchstens eine Bewertung alle {minutes} Minuten."
+      "directory_rating_interval": "Höchstens eine Bewertung alle {minutes} Minuten.",
+      "birthdate_invalid": "Ungültiges Datum: Geben Sie ein vollständiges, vergangenes Datum ein.",
+      "birthdate_minor": "Sie müssen 18 Jahre alt sein, um ein Profil zu veröffentlichen: Ihres bleibt unsichtbar. Korrigieren Sie das Datum, falls es ein Fehler ist.",
+      "admin_minors_pending": "{count} Inserent·in(nen) mit einem Alter unter 18 (Profil unsichtbar)"
     },
     "support": {
       "title": "Nachrichten",
@@ -2318,7 +2330,8 @@
         "config_keys_missing": "Faltan las claves del servidor (variables de entorno)",
         "config_reachable": "El directorio responde",
         "config_unreachable": "El directorio no responde"
-      }
+      },
+      "minors_label": "menores"
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -2459,7 +2472,10 @@
       "admin_directory_config_saved": "Dirección guardada.",
       "admin_directory_config_invalid": "Dirección no válida: https, sin credenciales ni parámetros.",
       "admin_directory_config_forbidden": "Reservado a los superadministradores.",
-      "directory_rating_interval": "Como máximo una opinión cada {minutes} minutos."
+      "directory_rating_interval": "Como máximo una opinión cada {minutes} minutos.",
+      "birthdate_invalid": "Fecha no válida: introduzca una fecha completa y pasada.",
+      "birthdate_minor": "Debe tener 18 años para publicar un perfil: el suyo permanece invisible. Corrija la fecha si es un error.",
+      "admin_minors_pending": "{count} anunciante(s) que declaran menos de 18 años (perfil invisible)"
     },
     "support": {
       "title": "Mensajes",
@@ -2949,7 +2965,8 @@
         "config_keys_missing": "Faltam as chaves do servidor (variáveis de ambiente)",
         "config_reachable": "O diretório responde",
         "config_unreachable": "O diretório não responde"
-      }
+      },
+      "minors_label": "menores"
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3090,7 +3107,10 @@
       "admin_directory_config_saved": "Endereço guardado.",
       "admin_directory_config_invalid": "Endereço inválido: https, sem credenciais nem parâmetros.",
       "admin_directory_config_forbidden": "Reservado aos super-administradores.",
-      "directory_rating_interval": "No máximo uma avaliação a cada {minutes} minutos."
+      "directory_rating_interval": "No máximo uma avaliação a cada {minutes} minutos.",
+      "birthdate_invalid": "Data inválida: introduza uma data completa e passada.",
+      "birthdate_minor": "Tem de ter 18 anos para publicar um perfil: o seu fica invisível. Corrija a data se for um erro.",
+      "admin_minors_pending": "{count} anunciante(s) que declaram menos de 18 anos (perfil invisível)"
     },
     "support": {
       "title": "Mensagens",
@@ -3580,7 +3600,8 @@
         "config_keys_missing": "Chiavi del server mancanti (variabili d’ambiente)",
         "config_reachable": "L'elenco risponde",
         "config_unreachable": "L'elenco non risponde"
-      }
+      },
+      "minors_label": "minorenni"
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -3721,7 +3742,10 @@
       "admin_directory_config_saved": "Indirizzo salvato.",
       "admin_directory_config_invalid": "Indirizzo non valido: https, senza credenziali né parametri.",
       "admin_directory_config_forbidden": "Riservato ai super-admin.",
-      "directory_rating_interval": "Al massimo una recensione ogni {minutes} minuti."
+      "directory_rating_interval": "Al massimo una recensione ogni {minutes} minuti.",
+      "birthdate_invalid": "Data non valida: inserisci una data completa e passata.",
+      "birthdate_minor": "Devi avere 18 anni per pubblicare un profilo: il tuo resta invisibile. Correggi la data se è un errore.",
+      "admin_minors_pending": "{count} inserzionista/i che dichiarano meno di 18 anni (profilo invisibile)"
     },
     "support": {
       "title": "Messaggi",
@@ -4211,7 +4235,8 @@
         "config_keys_missing": "Ключи сервера отсутствуют (переменные окружения)",
         "config_reachable": "Справочник отвечает",
         "config_unreachable": "Справочник не отвечает"
-      }
+      },
+      "minors_label": "несовершеннолетние"
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -4352,7 +4377,10 @@
       "admin_directory_config_saved": "Адрес сохранён.",
       "admin_directory_config_invalid": "Неверный адрес: https, без учётных данных и параметров.",
       "admin_directory_config_forbidden": "Только для суперадминистраторов.",
-      "directory_rating_interval": "Не чаще одного отзыва в {minutes} мин."
+      "directory_rating_interval": "Не чаще одного отзыва в {minutes} мин.",
+      "birthdate_invalid": "Неверная дата: введите полную прошедшую дату.",
+      "birthdate_minor": "Чтобы опубликовать профиль, вам должно быть 18 лет: ваш профиль остаётся невидимым. Исправьте дату, если это ошибка.",
+      "admin_minors_pending": "Рекламодателей младше 18 лет: {count} (профиль невидим)"
     },
     "support": {
       "title": "Сообщения",
@@ -4842,7 +4870,8 @@
         "config_keys_missing": "Ключі сервера відсутні (змінні середовища)",
         "config_reachable": "Довідник відповідає",
         "config_unreachable": "Довідник не відповідає"
-      }
+      },
+      "minors_label": "неповнолітні"
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -4983,7 +5012,10 @@
       "admin_directory_config_saved": "Адресу збережено.",
       "admin_directory_config_invalid": "Невірна адреса: https, без облікових даних і параметрів.",
       "admin_directory_config_forbidden": "Лише для суперадміністраторів.",
-      "directory_rating_interval": "Не частіше одного відгуку на {minutes} хв."
+      "directory_rating_interval": "Не частіше одного відгуку на {minutes} хв.",
+      "birthdate_invalid": "Невірна дата: введіть повну минулу дату.",
+      "birthdate_minor": "Щоб опублікувати профіль, вам має бути 18 років: ваш профіль залишається невидимим. Виправте дату, якщо це помилка.",
+      "admin_minors_pending": "Рекламодавців молодше 18 років: {count} (профіль невидимий)"
     },
     "support": {
       "title": "Повідомлення",
@@ -5473,7 +5505,8 @@
         "config_keys_missing": "مفاتيح الخادم مفقودة (متغيرات البيئة)",
         "config_reachable": "الدليل يستجيب",
         "config_unreachable": "الدليل لا يستجيب"
-      }
+      },
+      "minors_label": "القاصرون"
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
@@ -5614,7 +5647,10 @@
       "admin_directory_config_saved": "تم حفظ العنوان.",
       "admin_directory_config_invalid": "عنوان غير صالح: https، دون بيانات دخول أو معاملات.",
       "admin_directory_config_forbidden": "مخصص للمشرفين العامين.",
-      "directory_rating_interval": "تقييم واحد كحد أقصى كل {minutes} دقيقة."
+      "directory_rating_interval": "تقييم واحد كحد أقصى كل {minutes} دقيقة.",
+      "birthdate_invalid": "تاريخ غير صالح: أدخل تاريخًا كاملًا في الماضي.",
+      "birthdate_minor": "يجب أن يكون عمرك 18 عامًا لنشر ملف: يبقى ملفك غير ظاهر. صحّح التاريخ إن كان خطأ.",
+      "admin_minors_pending": "{count} معلن يصرّح بعمر أقل من 18 عامًا (ملف غير ظاهر)"
     },
     "support": {
       "title": "الرسائل",

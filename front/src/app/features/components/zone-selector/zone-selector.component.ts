@@ -35,6 +35,8 @@ export class ZoneSelectorComponent implements OnChanges {
 
   @Input() showIcons = false;
   @Input() isFilterBanner = false;
+  /** Form mode: the region is required but missing (red border, like the other profile fields). */
+  @Input() invalid = false;
 
   // ── OUTPUTS ───────────────────────────────────────────────────────────────
   @Output() onZoneSelected = new EventEmitter<{ parentZoneId: number | undefined, childZoneId: number | undefined }>();

@@ -73,7 +73,9 @@ export interface PendingCounts {
   messages: number;
   certifications: number;
   reports: number;
+  /** Advertisers whose birthdate gives an age under 18 (hidden profiles, not banned yet). */
+  minors: number;
   total: number;
 }
 
-export const NO_PENDING: PendingCounts = {messages: 0, certifications: 0, reports: 0, total: 0};
+export const NO_PENDING: PendingCounts = {messages: 0, certifications: 0, reports: 0, minors: 0, total: 0};

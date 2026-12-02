@@ -48,6 +48,8 @@ export class AdminService {
   readonly supportChanged$ = new Subject<number>();
 
   private usersRefresh$ = new Subject<void>();
+  /** Account changes come in bursts (bans, deletions, minors): the counters are reloaded once per burst. */
+  private pendingCountsBurst$ = new Subject<void>();
   private certificationRefresh$ = new BehaviorSubject<void>(undefined);
   private servicesRefresh$ = new BehaviorSubject<void>(undefined);
   private zonesRefresh$ = new BehaviorSubject<void>(undefined);
@@ -104,6 +106,7 @@ export class AdminService {
   );
 
   constructor(private http: HttpClient, private zone: NgZone, private authService: AuthService) {
+    this.pendingCountsBurst$.pipe(auditTime(1000)).subscribe(() => this.refreshPendingCounts());
     // (Re)open the stream on every admin login, close it on logout
     this.authService.isAuthenticated$.subscribe(isAuth => {
       const role = this.authService.getUser()?.role;
@@ -143,8 +146,12 @@ export class AdminService {
     });
 
     // Bans, locks, deletions, invitations made by another admin
+    // Also sent when an advertiser declares (or corrects) an age under 18: pending counts
     this.adminEventSource.addEventListener('USERS_UPDATED', (event) => {
-      this.zone.run(() => this.refreshUsers());
+      this.zone.run(() => {
+        this.refreshUsers();
+        this.pendingCountsBurst$.next();
+      });
       this.emitWorkerChanged(event as MessageEvent);
     });
 

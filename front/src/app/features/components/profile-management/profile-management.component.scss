@@ -394,15 +394,19 @@
 }
 
 // ── ERROR STATES (VALIDATION) ──────────────────────────────────────────────
+.field-message {
+  margin: 6px 4px 0;
+  font-size: 0.8rem;
+  line-height: 1.3;
+
+  &.error {
+    color: var(--ion-color-danger, #eb445a);
+  }
+}
+
 .invalid-item {
   border-color: var(--ion-color-danger, #eb445a) !important;
   background: rgba(235, 68, 90, 0.02) !important;
-}
-
-.invalid-selector-box {
-  border: 1px solid var(--ion-color-danger, #eb445a) !important;
-  border-radius: var(--radius-md);
-  background: rgba(235, 68, 90, 0.02);
 }
 
 .invalid-container {
