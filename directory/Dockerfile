@@ -1,5 +1,5 @@
 # ── Stage 1: build the jar ────────────────────────────────────────────────────
-FROM gradle:8.14-jdk21 AS builder
+FROM gradle:9.9.3-jdk25 AS builder
 WORKDIR /app
 COPY . .
 USER root
@@ -7,7 +7,7 @@ ENV GRADLE_OPTS="-Xmx512m -XX:MaxMetaspaceSize=384m"
 RUN gradle bootJar --no-daemon --no-build-cache
 
 # ── Stage 2: run (no shell tools needed beyond the JRE) ─────────────────────
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 COPY --from=builder /app/build/libs/*.jar app.jar
 # Not root inside the container

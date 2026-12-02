@@ -26,7 +26,7 @@ public final class Responses {
             Double averageScore,
             Map<Category, Integer> categories,
             List<Review> reviews,
-            /** The caller's own rating of this number, if any (also when hidden by an admin). */
+            // The caller's own rating of this number, if any (also when hidden by an admin)
             MyRating mine
     ) {}
 
