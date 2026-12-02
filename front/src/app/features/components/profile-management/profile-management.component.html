@@ -88,6 +88,9 @@
               <ion-label [class.tab-error]="isFieldMissing('email', me)">{{ t.profile_management?.tabs?.account }}
               </ion-label>
             </ion-segment-button>
+            <ion-segment-button value="directory">
+              <ion-label>{{ t.profile_management?.tabs?.directory }}</ion-label>
+            </ion-segment-button>
           </ion-segment>
         </ion-toolbar>
         <ion-card class="pm-card ion-no-margin">
@@ -457,6 +460,10 @@
                 <div class="fade-in">
                   <account-settings [initialEmail]="me.email ? me.email : ''"></account-settings>
                 </div>
+              }
+              <!-- DIRECTORY TAB -->
+              @if (activeTab === 'directory') {
+                <app-directory></app-directory>
               }
             </ion-card-content>
           </ion-card>
