@@ -101,6 +101,19 @@ class DirectoryApiTest {
     }
 
     @Test
+    @DisplayName("With DIRECTORY_API_KEY set: no pairing, and the key cannot be changed through the API")
+    void noPairingWithEnvironmentKey() throws Exception {
+        String key = "venus-generated-key-0123456789_abcdefghijklmnop";
+        mvc.perform(post("/api/v1/pair").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("code", "AAAABBBBCCCC", "key", key)))).andExpect(status().isConflict());
+        mvc.perform(withKey(put("/api/v1/partner/key")).content(json.writeValueAsString(Map.of("key", key))))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/v1/lookup").header("X-Directory-Key", key).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("phoneHash", phone("+41791234567"), "authorRef", author()))))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     @DisplayName("Neither the number nor the browser's hash is stored: only a keyed HMAC of it")
     void nothingReadableStored() throws Exception {
         String hash = phone("+41791234567");

@@ -35,7 +35,7 @@ services:
       DIRECTORY_DB_URL: jdbc:mysql://directory-db:3306/directory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DIRECTORY_DB_USER: ${DIRECTORY_DB_USER}
       DIRECTORY_DB_PASSWORD: ${DIRECTORY_DB_PASSWORD}
-      DIRECTORY_API_KEY: ${DIRECTORY_API_KEY}
+      DIRECTORY_API_KEY: ${DIRECTORY_API_KEY:-}  # optional: empty = pairing with the code of the logs
       DIRECTORY_HASH_KEY: ${DIRECTORY_HASH_KEY}
     ports:
       - "${DIRECTORY_PORT:-8090}:8090"

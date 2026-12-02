@@ -12,8 +12,8 @@ Hosted on its own server, in another country than the Venus site.
   against phone numbers. Never change the key once data exists.
 - **No account identity.** Authors are pseudonyms computed by Venus (`authorRef`). Lookups never say
   who wrote a rating; moderation shows the pseudonym, which only Venus can map to an account.
-- **No browser access.** Only the Venus backend calls the API, with `X-Directory-Key`
-  (`DIRECTORY_API_KEY`, shared with Venus). Phone hashes are sent in bodies, never in URLs.
+- **No browser access.** Only the Venus backend calls the API, with its key in `X-Directory-Key`
+  (see *Pairing with Venus*). Phone hashes are sent in bodies, never in URLs.
 - Logs contain database ids only (no hashes, pseudonyms or comments).
 
 ## Rules
@@ -27,6 +27,26 @@ Hosted on its own server, in another country than the Venus site.
 - 100 lookups per author per day (`directory.lookups-per-day`), against scraping.
 - Access rules (who may rate or look up, how often) are enforced by Venus, which knows the accounts.
 
+## Pairing with Venus
+
+Nothing to copy by hand: Venus chooses its own key and gives it to the directory once.
+
+1. Start the directory without `DIRECTORY_API_KEY`. While it is not paired, it writes a one-time code in
+   its logs at startup, valid for 1 hour (`directory.pairing-code-minutes`):
+   `docker logs directory 2>&1 | grep PAIRING` → `PAIRING code ABCD-EFGH-JKMN (valid until …)`.
+2. In Venus, Administration tab (super admin): enter the directory's address and this code, then *Pair*.
+   Venus draws a random key, sends it with the code (`POST /api/v1/pair`), and keeps it once accepted.
+   The directory stores only the SHA-256 of the key (table `partner`); the code is then spent.
+3. Code expired? Just try again: the attempt is refused and a **new code is written in the logs** (no restart).
+   Restarting the directory while unpaired also prints a new code.
+
+- Once paired, `/api/v1/pair` answers 409: nobody else can pair. 10 attempts per 10 minutes at most
+  (all callers together); wrong codes are logged with `SECURITY`.
+- *Renew the key* (dashboard) replaces the key; the request is authenticated with the current one.
+- Start over (Venus lost its database, another Venus…): delete the row of `partner`, then restart:
+  `docker exec -it directory-db mysql -u root -p directory -e "DELETE FROM partner"` and `docker restart directory`.
+- Manual setup instead: set the same `DIRECTORY_API_KEY` (32+ characters) on both servers. Pairing is then off.
+
 ## API (`/api/v1`, header `X-Directory-Key`)
 
 | Method | Path | Use |
@@ -38,6 +58,8 @@ Hosted on its own server, in another country than the Venus site.
 | POST | `/moderation/ratings/{id}/hide` · `/unhide` | hide `{reason}` / show again |
 | DELETE | `/moderation/ratings/{id}` | delete |
 | GET | `/health` | health check (no key) |
+| POST | `/pair` | pairing `{code, key}` (no key: the code of the logs stands for it) |
+| PUT | `/partner/key` | Venus replaces its key `{key}` |
 
 ## Run
 

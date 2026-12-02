@@ -1,8 +1,9 @@
 package com.directory.security;
 
-import com.directory.config.DirectoryProperties;
+import com.directory.service.PairingService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -12,7 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
-/** Every endpoint needs the server-to-server key, except the health check used by Docker. */
+/** Every endpoint needs the server-to-server key, except the health check used by Docker and the pairing. */
 @Configuration
 public class SecurityConfig {
 
@@ -23,16 +24,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, DirectoryProperties properties) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, PairingService keys) throws Exception {
         http
                 .csrf(c -> c.disable()) // no browser, no cookie: nothing to forge
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(b -> b.disable())
                 .formLogin(f -> f.disable())
-                .addFilterBefore(new ApiKeyFilter(properties.apiKey()), AnonymousAuthenticationFilter.class)
+                .addFilterBefore(new ApiKeyFilter(keys), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/health").permitAll()
+                        // Pairing: no key yet, the one-time code read in the logs stands for it
+                        .requestMatchers(HttpMethod.POST, "/api/v1/pair").permitAll()
                         .requestMatchers("/api/v1/**").hasRole(ApiKeyFilter.ROLE)
                         .anyRequest().denyAll());
         return http.build();
