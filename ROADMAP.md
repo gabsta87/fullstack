@@ -160,12 +160,18 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 - Aucune identité d'annonceur dans l'annuaire (pseudonyme du compte) ; le résultat affiché ne montre jamais l'auteur d'un avis. OK pour les autres annonceurs. Les admins doivent voir l'identité des auteurs, et doivent pouvoir regarder tous les commentaires d'un auteur.
 - Un avis par annonceur et par numéro (modifiable). Modération dans le dashboard admin (masquer / supprimer, dans le journal admin). Recherches limitées par jour et journalisées (anti-aspiration). OK
 
+**Avancement (`feat/phone-directory`)**
+- [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
+- [ ] Étape 2 — backend Venus : client de l'annuaire (clé, adresse réglable dans l'onglet Administration, en https uniquement), pseudonyme des auteurs (clé propre à Venus, retrouvable par les admins), règles d'accès (durée initiale réglable, une note toutes les 45 minutes, une publication ouvre 5 jours non cumulables), endpoints annonceur et admin (+ matrice d'autorisations, journal admin)
+- [ ] Étape 3 — front : onglet « Annuaire » dans profile-management (saisie du numéro au format international, empreinte calculée dans le navigateur, résultat avec le rapport positifs / négatifs), onglet de modération dans le dashboard (identité des auteurs, tous les avis d'un auteur), 9 langues
+- [ ] Étape 4 — déploiement sur le serveur de l'annuaire (pays et hébergeur à choisir)
+
 **À décider**
 - **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
 - Pays et hébergeur de l'annuaire.
 - Règle d'accès : un annonceur ne peut noter qu'une fois chaque 45 minutes, une publication donne accès à 5 jours (non cumulable.)
 - Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
-- Seuil « négatif » : note ≤ 2 ?
+- Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
 
 ## 3. Chantiers transverses (branches `chore/…`)
 
