@@ -87,6 +87,10 @@ Chaque tâche y est marquée avec un type :
    note *en italique* sur ce qui a été fait, sous un nouveau titre « Branche du n-ième lot : `fix/batch-NN` »,
    où `NN` suit le dernier lot déjà mergé (ex. après `fix/batch-11`, le lot suivant est `fix/batch-12`).
    Le nouveau lot se place au-dessus des précédents, et la branche porte le même nom.
+7. À chaque itération, la liste « TODO » en tête de la rubrique 1 de `ROADMAP.md` est vidée : chaque point est
+   réglé dans le lot en cours (règle 6), ou, s'il est trop gros pour un commit isolé, rangé dans la bonne rubrique
+   (fonctionnalité de la rubrique 2 avec sa branche, « à réfléchir », « plus tard »…) avec une note *en italique*
+   expliquant pourquoi. Une partie peut être réglée dans le lot et le reste rangé ailleurs.
 
 ## Tests (backend)
 
