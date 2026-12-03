@@ -404,8 +404,9 @@ export class AdminService {
     );
   }
 
-  inviteAdmin(email: string, rights: AdminRight[]): Observable<TeamAdmin> {
-    return this.http.post<TeamAdmin>(`${this.apiUrl}/invite`, { email, rights }).pipe(
+  /** superAdmin: the new account gets every right (only a super admin may ask it, checked by the server). */
+  inviteAdmin(email: string, rights: AdminRight[], superAdmin = false): Observable<TeamAdmin> {
+    return this.http.post<TeamAdmin>(`${this.apiUrl}/invite`, { email, rights, superAdmin }).pipe(
       tap(() => { this.refreshUsers(); this.adminsChanged.next(); })
     );
   }

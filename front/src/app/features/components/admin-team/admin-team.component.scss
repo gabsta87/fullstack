@@ -132,6 +132,8 @@ h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 }
 
 .invite-right { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.invite-right.disabled { opacity: 0.6; cursor: default; }
+.invite-super { font-weight: 600; }
 
 .invite-actions {
   display: flex;

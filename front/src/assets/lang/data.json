@@ -485,7 +485,9 @@
         "locked_hint": "Locked by an admin, or invitation not accepted yet",
         "col_online": "Connection",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super admin",
+        "invite_super_hint": "Every right; no admin can lock or delete a super admin"
       },
       "date_field": "Date searched",
       "date_from": "From (included)",
@@ -1211,7 +1213,9 @@
         "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée",
         "col_online": "Connexion",
         "online": "En ligne",
-        "offline": "Hors ligne"
+        "offline": "Hors ligne",
+        "invite_super": "Super-admin",
+        "invite_super_hint": "Tous les droits ; aucun admin ne peut verrouiller ni supprimer un super-admin"
       },
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
@@ -1932,7 +1936,9 @@
         "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen",
         "col_online": "Verbindung",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super-Admin",
+        "invite_super_hint": "Alle Rechte; kein Admin kann einen Super-Admin sperren oder löschen"
       },
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
@@ -2653,7 +2659,9 @@
         "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada",
         "col_online": "Conexión",
         "online": "En línea",
-        "offline": "Desconectado"
+        "offline": "Desconectado",
+        "invite_super": "Superadministrador",
+        "invite_super_hint": "Todos los derechos; ningún administrador puede bloquear ni eliminar a un superadministrador"
       },
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
@@ -3374,7 +3382,9 @@
         "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite",
         "col_online": "Ligação",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Superadministrador",
+        "invite_super_hint": "Todos os direitos; nenhum administrador pode bloquear nem eliminar um superadministrador"
       },
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
@@ -4095,7 +4105,9 @@
         "locked_hint": "Bloccato da un admin, o invito non ancora accettato",
         "col_online": "Connessione",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super amministratore",
+        "invite_super_hint": "Tutti i diritti; nessun amministratore può bloccare o eliminare un super amministratore"
       },
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
@@ -4816,7 +4828,9 @@
         "locked_hint": "Заблокирован администратором или приглашение ещё не принято",
         "col_online": "Подключение",
         "online": "В сети",
-        "offline": "Не в сети"
+        "offline": "Не в сети",
+        "invite_super": "Суперадминистратор",
+        "invite_super_hint": "Все права; никакой администратор не может заблокировать или удалить суперадминистратора"
       },
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
@@ -5537,7 +5551,9 @@
         "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято",
         "col_online": "Підключення",
         "online": "У мережі",
-        "offline": "Не в мережі"
+        "offline": "Не в мережі",
+        "invite_super": "Суперадміністратор",
+        "invite_super_hint": "Усі права; жоден адміністратор не може заблокувати чи видалити суперадміністратора"
       },
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
@@ -6258,7 +6274,9 @@
         "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد",
         "col_online": "الاتصال",
         "online": "متصل",
-        "offline": "غير متصل"
+        "offline": "غير متصل",
+        "invite_super": "مشرف أعلى",
+        "invite_super_hint": "جميع الصلاحيات؛ لا يمكن لأي مشرف قفل حساب مشرف أعلى أو حذفه"
       },
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
