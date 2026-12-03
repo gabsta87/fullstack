@@ -23,7 +23,8 @@ import java.util.UUID;
 /**
  * The super admin is chosen by configuration ({@code SUPER_ADMIN_EMAIL}): at startup, the admin account with this
  * address becomes super admin, and any other super admin goes back to admin (keeping every right). Nothing changes
- * when the address is empty. Only an existing admin account is promoted, never a visitor or an advertiser.
+ * when the address is empty, except in production ({@code app.super-admin-required}), where the backend then refuses
+ * to start. Only an existing admin account is promoted, never a visitor or an advertiser.
  * The account's class changes, which JPA cannot do: native SQL on the joined tables.
  */
 @Slf4j
@@ -31,12 +32,15 @@ import java.util.UUID;
 public class SuperAdminDesignation implements ApplicationRunner {
 
     private final String email;
+    private final boolean required;
     private final UserRepository userRepository;
     private final EntityManager entityManager;
 
-    public SuperAdminDesignation(@Value("${app.super-admin-email:}") String email, UserRepository userRepository,
-                                 EntityManager entityManager) {
+    public SuperAdminDesignation(@Value("${app.super-admin-email:}") String email,
+                                 @Value("${app.super-admin-required:false}") boolean required,
+                                 UserRepository userRepository, EntityManager entityManager) {
         this.email = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+        this.required = required;
         this.userRepository = userRepository;
         this.entityManager = entityManager;
     }
@@ -50,6 +54,9 @@ public class SuperAdminDesignation implements ApplicationRunner {
     /** Also called by the tests. */
     @Transactional
     public void apply() {
+        if (email.isEmpty() && required) {
+            throw new IllegalStateException("app.super-admin-email (SUPER_ADMIN_EMAIL) is required in production.");
+        }
         if (email.isEmpty()) {
             log.info("SUPER_ADMIN no address configured (SUPER_ADMIN_EMAIL): super admins unchanged");
             return;
