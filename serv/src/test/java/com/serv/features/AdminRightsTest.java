@@ -86,6 +86,27 @@ class AdminRightsTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("An admin changes their own password and email (current password required), like any account")
+    void ownAccount() throws Exception {
+        Admin admin = createAdmin("me@venus.test", AdminRight.MODERATION);
+        String auth = bearer(admin);
+        mvc.perform(patch("/account/data").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("password", "Another-Horse-77"))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/account/data").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("oldPassword", "wrong", "password", "Another-Horse-77"))))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(patch("/account/data").header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("oldPassword", PASSWORD, "password", "Another-Horse-77",
+                                "email", "Me2@Venus.test"))))
+                .andExpect(status().isOk());
+        Admin saved = reload(admin);
+        assertThat(saved.checkPassword("Another-Horse-77")).isTrue();
+        assertThat(saved.getEmail().getValue()).isEqualTo("me2@venus.test");
+        assertThat(saved.effectiveRights()).containsExactly(AdminRight.MODERATION); // nothing else changes
+    }
+
+    @Test
     @DisplayName("Only a super admin invites a super admin (every right, logged as SUPER_ADMIN)")
     void superAdminInvitation() throws Exception {
         Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
