@@ -123,6 +123,7 @@ class DirectoryPairingTest extends IntegrationTest {
                 .andExpect(status().isOk());
         assertThat(keys.hasApiKey()).isFalse();
         assertThat(stored().getPairedAt()).isNull();
+        assertThat(stored().getKeyChangedAt()).isNull();
         assertThat(keys.authorKey()).isEqualTo(authorKey);
 
         // Pairing again keeps the same pseudonyms
@@ -137,11 +138,20 @@ class DirectoryPairingTest extends IntegrationTest {
         verify(directoryClient, never()).changeKey(any(), any());
 
         String first = pairedKey();
+        java.time.LocalDateTime pairedAt = stored().getPairedAt();
+        assertThat(stored().getKeyChangedAt()).isEqualTo(pairedAt);
         ArgumentCaptor<String> renewed = ArgumentCaptor.forClass(String.class);
-        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(admin))).andExpect(status().isOk());
+        String response = mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         verify(directoryClient).changeKey(eq(URL), renewed.capture());
         assertThat(renewed.getValue()).isNotEqualTo(first).matches("[A-Za-z0-9_-]{43}");
         assertThat(keys.apiKey()).isEqualTo(renewed.getValue());
+        // The pairing keeps its date; the key's date moves (shown to the admins)
+        assertThat(stored().getPairedAt()).isEqualTo(pairedAt);
+        assertThat(stored().getKeyChangedAt()).isAfter(pairedAt);
+        JsonNode config = json.readTree(response);
+        assertThat(config.get("keyChangedAt").isNull()).isFalse();
+        assertThat(response).doesNotContain(renewed.getValue());
 
         // Refused by the directory: the current key stays
         doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "down")).when(directoryClient).changeKey(any(), any());

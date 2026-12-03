@@ -32,8 +32,11 @@ public class DirectoryConfig {
     @Column(length = 128)
     private String apiKey;
 
-    /** When the pairing (or the last key renewal) succeeded. */
+    /** When the pairing with this address succeeded. */
     private LocalDateTime pairedAt;
+
+    /** When the current key was drawn: the pairing, or the last renewal (null on rows older than this column). */
+    private LocalDateTime keyChangedAt;
 
     /** Key of the authors' pseudonyms, generated once when DIRECTORY_AUTHOR_KEY is not set. Never changed. */
     @Column(length = 128)
@@ -41,6 +44,6 @@ public class DirectoryConfig {
 
         private LocalDateTime updatedAt;
 
-    /** Super admin who made the last change (plain id: the audit log keeps the history). */
+    /** Admin who made the last change (plain id: the audit log keeps the history). */
     private UUID updatedBy;
 }

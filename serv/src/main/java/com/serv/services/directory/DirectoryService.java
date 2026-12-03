@@ -185,8 +185,10 @@ public class DirectoryService {
         Optional<DirectoryConfig> stored = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID);
         String url = stored.map(DirectoryConfig::getUrl).orElse(null);
         LocalDateTime pairedAt = keys.apiKeyFromEnvironment() ? null : stored.map(DirectoryConfig::getPairedAt).orElse(null);
+        // Rows paired before keyChangedAt existed: pairedAt was moved forward by each renewal
+        LocalDateTime keyChangedAt = pairedAt == null ? null : stored.map(DirectoryConfig::getKeyChangedAt).orElse(pairedAt);
         return new Config(url, client.hasKey() && hasAuthorKey(), url == null ? null : client.isHealthy(url),
-                keys.apiKeyFromEnvironment(), pairedAt, allowHttp);
+                keys.apiKeyFromEnvironment(), pairedAt, keyChangedAt, allowHttp);
     }
 
     /**
@@ -208,6 +210,7 @@ public class DirectoryService {
         config.setUrl(url);
         config.setApiKey(key);
         config.setPairedAt(LocalDateTime.now());
+        config.setKeyChangedAt(config.getPairedAt());
         config.setUpdatedAt(config.getPairedAt());
         config.setUpdatedBy(admin.getId());
         ensureAuthorKey(config);
@@ -228,7 +231,9 @@ public class DirectoryService {
         String key = DirectoryKeys.newKey();
         client.changeKey(config.getUrl(), key);
         config.setApiKey(key);
-        config.setPairedAt(LocalDateTime.now());
+        config.setKeyChangedAt(LocalDateTime.now());
+        config.setUpdatedAt(config.getKeyChangedAt());
+        config.setUpdatedBy(admin.getId());
         configRepository.save(config);
         audit.log(admin, "DIRECTORY_KEY_RENEWED", Map.of("type", "DIRECTORY", "url", config.getUrl()),
                 "Directory key renewed", null);
@@ -254,6 +259,7 @@ public class DirectoryService {
             config.setUrl(url);
             config.setApiKey(null);
             config.setPairedAt(null);
+            config.setKeyChangedAt(null);
             if (url != null) ensureAuthorKey(config);
             config.setUpdatedAt(LocalDateTime.now());
             config.setUpdatedBy(admin.getId());
