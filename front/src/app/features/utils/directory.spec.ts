@@ -1,5 +1,5 @@
 import {
-  categoriesAllowed, directoryErrorKey, directoryPhoneHash, normalizeDirectoryPhone, positiveShare,
+  categoriesAllowed, directoryErrorKey, pairingCodeValid, pairingErrorKey, directoryPhoneHash, normalizeDirectoryPhone, positiveShare,
   ratingFormError, scoreTone, sha256Hex
 } from './directory';
 import languageData from '../../../assets/lang/data.json';
@@ -75,6 +75,24 @@ describe('directory utils', () => {
     expect([1, 2, 3, 4, 5].map(scoreTone)).toEqual(['negative', 'negative', 'neutral', 'positive', 'positive']);
     expect(positiveShare(0, 0)).toBeNull();
     expect(positiveShare(2, 3)).toBe(67);
+  });
+
+  it('checks pairing codes like the backend', () => {
+    for (const code of ['ABCD-EFGH-JKMN', 'abcdefghjkmn', ' ABCD EFGH JKMN ', 'A-B-C-D-E-F-G-H-J-K-M-N']) {
+      expect(pairingCodeValid(code)).withContext(code).toBeTrue();
+    }
+    for (const code of ['', null, 'ABCD-EFGH-JKM', 'ABCD-EFGH-JKMNP', 'ABCD_EFGH_JKMN', 'ABCD-EFGH-JKM!', 'ABCD-EFGH-JKMN' + '-'.repeat(20)]) {
+      expect(pairingCodeValid(code as any)).withContext(String(code)).toBeFalse();
+    }
+  });
+
+  it('maps pairing errors to messages', () => {
+    expect(pairingErrorKey(410)).toBe('admin_directory_pair_expired');
+    expect(pairingErrorKey(422)).toBe('admin_directory_pair_wrong_code');
+    expect(pairingErrorKey(409)).toBe('admin_directory_pair_conflict');
+    expect(pairingErrorKey(429)).toBe('admin_directory_pair_too_many');
+    expect(pairingErrorKey(503)).toBe('admin_directory_pair_unreachable');
+    expect(pairingErrorKey(500)).toBe('admin_request_error');
   });
 
   it('has every directory text in every language', () => {

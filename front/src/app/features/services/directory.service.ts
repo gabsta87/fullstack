@@ -67,4 +67,14 @@ export class DirectoryService {
   updateConfig(url: string | null): Promise<DirectoryConfig> {
     return firstValueFrom(this.http.put<DirectoryConfig>(`${this.adminBase}/config`, { url }));
   }
+
+  /** Super admins: pairs with the directory at this address, with the one-time code of its logs. */
+  pair(url: string, code: string): Promise<DirectoryConfig> {
+    return firstValueFrom(this.http.post<DirectoryConfig>(`${this.adminBase}/pair`, { url, code }));
+  }
+
+  /** Super admins: replaces the paired key by a new one. */
+  renewKey(): Promise<DirectoryConfig> {
+    return firstValueFrom(this.http.post<DirectoryConfig>(`${this.adminBase}/renew-key`, {}));
+  }
 }

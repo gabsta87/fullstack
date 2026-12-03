@@ -6,7 +6,7 @@
       <label for="directory-url" class="dc-label">{{ t.admin?.directory?.config_url }}</label>
       <input pInputText id="directory-url" name="url" type="url" autocomplete="off" placeholder="https://"
              [maxlength]="urlMax" [readonly]="!canEdit" [class.invalid]="draftInvalid"
-             [(ngModel)]="draft" (ngModelChange)="message = null" />
+             [(ngModel)]="draft" (ngModelChange)="message = null; pairMessage = null" />
       <div class="dc-state">
         <span [class.bad]="!config.keysConfigured">
           {{ config.keysConfigured ? t.admin?.directory?.config_keys_ok : t.admin?.directory?.config_keys_missing }}
@@ -16,7 +16,17 @@
             {{ config.reachable ? t.admin?.directory?.config_reachable : t.admin?.directory?.config_unreachable }}
           </span>
         }
+        @if (config.keyFromEnvironment) {
+          <span>{{ t.admin?.directory?.config_key_from_env }}</span>
+        } @else if (config.pairedAt) {
+          <span>{{ t.admin?.directory?.config_paired_on }} {{ config.pairedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+        } @else {
+          <span class="bad">{{ t.admin?.directory?.config_not_paired }}</span>
+        }
       </div>
+      @if (canEdit && config.pairedAt && changed) {
+        <p class="dc-hint warn">{{ t.admin?.directory?.config_url_change_unpairs }}</p>
+      }
       @if (canEdit) {
         <div class="dc-actions">
           @if (draftInvalid) {
@@ -24,10 +34,35 @@
           } @else if (message) {
             <span class="dc-status" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</span>
           }
+          @if (config.pairedAt && !config.keyFromEnvironment && !changed) {
+            @if (pairMessage) {
+              <span class="dc-status" [class.error]="!pairMessage.ok">{{ languageService.msg(pairMessage.key) }}</span>
+            }
+            <ion-button type="button" size="small" fill="outline" [disabled]="saving" (click)="renewKey()">
+              {{ t.admin?.directory?.config_renew_key }}
+            </ion-button>
+          }
           <ion-button type="submit" size="small" [disabled]="saving || !changed || draftInvalid">
             {{ t.admin?.settings?.save }}
           </ion-button>
         </div>
+        @if (showPairing) {
+          <div class="dc-pairing">
+            <label for="directory-code" class="dc-label">{{ t.admin?.directory?.config_pairing_code }}</label>
+            <p class="dc-hint">{{ t.admin?.directory?.config_pairing_hint }}</p>
+            <div class="dc-pair-row">
+              <input pInputText id="directory-code" name="code" type="text" autocomplete="off" spellcheck="false"
+                     placeholder="XXXX-XXXX-XXXX" maxlength="32" [class.invalid]="code.length > 0 && !codeValid"
+                     [(ngModel)]="code" (ngModelChange)="message = null; pairMessage = null" (keydown.enter)="$event.preventDefault(); pair()" />
+              <ion-button type="button" size="small" [disabled]="saving || !canPair || !codeValid" (click)="pair()">
+                {{ t.admin?.directory?.config_pair }}
+              </ion-button>
+            </div>
+            @if (pairMessage) {
+              <span class="dc-status" [class.error]="!pairMessage.ok">{{ languageService.msg(pairMessage.key) }}</span>
+            }
+          </div>
+        }
       } @else if (message) {
         <span class="dc-status error">{{ languageService.msg(message.key) }}</span>
       }

@@ -1,5 +1,6 @@
 package com.directory.security;
 
+import com.directory.service.PairingService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,28 +12,26 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.List;
 
-/** Authenticates the Venus backend by the shared key in {@code X-Directory-Key} (compared in constant time). */
+/** Authenticates the Venus backend by its key in {@code X-Directory-Key} (see PairingService). */
 @Slf4j
 public class ApiKeyFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-Directory-Key";
     static final String ROLE = "VENUS";
 
-    private final byte[] expected;
+    private final PairingService keys;
 
-    public ApiKeyFilter(String apiKey) {
-        this.expected = apiKey.getBytes(StandardCharsets.UTF_8);
+    public ApiKeyFilter(PairingService keys) {
+        this.keys = keys;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String given = request.getHeader(HEADER);
-        if (given != null && MessageDigest.isEqual(expected, given.getBytes(StandardCharsets.UTF_8))) {
+        if (keys.isValidKey(given)) {
             SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
                     "venus", null, List.of(new SimpleGrantedAuthority("ROLE_" + ROLE))));
         } else if (given != null) {
