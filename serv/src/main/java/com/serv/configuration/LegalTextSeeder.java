@@ -32,6 +32,7 @@ public class LegalTextSeeder implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
         seed(LegalText.ADULT_NOTICE);
+        seed(LegalText.WORKER_TERMS);
     }
 
     void seed(String key) throws IOException {

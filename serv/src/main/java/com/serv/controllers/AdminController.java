@@ -404,8 +404,13 @@ public class AdminController {
         legal.setAuthor(admin);
         legalTextRepository.save(legal);
 
-        logAdminAction(admin, "UPDATE_LEGAL_TEXT", legal,
-                "Legal text updated: " + req.key() + " (" + req.language() + ") v" + legal.getVersion());
+        String details = "Legal text updated: " + req.key() + " (" + req.language() + ") v" + legal.getVersion();
+        if (LegalText.WORKER_TERMS.equals(req.key())) {
+            // Blocking terms: profiles stay hidden until the new version is accepted
+            int advertisers = workerRepository.clearTermsAcceptance(req.language());
+            details += ", " + advertisers + " advertiser(s) must accept it again";
+        }
+        logAdminAction(admin, "UPDATE_LEGAL_TEXT", legal, details);
         return ResponseEntity.ok(Map.of("success", true, "version", legal.getVersion()));
     }
 

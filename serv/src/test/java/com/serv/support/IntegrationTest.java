@@ -150,6 +150,10 @@ public abstract class IntegrationTest {
         worker.setServices(new java.util.ArrayList<>(List.of(service)));
         worker.setBirthdate(LocalDate.now().minusYears(25));
         worker.setInvalid(false);
+        worker.setTermsAccepted(true);
+        worker.setTermsLanguage("en");
+        worker.setTermsVersion(1);
+        worker.setTermsAcceptedAt(java.time.Instant.now());
         worker = workerRepository.save(worker);
 
         Photo photo = new Photo();

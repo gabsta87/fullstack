@@ -17,7 +17,8 @@ public class WorkerSpecifications {
                     cb.equal(root.get("isBanned"), false),                     // !isBanned()
                     cb.equal(root.get("isExpired"), false),                    // !isExpired()
                     cb.equal(root.get("isHidden"), false),                     // !isHidden()
-                    cb.equal(root.get("isInvalid"), false)                     // !isInvalid()
+                    cb.equal(root.get("isInvalid"), false),                    // !isInvalid()
+                    cb.equal(root.get("termsAccepted"), true)                  // current worker terms accepted
             );
         };
     }

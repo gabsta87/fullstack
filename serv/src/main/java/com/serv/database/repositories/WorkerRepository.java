@@ -3,6 +3,7 @@ package com.serv.database.repositories;
 import com.serv.database.entities.Worker;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.jspecify.annotations.NonNull;
@@ -33,6 +34,7 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
       AND w.isExpired = false
       AND w.isHidden = false
       AND w.isLocked = false
+      AND w.termsAccepted = true
     """)
     List<Worker> findValidActiveOrAvailableWorkers();
 
@@ -47,4 +49,9 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
 
     /** Certifications approved before their end date was stored (see CertificationDatesMigration). */
     List<Worker> findByCertifiedAtIsNotNullAndCertificationExpiresAtIsNull();
+
+    /** A new version of the worker terms in this language: every advertiser who accepted it there must accept again. */
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Worker w SET w.termsAccepted = false WHERE w.termsLanguage = :language AND w.termsAccepted = true")
+    int clearTermsAcceptance(@Param("language") String language);
 }

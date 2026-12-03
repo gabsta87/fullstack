@@ -41,9 +41,17 @@ class LegalTextTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("The adult notice exists in the 9 site languages and is readable anonymously")
+    @DisplayName("The adult notice and the worker terms exist in the 9 site languages and are readable anonymously")
     void seededAndPublic() throws Exception {
-        assertThat(legalTextRepository.count()).isEqualTo(9);
+        assertThat(legalTextRepository.count()).isEqualTo(18);
+        for (String key : java.util.List.of(LegalText.ADULT_NOTICE, LegalText.WORKER_TERMS)) {
+            for (String lang : java.util.List.of("fr", "en", "de", "es", "pt", "it", "ru", "ua", "ar")) {
+                mvc.perform(get("/common/legal/" + key).param("lang", lang))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.language").value(lang))
+                        .andExpect(jsonPath("$.content").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+            }
+        }
         mvc.perform(get("/common/legal/ADULT_NOTICE").param("lang", "fr"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.language").value("fr"))
@@ -55,7 +63,7 @@ class LegalTextTest extends IntegrationTest {
     @DisplayName("Seeding twice never duplicates nor overwrites the texts")
     void seedIsIdempotent() throws Exception {
         seeder.run(null);
-        assertThat(legalTextRepository.count()).isEqualTo(9);
+        assertThat(legalTextRepository.count()).isEqualTo(18);
     }
 
     @Test
@@ -68,7 +76,7 @@ class LegalTextTest extends IntegrationTest {
         mvc.perform(get("/common/legal/ADULT_NOTICE").param("lang", "de"))
                 .andExpect(jsonPath("$.version").value(2))
                 .andExpect(jsonPath("$.content").value("Neue Fassung"));
-        assertThat(legalTextRepository.count()).isEqualTo(10);
+        assertThat(legalTextRepository.count()).isEqualTo(19);
     }
 
     @Test
