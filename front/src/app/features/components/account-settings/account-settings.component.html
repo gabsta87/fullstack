@@ -10,7 +10,7 @@
       <ion-button type="submit" [disabled]="usernameSaving || !usernameChanged">{{ t.common?.save }}</ion-button>
     </form>
     <p class="username-hint" [class.error]="usernameMessage && !usernameMessage.ok" [class.success]="usernameMessage?.ok">
-      {{ usernameMessage?.text || t.account_settings?.username_hint }}
+      {{ usernameMessage?.text || usernameHint || t.account_settings?.username_hint }}
     </p>
   }
   <h3 class="section-title">{{ t.account_settings?.title }}</h3>

@@ -11,6 +11,7 @@ import {profileVisitingResolver} from "./features/resolver/profile-visiting.reso
 import {geographicZonesResolver} from "./features/resolver/geographic-zones.resolver";
 import {ResetPasswordComponent} from "./features/components/reset-password/reset-password.component";
 import {adminOnlyGuard} from "./features/guards/admin-only.guard";
+import {adminActiveGuard} from "./features/guards/admin-active.guard";
 import {accountRedirectGuard} from "./features/guards/account-redirect-guard";
 import {supportUserGuard} from "./features/guards/support-user.guard";
 
@@ -52,7 +53,7 @@ export const routes: Routes = [
   // "Contact us": the Messages tab of the account page (visitors and advertisers write to the admins)
   { path: 'messages', children: [], canActivate: [authGuard, supportUserGuard] },
   { path: 'admin-dashboard',
-    loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard],
+    loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard, adminActiveGuard],
   },
   // An admin's own account (email, password)
   { path: 'admin-account',

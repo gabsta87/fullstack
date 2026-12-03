@@ -71,6 +71,9 @@ describe('AdminService live updates (SSE)', () => {
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: { isAuthenticated$: auth$, getUser: () => user,
+          get isActiveAdmin() {
+            return (user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN) && !user?.pseudonymMissing;
+          },
           hasRight: (right: string) => hasAdminRight(user, right as any), reloadAccount } },
       ],
     });
@@ -145,6 +148,14 @@ describe('AdminService live updates (SSE)', () => {
     auth$.next(true);
     expect(FakeEventSource.instances.length).toBe(1);
     httpMock.expectNone(`${api}/pending-counts`); // nor the admin counters
+  });
+
+  it('waits for the pseudonym before opening the admin stream', () => {
+    auth$.next(false);
+    user = { id: 'me', role: UserRole.ADMIN, rights: ['MODERATION'], pseudonymMissing: true };
+    auth$.next(true);
+    expect(FakeEventSource.instances.length).toBe(1);
+    httpMock.expectNone(`${api}/pending-counts`);
   });
 
   it('keeps the "to handle" counters live: messages, certifications and reports', () => {

@@ -13,8 +13,10 @@ export type TicketFilter = 'PENDING' | 'HANDLED' | 'ALL';
 
 export interface SupportMessage {
   id: number;
-  /** True for a reply of the support team (users never see which admin wrote it). */
+  /** True for a reply of the support team (signed with the pseudonym of the admin who wrote it, never their address). */
   fromSupport: boolean;
+  /** Pseudonym of the admin who wrote a reply; null for one's own messages or once that admin is deleted. */
+  supportName?: string | null;
   content: string;
   createdAt: string;
 }

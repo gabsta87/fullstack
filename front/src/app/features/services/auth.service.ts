@@ -181,6 +181,8 @@ export class AuthService {
 
   get isAuthenticated(): boolean { return this.isAuthenticatedSubject.value; }
   get isAdmin(): boolean { return this.currentAccount?.role === UserRole.ADMIN || this.currentAccount?.role === UserRole.SUPER_ADMIN; }
+  /** An admin who may use the admin area: a pseudonym is chosen (the server checks it too). */
+  get isActiveAdmin(): boolean { return this.isAdmin && !this.currentAccount?.pseudonymMissing; }
   get isSuperAdmin(): boolean { return this.currentAccount?.role === UserRole.SUPER_ADMIN; }
   /** True if the signed-in admin holds this right (a super admin holds them all). Hides UI only: the backend checks. */
   hasRight(right: AdminRight): boolean {

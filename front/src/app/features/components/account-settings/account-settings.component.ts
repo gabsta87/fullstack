@@ -23,8 +23,14 @@ import {AccountService} from "../../services/account-service";
 })
 export class AccountSettingsComponent implements OnInit {
   @Input() initialEmail: string = '';
-  /** Visitors only: the name that signs their reviews (no password needed to change it). */
+  /** Visitors and admins: the name that signs their reviews or messages (no password needed to change it). */
   @Input() initialUsername: string | null = null;
+  /** Replaces the visitors' hint under the name (admins: their pseudonym signs their messages). */
+  @Input() usernameHint: string | null = null;
+  /** Replaces the message of a refused name (admins: never an address, never empty). */
+  @Input() usernameInvalid: string | null = null;
+  /** The new name, once the server accepted it. */
+  @Output() usernameSaved = new EventEmitter<string>();
 
   username = '';
   usernameSaving = false;
@@ -66,10 +72,11 @@ export class AccountSettingsComponent implements OnInit {
       this.initialUsername = updated?.username ?? this.username.trim();
       this.username = this.initialUsername ?? '';
       this.usernameMessage = { ok: true, text: t.account_settings?.username_saved };
+      this.usernameSaved.emit(this.username);
     } catch (err: any) {
       this.usernameMessage = { ok: false, text: err?.status === 409
         ? t.account_settings?.username_taken
-        : (err?.status === 400 ? t.account_settings?.username_invalid : (t.common?.error || 'Error')) };
+        : (err?.status === 400 ? (this.usernameInvalid || t.account_settings?.username_invalid) : (t.common?.error || 'Error')) };
     } finally {
       this.usernameSaving = false;
     }

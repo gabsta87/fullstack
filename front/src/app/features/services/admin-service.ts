@@ -7,7 +7,7 @@ import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
 import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
-import {AdminRight, UserRole} from "../models/roles";
+import {AdminRight} from "../models/roles";
 import {AdminWorkerReport} from "../models/items.model";
 import {AdminSupportTicket, AdminSupportTicketDetail, NO_PENDING, PendingCounts, TicketFilter} from "../models/support.model";
 
@@ -109,8 +109,8 @@ export class AdminService {
     this.pendingCountsBurst$.pipe(auditTime(1000)).subscribe(() => this.refreshPendingCounts());
     // (Re)open the stream on every admin login, close it on logout
     this.authService.isAuthenticated$.subscribe(isAuth => {
-      const role = this.authService.getUser()?.role;
-      if (isAuth && (role === UserRole.ADMIN || role === UserRole.SUPER_ADMIN)) {
+      // An admin without a pseudonym reaches only their account: nothing to open yet
+      if (isAuth && this.authService.isActiveAdmin) {
         this.initAdminSseListener();
         this.refreshPendingCounts();
       } else if (!isAuth) {

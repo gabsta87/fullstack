@@ -16,6 +16,8 @@ export interface BaseUser {
   termsPending?: boolean | null;
   /** While termsPending: until when the profile stays public (a new version was published); null once hidden. */
   termsDeadline?: string | null;
+  /** An admin without a pseudonym yet: only their account is open to them (the server refuses the rest). */
+  pseudonymMissing?: boolean | null;
   email?: string;
   geographicZone: GeographicZone | null;
   language?: LanguageCode;
