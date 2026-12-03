@@ -185,5 +185,9 @@ export class AuthService {
     this.checkSession().subscribe();
   }
   getUser(): BaseUser | null { return this.currentAccount; }
+  /** After the advertiser accepted the worker terms (the server checked the version). */
+  setTermsPending(pending: boolean) {
+    if (this.currentAccount) this.currentAccount = { ...this.currentAccount, termsPending: pending };
+  }
   setRedirectUrl(url: string) { this.redirectUrl = url; }
 }

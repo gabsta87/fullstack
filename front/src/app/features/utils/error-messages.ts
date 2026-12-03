@@ -19,6 +19,7 @@ export const PROFILE_ISSUE_KEYS: Record<string, string> = {
   USERNAME: 'missing_username', EMAIL: 'missing_email', DESCRIPTION: 'missing_description',
   LOCATION: 'missing_location', PHONE: 'missing_phone', BIRTHDATE: 'missing_birthdate',
   SERVICES: 'missing_service', PHOTOS: 'missing_photo', MINOR: 'issue_minor', EXPIRED: 'subscription_expired',
+  TERMS: 'missing_terms',
 };
 
 export function profileIssueKeys(issues: string[] | undefined): string[] {

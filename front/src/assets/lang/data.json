@@ -628,7 +628,15 @@
       "admin_directory_pair_unreachable": "The directory does not answer at this address.",
       "admin_rights_saved": "Rights saved.",
       "admin_rights_forbidden": "You do not have the right to do this.",
-      "admin_team_delete_confirm": "Delete the admin account {email}? This cannot be undone."
+      "admin_team_delete_confirm": "Delete the admin account {email}? This cannot be undone.",
+      "terms_title": "Terms of use for advertisers",
+      "terms_intro": "Your profile stays hidden until you accept the current version of these terms.",
+      "terms_accept": "I accept the terms",
+      "terms_later": "Later",
+      "terms_outdated": "These terms have just been updated: here is the new version.",
+      "terms_error": "Your acceptance could not be saved. Please try again later.",
+      "missing_terms": "Terms of use not accepted",
+      "terms_read": "Read and accept the terms"
     },
     "support": {
       "title": "Messages",
@@ -1331,7 +1339,15 @@
       "admin_directory_pair_unreachable": "L'annuaire ne répond pas à cette adresse.",
       "admin_rights_saved": "Droits enregistrés.",
       "admin_rights_forbidden": "Vous n'avez pas le droit de faire cela.",
-      "admin_team_delete_confirm": "Supprimer le compte admin {email} ? Cette action est définitive."
+      "admin_team_delete_confirm": "Supprimer le compte admin {email} ? Cette action est définitive.",
+      "terms_title": "Contrat d'utilisation des annonceurs",
+      "terms_intro": "Votre profil reste masqué tant que vous n'avez pas accepté la version actuelle de ce contrat.",
+      "terms_accept": "J'accepte le contrat",
+      "terms_later": "Plus tard",
+      "terms_outdated": "Le contrat vient d'être mis à jour : voici la nouvelle version.",
+      "terms_error": "Votre acceptation n'a pas pu être enregistrée. Réessayez plus tard.",
+      "missing_terms": "Contrat d'utilisation non accepté",
+      "terms_read": "Lire et accepter le contrat"
     },
     "support": {
       "title": "Messages",
@@ -2029,7 +2045,15 @@
       "admin_directory_pair_unreachable": "Das Verzeichnis antwortet unter dieser Adresse nicht.",
       "admin_rights_saved": "Rechte gespeichert.",
       "admin_rights_forbidden": "Dazu fehlt Ihnen das Recht.",
-      "admin_team_delete_confirm": "Das Admin-Konto {email} löschen? Dies ist endgültig."
+      "admin_team_delete_confirm": "Das Admin-Konto {email} löschen? Dies ist endgültig.",
+      "terms_title": "Nutzungsbedingungen für Inserenten",
+      "terms_intro": "Ihr Profil bleibt ausgeblendet, bis Sie die aktuelle Fassung dieser Bedingungen akzeptieren.",
+      "terms_accept": "Ich akzeptiere die Bedingungen",
+      "terms_later": "Später",
+      "terms_outdated": "Die Bedingungen wurden gerade aktualisiert: Hier ist die neue Fassung.",
+      "terms_error": "Ihre Zustimmung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
+      "missing_terms": "Nutzungsbedingungen nicht akzeptiert",
+      "terms_read": "Bedingungen lesen und akzeptieren"
     },
     "support": {
       "title": "Nachrichten",
@@ -2727,7 +2751,15 @@
       "admin_directory_pair_unreachable": "El directorio no responde en esta dirección.",
       "admin_rights_saved": "Derechos guardados.",
       "admin_rights_forbidden": "No tiene derecho a hacer esto.",
-      "admin_team_delete_confirm": "¿Eliminar la cuenta de administrador {email}? No se puede deshacer."
+      "admin_team_delete_confirm": "¿Eliminar la cuenta de administrador {email}? No se puede deshacer.",
+      "terms_title": "Condiciones de uso para anunciantes",
+      "terms_intro": "Tu perfil permanece oculto hasta que aceptes la versión actual de estas condiciones.",
+      "terms_accept": "Acepto las condiciones",
+      "terms_later": "Más tarde",
+      "terms_outdated": "Las condiciones se acaban de actualizar: esta es la nueva versión.",
+      "terms_error": "No se pudo guardar tu aceptación. Inténtalo de nuevo más tarde.",
+      "missing_terms": "Condiciones de uso no aceptadas",
+      "terms_read": "Leer y aceptar las condiciones"
     },
     "support": {
       "title": "Mensajes",
@@ -3425,7 +3457,15 @@
       "admin_directory_pair_unreachable": "O diretório não responde neste endereço.",
       "admin_rights_saved": "Direitos guardados.",
       "admin_rights_forbidden": "Não tem o direito de fazer isto.",
-      "admin_team_delete_confirm": "Eliminar a conta de administrador {email}? Esta ação é definitiva."
+      "admin_team_delete_confirm": "Eliminar a conta de administrador {email}? Esta ação é definitiva.",
+      "terms_title": "Condições de utilização para anunciantes",
+      "terms_intro": "O seu perfil fica oculto até aceitar a versão atual destas condições.",
+      "terms_accept": "Aceito as condições",
+      "terms_later": "Mais tarde",
+      "terms_outdated": "As condições acabam de ser atualizadas: eis a nova versão.",
+      "terms_error": "Não foi possível guardar a sua aceitação. Tente novamente mais tarde.",
+      "missing_terms": "Condições de utilização não aceites",
+      "terms_read": "Ler e aceitar as condições"
     },
     "support": {
       "title": "Mensagens",
@@ -4123,7 +4163,15 @@
       "admin_directory_pair_unreachable": "L'elenco non risponde a questo indirizzo.",
       "admin_rights_saved": "Diritti salvati.",
       "admin_rights_forbidden": "Non hai il diritto di farlo.",
-      "admin_team_delete_confirm": "Eliminare l'account admin {email}? L'azione è definitiva."
+      "admin_team_delete_confirm": "Eliminare l'account admin {email}? L'azione è definitiva.",
+      "terms_title": "Condizioni d'uso per gli inserzionisti",
+      "terms_intro": "Il tuo profilo resta nascosto finché non accetti la versione attuale di queste condizioni.",
+      "terms_accept": "Accetto le condizioni",
+      "terms_later": "Più tardi",
+      "terms_outdated": "Le condizioni sono appena state aggiornate: ecco la nuova versione.",
+      "terms_error": "Impossibile salvare la tua accettazione. Riprova più tardi.",
+      "missing_terms": "Condizioni d'uso non accettate",
+      "terms_read": "Leggi e accetta le condizioni"
     },
     "support": {
       "title": "Messaggi",
@@ -4821,7 +4869,15 @@
       "admin_directory_pair_unreachable": "Справочник не отвечает по этому адресу.",
       "admin_rights_saved": "Права сохранены.",
       "admin_rights_forbidden": "У вас нет права на это действие.",
-      "admin_team_delete_confirm": "Удалить аккаунт администратора {email}? Это необратимо."
+      "admin_team_delete_confirm": "Удалить аккаунт администратора {email}? Это необратимо.",
+      "terms_title": "Условия использования для рекламодателей",
+      "terms_intro": "Ваш профиль остаётся скрытым, пока вы не примете действующую версию этих условий.",
+      "terms_accept": "Я принимаю условия",
+      "terms_later": "Позже",
+      "terms_outdated": "Условия только что обновились: вот новая версия.",
+      "terms_error": "Не удалось сохранить ваше согласие. Повторите попытку позже.",
+      "missing_terms": "Условия использования не приняты",
+      "terms_read": "Прочитать и принять условия"
     },
     "support": {
       "title": "Сообщения",
@@ -5519,7 +5575,15 @@
       "admin_directory_pair_unreachable": "Довідник не відповідає за цією адресою.",
       "admin_rights_saved": "Права збережено.",
       "admin_rights_forbidden": "У вас немає права на цю дію.",
-      "admin_team_delete_confirm": "Видалити акаунт адміністратора {email}? Це незворотно."
+      "admin_team_delete_confirm": "Видалити акаунт адміністратора {email}? Це незворотно.",
+      "terms_title": "Умови користування для рекламодавців",
+      "terms_intro": "Ваш профіль залишається прихованим, доки ви не приймете чинну версію цих умов.",
+      "terms_accept": "Я приймаю умови",
+      "terms_later": "Пізніше",
+      "terms_outdated": "Умови щойно оновилися: ось нова версія.",
+      "terms_error": "Не вдалося зберегти вашу згоду. Спробуйте пізніше.",
+      "missing_terms": "Умови користування не прийнято",
+      "terms_read": "Прочитати й прийняти умови"
     },
     "support": {
       "title": "Повідомлення",
@@ -6217,7 +6281,15 @@
       "admin_directory_pair_unreachable": "الدليل لا يستجيب على هذا العنوان.",
       "admin_rights_saved": "تم حفظ الصلاحيات.",
       "admin_rights_forbidden": "ليست لديك صلاحية القيام بذلك.",
-      "admin_team_delete_confirm": "حذف حساب المشرف {email}؟ لا يمكن التراجع عن ذلك."
+      "admin_team_delete_confirm": "حذف حساب المشرف {email}؟ لا يمكن التراجع عن ذلك.",
+      "terms_title": "شروط الاستخدام للمعلنين",
+      "terms_intro": "يبقى ملفك الشخصي مخفيًا إلى أن تقبل النسخة الحالية من هذه الشروط.",
+      "terms_accept": "أقبل الشروط",
+      "terms_later": "لاحقًا",
+      "terms_outdated": "تم تحديث الشروط للتو: إليك النسخة الجديدة.",
+      "terms_error": "تعذر حفظ موافقتك. يرجى المحاولة لاحقًا.",
+      "missing_terms": "لم يتم قبول شروط الاستخدام",
+      "terms_read": "قراءة الشروط وقبولها"
     },
     "support": {
       "title": "الرسائل",

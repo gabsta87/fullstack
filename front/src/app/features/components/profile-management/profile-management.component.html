@@ -17,6 +17,9 @@
                   <span class="tag">{{ label }}</span>
                 }
               </div>
+              @if (workerTerms.pending) {
+                <ion-button size="small" class="terms-btn" (click)="workerTerms.show()">{{ languageService.msg('terms_read') }}</ion-button>
+              }
             </div>
           </div>
         }
