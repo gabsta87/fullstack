@@ -378,6 +378,27 @@ ion-modal.image-preview-modal {
 .cert-until { font-size: 0.8rem; color: var(--ion-color-medium); }
 .cert-expired { color: var(--ion-color-danger); font-weight: 600; }
 
+// Certification status that opens the certification: a link; a solid yellow pill when an admin must act
+.cert-link {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ion-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &.needs-action {
+    background: var(--ion-color-warning);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &.cert-expired { color: var(--ion-color-danger); }
+}
+
 // ── Tabs: no capitals, the count always visible, the text shortened first ──
 .admin-tabs {
   padding: 8px 16px 0;
@@ -479,6 +500,7 @@ ion-modal.image-preview-modal {
 
 .log-col-date { width: 9.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .log-col-admin { width: 12%; overflow-wrap: anywhere; }
+.log-admin-deleted { display: block; font-size: 0.8em; color: var(--text-muted); }
 .log-col-action { width: 13rem; overflow-wrap: anywhere; }
 td.log-col-action { font-size: 0.85rem; }
 .log-col-target { width: 12%; overflow-wrap: anywhere; }

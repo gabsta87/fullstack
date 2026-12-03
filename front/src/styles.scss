@@ -128,3 +128,18 @@ ion-modal::part(content) {
     &.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
   }
 }
+
+// Unread count next to a tab label (account pages: Messages)
+.tab-badge {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ion-color-danger);
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1.3em;
+  text-align: center;
+  letter-spacing: 0;
+}

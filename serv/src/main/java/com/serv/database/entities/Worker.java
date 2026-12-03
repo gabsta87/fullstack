@@ -98,7 +98,7 @@ public class Worker extends VenusUser {
     /**
      * The advertiser accepted the current version of the worker terms ({@code WORKER_TERMS}) in
      * {@link #termsLanguage}. Cleared when the admins publish a new version in that language: the
-     * profile is then hidden until the new version is accepted.
+     * profile stays visible until {@link #termsGraceUntil}, then is hidden until the new version is accepted.
      */
     @Column(name = "terms_accepted", columnDefinition = "BOOLEAN NOT NULL DEFAULT FALSE")
     private boolean termsAccepted = false;
@@ -109,6 +109,12 @@ public class Worker extends VenusUser {
     private Integer termsVersion;
     @Column(name = "terms_accepted_at")
     private Instant termsAcceptedAt;
+    /**
+     * A new version was published while the advertiser had accepted the previous one: the profile stays public
+     * until then (setting TERMS_ACCEPTANCE_DAYS). Computed on each read, no scheduled job. Null otherwise.
+     */
+    @Column(name = "terms_grace_until")
+    private Instant termsGraceUntil;
 
     // by WORKERS
     // hidden by the worker himself. The profile won't appear in the gallery
@@ -246,7 +252,12 @@ public class Worker extends VenusUser {
     }
 
     public boolean isValid(){
-        return getAge() >= 18 && !isInvalid() && !isBanned() && !isExpired() && !isHidden() && !isLocked() && termsAccepted;
+        return getAge() >= 18 && !isInvalid() && !isBanned() && !isExpired() && !isHidden() && !isLocked() && termsAllowPublic();
+    }
+
+    /** The current terms are accepted, or a new version was published less than the allowed delay ago. */
+    public boolean termsAllowPublic() {
+        return termsAccepted || (termsGraceUntil != null && termsGraceUntil.isAfter(Instant.now()));
     }
 
     /** Fields required for a profile to be shown publicly (codes shown to admins, translated by the front). */
@@ -255,7 +266,7 @@ public class Worker extends VenusUser {
 
     /**
      * Why this profile is not publicly visible: missing fields ({@link #REQUIRED_FIELDS}), then
-     * {@code MINOR}, {@code BANNED}, {@code LOCKED}, {@code HIDDEN}, {@code EXPIRED}, {@code TERMS} (current worker terms not accepted). Empty for a valid profile.
+     * {@code MINOR}, {@code BANNED}, {@code LOCKED}, {@code HIDDEN}, {@code EXPIRED}, {@code TERMS} (current worker terms not accepted, delay over). Empty for a valid profile.
      * Not a getter on purpose (not serialized with the entity).
      */
     public List<String> profileIssues() {
@@ -273,7 +284,7 @@ public class Worker extends VenusUser {
         if (isLocked()) issues.add("LOCKED");
         if (isHidden) issues.add("HIDDEN");
         if (isExpired) issues.add("EXPIRED");
-        if (!termsAccepted) issues.add("TERMS");
+        if (!termsAllowPublic()) issues.add("TERMS");
         return issues;
     }
 

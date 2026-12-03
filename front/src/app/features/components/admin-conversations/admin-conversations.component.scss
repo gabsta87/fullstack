@@ -1,0 +1,28 @@
+// Layout and bubbles come from the visitors' messages (support.component.scss)
+.row-with {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-head .with {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+// Same look as the form's text fields
+.new-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+
+  &:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+}

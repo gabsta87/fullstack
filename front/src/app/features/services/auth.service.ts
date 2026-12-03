@@ -27,6 +27,9 @@ export class AuthService {
   /** Id of a support ticket an admin answered, closed or reopened (live, from the account stream). */
   private supportUpdatesSubject = new Subject<number>();
   public supportUpdates$ = this.supportUpdatesSubject.asObservable();
+  /** Id of an admin's private conversation that changed (admins only). */
+  private adminConversationUpdatesSubject = new Subject<number>();
+  public adminConversationUpdates$ = this.adminConversationUpdatesSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -110,6 +113,10 @@ export class AuthService {
       this.zone.run(() => this.supportUpdatesSubject.next(Number(event.data)));
     });
 
+    this.eventSource.addEventListener('admin-conversation-update', (event: MessageEvent) => {
+      this.zone.run(() => this.adminConversationUpdatesSubject.next(Number(event.data)));
+    });
+
     this.eventSource.addEventListener('session-expired', () => {
       this.zone.run(() => {
         this.handleLocalLogout();
@@ -187,7 +194,10 @@ export class AuthService {
   getUser(): BaseUser | null { return this.currentAccount; }
   /** After the advertiser accepted the worker terms (the server checked the version). */
   setTermsPending(pending: boolean) {
-    if (this.currentAccount) this.currentAccount = { ...this.currentAccount, termsPending: pending };
+    if (this.currentAccount) {
+      this.currentAccount = { ...this.currentAccount, termsPending: pending,
+        termsDeadline: pending ? this.currentAccount.termsDeadline : null };
+    }
   }
   setRedirectUrl(url: string) { this.redirectUrl = url; }
 }

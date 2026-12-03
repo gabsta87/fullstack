@@ -408,9 +408,11 @@ public class AdminController {
 
         String details = "Legal text updated: " + req.key() + " (" + req.language() + ") v" + legal.getVersion();
         if (LegalText.WORKER_TERMS.equals(req.key())) {
-            // Blocking terms: profiles stay hidden until the new version is accepted
-            int advertisers = workerRepository.clearTermsAcceptance(req.language());
-            details += ", " + advertisers + " advertiser(s) must accept it again";
+            // The advertisers who accepted the previous version keep a public profile for a while to accept this one
+            int days = settingsService.get(com.serv.common.SettingKey.TERMS_ACCEPTANCE_DAYS);
+            java.time.Instant graceUntil = days > 0 ? java.time.Instant.now().plus(java.time.Duration.ofDays(days)) : null;
+            int advertisers = workerRepository.clearTermsAcceptance(req.language(), graceUntil);
+            details += ", " + advertisers + " advertiser(s) must accept it again within " + days + " day(s)";
         }
         logAdminAction(admin, "UPDATE_LEGAL_TEXT", legal, details);
         return ResponseEntity.ok(Map.of("success", true, "version", legal.getVersion()));

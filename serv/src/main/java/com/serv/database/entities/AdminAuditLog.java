@@ -16,9 +16,18 @@ public class AdminAuditLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "admin_id", nullable = false)
+    /** Null once the admin's account is deleted: formerAdminId / formerAdminName then say who it was. */
+    @ManyToOne
+    @JoinColumn(name = "admin_id")
     private Admin admin;
+
+    /** Id of the admin who acted, kept when their account is deleted (the logs stay readable and filterable). */
+    @Column(name = "former_admin_id", length = 36)
+    private String formerAdminId;
+
+    /** Name (or address) of the admin who acted, kept when their account is deleted. */
+    @Column(name = "former_admin_name")
+    private String formerAdminName;
 
     @Column(name = "action_type", nullable = false)
     private String actionType; // ex: "UPDATE_DAYS", "CERTIFY_PROFILE", "TOGGLE_STATUS"

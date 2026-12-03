@@ -1,5 +1,6 @@
 package com.serv.services.video;
 
+import com.serv.services.PhotoWatermark;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -8,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +42,8 @@ public class FfmpegVideoTranscoder implements VideoTranscoder {
     @Value("${media.video.threads:2}")
     private int threads;
 
+    private volatile Path logo;
+
     @Override
     public Probe probe(Path input) throws IOException {
         String out = run(List.of(ffprobe, "-v", "error", "-protocol_whitelist", "file",
@@ -67,15 +71,55 @@ public class FfmpegVideoTranscoder implements VideoTranscoder {
         // Longest side at most maxSide, never upscaled, even dimensions (required by H.264)
         String scale = String.format(Locale.ROOT,
                 "scale='if(gt(iw,ih),min(%1$d,iw),-2)':'if(gt(iw,ih),-2,min(%1$d,ih))'", maxSide);
+        // The site logo, faint and centered, like on the photos (PhotoWatermark): its size from the output's shorter side
+        String filter = String.format(Locale.ROOT,
+                "[0:v]%s[video];[1:v]scale=%d:-1,format=rgba,colorchannelmixer=aa=%.2f[logo];"
+                        + "[video][logo]overlay=(W-w)/2:(H-h)/2:format=auto[out]",
+                scale, logoSide(probe(input), maxSide), PhotoWatermark.OPACITY);
         run(List.of(ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file",
-                "-i", input.toString(),
-                "-map", "0:v:0", "-map", "0:a:0?",
+                "-i", input.toString(), "-i", logoFile().toString(),
+                "-filter_complex", filter,
+                "-map", "[out]", "-map", "0:a:0?",
                 "-map_metadata", "-1", "-map_metadata:s:v", "-1", "-map_metadata:s:a", "-1", "-map_chapters", "-1",
-                "-vf", scale, "-fpsmax", "30",
+                "-fpsmax", "30",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "96k", "-ac", "2",
                 "-movflags", "+faststart", "-threads", String.valueOf(threads),
                 "-f", "mp4", "-y", output.toString()), transcodeTimeoutSeconds);
+    }
+
+    /**
+     * Width of the logo: {@link PhotoWatermark#SIZE} of the output's shorter side (a rotation swaps width and height,
+     * which changes neither side's length). Unknown dimensions: as for a landscape video of maxSide.
+     */
+    static int logoSide(Probe probe, int maxSide) {
+        int longer = Math.max(probe.width(), probe.height());
+        int shorter = Math.min(probe.width(), probe.height());
+        if (longer <= 0 || shorter <= 0) {
+            longer = maxSide;
+            shorter = maxSide * 9 / 16;
+        }
+        double factor = longer > maxSide ? (double) maxSide / longer : 1.0;
+        int side = (int) Math.round(shorter * factor * PhotoWatermark.SIZE);
+        return Math.max(2, side - side % 2);
+    }
+
+    /** The logo as a file ffmpeg can read: copied once from the classpath into a private temporary file. */
+    private Path logoFile() throws IOException {
+        Path file = logo;
+        if (file != null && Files.exists(file)) return file;
+        synchronized (this) {
+            if (logo == null || !Files.exists(logo)) {
+                Path copy = Files.createTempFile("venus-watermark-", ".png");
+                try (InputStream in = PhotoWatermark.class.getResourceAsStream(PhotoWatermark.LOGO)) {
+                    if (in == null) throw new IOException("Watermark logo missing: " + PhotoWatermark.LOGO);
+                    Files.copy(in, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                copy.toFile().deleteOnExit();
+                logo = copy;
+            }
+            return logo;
+        }
     }
 
     @Override

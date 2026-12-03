@@ -60,7 +60,13 @@
           }
           <!-- Account: profile or settings page by role (admins: email and password) -->
           <ion-button (click)="openAccount()" fill="clear" class="nav-link-btn">
-            <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+            <span class="icon-with-badge" slot="start">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <!-- Admins: messages from another admin not read yet (Messages tab of their account page) -->
+              @if (authService.isAdmin && (unreadAdminConversations$ | async); as unread) {
+                <span class="badge" [attr.aria-label]="unread + ' ' + t.admin_messages?.new_message">{{ unread }}</span>
+              }
+            </span>
             <span class="btn-label">{{ t.header?.account }}</span>
           </ion-button>
           <ion-button (click)="onLogout()" fill="clear" class="nav-link-btn">

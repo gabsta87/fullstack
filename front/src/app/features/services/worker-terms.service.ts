@@ -35,10 +35,19 @@ export class WorkerTermsService {
               private languageService: LanguageManagerService,
               private modalCtrl: ModalController) {}
 
-  /** The signed-in advertiser still has to accept the current terms (their profile is hidden). */
+  /** The signed-in advertiser still has to accept the current terms (their profile is hidden, or soon: see deadline). */
   get pending(): boolean {
     const user = this.auth.getUser();
     return user?.role === UserRole.WORKER && !!user.termsPending;
+  }
+
+  /** A new version is pending but the profile stays public until this date (dd.MM.yyyy); null if already hidden. */
+  get deadline(): string | null {
+    const deadline = this.pending ? this.auth.getUser()?.termsDeadline : null;
+    if (!deadline) return null;
+    const d = new Date(deadline);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
   }
 
   /** Current terms in a site language (the backend falls back to English). */

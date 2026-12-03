@@ -15,4 +15,10 @@ public interface AdminAuditLogRepository  extends JpaRepository<AdminAuditLog, I
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE AdminAuditLog l SET l.userTarget = null WHERE l.userTarget.id = :userId")
     void nullifyUserTarget(@Param("userId") UUID userId);
+
+    /** An admin's account is deleted: their entries stay, signed with the id and name they had. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE AdminAuditLog l SET l.formerAdminId = :formerId, l.formerAdminName = :name, l.admin = null "
+            + "WHERE l.admin.id = :adminId")
+    void detachAdmin(@Param("adminId") UUID adminId, @Param("formerId") String formerId, @Param("name") String name);
 }

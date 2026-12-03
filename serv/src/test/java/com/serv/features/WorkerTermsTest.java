@@ -27,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WorkerTermsTest extends IntegrationTest {
 
     @Autowired private LegalTextRepository legalTextRepository;
+    @Autowired private com.serv.services.SettingsService settingsService;
 
     private Admin legalAdmin;
 
@@ -101,11 +102,19 @@ class WorkerTermsTest extends IntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.termsPending").doesNotExist());
     }
 
+    private void publishFrench(String content) throws Exception {
+        mvc.perform(post("/admin/legal").header("Authorization", bearer(legalAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("key", LegalText.WORKER_TERMS, "language", "fr", "content", content))))
+                .andExpect(status().isOk());
+    }
+
     @Test
-    @DisplayName("A new version in a language hides the profiles that accepted it there, not the others")
+    @DisplayName("A new version in a language asks those who accepted it there again; their profile stays public 30 days")
     void newVersionAsksAgain() throws Exception {
         Worker french = completeWithoutTerms("fr@venus.test");
         Worker english = completeWithoutTerms("en@venus.test");
+        Worker never = completeWithoutTerms("never@venus.test");
         accept(french, "fr", 1).andExpect(status().isOk());
         accept(english, "en", 1).andExpect(status().isOk());
 
@@ -114,19 +123,62 @@ class WorkerTermsTest extends IntegrationTest {
                         .content(toJson(Map.of("key", LegalText.WORKER_TERMS, "language", "fr", "content", "Terms v2"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
 
-        assertThat(reload(french).isTermsAccepted()).isFalse();
+        Worker frenchNow = reload(french);
+        assertThat(frenchNow.isTermsAccepted()).isFalse();
+        assertThat(frenchNow.getTermsGraceUntil()).isBetween(java.time.Instant.now().plus(java.time.Duration.ofDays(29)),
+                java.time.Instant.now().plus(java.time.Duration.ofDays(31)));
         assertThat(reload(english).isTermsAccepted()).isTrue();
-        assertThat(inGallery(french)).isFalse();
+        // Still public during the delay; who never accepted any version gets no delay
+        assertThat(inGallery(french)).isTrue();
         assertThat(inGallery(english)).isTrue();
+        assertThat(inGallery(never)).isFalse();
+        assertThat(tx.<java.util.List<String>>execute(st -> reload(french).profileIssues())).doesNotContain("TERMS");
+        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("email", "fr@venus.test", "password", PASSWORD))))
+                .andExpect(jsonPath("$.user.termsPending").value(true))
+                .andExpect(jsonPath("$.user.termsDeadline").isNotEmpty());
         assertThat(jdbc.queryForObject("SELECT details FROM admin_audit_logs WHERE action_type = 'UPDATE_LEGAL_TEXT'",
-                String.class)).contains("1 advertiser(s) must accept it again");
+                String.class)).contains("1 advertiser(s) must accept it again within 30 day(s)");
 
-        // The old version can no longer be accepted; the new one can
+        // The delay is over: hidden until the new version is accepted (computed when read, no scheduled job)
+        jdbc.update("UPDATE workers SET terms_grace_until = ? WHERE id = ?",
+                java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(60)), french.getId());
+        assertThat(inGallery(french)).isFalse();
+        mvc.perform(get("/workers/" + french.getId())).andExpect(status().isNotFound());
+        assertThat(tx.<java.util.List<String>>execute(st -> reload(french).profileIssues())).contains("TERMS");
+        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("email", "fr@venus.test", "password", PASSWORD))))
+                .andExpect(jsonPath("$.user.termsDeadline").doesNotExist());
+
+        // The old version can no longer be accepted; the new one can, and the delay is gone
         accept(french, "fr", 1).andExpect(status().isConflict());
         assertThat(reload(french).isTermsAccepted()).isFalse();
         accept(french, "fr", 2).andExpect(status().isOk());
         assertThat(inGallery(french)).isTrue();
         assertThat(reload(french).getTermsVersion()).isEqualTo(2);
+        assertThat(reload(french).getTermsGraceUntil()).isNull();
+    }
+
+    @Test
+    @DisplayName("With a delay of 0 days, a new version hides the profiles at once")
+    void noDelay() throws Exception {
+        settingsService.update(Map.of("TERMS_ACCEPTANCE_DAYS", 0), legalAdmin.getId());
+        Worker french = completeWithoutTerms("fr@venus.test");
+        accept(french, "fr", 1).andExpect(status().isOk());
+        publishFrench("Terms v2");
+        assertThat(reload(french).getTermsGraceUntil()).isNull();
+        assertThat(inGallery(french)).isFalse();
+    }
+
+    @Test
+    @DisplayName("A second version during the delay does not lengthen it for those who still have not accepted")
+    void secondVersionDuringDelay() throws Exception {
+        Worker french = completeWithoutTerms("fr@venus.test");
+        accept(french, "fr", 1).andExpect(status().isOk());
+        publishFrench("Terms v2");
+        java.time.Instant first = reload(french).getTermsGraceUntil();
+        publishFrench("Terms v3");
+        assertThat(reload(french).getTermsGraceUntil()).isEqualTo(first);
     }
 
     @Test

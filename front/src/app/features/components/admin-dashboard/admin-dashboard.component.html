@@ -207,21 +207,16 @@
               <!-- Certification and revocation -->
               <td>
                 <div class="certif-cell-wrapper">
-                  @if (user.certificationStatus === 'CERTIFIED' && !user.certified) {
-                    <span class="cert-expired">{{ languageService.msg('admin_cert_expired') }}</span>
-                  } @else {
-                    <span>{{ user.certificationStatus || '' }}</span>
-                  }
+                  <!-- The status opens the certification when there is one to see (no separate button) -->
+                  @let certLabel = user.certificationStatus === 'CERTIFIED' && !user.certified
+                    ? languageService.msg('admin_cert_expired') : (user.certificationStatus || '');
                   @if (hasCertificationToOpen(user)) {
-                    <ion-button
-                      size="small"
-                      [fill]="certificationNeedsAction(user) ? 'solid' : 'outline'"
-                      [color]="certificationNeedsAction(user) ? 'warning' : 'medium'"
-                      (click)="openUserCertification(user)"
-                      [title]="$safeNavigationMigration(t.admin?.users_tab?.open_certification)"
-                      class="admin-action-btn">
-                      <ion-icon slot="icon-only" name="shield-checkmark-outline"></ion-icon>
-                    </ion-button>
+                    <button type="button" class="cert-link" [class.needs-action]="certificationNeedsAction(user)"
+                            [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified"
+                            (click)="openUserCertification(user)"
+                            [title]="$safeNavigationMigration(t.admin?.users_tab?.open_certification)">{{ certLabel }}</button>
+                  } @else {
+                    <span [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified">{{ certLabel }}</span>
                   }
                   @if (user.certified) {
                     <ion-button
@@ -245,6 +240,13 @@
                 }
               </td>
               <td class="ion-text-center">
+                <!-- Message to a visitor or an advertiser: the conversation reaches their messages, unread -->
+                @if (canModerate && (user.role === 'CLIENT' || user.role === 'WORKER')) {
+                  <ion-button size="small" fill="clear" (click)="writeTo(user.id, 'admin_message_subject_account')"
+                    [title]="languageService.msg('admin_message_send')" [attr.aria-label]="languageService.msg('admin_message_send')">
+                    <ion-icon name="mail-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                }
                 @if (canManage(user)) {
                   <ion-button size="small" fill="clear" color="danger" (click)="deleteUser(user)" [title]="$safeNavigationMigration(t.common?.delete)">
                     <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
@@ -798,7 +800,7 @@
           <ng-template #body let-log>
             <tr class="log-row">
               <td class="log-col-date nowrap-cell">{{ log.createdAt | date:adminDateTime }}</td>
-              <td class="log-col-admin">{{ log.adminName }}</td>
+              <td class="log-col-admin">{{ log.adminName }}@if (log.adminDeleted) { <span class="log-admin-deleted">{{ t.admin?.logs_tab?.deleted_admin }}</span>}</td>
               <td class="log-col-action">{{ log.actionType }}</td>
               <td class="log-col-target">
                 @if (log.targetType) {

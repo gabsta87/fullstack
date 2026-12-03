@@ -87,6 +87,46 @@ class FfmpegVideoTranscoderTest {
     }
 
     @Test
+    @DisplayName("The site logo is drawn faint in the center of the video (and so of its thumbnail), the edges stay as they were")
+    void watermarked() throws Exception {
+        Path plain = dir.resolve("plain.mp4");
+        run("ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=gray:size=1280x720:rate=30:duration=1",
+                "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", plain.toString());
+        assumeTrue(Files.exists(plain), "test video could not be generated");
+        Path out = dir.resolve("marked.mp4");
+        transcoder.transcode(plain, out, 1280);
+        Path frame = dir.resolve("marked.jpg");
+        transcoder.thumbnail(out, frame, 0.5, 1280);
+        java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(frame.toFile());
+        assertThat(maxChange(image, 0, 0, 120, 120)).isLessThan(12);
+        assertThat(maxChange(image, 640 - 160, 360 - 160, 320, 320)).isGreaterThan(25);
+    }
+
+    @Test
+    @DisplayName("The logo's size follows the output's shorter side, rotated or not, never zero")
+    void logoSide() {
+        assertThat(FfmpegVideoTranscoder.logoSide(new VideoTranscoder.Probe(true, 3, 1920, 1080), 1280)).isEqualTo(324);
+        assertThat(FfmpegVideoTranscoder.logoSide(new VideoTranscoder.Probe(true, 3, 1080, 1920), 1280)).isEqualTo(324);
+        assertThat(FfmpegVideoTranscoder.logoSide(new VideoTranscoder.Probe(true, 3, 640, 360), 1280)).isEqualTo(162);
+        assertThat(FfmpegVideoTranscoder.logoSide(new VideoTranscoder.Probe(true, 3, 0, 0), 1280)).isEqualTo(324);
+        assertThat(FfmpegVideoTranscoder.logoSide(new VideoTranscoder.Probe(true, 3, 4, 2), 1280)).isEqualTo(2);
+    }
+
+    /** Largest difference of a pixel from the gray of the source video, in a region. */
+    private static int maxChange(java.awt.image.BufferedImage image, int x0, int y0, int w, int h) {
+        int gray = 128, max = 0;
+        for (int y = y0; y < y0 + h; y++) {
+            for (int x = x0; x < x0 + w; x++) {
+                int rgb = image.getRGB(x, y);
+                int d = Math.max(Math.abs(((rgb >> 16) & 0xFF) - gray),
+                        Math.max(Math.abs(((rgb >> 8) & 0xFF) - gray), Math.abs((rgb & 0xFF) - gray)));
+                max = Math.max(max, d);
+            }
+        }
+        return max;
+    }
+
+    @Test
     @DisplayName("A file that is not a video is reported as such, and other protocols cannot be opened")
     void notAVideo() throws IOException {
         Path html = dir.resolve("fake.mp4");

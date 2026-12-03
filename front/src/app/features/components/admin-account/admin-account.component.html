@@ -3,11 +3,26 @@
   <ion-content class="ion-padding content-with-bottom-spacing">
     <div class="admin-account">
       <h1>{{ t.header?.account }}</h1>
-      <ion-card class="ion-no-margin">
-        <ion-card-content>
-          <account-settings [initialEmail]="email"></account-settings>
-        </ion-card-content>
-      </ion-card>
+      <ion-toolbar class="venus-tabs">
+        <ion-segment [(ngModel)]="activeTab" mode="md">
+          <ion-segment-button value="messages">
+            <ion-label>{{ t.account?.tabs?.messages }}@if (unread$ | async; as unread) { <span class="tab-badge">{{ unread }}</span>}</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="account">
+            <ion-label>{{ t.account?.tabs?.account }}</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </ion-toolbar>
+
+      @if (activeTab === 'messages') {
+        <app-admin-conversations [recipientId]="recipientId"></app-admin-conversations>
+      } @else {
+        <ion-card class="ion-no-margin">
+          <ion-card-content>
+            <account-settings [initialEmail]="email"></account-settings>
+          </ion-card-content>
+        </ion-card>
+      }
     </div>
   </ion-content>
 }

@@ -23,6 +23,14 @@
             </div>
           </div>
         }
+        <!-- New version of the terms: still public until the deadline, then hidden until accepted -->
+        @if (workerTerms.deadline; as deadline) {
+          <div class="terms-deadline-banner" role="status">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <p>{{ languageService.msg('terms_deadline_notice', { date: deadline }) }}</p>
+            <ion-button size="small" (click)="workerTerms.show()">{{ languageService.msg('terms_read') }}</ion-button>
+          </div>
+        }
         <!-- Header: avatar + name + statuses -->
         <section class="pm-hero">
           <div class="avatar-wrapper">
@@ -101,7 +109,7 @@
         </section>
         <!-- Tab navigation -->
         <ion-toolbar class="venus-tabs">
-          <ion-segment [(ngModel)]="activeTab" mode="md">
+          <ion-segment [(ngModel)]="activeTab" (ngModelChange)="keepTabInUrl($event)" mode="md">
             <ion-segment-button value="profile">
               <ion-label
                 [class.tab-error]="isFieldMissing('username', me) || isFieldMissing('description', me) || isFieldMissing('geographicZoneId', me) || isFieldMissing('phone', me) || isFieldMissing('birthday', me) || isFieldMissing('services', me)">
@@ -118,6 +126,9 @@
             </ion-segment-button>
             <ion-segment-button value="directory">
               <ion-label>{{ t.profile_management?.tabs?.directory }}</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="messages">
+              <ion-label>{{ t.profile_management?.tabs?.messages }}@if (unreadSupport$ | async; as unread) { <span class="tab-badge">{{ unread }}</span>}</ion-label>
             </ion-segment-button>
           </ion-segment>
         </ion-toolbar>
@@ -500,6 +511,10 @@
               <!-- DIRECTORY TAB -->
               @if (activeTab === 'directory') {
                 <app-directory></app-directory>
+              }
+              <!-- Conversations with the admins -->
+              @if (activeTab === 'messages') {
+                <app-support></app-support>
               }
             </ion-card-content>
           </ion-card>

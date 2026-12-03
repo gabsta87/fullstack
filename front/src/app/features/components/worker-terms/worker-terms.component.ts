@@ -20,6 +20,11 @@ export class WorkerTermsComponent {
   /** Terms already accepted, re-read from profile management: nothing to accept, a close button only. */
   @Input() readOnly = false;
 
+  /** A new version: the profile stays public until this date (null when already hidden). */
+  get deadline(): string | null {
+    return this.workerTerms.deadline;
+  }
+
   /** Code of the language being loaded (its flag is dimmed meanwhile). */
   loading: string | null = null;
   saving = false;

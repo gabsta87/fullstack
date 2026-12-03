@@ -18,7 +18,9 @@ public class WorkerSpecifications {
                     cb.equal(root.get("isExpired"), false),                    // !isExpired()
                     cb.equal(root.get("isHidden"), false),                     // !isHidden()
                     cb.equal(root.get("isInvalid"), false),                    // !isInvalid()
-                    cb.equal(root.get("termsAccepted"), true)                  // current worker terms accepted
+                    // current worker terms accepted, or a new version published less than the allowed delay ago
+                    cb.or(cb.equal(root.get("termsAccepted"), true),
+                            cb.greaterThan(root.<java.time.Instant>get("termsGraceUntil"), java.time.Instant.now()))
             );
         };
     }

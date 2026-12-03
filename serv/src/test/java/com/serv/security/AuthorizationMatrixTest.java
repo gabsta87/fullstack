@@ -88,7 +88,13 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.POST, "/admin/directory/renew-key"),
                 new Endpoint(HttpMethod.GET, "/admin/admins"),
                 new Endpoint(HttpMethod.PUT, "/admin/admins/" + ID + "/rights"),
-                new Endpoint(HttpMethod.GET, "/account/admin/me")
+                new Endpoint(HttpMethod.GET, "/account/admin/me"),
+                new Endpoint(HttpMethod.GET, "/account/admin/conversations"),
+                new Endpoint(HttpMethod.POST, "/account/admin/conversations"),
+                new Endpoint(HttpMethod.GET, "/account/admin/conversations/unread-count"),
+                new Endpoint(HttpMethod.GET, "/account/admin/conversations/1"),
+                new Endpoint(HttpMethod.POST, "/account/admin/conversations/1/messages"),
+                new Endpoint(HttpMethod.POST, "/account/admin/conversations/1/read")
         );
     }
 

@@ -3,8 +3,9 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon} from '@ionic/angular';
+import {RouterLink} from '@angular/router';
 import {addIcons} from 'ionicons';
-import {banOutline, lockClosedOutline, lockOpenOutline, trashOutline} from 'ionicons/icons';
+import {banOutline, lockClosedOutline, lockOpenOutline, mailOutline, trashOutline} from 'ionicons/icons';
 import {InputTextModule} from 'primeng/inputtext';
 import {firstValueFrom, Subscription} from 'rxjs';
 import {AdminService} from '../../services/admin-service';
@@ -25,7 +26,7 @@ const EMAIL_MAX = 254;
  */
 @Component({
   selector: 'admin-team',
-  imports: [CommonModule, FormsModule, IonButton, IonIcon, InputTextModule],
+  imports: [CommonModule, FormsModule, IonButton, IonIcon, InputTextModule, RouterLink],
   templateUrl: './admin-team.component.html',
   styleUrls: ['./admin-team.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -52,7 +53,12 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
 
   constructor(private adminService: AdminService, private auth: AuthService,
               public languageService: LanguageManagerService) {
-    addIcons({banOutline, lockClosedOutline, lockOpenOutline, trashOutline});
+    addIcons({banOutline, lockClosedOutline, lockOpenOutline, mailOutline, trashOutline});
+  }
+
+  /** A private message to another admin (any admin may write, whatever their rights); never to oneself or a banned admin. */
+  canWriteTo(a: TeamAdmin): boolean {
+    return a.id !== this.auth.getUser()?.id && !a.banned;
   }
 
   get canManageStaff(): boolean {

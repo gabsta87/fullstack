@@ -82,6 +82,7 @@ public class AccountControllerWorker {
         worker.setTermsLanguage(current.getLanguage());
         worker.setTermsVersion(current.getVersion());
         worker.setTermsAcceptedAt(java.time.Instant.now());
+        worker.setTermsGraceUntil(null);
         Worker saved = workerRepository.save(worker);
         log.info("Worker {} accepted the worker terms {} v{}", saved.getId(), current.getLanguage(), current.getVersion());
         return TermsStatusDTO.of(saved);

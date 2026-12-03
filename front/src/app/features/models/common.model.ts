@@ -46,6 +46,8 @@ export interface AdminLog {
   id: number;
   adminId: string;
   adminName: string;
+  /** The admin's account was deleted since: adminId / adminName are the ones it had. */
+  adminDeleted?: boolean;
   actionType: string;
   details?: string;
   /** Role of the user (WORKER, CLIENT…), SERVICE, REGION, LEGAL_TEXT or SETTINGS; absent for deleted items (see targetSnapshot) */
@@ -61,7 +63,9 @@ export interface AdminLog {
 
 /** A setting the admins can change (see backend SettingKey). */
 export interface AdminSetting {
-  key: 'CERTIFICATION_VALIDITY_MONTHS' | 'CERTIFICATION_RENEWAL_MONTHS' | 'STORAGE_LIMIT_MB';
+  key: 'CERTIFICATION_VALIDITY_MONTHS' | 'CERTIFICATION_RENEWAL_MONTHS' | 'STORAGE_LIMIT_MB'
+    | 'DIRECTORY_INITIAL_ACCESS_DAYS' | 'DIRECTORY_ACCESS_DAYS_PER_RATING' | 'DIRECTORY_RATING_INTERVAL_MINUTES'
+    | 'TERMS_ACCEPTANCE_DAYS';
   value: number;
   defaultValue: number;
   min: number;
