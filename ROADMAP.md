@@ -149,6 +149,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du dix-septième lot : `fix/batch-17`.
+
+- [x] front : admin-dashboard/team management : il ne faut pas pouvoir inviter un admin sans lui attribuer de droit (même blocage qu'une adresse invalide), avec en rouge ce qui invalide l'invitation — *bouton « Inviter » désactivé tant qu'aucun droit n'est coché (sauf super-admin) ; les droits passent en rouge avec « Choisissez au moins un droit. ». Le serveur refuse aussi (400) une invitation sans droit*
+
 Branche du seizième lot : `fix/batch-16`.
 
 - [x] front : admin-dashboard/annuaire : il y a des lignes vides (cf /Users/principal/Downloads/annuaire.png) qui ne devrait pas s'afficher. soit elles ont du contenu, et on le met, soit elles n'ont rien, et ne devraient pas apparaître — *les lignes avaient bien leur contenu, mais leurs classes CSS commençaient par `ad-` : les bloqueurs de publicité masquent ces éléments (« ad » = publicité). Préfixe renommé `dm-` (directory moderation), avec un commentaire pour ne pas y revenir. Les dates de l'annuaire suivent aussi le format du dashboard*

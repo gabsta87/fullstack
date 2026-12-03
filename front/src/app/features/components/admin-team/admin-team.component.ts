@@ -71,6 +71,11 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
     return email.length > 0 && email.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
+  /** An admin needs at least one right (a super admin holds them all); the server refuses otherwise. */
+  get inviteRightsValid(): boolean {
+    return this.inviteSuper || this.inviteRights.size > 0;
+  }
+
   canEdit(admin: TeamAdmin): boolean {
     return canEditRights(this.auth.getUser(), admin);
   }
@@ -136,7 +141,7 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   }
 
   async invite(): Promise<void> {
-    if (!this.canManageStaff || this.inviting || !this.inviteEmailValid) return;
+    if (!this.canManageStaff || this.inviting || !this.inviteEmailValid || !this.inviteRightsValid) return;
     this.inviting = true;
     this.inviteMessage = null;
     try {
