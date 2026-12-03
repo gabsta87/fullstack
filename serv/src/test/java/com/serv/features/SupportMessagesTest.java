@@ -121,12 +121,14 @@ class SupportMessagesTest extends IntegrationTest {
         mvc.perform(get("/admin/pending-counts").header("Authorization", bearer(admin)))
                 .andExpect(jsonPath("$.messages").value(0));
 
-        // The user sees an unread reply from "support", never which admin wrote it
+        // The user sees an unread reply signed "support" and the admin's pseudonym, never their address or id
         assertThat(getJson(client, "/account/support/unread-count").get("count").asLong()).isEqualTo(1);
         String userView = mvc.perform(get("/account/support/tickets/" + ticketId).header("Authorization", bearer(client)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.messages[1].fromSupport").value(true))
                 .andExpect(jsonPath("$.messages[1].content").value("Here is the answer."))
+                .andExpect(jsonPath("$.messages[1].supportName").value(admin.getUsername()))
+                .andExpect(jsonPath("$.messages[0].supportName").value(org.hamcrest.Matchers.nullValue()))
                 .andReturn().getResponse().getContentAsString();
         assertThat(userView).doesNotContain("moderator@venus.test").doesNotContain(admin.getId().toString());
 

@@ -52,6 +52,19 @@ public class Admin extends VenusUser{
         return true;
     }
 
+    /**
+     * Admins sign their messages to visitors and advertisers with a pseudonym, never with their address:
+     * not empty and not an email address. Invited admins start with their address as name, so they choose one first.
+     */
+    public static boolean isPseudonym(String name) {
+        return name != null && !name.isBlank() && name.indexOf('@') < 0;
+    }
+
+    /** Without a pseudonym an admin reaches only their own account, where they choose one (AdminPseudonymFilter). */
+    public boolean hasPseudonym() {
+        return isPseudonym(username);
+    }
+
     public Set<AdminRight> getRights() {
         return rights;
     }

@@ -57,7 +57,7 @@ class AdminControllerIntegrationTest extends com.serv.support.IntegrationTest {
         // Main admin who performs the requests
         admin = new Admin();
         admin.setEmail(new Email("master.admin@venus.com"));
-        admin.setUsername("master.admin@venus.com");
+        admin.setUsername("master.admin");
         admin.setPassword("Password123!");
         // Every right but managing the staff (inviting and acting on admins is tested apart)
         admin.setRights(EnumSet.of(AdminRight.MODERATION, AdminRight.SITE, AdminRight.LEGAL));

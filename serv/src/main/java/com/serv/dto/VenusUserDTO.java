@@ -17,6 +17,8 @@ import java.util.List;
  *                      null when it is already hidden
  * @param termsPending an advertiser who has not accepted the current worker terms (their profile is hidden
  *                     until then); null for the other accounts
+ * @param pseudonymMissing an admin who has not chosen a pseudonym yet: only their account is open to them;
+ *                         null for the other accounts
  */
 public record VenusUserDTO(
     String id,
@@ -25,7 +27,8 @@ public record VenusUserDTO(
     String role,
     List<AdminRight> rights,
     Boolean termsPending,
-    java.time.Instant termsDeadline
+    java.time.Instant termsDeadline,
+    Boolean pseudonymMissing
 ) {
     public static VenusUserDTO from(VenusUser u) {
         return new VenusUserDTO(
@@ -36,7 +39,8 @@ public record VenusUserDTO(
                 u instanceof Admin admin ? admin.effectiveRights().stream().sorted().toList() : null,
                 u instanceof Worker worker ? !worker.isTermsAccepted() : null,
                 u instanceof Worker worker && !worker.isTermsAccepted() && worker.termsAllowPublic()
-                        ? worker.getTermsGraceUntil() : null
+                        ? worker.getTermsGraceUntil() : null,
+                u instanceof Admin admin ? !admin.hasPseudonym() : null
         );
     }
 
