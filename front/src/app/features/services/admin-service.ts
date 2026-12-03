@@ -393,9 +393,15 @@ export class AdminService {
   private adminsChanged = new Subject<void>();
   readonly adminsChanged$ = this.adminsChanged.asObservable();
 
+  /** Number of admins in the team table (tab counter), updated by every getAdmins. */
+  private teamSize = new BehaviorSubject<number | null>(null);
+  readonly teamSize$ = this.teamSize.asObservable();
+
   /** Every admin, super admins first, with their rights. */
   getAdmins(): Observable<TeamAdmin[]> {
-    return this.http.get<TeamAdmin[]>(`${this.apiUrl}/admins`);
+    return this.http.get<TeamAdmin[]>(`${this.apiUrl}/admins`).pipe(
+      tap(admins => this.teamSize.next(admins.length))
+    );
   }
 
   updateAdminRights(id: string, rights: AdminRight[]): Observable<TeamAdmin> {

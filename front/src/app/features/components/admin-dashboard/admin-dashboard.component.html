@@ -40,7 +40,7 @@
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.logs }}</span><span class="tab-count">{{ (displayedAuditLogs$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
         <ion-segment-button value="team">
-          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.team }}</span></ion-label>
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.team }}</span><span class="tab-count">{{ (teamSize$ | async) ?? 0 }}</span></ion-label>
         </ion-segment-button>
         <ion-segment-button value="settings">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.settings }}</span></ion-label>

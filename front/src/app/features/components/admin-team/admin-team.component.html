@@ -21,6 +21,7 @@
             <th>{{ t.admin?.team?.col_state }}</th>
             <th>{{ t.admin?.team?.col_online }}</th>
             <th class="action-col"><span class="sr-only">{{ t.admin?.team?.lock }}</span></th>
+            <th class="action-col"><span class="sr-only">{{ t.admin?.team?.ban }}</span></th>
             <th class="action-col"><span class="sr-only">{{ t.admin?.team?.delete }}</span></th>
           </tr>
         </thead>
@@ -43,7 +44,7 @@
                 </td>
               }
               <td class="state">
-                @if (a.banned) { <span class="bad">{{ t.admin?.team?.banned }}</span> }
+                @if (a.banned) { <span class="bad" [title]="t.admin?.team?.banned_hint">{{ t.admin?.team?.banned }}</span> }
                 @else if (a.locked) { <span class="warn" [title]="t.admin?.team?.locked_hint">{{ t.admin?.team?.locked }}</span> }
                 @else { <span class="ok">{{ t.admin?.team?.active }}</span> }
               </td>
@@ -52,19 +53,31 @@
                 {{ a.online ? t.admin?.team?.online : t.admin?.team?.offline }}
               </td>
               <!-- One column per action, same width: the buttons line up from row to row -->
+              <!-- Icons only: the label is in the tooltip and read by screen readers -->
               <td class="action-col">
-                @if (canManage(a)) {
-                  <ion-button class="team-action" size="small" fill="outline" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)">
-                    <ion-icon slot="start" [name]="a.locked ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
-                    {{ a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock }}
+                @if (canManage(a) && !a.banned) {
+                  <ion-button class="team-action" size="small" fill="outline" color="warning" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)"
+                              [title]="a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock_hint"
+                              [attr.aria-label]="(a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock) + ' — ' + a.email">
+                    <ion-icon slot="icon-only" [name]="a.locked ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
                   </ion-button>
                 }
               </td>
               <td class="action-col">
                 @if (canManage(a)) {
-                  <ion-button class="team-action" size="small" fill="outline" color="danger" [disabled]="!!busyId" (click)="remove(a)">
-                    <ion-icon slot="start" name="trash-outline"></ion-icon>
-                    {{ t.admin?.team?.delete }}
+                  <ion-button class="team-action" size="small" [fill]="a.banned ? 'solid' : 'outline'" color="danger" [disabled]="!!busyId" (click)="setBanned(a, !a.banned)"
+                              [title]="a.banned ? t.admin?.team?.unban_hint : t.admin?.team?.ban_hint"
+                              [attr.aria-label]="(a.banned ? t.admin?.team?.unban : t.admin?.team?.ban) + ' — ' + a.email"
+                              [attr.aria-pressed]="a.banned">
+                    <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+                  </ion-button>
+                }
+              </td>
+              <td class="action-col">
+                @if (canManage(a)) {
+                  <ion-button class="team-action" size="small" fill="outline" color="danger" [disabled]="!!busyId" (click)="remove(a)"
+                              [title]="t.admin?.team?.delete" [attr.aria-label]="t.admin?.team?.delete + ' — ' + a.email">
+                    <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
                   </ion-button>
                 }
               </td>
