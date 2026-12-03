@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.serv.common.AdminRight;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -39,6 +40,10 @@ public class SecurityConfig {
 
     private static final String ADMIN = "ADMIN";
     private static final String SUPER_ADMIN = "SUPER_ADMIN";
+
+    private static String right(AdminRight right) {
+        return right.authority();
+    }
 
     private final VenusJwtAuthenticationConverter jwtAuthenticationConverter;
 
@@ -82,8 +87,22 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/common/**", "/workers/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
 
-                        // Role-restricted areas
-                        .requestMatchers("/admin/**").hasAnyRole(ADMIN, SUPER_ADMIN)
+                        // Admin area. Reading the dashboard: every admin. Each change needs a right (AdminRight,
+                        // super admins hold them all); acting on accounts is refined by the controller (target's kind).
+                        .requestMatchers(HttpMethod.GET, "/admin/stream", "/admin/logs", "/admin/settings",
+                                "/admin/regions-flat", "/admin/directory/config", "/admin/admins").hasAnyRole(ADMIN, SUPER_ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/admin/settings", "/admin/directory/config").hasAuthority(right(AdminRight.SITE))
+                        .requestMatchers(HttpMethod.POST, "/admin/directory/pair", "/admin/directory/renew-key",
+                                "/admin/service", "/admin/region").hasAuthority(right(AdminRight.SITE))
+                        .requestMatchers(HttpMethod.DELETE, "/admin/services/**", "/admin/regions/**").hasAuthority(right(AdminRight.SITE))
+                        .requestMatchers(HttpMethod.POST, "/admin/legal").hasAuthority(right(AdminRight.LEGAL))
+                        .requestMatchers(HttpMethod.POST, "/admin/invite").hasAuthority(right(AdminRight.STAFF))
+                        .requestMatchers(HttpMethod.PUT, "/admin/admins/*/rights").hasAuthority(right(AdminRight.STAFF))
+                        .requestMatchers(HttpMethod.POST, "/admin/profiles/*/status")
+                                .hasAnyAuthority(right(AdminRight.MODERATION), right(AdminRight.STAFF))
+                        .requestMatchers(HttpMethod.DELETE, "/admin/users/*")
+                                .hasAnyAuthority(right(AdminRight.MODERATION), right(AdminRight.STAFF))
+                        .requestMatchers("/admin/**").hasAuthority(right(AdminRight.MODERATION))
                         .requestMatchers("/account/admin/**").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers("/account/worker/**").hasRole("WORKER")
                         .requestMatchers("/account/client/**").hasRole("CLIENT")

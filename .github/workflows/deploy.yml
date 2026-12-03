@@ -81,6 +81,8 @@ jobs:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           MAIL_SENDER: ${{ secrets.MAIL_SENDER }}
+          # Super admin: staging is a test environment, admin@test.com unless the secret says otherwise
+          SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL || 'admin@test.com' }}
           # Phone directory; empty secrets = directory unavailable
           DIRECTORY_API_KEY: ${{ secrets.DIRECTORY_API_KEY }}
           DIRECTORY_AUTHOR_KEY: ${{ secrets.DIRECTORY_AUTHOR_KEY }}

@@ -1,5 +1,6 @@
 package com.serv.security;
 
+import com.serv.common.AdminRight;
 import com.serv.database.entities.*;
 import com.serv.support.IntegrationTest;
 import org.junit.jupiter.api.DisplayName;
@@ -366,9 +367,9 @@ class AccessControlTest extends IntegrationTest {
         }
 
         @Test
-        @DisplayName("An admin cannot ban, lock or delete another admin")
+        @DisplayName("Without the STAFF right, an admin cannot ban, lock or delete another admin")
         void adminCannotTouchAdmin() throws Exception {
-            Admin admin = createAdmin("admin@venus.test");
+            Admin admin = createAdmin("admin@venus.test", AdminRight.MODERATION, AdminRight.SITE, AdminRight.LEGAL);
             Admin other = createAdmin("other@venus.test");
             setStatus(admin, other, "{\"banned\":true}").andExpect(status().isForbidden());
             setStatus(admin, other, "{\"locked\":true}").andExpect(status().isForbidden());

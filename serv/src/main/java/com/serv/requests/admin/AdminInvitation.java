@@ -1,8 +1,17 @@
 package com.serv.requests.admin;
 
+import com.serv.common.AdminRight;
 import com.serv.common.InputLimits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record AdminInvitation(@NotBlank @Size(max = InputLimits.EMAIL_MAX) String email) {
+import java.util.Set;
+
+/**
+ * Invitation of a new admin.
+ *
+ * @param rights rights of the new admin (null: AdminRight#defaults; empty: none, reading the dashboard only)
+ */
+public record AdminInvitation(@NotBlank @Size(max = InputLimits.EMAIL_MAX) String email,
+                              @Size(max = 4) Set<AdminRight> rights) {
 }

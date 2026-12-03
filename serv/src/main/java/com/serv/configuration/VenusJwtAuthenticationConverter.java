@@ -1,6 +1,7 @@
 package com.serv.configuration;
 
 import com.serv.common.UserRole;
+import com.serv.database.entities.Admin;
 import com.serv.database.entities.VenusUser;
 import com.serv.database.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,8 @@ import java.util.UUID;
  *   <li>it is not banned,</li>
  *   <li>the token has not been revoked (token version matches).</li>
  * </ul>
- * Roles are never trusted from the token: they come from the stored account.
+ * Roles and admin rights are never trusted from the token: they come from the stored account, so a change of
+ * rights applies to the next request.
  */
 @lombok.extern.slf4j.Slf4j
 @Component
@@ -51,7 +53,7 @@ public class VenusJwtAuthenticationConverter implements Converter<Jwt, AbstractA
             throw new InvalidBearerTokenException("Token revoked.");
         }
 
-        return new JwtAuthenticationToken(jwt, authoritiesOf(user.getRole()), user.getEmail().getValue());
+        return new JwtAuthenticationToken(jwt, authoritiesOf(user), user.getEmail().getValue());
     }
 
     private Optional<VenusUser> findUser(Jwt jwt) {
@@ -76,11 +78,16 @@ public class VenusJwtAuthenticationConverter implements Converter<Jwt, AbstractA
         return claim == null ? 0 : -1;
     }
 
-    static List<GrantedAuthority> authoritiesOf(UserRole role) {
+    /** Role (a super admin is also an admin) and, for admins, their rights as RIGHT_* authorities. */
+    static List<GrantedAuthority> authoritiesOf(VenusUser user) {
         List<GrantedAuthority> authorities = new ArrayList<>();
+        UserRole role = user.getRole();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + role.name()));
         if (role == UserRole.SUPER_ADMIN) {
             authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        }
+        if (user instanceof Admin admin) {
+            admin.effectiveRights().forEach(right -> authorities.add(new SimpleGrantedAuthority(right.authority())));
         }
         return authorities;
     }

@@ -2,6 +2,8 @@ package com.serv.integration;
 
 import tools.jackson.databind.ObjectMapper;
 import com.serv.configuration.JwtProvider;
+import com.serv.common.AdminRight;
+import java.util.EnumSet;
 import com.serv.database.entities.*;
 import com.serv.database.repositories.AdminRepository;
 import com.serv.database.repositories.GeographicZoneRepository;
@@ -57,6 +59,8 @@ class AdminControllerIntegrationTest extends com.serv.support.IntegrationTest {
         admin.setEmail(new Email("master.admin@venus.com"));
         admin.setUsername("master.admin@venus.com");
         admin.setPassword("Password123!");
+        // Every right but managing the staff (inviting and acting on admins is tested apart)
+        admin.setRights(EnumSet.of(AdminRight.MODERATION, AdminRight.SITE, AdminRight.LEGAL));
         adminRepository.save(admin);
 
         adminToken = jwtProvider.generateToken(admin);
@@ -91,13 +95,19 @@ class AdminControllerIntegrationTest extends com.serv.support.IntegrationTest {
     }
 
     @Test
-    @DisplayName("WORKFLOW - admin lifecycle: invitation -> stored in database -> deletion by a super admin only")
+    @DisplayName("WORKFLOW - admin lifecycle: invitation -> stored in database -> deletion with the STAFF right only")
     void adminInvitationAndDeletionWorkflow() throws Exception {
-        AdminInvitation invitationReq = new AdminInvitation("new.admin@venus.com");
+        AdminInvitation invitationReq = new AdminInvitation("new.admin@venus.com", null);
+        String superAdminToken = jwtProvider.generateToken(createSuperAdmin("root@venus.com"));
 
-        // 1. INVITATION / PRE-CREATION OF THE ADMIN
+        // 1. INVITATION / PRE-CREATION OF THE ADMIN: refused without the STAFF right
         mockMvc.perform(post("/admin/invite")
                         .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invitationReq)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/invite")
+                        .header("Authorization", "Bearer " + superAdminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invitationReq)))
                 .andExpect(status().isOk())
@@ -108,13 +118,12 @@ class AdminControllerIntegrationTest extends com.serv.support.IntegrationTest {
         assertThat(createdAdmin).isPresent();
         assertThat(createdAdmin.get().isLocked()).isTrue();
 
-        // 2. ADMIN ACCOUNT DELETION: refused to a plain admin, allowed to the super admin
+        // 2. ADMIN ACCOUNT DELETION: refused without the STAFF right, allowed to the super admin
         mockMvc.perform(delete("/admin/users/" + createdAdmin.get().getId())
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isForbidden());
 
-        String superAdminToken = jwtProvider.generateToken(createSuperAdmin("root@venus.com"));
         mockMvc.perform(delete("/admin/users/" + createdAdmin.get().getId())
                         .header("Authorization", "Bearer " + superAdminToken)
                         .contentType(MediaType.APPLICATION_JSON))

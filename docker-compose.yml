@@ -65,6 +65,8 @@ services:
       APP_MAIL_SENDER: ${MAIL_SENDER:-no-reply@venustest.synology.me}
       # Address used in the links of the emails (the local stack uses http://localhost:8888)
       APP_FRONTEND_URL: ${FRONTEND_URL:-https://venustest.synology.me}
+      # Super admin: the admin account with this address (every right, manages the other admins)
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
       # Phone directory (separate service): address and pairing in the dashboard; these keys are optional (manual setup).
       DIRECTORY_API_KEY: ${DIRECTORY_API_KEY:-}
       DIRECTORY_AUTHOR_KEY: ${DIRECTORY_AUTHOR_KEY:-}

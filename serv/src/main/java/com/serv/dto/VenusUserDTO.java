@@ -1,17 +1,29 @@
 package com.serv.dto;
 
+import com.serv.common.AdminRight;
+import com.serv.database.entities.Admin;
 import com.serv.database.entities.VenusUser;
 
+import java.util.List;
+
+/**
+ * The signed-in account (login, session check).
+ *
+ * @param rights effective rights of an admin, so the dashboard shows only what they may do (null for others);
+ *               the backend checks them anyway
+ */
 public record VenusUserDTO(
     String id,
     String username,
-    String role
+    String role,
+    List<AdminRight> rights
 ) {
     public static VenusUserDTO from(VenusUser u) {
         return new VenusUserDTO(
                 u.getId().toString(),
                 u.getUsername(),
-                u.getRole().toString()
+                u.getRole().toString(),
+                u instanceof Admin admin ? admin.effectiveRights().stream().sorted().toList() : null
         );
     }
 
