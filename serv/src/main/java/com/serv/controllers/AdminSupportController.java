@@ -26,11 +26,13 @@ public class AdminSupportController {
     /**
      * @param status PENDING (waiting for an admin, default), HANDLED or ALL
      * @param q      optional search: user name, email or id, ticket number, subject
+     * @param admin  optional: only the conversations where this admin wrote
      */
     @GetMapping("/support/tickets")
     public List<AdminSupportTicketDTO> inbox(@RequestParam(defaultValue = "PENDING") TicketStatus.Filter status,
-                                             @RequestParam(required = false) String q) {
-        return supportService.inbox(status, q);
+                                             @RequestParam(required = false) String q,
+                                             @RequestParam(required = false) java.util.UUID admin) {
+        return supportService.inbox(status, q, admin);
     }
 
     /** A conversation started by the admin with a visitor or an advertiser. */

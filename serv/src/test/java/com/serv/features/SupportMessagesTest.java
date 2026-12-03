@@ -440,4 +440,25 @@ class SupportMessagesTest extends IntegrationTest {
         Client other = createClient("other@venus.test");
         openTicket(other, "Unaffected");
     }
+
+    @Test
+    @DisplayName("Inbox filter: the conversations where a given admin wrote; a bad id gives 400")
+    void inboxWrittenBy() throws Exception {
+        Admin anna = createAdmin("anna@venus.test");
+        Admin boris = createAdmin("boris@venus.test");
+        Client client = createClient("visitor@venus.test");
+        long first = openTicket(client, "First");
+        long second = openTicket(client, "Second");
+        long third = openTicket(client, "Third");
+        adminReplies(anna, first, "Anna here").andExpect(status().isOk());
+        adminReplies(boris, second, "Boris here").andExpect(status().isOk());
+        adminReplies(anna, second, "Anna too").andExpect(status().isOk());
+
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + anna.getId()))).containsExactlyInAnyOrder(first, second);
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + boris.getId()))).containsExactly(second);
+        assertThat(ids(inbox(anna, "?status=ALL"))).containsExactlyInAnyOrder(first, second, third);
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + java.util.UUID.randomUUID()))).isEmpty();
+        mvc.perform(get("/admin/support/tickets?admin=not-an-id").header("Authorization", bearer(anna)))
+                .andExpect(status().isBadRequest());
+    }
 }

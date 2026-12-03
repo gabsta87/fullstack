@@ -143,16 +143,19 @@ public class SupportService {
      *
      * @param search optional text matched (case-insensitive) against the user's name, email and id,
      *               the ticket number and the subject
+     * @param writtenBy optional admin: only the conversations where they wrote
      */
     @Transactional(readOnly = true)
-    public List<AdminSupportTicketDTO> inbox(TicketStatus.Filter filter, String search) {
+    public List<AdminSupportTicketDTO> inbox(TicketStatus.Filter filter, String search, UUID writtenBy) {
         String query = normalizeSearch(search);
         Set<TicketStatus> statuses = switch (filter) {
             case PENDING -> EnumSet.of(TicketStatus.OPEN);
             case HANDLED -> EnumSet.of(TicketStatus.ANSWERED, TicketStatus.CLOSED);
             case ALL -> EnumSet.allOf(TicketStatus.class);
         };
+        Set<Long> written = writtenBy == null ? null : new java.util.HashSet<>(messageRepository.findTicketIdsWrittenBy(writtenBy));
         List<SupportTicket> tickets = ticketRepository.findByStatusInOrderByLastMessageAtAscIdAsc(statuses).stream()
+                .filter(t -> written == null || written.contains(t.getId()))
                 .filter(t -> query == null || matches(t, query))
                 .toList();
         return toAdminDtos(tickets);
