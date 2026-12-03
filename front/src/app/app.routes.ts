@@ -12,11 +12,6 @@ import {geographicZonesResolver} from "./features/resolver/geographic-zones.reso
 import {ResetPasswordComponent} from "./features/components/reset-password/reset-password.component";
 import {adminOnlyGuard} from "./features/guards/admin-only.guard";
 import {accountRedirectGuard} from "./features/guards/account-redirect-guard";
-import {usersObservableResolver} from "./features/resolver/users-observable-resolver";
-import {serviceObservableResolver} from "./features/resolver/service-observable-resolver";
-import {geographicZoneObservableResolver} from "./features/resolver/geographic-zone-observable-resolver";
-import {logsObservableResolver} from "./features/resolver/logs-observable-resolver";
-import {certificationsObservableResolver} from "./features/resolver/certifications-observable-resolver";
 import {supportUserGuard} from "./features/guards/support-user.guard";
 
 export const routes: Routes = [
@@ -60,13 +55,6 @@ export const routes: Routes = [
     canActivate: [authGuard, supportUserGuard] },
   { path: 'admin-dashboard',
     loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard],
-    resolve: {
-      users:      usersObservableResolver,
-      services :  serviceObservableResolver,
-      zones:      geographicZoneObservableResolver,
-      logs:       logsObservableResolver,
-      certificationRequests: certificationsObservableResolver,
-    },
   },
   { path: 'account-router', canActivate: [authGuard, accountRedirectGuard], children: []},
 

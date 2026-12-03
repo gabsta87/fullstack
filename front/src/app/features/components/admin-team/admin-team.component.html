@@ -27,11 +27,11 @@
             <tr [class.busy]="busyId === a.id">
               <td>
                 <div class="admin-name">
-                  {{ a.username }}
+                  {{ a.username || a.email }}
                   @if (a.role === superAdminRole) { <span class="tag super">{{ t.admin?.team?.super_admin }}</span> }
                   @if (a.id === myId) { <span class="tag">{{ t.admin?.team?.you }}</span> }
                 </div>
-                @if (a.email !== a.username) { <div class="admin-email">{{ a.email }}</div> }
+                @if (a.username && a.email !== a.username) { <div class="admin-email">{{ a.email }}</div> }
               </td>
               @for (r of rights; track r) {
                 <td class="right-col">
@@ -42,7 +42,7 @@
               }
               <td class="state">
                 @if (a.banned) { <span class="bad">{{ t.admin?.team?.banned }}</span> }
-                @else if (a.locked) { <span class="warn">{{ t.admin?.team?.locked }}</span> }
+                @else if (a.locked) { <span class="warn" [title]="t.admin?.team?.locked_hint">{{ t.admin?.team?.locked }}</span> }
                 @else { <span class="ok">{{ t.admin?.team?.active }}</span> }
               </td>
               <td class="actions">

@@ -465,14 +465,15 @@
         "super_admin": "super admin",
         "you": "you",
         "active": "Active",
-        "locked": "Locked (or invitation pending)",
+        "locked": "Locked",
         "banned": "Banned",
         "lock": "Lock",
         "unlock": "Unlock",
         "delete": "Delete",
         "invite_email": "Email of the new admin",
         "invite_rights": "Rights",
-        "site_read_only": "Only site managers change these settings."
+        "site_read_only": "Only site managers change these settings.",
+        "locked_hint": "Locked by an admin, or invitation not accepted yet"
       }
     },
     "messages": {
@@ -1167,14 +1168,15 @@
         "super_admin": "super-admin",
         "you": "vous",
         "active": "Actif",
-        "locked": "Verrouillé (ou invitation en attente)",
+        "locked": "Verrouillé",
         "banned": "Banni",
         "lock": "Verrouiller",
         "unlock": "Déverrouiller",
         "delete": "Supprimer",
         "invite_email": "E-mail du nouvel admin",
         "invite_rights": "Droits",
-        "site_read_only": "Seuls les gestionnaires du site modifient ces réglages."
+        "site_read_only": "Seuls les gestionnaires du site modifient ces réglages.",
+        "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée"
       }
     },
     "messages": {
@@ -1864,14 +1866,15 @@
         "super_admin": "Super-Admin",
         "you": "Sie",
         "active": "Aktiv",
-        "locked": "Gesperrt (oder Einladung ausstehend)",
+        "locked": "Gesperrt",
         "banned": "Gesperrt (Bann)",
         "lock": "Sperren",
         "unlock": "Entsperren",
         "delete": "Löschen",
         "invite_email": "E-Mail des neuen Admins",
         "invite_rights": "Rechte",
-        "site_read_only": "Nur Seitenverwalter ändern diese Einstellungen."
+        "site_read_only": "Nur Seitenverwalter ändern diese Einstellungen.",
+        "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen"
       }
     },
     "messages": {
@@ -2561,14 +2564,15 @@
         "super_admin": "superadministrador",
         "you": "usted",
         "active": "Activo",
-        "locked": "Bloqueado (o invitación pendiente)",
+        "locked": "Bloqueado",
         "banned": "Expulsado",
         "lock": "Bloquear",
         "unlock": "Desbloquear",
         "delete": "Eliminar",
         "invite_email": "Correo del nuevo administrador",
         "invite_rights": "Derechos",
-        "site_read_only": "Solo los gestores del sitio cambian estos ajustes."
+        "site_read_only": "Solo los gestores del sitio cambian estos ajustes.",
+        "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada"
       }
     },
     "messages": {
@@ -3258,14 +3262,15 @@
         "super_admin": "super-administrador",
         "you": "você",
         "active": "Ativo",
-        "locked": "Bloqueado (ou convite pendente)",
+        "locked": "Bloqueado",
         "banned": "Banido",
         "lock": "Bloquear",
         "unlock": "Desbloquear",
         "delete": "Eliminar",
         "invite_email": "E-mail do novo administrador",
         "invite_rights": "Direitos",
-        "site_read_only": "Só os gestores do site alteram estas definições."
+        "site_read_only": "Só os gestores do site alteram estas definições.",
+        "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite"
       }
     },
     "messages": {
@@ -3955,14 +3960,15 @@
         "super_admin": "super-admin",
         "you": "lei",
         "active": "Attivo",
-        "locked": "Bloccato (o invito in attesa)",
+        "locked": "Bloccato",
         "banned": "Bannato",
         "lock": "Bloccare",
         "unlock": "Sbloccare",
         "delete": "Eliminare",
         "invite_email": "E-mail del nuovo admin",
         "invite_rights": "Diritti",
-        "site_read_only": "Solo i gestori del sito modificano queste impostazioni."
+        "site_read_only": "Solo i gestori del sito modificano queste impostazioni.",
+        "locked_hint": "Bloccato da un admin, o invito non ancora accettato"
       }
     },
     "messages": {
@@ -4652,14 +4658,15 @@
         "super_admin": "суперадминистратор",
         "you": "вы",
         "active": "Активен",
-        "locked": "Заблокирован (или ожидает приглашения)",
+        "locked": "Заблокирован",
         "banned": "Забанен",
         "lock": "Заблокировать",
         "unlock": "Разблокировать",
         "delete": "Удалить",
         "invite_email": "E-mail нового администратора",
         "invite_rights": "Права",
-        "site_read_only": "Эти настройки меняют только менеджеры сайта."
+        "site_read_only": "Эти настройки меняют только менеджеры сайта.",
+        "locked_hint": "Заблокирован администратором или приглашение ещё не принято"
       }
     },
     "messages": {
@@ -5349,14 +5356,15 @@
         "super_admin": "суперадміністратор",
         "you": "ви",
         "active": "Активний",
-        "locked": "Заблоковано (або очікує запрошення)",
+        "locked": "Заблоковано",
         "banned": "Забанено",
         "lock": "Заблокувати",
         "unlock": "Розблокувати",
         "delete": "Видалити",
         "invite_email": "E-mail нового адміністратора",
         "invite_rights": "Права",
-        "site_read_only": "Ці налаштування змінюють лише менеджери сайту."
+        "site_read_only": "Ці налаштування змінюють лише менеджери сайту.",
+        "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято"
       }
     },
     "messages": {
@@ -6046,14 +6054,15 @@
         "super_admin": "مشرف أعلى",
         "you": "أنت",
         "active": "نشط",
-        "locked": "مقفل (أو دعوة معلّقة)",
+        "locked": "مقفل",
         "banned": "محظور",
         "lock": "قفل",
         "unlock": "إلغاء القفل",
         "delete": "حذف",
         "invite_email": "البريد الإلكتروني للمشرف الجديد",
         "invite_rights": "الصلاحيات",
-        "site_read_only": "لا يغيّر هذه الإعدادات إلا مديرو الموقع."
+        "site_read_only": "لا يغيّر هذه الإعدادات إلا مديرو الموقع.",
+        "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد"
       }
     },
     "messages": {
