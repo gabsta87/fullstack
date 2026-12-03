@@ -15,8 +15,8 @@ import java.util.UUID;
 
 /**
  * Phone directory moderation: ratings with their author's account, hide / show / delete (all in the
- * admin log). Changing the directory's address is for super admins only ({@code SecurityConfig}): the
- * server key is sent to it.
+ * admin log), and the directory's address with its pairing. A new address drops the paired key, so the
+ * key never follows it to another server (see DirectoryService.updateConfig).
  */
 @RestController
 @RequestMapping("/admin/directory")
@@ -61,13 +61,13 @@ public class AdminDirectoryController {
         return directoryService.updateConfig(admin, body.url());
     }
 
-    /** Super admins only: pairs with the directory at this address, with the code of its logs. */
+    /** Pairs with the directory at this address, with the code of its logs. */
     @PostMapping("/pair")
     public Config pair(@Valid @RequestBody DirectoryRequests.Pair body, Admin admin) {
         return directoryService.pair(admin, body.url(), body.code());
     }
 
-    /** Super admins only: replaces the paired key by a new one. */
+    /** Replaces the paired key by a new one. */
     @PostMapping("/renew-key")
     public Config renewKey(Admin admin) {
         return directoryService.renewKey(admin);

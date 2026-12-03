@@ -190,7 +190,7 @@ public class DirectoryService {
     }
 
     /**
-     * Super admins only. Pairs with the directory at this address: the code is the one written in its logs,
+     * Admins. Pairs with the directory at this address: the code is the one written in its logs,
      * the key is drawn here and stored once the directory accepted it (never logged nor returned).
      */
     @Transactional
@@ -218,7 +218,7 @@ public class DirectoryService {
         return config();
     }
 
-    /** Super admins only: a new key replaces the paired one (the current one authenticates the change). */
+    /** Admins: a new key replaces the paired one (the current one authenticates the change). */
     @Transactional
     public Config renewKey(Admin admin) {
         DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElse(null);
@@ -237,8 +237,9 @@ public class DirectoryService {
     }
 
     /**
-     * Super admins only. Empty removes the address. A new address drops the paired key (it is never sent
-     * to another server): that directory must be paired, unless DIRECTORY_API_KEY is set.
+     * Admins. Empty removes the address. A new address drops the paired key (it is never sent to another
+     * server): that directory must be paired. With DIRECTORY_API_KEY set, that fixed key would follow the
+     * address to any server: only super admins may change it then.
      */
     @Transactional
     public Config updateConfig(Admin admin, String rawUrl) {
@@ -246,6 +247,10 @@ public class DirectoryService {
         DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElseGet(DirectoryConfig::new);
         String previous = config.getUrl();
         if (!Objects.equals(previous, url)) {
+            if (keys.apiKeyFromEnvironment() && !admin.isSuperAdmin()) {
+                log.warn("SECURITY admin {} tried to change the directory address while DIRECTORY_API_KEY is set", admin.getId());
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The address is fixed while DIRECTORY_API_KEY is set.");
+            }
             config.setUrl(url);
             config.setApiKey(null);
             config.setPairedAt(null);

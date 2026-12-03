@@ -34,7 +34,7 @@ Nothing to copy by hand: Venus chooses its own key and gives it to the directory
 1. Start the directory without `DIRECTORY_API_KEY`. While it is not paired, it writes a one-time code in
    its logs at startup, valid for 1 hour (`directory.pairing-code-minutes`):
    `docker logs directory 2>&1 | grep PAIRING` → `PAIRING code ABCD-EFGH-JKMN (valid until …)`.
-2. In Venus, Administration tab (super admin): enter the directory's address and this code, then *Pair*.
+2. In Venus, Administration tab (any admin): enter the directory's address and this code, then *Pair*.
    Venus draws a random key, sends it with the code (`POST /api/v1/pair`), and keeps it once accepted.
    The directory stores only the SHA-256 of the key (table `partner`); the code is then spent.
 3. Code expired? Just try again: the attempt is refused and a **new code is written in the logs** (no restart).
