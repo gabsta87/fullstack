@@ -33,6 +33,21 @@ public class Admin extends VenusUser{
     @Convert(converter = AdminRightsConverter.class)
     private Set<AdminRight> rights;
 
+    /**
+     * True from the invitation until the first password is set: only then does setting a password lift the lock.
+     * A lock put by a staff manager is lifted by a staff manager only.
+     */
+    @Column(name = "pending_activation")
+    private Boolean pendingActivation;
+
+    public boolean isPendingActivation() {
+        return Boolean.TRUE.equals(pendingActivation);
+    }
+
+    public void setPendingActivation(boolean pendingActivation) {
+        this.pendingActivation = pendingActivation;
+    }
+
     public boolean isAdmin(){
         return true;
     }
