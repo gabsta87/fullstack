@@ -486,7 +486,6 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "date_style": "Date format",
       "date_field": "Date searched",
       "date_from": "From (included)",
       "date_to": "To (included)"
@@ -1212,7 +1211,6 @@
         "online": "En ligne",
         "offline": "Hors ligne"
       },
-      "date_style": "Format des dates",
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
       "date_to": "Au (inclus)"
@@ -1933,7 +1931,6 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "date_style": "Datumsformat",
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
       "date_to": "Bis (einschließlich)"
@@ -2654,7 +2651,6 @@
         "online": "En línea",
         "offline": "Desconectado"
       },
-      "date_style": "Formato de fecha",
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
       "date_to": "Hasta (incluido)"
@@ -3375,7 +3371,6 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "date_style": "Formato da data",
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
       "date_to": "Até (incluído)"
@@ -4096,7 +4091,6 @@
         "online": "Online",
         "offline": "Offline"
       },
-      "date_style": "Formato della data",
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
       "date_to": "Al (incluso)"
@@ -4817,7 +4811,6 @@
         "online": "В сети",
         "offline": "Не в сети"
       },
-      "date_style": "Формат даты",
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
       "date_to": "По (включительно)"
@@ -5538,7 +5531,6 @@
         "online": "У мережі",
         "offline": "Не в мережі"
       },
-      "date_style": "Формат дати",
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
       "date_to": "По (включно)"
@@ -6259,7 +6251,6 @@
         "online": "متصل",
         "offline": "غير متصل"
       },
-      "date_style": "تنسيق التاريخ",
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
       "date_to": "إلى (ضمنًا)"

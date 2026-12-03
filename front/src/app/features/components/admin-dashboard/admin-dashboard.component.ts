@@ -38,7 +38,7 @@ import {
   isMinorUser, USER_DATE_FIELDS, USER_STATUS_FILTERS, UserDateFilter, UserStatusFilter
 } from "../../utils/admin-users";
 import {searchServices, searchZones} from "../../utils/admin-lists";
-import {DATE_STYLES, dateFormat, DateStyle, readDateStyle, saveDateStyle} from "../../utils/admin-dates";
+import {ADMIN_DATE, ADMIN_DATE_TIME} from "../../utils/admin-dates";
 import { AdminLog, AdminSetting, CertificationRequest, Service } from "../../models/common.model";
 import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
@@ -113,16 +113,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.userDateFilter$.next(this.userDateFilter);
   }
 
-  /** European (31.12.2026) or American (12/31/2026) dates, remembered on this browser. */
-  readonly dateStyles = DATE_STYLES;
-  dateStyle: DateStyle = readDateStyle();
-  get dateFmt(): string { return dateFormat(this.dateStyle); }
-  get dateTimeFmt(): string { return dateFormat(this.dateStyle, true); }
-
-  setDateStyle(style: DateStyle): void {
-    this.dateStyle = style;
-    saveDateStyle(style);
-  }
+  /** Dates of the dashboard: 31.12.2026 (and 31.12.2026 14:05). */
+  readonly adminDate = ADMIN_DATE;
+  readonly adminDateTime = ADMIN_DATE_TIME;
 
   /** The red minors badge of the users tab: the tab, filtered on minors. */
   showMinors(event: Event): void {
