@@ -60,8 +60,14 @@ public class MediaStorageService {
     /** Rejects decompression bombs: a tiny file declaring a huge canvas. */
     public static final int MAX_IMAGE_SIDE = 10_000;
     public static final long MAX_IMAGE_PIXELS = 40_000_000L;
-    /** Stored originals are downscaled to this size (longest side). */
+    /** Certification photos are downscaled to this size (longest side): admins read a code on them. */
     public static final int MAX_STORED_SIDE = 2560;
+    /**
+     * Public photos are downscaled to this size (longest side) and re-encoded a bit more: plenty for a phone or a
+     * computer screen, a few hundred KB instead of several MB.
+     */
+    public static final int MAX_PHOTO_SIDE = 2048;
+    private static final double PHOTO_QUALITY = 0.82;
 
     private static final int MAIN_THUMB_W = 600;
     private static final int MAIN_THUMB_H = 800;
@@ -102,10 +108,17 @@ public class MediaStorageService {
         Path mainThumbPath = resolveDir(worker.getId(), "thumbs/main").resolve(uuid + "_main.jpg");
 
         try {
-            writeJpeg(image, originalPath, MAX_STORED_SIDE);
-            Thumbnails.of(image)
+            // Public photo and its thumbnail: downscaled, then marked with the site logo (each at its own size)
+            BufferedImage photo = image.getWidth() > MAX_PHOTO_SIDE || image.getHeight() > MAX_PHOTO_SIDE
+                    ? Thumbnails.of(image).size(MAX_PHOTO_SIDE, MAX_PHOTO_SIDE).asBufferedImage()
+                    : image;
+            Thumbnails.of(PhotoWatermark.apply(photo)).scale(1.0)
+                    .outputFormat("jpg").outputQuality(PHOTO_QUALITY).toFile(originalPath.toFile());
+            BufferedImage thumb = Thumbnails.of(image)
                     .size(MAIN_THUMB_W, MAIN_THUMB_H)
                     .crop(Positions.CENTER)
+                    .asBufferedImage();
+            Thumbnails.of(PhotoWatermark.apply(thumb)).scale(1.0)
                     .outputFormat("jpg")
                     .outputQuality(JPEG_QUALITY)
                     .toFile(mainThumbPath.toFile());
