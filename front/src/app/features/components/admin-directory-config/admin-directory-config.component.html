@@ -38,8 +38,14 @@
             <span class="dc-status" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</span>
           }
           @if (config.pairedAt && !config.keyFromEnvironment && !changed) {
-            @if (pairMessage) {
+            @if (pairMessage && !repairing) {
               <span class="dc-status" [class.error]="!pairMessage.ok">{{ languageService.msg(pairMessage.key) }}</span>
+            }
+            @if (!repairing) {
+              <ion-button type="button" size="small" fill="clear" [disabled]="saving"
+                          (click)="repairing = true; pairMessage = null">
+                {{ t.admin?.directory?.config_pair_again }}
+              </ion-button>
             }
             <ion-button type="button" size="small" fill="outline" [disabled]="saving" (click)="renewKey()">
               {{ t.admin?.directory?.config_renew_key }}
@@ -53,6 +59,9 @@
           <div class="dc-pairing">
             <label for="directory-code" class="dc-label">{{ t.admin?.directory?.config_pairing_code }}</label>
             <p class="dc-hint">{{ t.admin?.directory?.config_pairing_hint }}</p>
+            @if (repairing) {
+              <p class="dc-hint">{{ t.admin?.directory?.config_pair_again_hint }}</p>
+            }
             <div class="dc-pair-row">
               <input pInputText id="directory-code" name="code" type="text" autocomplete="off" spellcheck="false"
                      placeholder="XXXX-XXXX-XXXX" maxlength="32" [class.invalid]="code.length > 0 && !codeValid"

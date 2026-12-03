@@ -37,6 +37,8 @@ export class AdminDirectoryConfigComponent implements OnInit {
   message: { key: string; ok: boolean } | null = null;
   /** Result of the last pairing or key renewal, shown next to its button. */
   pairMessage: { key: string; ok: boolean } | null = null;
+  /** Pairing again at the same address (after `reset-pairing` on the directory). */
+  repairing = false;
 
   constructor(private directory: DirectoryService, private auth: AuthService,
               public languageService: LanguageManagerService) {}
@@ -61,9 +63,10 @@ export class AdminDirectoryConfigComponent implements OnInit {
     return pairingCodeValid(this.code);
   }
 
-  /** The pairing form: unpaired, or a new address typed (it will have to be paired). */
+  /** The pairing form: unpaired, a new address typed (it will have to be paired), or pairing again. */
   get showPairing(): boolean {
-    return this.canEdit && !!this.config && !this.config.keyFromEnvironment && (!this.config.pairedAt || this.changed);
+    return this.canEdit && !!this.config && !this.config.keyFromEnvironment
+      && (!this.config.pairedAt || this.changed || this.repairing);
   }
 
   /** A valid address to pair with. */
@@ -108,6 +111,7 @@ export class AdminDirectoryConfigComponent implements OnInit {
       this.config = await this.directory.pair(this.draft.trim(), this.code.trim());
       this.draft = this.config.url ?? '';
       this.code = '';
+      this.repairing = false;
       return 'admin_directory_paired';
     });
   }
