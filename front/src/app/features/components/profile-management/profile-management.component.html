@@ -56,7 +56,7 @@
               </ion-button>
               <!-- Refresh: back to the top of the gallery (a few times per 24 hours) -->
               @if (refreshStatus) {
-                <ion-button color="tertiary" fill="outline" class="status-badge" size="small"
+                <ion-button color="primary" class="status-badge" size="small"
                   [disabled]="refreshing || refreshesLeft === 0"
                   [title]="refreshesLeft === 0
                     ? languageService.msg('refresh_next', { time: refreshNextLabel() })
