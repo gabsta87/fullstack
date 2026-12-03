@@ -90,6 +90,13 @@
             } @else if (refreshStatus && refreshesLeft === 0) {
               <p class="refresh-message">{{ refreshNextText() }}</p>
             }
+            <!-- The terms accepted stay readable (photos: resizing and watermark, rules of the ad...) -->
+            @if (!workerTerms.pending) {
+              <ion-button fill="clear" size="small" class="terms-view-btn" (click)="workerTerms.show(true)">
+                <ion-icon name="document-text-outline" slot="start"></ion-icon>
+                {{ languageService.msg('terms_view') }}
+              </ion-button>
+            }
           </div>
         </section>
         <!-- Tab navigation -->

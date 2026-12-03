@@ -17,6 +17,8 @@ import {WorkerTermsService} from '../../services/worker-terms.service';
 })
 export class WorkerTermsComponent {
   @Input({ required: true }) text!: LegalText;
+  /** Terms already accepted, re-read from profile management: nothing to accept, a close button only. */
+  @Input() readOnly = false;
 
   /** Code of the language being loaded (its flag is dimmed meanwhile). */
   loading: string | null = null;

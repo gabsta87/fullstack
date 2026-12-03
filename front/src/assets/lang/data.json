@@ -688,7 +688,9 @@
       "admin_message_prompt": "Message to send (the account finds it in its messages):",
       "admin_message_sent": "Message sent. The conversation is in the Messages tab.",
       "admin_message_subject_profile": "About your profile",
-      "admin_message_subject_report": "About your report"
+      "admin_message_subject_report": "About your report",
+      "terms_view": "Read the terms",
+      "terms_accepted_intro": "You have accepted this version of the terms."
     },
     "support": {
       "title": "Messages",
@@ -1451,7 +1453,9 @@
       "admin_message_prompt": "Message à envoyer (le compte le retrouve dans ses messages) :",
       "admin_message_sent": "Message envoyé. La conversation est dans l'onglet Messages.",
       "admin_message_subject_profile": "À propos de votre profil",
-      "admin_message_subject_report": "À propos de votre signalement"
+      "admin_message_subject_report": "À propos de votre signalement",
+      "terms_view": "Consulter le contrat",
+      "terms_accepted_intro": "Vous avez accepté cette version du contrat."
     },
     "support": {
       "title": "Messages",
@@ -2209,7 +2213,9 @@
       "admin_message_prompt": "Zu sendende Nachricht (das Konto findet sie in seinen Nachrichten):",
       "admin_message_sent": "Nachricht gesendet. Die Unterhaltung ist im Tab Nachrichten.",
       "admin_message_subject_profile": "Zu Ihrem Profil",
-      "admin_message_subject_report": "Zu Ihrer Meldung"
+      "admin_message_subject_report": "Zu Ihrer Meldung",
+      "terms_view": "Bedingungen lesen",
+      "terms_accepted_intro": "Sie haben diese Fassung der Bedingungen akzeptiert."
     },
     "support": {
       "title": "Nachrichten",
@@ -2967,7 +2973,9 @@
       "admin_message_prompt": "Mensaje a enviar (la cuenta lo encuentra en sus mensajes):",
       "admin_message_sent": "Mensaje enviado. La conversación está en la pestaña Mensajes.",
       "admin_message_subject_profile": "Sobre su perfil",
-      "admin_message_subject_report": "Sobre su informe"
+      "admin_message_subject_report": "Sobre su informe",
+      "terms_view": "Consultar el contrato",
+      "terms_accepted_intro": "Has aceptado esta versión del contrato."
     },
     "support": {
       "title": "Mensajes",
@@ -3725,7 +3733,9 @@
       "admin_message_prompt": "Mensagem a enviar (a conta encontra-a nas suas mensagens):",
       "admin_message_sent": "Mensagem enviada. A conversa está no separador Mensagens.",
       "admin_message_subject_profile": "Sobre o seu perfil",
-      "admin_message_subject_report": "Sobre a sua denúncia"
+      "admin_message_subject_report": "Sobre a sua denúncia",
+      "terms_view": "Consultar o contrato",
+      "terms_accepted_intro": "Aceitou esta versão do contrato."
     },
     "support": {
       "title": "Mensagens",
@@ -4483,7 +4493,9 @@
       "admin_message_prompt": "Messaggio da inviare (l'account lo trova nei suoi messaggi):",
       "admin_message_sent": "Messaggio inviato. La conversazione è nella scheda Messaggi.",
       "admin_message_subject_profile": "Riguardo al tuo profilo",
-      "admin_message_subject_report": "Riguardo alla tua segnalazione"
+      "admin_message_subject_report": "Riguardo alla tua segnalazione",
+      "terms_view": "Consulta il contratto",
+      "terms_accepted_intro": "Hai accettato questa versione del contratto."
     },
     "support": {
       "title": "Messaggi",
@@ -5241,7 +5253,9 @@
       "admin_message_prompt": "Сообщение (аккаунт увидит его в своих сообщениях):",
       "admin_message_sent": "Сообщение отправлено. Переписка во вкладке «Сообщения».",
       "admin_message_subject_profile": "О вашем профиле",
-      "admin_message_subject_report": "О вашей жалобе"
+      "admin_message_subject_report": "О вашей жалобе",
+      "terms_view": "Посмотреть договор",
+      "terms_accepted_intro": "Вы приняли эту версию договора."
     },
     "support": {
       "title": "Сообщения",
@@ -5999,7 +6013,9 @@
       "admin_message_prompt": "Повідомлення (обліковий запис побачить його у своїх повідомленнях):",
       "admin_message_sent": "Повідомлення надіслано. Розмова у вкладці «Повідомлення».",
       "admin_message_subject_profile": "Про ваш профіль",
-      "admin_message_subject_report": "Про вашу скаргу"
+      "admin_message_subject_report": "Про вашу скаргу",
+      "terms_view": "Переглянути договір",
+      "terms_accepted_intro": "Ви прийняли цю версію договору."
     },
     "support": {
       "title": "Повідомлення",
@@ -6757,7 +6773,9 @@
       "admin_message_prompt": "الرسالة المراد إرسالها (يجدها الحساب في رسائله):",
       "admin_message_sent": "تم إرسال الرسالة. المحادثة في تبويب الرسائل.",
       "admin_message_subject_profile": "بخصوص ملفك",
-      "admin_message_subject_report": "بخصوص بلاغك"
+      "admin_message_subject_report": "بخصوص بلاغك",
+      "terms_view": "الاطلاع على العقد",
+      "terms_accepted_intro": "لقد قبلت هذه النسخة من العقد."
     },
     "support": {
       "title": "الرسائل",

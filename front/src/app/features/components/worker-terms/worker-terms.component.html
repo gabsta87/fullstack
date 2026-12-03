@@ -11,14 +11,18 @@
       }
     </div>
     <h1 id="worker-terms-title">{{ languageService.msg('terms_title') }}</h1>
-    <p class="terms-intro">{{ languageService.msg('terms_intro') }}</p>
+    <p class="terms-intro">{{ languageService.msg(readOnly ? 'terms_accepted_intro' : 'terms_intro') }}</p>
     <div class="adult-notice-text terms-text">{{ text.content }}</div>
     @if (errorKey) {
       <p class="terms-error" role="alert">{{ languageService.msg(errorKey) }}</p>
     }
     <div class="adult-notice-actions">
+      @if (readOnly) {
+        <ion-button expand="block" fill="outline" color="medium" (click)="later()">{{ languageService.currentLanguage$.value?.common?.close }}</ion-button>
+      } @else {
       <ion-button expand="block" [disabled]="saving || !!loading" (click)="accept()">{{ languageService.msg('terms_accept') }}</ion-button>
       <ion-button expand="block" fill="outline" color="medium" [disabled]="saving" (click)="later()">{{ languageService.msg('terms_later') }}</ion-button>
+      }
     </div>
   </div>
 </ion-content>
