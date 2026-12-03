@@ -64,6 +64,20 @@
     flex-wrap: wrap;
   }
 
+  .refresh-count {
+    margin-left: 6px;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  .refresh-message {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+
+    &.error { color: var(--ion-color-danger); }
+  }
+
   .status-badge {
     position: relative;
     margin: 0;

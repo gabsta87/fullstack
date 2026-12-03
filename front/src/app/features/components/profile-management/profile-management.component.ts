@@ -33,13 +33,14 @@ import {filter, firstValueFrom, map, Observable} from "rxjs";
 import {BODY_TYPES_LIST, EYES_COLOR_LIST, HAIR_COLOR_LIST, PhotoItem, VideoItem} from "../../models/items.model";
 import {ActivatedRoute} from "@angular/router";
 import {WorkerPrivateProfile, WorkerProfileUpdate} from "../../models/user.model";
-import {StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
+import {RefreshStatus, StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
 import {tap} from "rxjs/operators";
 import {addIcons} from "ionicons";
 import {
   addCircleOutline, camera, cloudUploadOutline, move, star, starOutline, trashOutline,timeOutline, cameraOutline,
   warningOutline, shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, eyeOffOutline,
-  eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline
+  eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
+  arrowUpCircleOutline
 } from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
 import {DirectoryComponent} from "../directory/directory.component";
@@ -109,7 +110,8 @@ export class ProfileManagementComponent implements OnInit {
     addIcons({
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
-      eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline
+      eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
+      arrowUpCircleOutline
     });
   }
 
@@ -122,6 +124,7 @@ export class ProfileManagementComponent implements OnInit {
 
     await firstValueFrom(this.workerAccountService.getCurrentAccount());
     void this.workerAccountService.refreshStorage();
+    void this.loadRefreshStatus();
 
     // 2. Single stream for the UI, keeps the form in sync
     this.currentUser$ = this.workerAccountService.listenToMyAccount().pipe(
@@ -371,6 +374,50 @@ export class ProfileManagementComponent implements OnInit {
 
   async toggleVisible(currentVisibility: boolean){
     await this.workerAccountService.setVisibility(currentVisibility);
+  }
+
+  // ── Refresh: back to the top of the gallery, a few times a day ─────────────
+
+  refreshStatus: RefreshStatus | null = null;
+  refreshing = false;
+  refreshMessage: { key: string; ok: boolean; params?: Record<string, string | number> } | null = null;
+
+  get refreshesLeft(): number {
+    return this.refreshStatus ? Math.max(0, this.refreshStatus.max - this.refreshStatus.used) : 0;
+  }
+
+  /** Time (or day and time) when a refresh is possible again. */
+  refreshNextLabel(): string {
+    const next = this.refreshStatus?.nextAvailableAt;
+    if (!next) return '';
+    const date = new Date(next);
+    const sameDay = date.toDateString() === new Date().toDateString();
+    return new Intl.DateTimeFormat(siteLanguageTag(),
+      sameDay ? { timeStyle: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+  }
+
+  private async loadRefreshStatus(): Promise<void> {
+    try {
+      this.refreshStatus = await this.workerAccountService.getRefreshStatus();
+    } catch (err) {
+      console.warn('Could not load the refresh status', err);
+    }
+  }
+
+  async refreshGallery(): Promise<void> {
+    if (this.refreshing || !this.refreshStatus || this.refreshesLeft === 0) return;
+    this.refreshing = true;
+    this.refreshMessage = null;
+    try {
+      const { done, status } = await this.workerAccountService.refreshGallery();
+      this.refreshStatus = status;
+      this.refreshMessage = done ? { key: 'refresh_done', ok: true } : { key: 'refresh_used', ok: false };
+    } catch (err) {
+      console.warn('Refresh failed', err);
+      this.refreshMessage = { key: 'refresh_error', ok: false };
+    } finally {
+      this.refreshing = false;
+    }
   }
 
   /**

@@ -233,7 +233,9 @@
         "reorder_hint": "Drag the photos to change their order",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Move up",
+      "refresh_hint": "Puts your profile back at the top of the gallery (4 times per 24 hours)"
     },
     "admin": {
       "tabs": {
@@ -653,7 +655,11 @@
       "terms_outdated": "These terms have just been updated: here is the new version.",
       "terms_error": "Your acceptance could not be saved. Please try again later.",
       "missing_terms": "Terms of use not accepted",
-      "terms_read": "Read and accept the terms"
+      "terms_read": "Read and accept the terms",
+      "refresh_done": "Your profile is back at the top of the gallery.",
+      "refresh_used": "You have used your 4 refreshes of the last 24 hours.",
+      "refresh_next": "Next move up possible at {time}",
+      "refresh_error": "The refresh failed, please try again."
     },
     "support": {
       "title": "Messages",
@@ -961,7 +967,9 @@
         "reorder_hint": "Glissez les photos pour changer leur ordre",
         "unit_kb": "Ko",
         "unit_mb": "Mo"
-      }
+      },
+      "refresh_btn": "Remonter",
+      "refresh_hint": "Remet votre profil en tête de la galerie (4 fois par 24 heures)"
     },
     "admin": {
       "tabs": {
@@ -1381,7 +1389,11 @@
       "terms_outdated": "Le contrat vient d'être mis à jour : voici la nouvelle version.",
       "terms_error": "Votre acceptation n'a pas pu être enregistrée. Réessayez plus tard.",
       "missing_terms": "Contrat d'utilisation non accepté",
-      "terms_read": "Lire et accepter le contrat"
+      "terms_read": "Lire et accepter le contrat",
+      "refresh_done": "Votre profil est de nouveau en tête de la galerie.",
+      "refresh_used": "Vous avez utilisé vos 4 remontées des dernières 24 heures.",
+      "refresh_next": "Prochaine remontée possible à {time}",
+      "refresh_error": "La remontée a échoué, réessayez."
     },
     "support": {
       "title": "Messages",
@@ -1684,7 +1696,9 @@
         "reorder_hint": "Ziehen Sie die Fotos, um ihre Reihenfolge zu ändern",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Nach oben",
+      "refresh_hint": "Setzt Ihr Profil wieder an die Spitze der Galerie (4-mal pro 24 Stunden)"
     },
     "admin": {
       "tabs": {
@@ -2104,7 +2118,11 @@
       "terms_outdated": "Die Bedingungen wurden gerade aktualisiert: Hier ist die neue Fassung.",
       "terms_error": "Ihre Zustimmung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
       "missing_terms": "Nutzungsbedingungen nicht akzeptiert",
-      "terms_read": "Bedingungen lesen und akzeptieren"
+      "terms_read": "Bedingungen lesen und akzeptieren",
+      "refresh_done": "Ihr Profil steht wieder an der Spitze der Galerie.",
+      "refresh_used": "Sie haben Ihre 4 Aktualisierungen der letzten 24 Stunden genutzt.",
+      "refresh_next": "Nächstes Hochsetzen möglich um {time}",
+      "refresh_error": "Das Hochsetzen ist fehlgeschlagen, bitte erneut versuchen."
     },
     "support": {
       "title": "Nachrichten",
@@ -2407,7 +2425,9 @@
         "reorder_hint": "Arrastre las fotos para cambiar su orden",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Subir",
+      "refresh_hint": "Vuelve a poner tu perfil al principio de la galería (4 veces cada 24 horas)"
     },
     "admin": {
       "tabs": {
@@ -2827,7 +2847,11 @@
       "terms_outdated": "Las condiciones se acaban de actualizar: esta es la nueva versión.",
       "terms_error": "No se pudo guardar tu aceptación. Inténtalo de nuevo más tarde.",
       "missing_terms": "Condiciones de uso no aceptadas",
-      "terms_read": "Leer y aceptar las condiciones"
+      "terms_read": "Leer y aceptar las condiciones",
+      "refresh_done": "Tu perfil vuelve a estar al principio de la galería.",
+      "refresh_used": "Has usado tus 4 subidas de las últimas 24 horas.",
+      "refresh_next": "Próxima subida posible a las {time}",
+      "refresh_error": "La subida ha fallado, inténtalo de nuevo."
     },
     "support": {
       "title": "Mensajes",
@@ -3130,7 +3154,9 @@
         "reorder_hint": "Arraste as fotos para mudar a sua ordem",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Subir",
+      "refresh_hint": "Coloca o seu perfil de novo no topo da galeria (4 vezes a cada 24 horas)"
     },
     "admin": {
       "tabs": {
@@ -3550,7 +3576,11 @@
       "terms_outdated": "As condições acabam de ser atualizadas: eis a nova versão.",
       "terms_error": "Não foi possível guardar a sua aceitação. Tente novamente mais tarde.",
       "missing_terms": "Condições de utilização não aceites",
-      "terms_read": "Ler e aceitar as condições"
+      "terms_read": "Ler e aceitar as condições",
+      "refresh_done": "O seu perfil está de novo no topo da galeria.",
+      "refresh_used": "Já usou as suas 4 subidas das últimas 24 horas.",
+      "refresh_next": "Próxima subida possível às {time}",
+      "refresh_error": "A subida falhou, tente novamente."
     },
     "support": {
       "title": "Mensagens",
@@ -3853,7 +3883,9 @@
         "reorder_hint": "Trascina le foto per cambiarne l'ordine",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Risali",
+      "refresh_hint": "Riporta il tuo profilo in cima alla galleria (4 volte ogni 24 ore)"
     },
     "admin": {
       "tabs": {
@@ -4273,7 +4305,11 @@
       "terms_outdated": "Le condizioni sono appena state aggiornate: ecco la nuova versione.",
       "terms_error": "Impossibile salvare la tua accettazione. Riprova più tardi.",
       "missing_terms": "Condizioni d'uso non accettate",
-      "terms_read": "Leggi e accetta le condizioni"
+      "terms_read": "Leggi e accetta le condizioni",
+      "refresh_done": "Il tuo profilo è di nuovo in cima alla galleria.",
+      "refresh_used": "Hai usato le tue 4 risalite delle ultime 24 ore.",
+      "refresh_next": "Prossima risalita possibile alle {time}",
+      "refresh_error": "La risalita non è riuscita, riprova."
     },
     "support": {
       "title": "Messaggi",
@@ -4576,7 +4612,9 @@
         "reorder_hint": "Перетаскивайте фото, чтобы изменить порядок",
         "unit_kb": "КБ",
         "unit_mb": "МБ"
-      }
+      },
+      "refresh_btn": "Поднять",
+      "refresh_hint": "Поднимает ваш профиль в начало галереи (4 раза за 24 часа)"
     },
     "admin": {
       "tabs": {
@@ -4996,7 +5034,11 @@
       "terms_outdated": "Условия только что обновились: вот новая версия.",
       "terms_error": "Не удалось сохранить ваше согласие. Повторите попытку позже.",
       "missing_terms": "Условия использования не приняты",
-      "terms_read": "Прочитать и принять условия"
+      "terms_read": "Прочитать и принять условия",
+      "refresh_done": "Ваш профиль снова в начале галереи.",
+      "refresh_used": "Вы использовали 4 поднятия за последние 24 часа.",
+      "refresh_next": "Следующее поднятие возможно в {time}",
+      "refresh_error": "Не удалось поднять профиль, попробуйте ещё раз."
     },
     "support": {
       "title": "Сообщения",
@@ -5299,7 +5341,9 @@
         "reorder_hint": "Перетягуйте фото, щоб змінити порядок",
         "unit_kb": "КБ",
         "unit_mb": "МБ"
-      }
+      },
+      "refresh_btn": "Підняти",
+      "refresh_hint": "Піднімає ваш профіль на початок галереї (4 рази за 24 години)"
     },
     "admin": {
       "tabs": {
@@ -5719,7 +5763,11 @@
       "terms_outdated": "Умови щойно оновилися: ось нова версія.",
       "terms_error": "Не вдалося зберегти вашу згоду. Спробуйте пізніше.",
       "missing_terms": "Умови користування не прийнято",
-      "terms_read": "Прочитати й прийняти умови"
+      "terms_read": "Прочитати й прийняти умови",
+      "refresh_done": "Ваш профіль знову на початку галереї.",
+      "refresh_used": "Ви використали 4 підняття за останні 24 години.",
+      "refresh_next": "Наступне підняття можливе о {time}",
+      "refresh_error": "Не вдалося підняти профіль, спробуйте ще раз."
     },
     "support": {
       "title": "Повідомлення",
@@ -6022,7 +6070,9 @@
         "reorder_hint": "اسحب الصور لتغيير ترتيبها",
         "unit_kb": "ك.ب",
         "unit_mb": "م.ب"
-      }
+      },
+      "refresh_btn": "رفع",
+      "refresh_hint": "يعيد ملفك إلى أعلى المعرض (4 مرات كل 24 ساعة)"
     },
     "admin": {
       "tabs": {
@@ -6442,7 +6492,11 @@
       "terms_outdated": "تم تحديث الشروط للتو: إليك النسخة الجديدة.",
       "terms_error": "تعذر حفظ موافقتك. يرجى المحاولة لاحقًا.",
       "missing_terms": "لم يتم قبول شروط الاستخدام",
-      "terms_read": "قراءة الشروط وقبولها"
+      "terms_read": "قراءة الشروط وقبولها",
+      "refresh_done": "عاد ملفك إلى أعلى المعرض.",
+      "refresh_used": "لقد استخدمت مرات الرفع الأربع خلال آخر 24 ساعة.",
+      "refresh_next": "الرفع التالي ممكن في {time}",
+      "refresh_error": "فشل الرفع، حاول مرة أخرى."
     },
     "support": {
       "title": "الرسائل",

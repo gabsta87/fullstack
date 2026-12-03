@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {BehaviorSubject, firstValueFrom, Observable, of} from "rxjs";
-import {HttpClient} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {tap} from "rxjs/operators";
 import {environment} from "../../../environments/environment";
 import {WorkerPrivateProfile, WorkerProfileUpdate} from "../models/user.model";
@@ -9,6 +9,13 @@ import {WorkerPrivateProfile, WorkerProfileUpdate} from "../models/user.model";
 export interface StorageUsage {
   usedBytes: number;
   maxBytes: number;
+}
+
+/** Refreshes used over the last 24 hours; nextAvailableAt: when one is possible again (null: now). */
+export interface RefreshStatus {
+  used: number;
+  max: number;
+  nextAvailableAt: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -55,6 +62,23 @@ export class WorkerAccountService {
 
   listenToMyAccount(): Observable<WorkerPrivateProfile | null> {
     return this.accountSubject.asObservable();
+  }
+
+  /** Refreshes (back to the top of the gallery) used over the last 24 hours. */
+  getRefreshStatus(): Promise<RefreshStatus> {
+    return firstValueFrom(this.http.get<RefreshStatus>(`${this.base}/refresh`));
+  }
+
+  /** @return the new status; done false when the daily refreshes are used (429, nothing changed) */
+  async refreshGallery(): Promise<{ done: boolean; status: RefreshStatus }> {
+    try {
+      return { done: true, status: await firstValueFrom(this.http.post<RefreshStatus>(`${this.base}/refresh`, {})) };
+    } catch (err) {
+      if ((err as HttpErrorResponse)?.status === 429 && (err as HttpErrorResponse).error?.max) {
+        return { done: false, status: (err as HttpErrorResponse).error as RefreshStatus };
+      }
+      throw err;
+    }
   }
 
   async setAvailability(available: boolean): Promise<WorkerPrivateProfile> {
