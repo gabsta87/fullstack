@@ -11,6 +11,7 @@ import com.serv.database.repositories.*;
 import com.serv.dto.AdminSupportTicketDTO;
 import com.serv.dto.PendingCountsDTO;
 import com.serv.dto.SupportTicketDTO;
+import com.serv.requests.AdminNewSupportTicket;
 import com.serv.requests.NewSupportTicket;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -169,6 +170,25 @@ public class SupportService {
         ticket.addAdminReply(admin, content.trim());
         ticketRepository.save(ticket);
         audit(admin, "SUPPORT_REPLY", ticket, "Reply to ticket #" + ticket.getId() + ": " + ticket.getSubject());
+        notifyBothSides(ticket);
+        return detailOf(ticket);
+    }
+
+    /**
+     * An admin writes first to a visitor or an advertiser: the conversation appears in their messages, unread, like an
+     * answer. Admins are not reached this way.
+     */
+    @Transactional
+    public AdminSupportTicketDTO.Detail adminStart(Admin admin, AdminNewSupportTicket request) {
+        VenusUser user = userRepository.findById(request.userId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+        if (user.isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Admins are not reached through the support messages.");
+        }
+        SupportTicket ticket = new SupportTicket(user, request.subject().trim());
+        ticket.addAdminReply(admin, request.message().trim());
+        ticketRepository.save(ticket);
+        audit(admin, "SUPPORT_START", ticket, "Message to the account, ticket #" + ticket.getId() + ": " + ticket.getSubject());
         notifyBothSides(ticket);
         return detailOf(ticket);
     }

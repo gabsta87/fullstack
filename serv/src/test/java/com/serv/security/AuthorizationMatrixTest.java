@@ -72,6 +72,7 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.GET, "/admin/certification-photos/" + ID + "/" + ID + ".jpg"),
                 new Endpoint(HttpMethod.GET, "/admin/stream"),
                 new Endpoint(HttpMethod.GET, "/admin/support/tickets"),
+                new Endpoint(HttpMethod.POST, "/admin/support/tickets"),
                 new Endpoint(HttpMethod.GET, "/admin/support/tickets/1"),
                 new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/messages"),
                 new Endpoint(HttpMethod.POST, "/admin/support/tickets/1/close"),

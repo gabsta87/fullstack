@@ -1,9 +1,12 @@
 package com.serv.controllers;
 
+import com.serv.requests.AdminNewSupportTicket;
+
 import com.serv.common.TicketStatus;
 import com.serv.database.entities.Admin;
 import com.serv.dto.AdminSupportTicketDTO;
 import com.serv.dto.PendingCountsDTO;
+import com.serv.requests.AdminNewSupportTicket;
 import com.serv.requests.SupportMessageRequest;
 import com.serv.services.SupportService;
 import jakarta.validation.Valid;
@@ -28,6 +31,12 @@ public class AdminSupportController {
     public List<AdminSupportTicketDTO> inbox(@RequestParam(defaultValue = "PENDING") TicketStatus.Filter status,
                                              @RequestParam(required = false) String q) {
         return supportService.inbox(status, q);
+    }
+
+    /** A conversation started by the admin with a visitor or an advertiser. */
+    @PostMapping("/support/tickets")
+    public AdminSupportTicketDTO.Detail start(@Valid @RequestBody AdminNewSupportTicket body, Admin admin) {
+        return supportService.adminStart(admin, body);
     }
 
     @GetMapping("/support/tickets/{ticketId}")
