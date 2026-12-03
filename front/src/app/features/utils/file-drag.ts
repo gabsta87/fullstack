@@ -3,6 +3,14 @@ export function isFileDrag(event: DragEvent): boolean {
   return !!event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files');
 }
 
+/**
+ * True while an Ionic overlay (modal, alert…) is open: the page under it must not take dropped files,
+ * the overlay handles its own drop zone.
+ */
+export function isOverlayOpen(): boolean {
+  return !!document.querySelector('ion-modal, ion-alert, ion-action-sheet');
+}
+
 export const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm'];
 
 /** Splits dropped files into the ones the server accepts and the others (named in a message). */

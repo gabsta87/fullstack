@@ -60,7 +60,7 @@ import {certificationState} from "../../utils/certification-state";
 import {sortByMastery} from "../../utils/languages";
 import {siteLanguageTag} from "../../interceptors/jwt.interceptor";
 import {formatFileSize} from "../../utils/file-size";
-import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/file-drag";
+import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "../../utils/file-drag";
 
 @Component({
     selector: 'app-profile-management',
@@ -446,6 +446,7 @@ export class ProfileManagementComponent implements OnInit {
   onWindowDragEnter(event: DragEvent) {
     if (!isFileDrag(event)) return;
     event.preventDefault();
+    if (isOverlayOpen()) return; // a modal (certification) takes the files, not the page
     this.fileDragDepth++;
     this.isFileDragOnPage = true;
     this.activeTab = 'photos';
@@ -455,7 +456,7 @@ export class ProfileManagementComponent implements OnInit {
   onWindowDragOver(event: DragEvent) {
     if (!isFileDrag(event)) return;
     event.preventDefault(); // otherwise the browser opens the file
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = isOverlayOpen() ? 'none' : 'copy';
   }
 
   @HostListener('window:dragleave', ['$event'])
@@ -471,6 +472,7 @@ export class ProfileManagementComponent implements OnInit {
     event.preventDefault();
     this.fileDragDepth = 0;
     this.isFileDragOnPage = false;
+    if (isOverlayOpen()) return; // dropped beside the modal's drop zone: ignored
     await this.processAndUploadFiles(Array.from(event.dataTransfer?.files ?? []));
   }
 

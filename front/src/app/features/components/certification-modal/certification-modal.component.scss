@@ -115,3 +115,21 @@ host.ion-page {
   --height: 70vh;
   --border-radius: 16px;
 }
+
+// A photo dragged over the upload area (drop zone or preview)
+.upload-section {
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s;
+
+  &.drag-over {
+    background: var(--accent-light);
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+  }
+
+  .wrong-file {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--ion-color-danger);
+  }
+}
