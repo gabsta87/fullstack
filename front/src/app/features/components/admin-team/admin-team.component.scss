@@ -81,6 +81,9 @@ h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 // Same width for every action button (the longest label: "Unlock" in most languages)
 .team-action { margin: 0; }
 
+// White lines on the filled yellow padlock, like the white lines of the other filled icons (Ionic draws black)
+.team-action.on { --ion-color-warning-contrast: #fff; }
+
 .sr-only {
   position: absolute;
   width: 1px;

@@ -280,7 +280,9 @@
           "CERT_REJECTED": "Certification refused"
         },
         "open_certification": "Open the certification",
-        "col_registered": "Registered"
+        "col_registered": "Registered",
+        "btn_unban": "Lift the ban",
+        "btn_unlock": "Unlock"
       },
       "certif_tab": {
         "empty_certifs": "No pending certification requests 🎉",
@@ -327,7 +329,11 @@
         "status_pending": "Pending",
         "status_dismissed": "Dismissed",
         "status_all": "All statuses",
-        "toggle_hint": "Show or hide the reports of this advertiser"
+        "toggle_hint": "Show or hide the reports of this advertiser",
+        "count_hint": "Reports still to handle",
+        "open_profile": "Open the advertiser's profile",
+        "write_advertiser": "Send a message to the advertiser",
+        "write_author": "Send a message to the author of the report"
       },
       "logs_tab": {
         "moderator_label": "Moderator",
@@ -677,7 +683,11 @@
       "login_banned": "This account has been banned.",
       "login_locked": "This account is locked. Contact an administrator.",
       "admin_directory_average": "average {average}/5",
-      "admin_reports_count": "{count} report(s)"
+      "admin_reports_count": "{count} report(s)",
+      "admin_message_prompt": "Message to send (the account finds it in its messages):",
+      "admin_message_sent": "Message sent. The conversation is in the Messages tab.",
+      "admin_message_subject_profile": "About your profile",
+      "admin_message_subject_report": "About your report"
     },
     "support": {
       "title": "Messages",
@@ -1032,7 +1042,9 @@
           "CERT_REJECTED": "Certification refusée"
         },
         "open_certification": "Ouvrir la certification",
-        "col_registered": "Inscription"
+        "col_registered": "Inscription",
+        "btn_unban": "Lever le bannissement",
+        "btn_unlock": "Déverrouiller"
       },
       "certif_tab": {
         "empty_certifs": "Aucune demande de certification en attente 🎉",
@@ -1079,7 +1091,11 @@
         "status_pending": "En cours",
         "status_dismissed": "Classé",
         "status_all": "Tous les statuts",
-        "toggle_hint": "Afficher ou masquer les signalements de cet annonceur"
+        "toggle_hint": "Afficher ou masquer les signalements de cet annonceur",
+        "count_hint": "Signalements encore à traiter",
+        "open_profile": "Ouvrir le profil de l'annonceur",
+        "write_advertiser": "Envoyer un message à l'annonceur",
+        "write_author": "Envoyer un message à l'auteur du signalement"
       },
       "logs_tab": {
         "moderator_label": "Modérateur ",
@@ -1429,7 +1445,11 @@
       "login_banned": "Ce compte a été banni.",
       "login_locked": "Ce compte est verrouillé. Contactez un administrateur.",
       "admin_directory_average": "moyenne {average}/5",
-      "admin_reports_count": "{count} signalement(s)"
+      "admin_reports_count": "{count} signalement(s)",
+      "admin_message_prompt": "Message à envoyer (le compte le retrouve dans ses messages) :",
+      "admin_message_sent": "Message envoyé. La conversation est dans l'onglet Messages.",
+      "admin_message_subject_profile": "À propos de votre profil",
+      "admin_message_subject_report": "À propos de votre signalement"
     },
     "support": {
       "title": "Messages",
@@ -1779,7 +1799,9 @@
           "CERT_REJECTED": "Zertifizierung abgelehnt"
         },
         "open_certification": "Zertifizierung öffnen",
-        "col_registered": "Registriert"
+        "col_registered": "Registriert",
+        "btn_unban": "Sperre aufheben",
+        "btn_unlock": "Entsperren"
       },
       "certif_tab": {
         "empty_certifs": "Keine ausstehenden Zertifizierungsanfragen 🎉",
@@ -1826,7 +1848,11 @@
         "status_pending": "Offen",
         "status_dismissed": "Abgelegt",
         "status_all": "Alle Status",
-        "toggle_hint": "Meldungen dieses Inserenten ein- oder ausblenden"
+        "toggle_hint": "Meldungen dieses Inserenten ein- oder ausblenden",
+        "count_hint": "Noch zu bearbeitende Meldungen",
+        "open_profile": "Profil des Inserenten öffnen",
+        "write_advertiser": "Dem Inserenten eine Nachricht senden",
+        "write_author": "Dem Verfasser der Meldung eine Nachricht senden"
       },
       "logs_tab": {
         "moderator_label": "Moderator",
@@ -2176,7 +2202,11 @@
       "login_banned": "Dieses Konto wurde gesperrt.",
       "login_locked": "Dieses Konto ist gesperrt. Wenden Sie sich an einen Administrator.",
       "admin_directory_average": "Durchschnitt {average}/5",
-      "admin_reports_count": "{count} Meldung(en)"
+      "admin_reports_count": "{count} Meldung(en)",
+      "admin_message_prompt": "Zu sendende Nachricht (das Konto findet sie in seinen Nachrichten):",
+      "admin_message_sent": "Nachricht gesendet. Die Unterhaltung ist im Tab Nachrichten.",
+      "admin_message_subject_profile": "Zu Ihrem Profil",
+      "admin_message_subject_report": "Zu Ihrer Meldung"
     },
     "support": {
       "title": "Nachrichten",
@@ -2526,7 +2556,9 @@
           "CERT_REJECTED": "Certificación rechazada"
         },
         "open_certification": "Abrir la certificación",
-        "col_registered": "Registro"
+        "col_registered": "Registro",
+        "btn_unban": "Levantar la expulsión",
+        "btn_unlock": "Desbloquear"
       },
       "certif_tab": {
         "empty_certifs": "No hay solicitudes de certificación pendientes 🎉",
@@ -2573,7 +2605,11 @@
         "status_pending": "Pendiente",
         "status_dismissed": "Archivada",
         "status_all": "Todos los estados",
-        "toggle_hint": "Mostrar u ocultar los informes de este anunciante"
+        "toggle_hint": "Mostrar u ocultar los informes de este anunciante",
+        "count_hint": "Informes aún por tratar",
+        "open_profile": "Abrir el perfil del anunciante",
+        "write_advertiser": "Enviar un mensaje al anunciante",
+        "write_author": "Enviar un mensaje al autor del informe"
       },
       "logs_tab": {
         "moderator_label": "Moderador",
@@ -2923,7 +2959,11 @@
       "login_banned": "Esta cuenta ha sido expulsada.",
       "login_locked": "Esta cuenta está bloqueada. Contacte con un administrador.",
       "admin_directory_average": "media {average}/5",
-      "admin_reports_count": "{count} informe(s)"
+      "admin_reports_count": "{count} informe(s)",
+      "admin_message_prompt": "Mensaje a enviar (la cuenta lo encuentra en sus mensajes):",
+      "admin_message_sent": "Mensaje enviado. La conversación está en la pestaña Mensajes.",
+      "admin_message_subject_profile": "Sobre su perfil",
+      "admin_message_subject_report": "Sobre su informe"
     },
     "support": {
       "title": "Mensajes",
@@ -3273,7 +3313,9 @@
           "CERT_REJECTED": "Certificação recusada"
         },
         "open_certification": "Abrir a certificação",
-        "col_registered": "Registo"
+        "col_registered": "Registo",
+        "btn_unban": "Levantar o banimento",
+        "btn_unlock": "Desbloquear"
       },
       "certif_tab": {
         "empty_certifs": "Sem pedidos de certificação pendentes 🎉",
@@ -3320,7 +3362,11 @@
         "status_pending": "Pendente",
         "status_dismissed": "Arquivada",
         "status_all": "Todos os estados",
-        "toggle_hint": "Mostrar ou ocultar as denúncias deste anunciante"
+        "toggle_hint": "Mostrar ou ocultar as denúncias deste anunciante",
+        "count_hint": "Denúncias ainda por tratar",
+        "open_profile": "Abrir o perfil do anunciante",
+        "write_advertiser": "Enviar uma mensagem ao anunciante",
+        "write_author": "Enviar uma mensagem ao autor da denúncia"
       },
       "logs_tab": {
         "moderator_label": "Moderador",
@@ -3670,7 +3716,11 @@
       "login_banned": "Esta conta foi banida.",
       "login_locked": "Esta conta está bloqueada. Contacte um administrador.",
       "admin_directory_average": "média {average}/5",
-      "admin_reports_count": "{count} denúncia(s)"
+      "admin_reports_count": "{count} denúncia(s)",
+      "admin_message_prompt": "Mensagem a enviar (a conta encontra-a nas suas mensagens):",
+      "admin_message_sent": "Mensagem enviada. A conversa está no separador Mensagens.",
+      "admin_message_subject_profile": "Sobre o seu perfil",
+      "admin_message_subject_report": "Sobre a sua denúncia"
     },
     "support": {
       "title": "Mensagens",
@@ -4020,7 +4070,9 @@
           "CERT_REJECTED": "Certificazione rifiutata"
         },
         "open_certification": "Apri la certificazione",
-        "col_registered": "Iscrizione"
+        "col_registered": "Iscrizione",
+        "btn_unban": "Revoca il bando",
+        "btn_unlock": "Sblocca"
       },
       "certif_tab": {
         "empty_certifs": "Nessuna richiesta di certificazione in attesa 🎉",
@@ -4067,7 +4119,11 @@
         "status_pending": "In corso",
         "status_dismissed": "Archiviata",
         "status_all": "Tutti gli stati",
-        "toggle_hint": "Mostra o nascondi le segnalazioni di questo inserzionista"
+        "toggle_hint": "Mostra o nascondi le segnalazioni di questo inserzionista",
+        "count_hint": "Segnalazioni ancora da gestire",
+        "open_profile": "Apri il profilo dell'inserzionista",
+        "write_advertiser": "Invia un messaggio all'inserzionista",
+        "write_author": "Invia un messaggio all'autore della segnalazione"
       },
       "logs_tab": {
         "moderator_label": "Moderatore",
@@ -4417,7 +4473,11 @@
       "login_banned": "Questo account è stato bandito.",
       "login_locked": "Questo account è bloccato. Contatta un amministratore.",
       "admin_directory_average": "media {average}/5",
-      "admin_reports_count": "{count} segnalazione/i"
+      "admin_reports_count": "{count} segnalazione/i",
+      "admin_message_prompt": "Messaggio da inviare (l'account lo trova nei suoi messaggi):",
+      "admin_message_sent": "Messaggio inviato. La conversazione è nella scheda Messaggi.",
+      "admin_message_subject_profile": "Riguardo al tuo profilo",
+      "admin_message_subject_report": "Riguardo alla tua segnalazione"
     },
     "support": {
       "title": "Messaggi",
@@ -4767,7 +4827,9 @@
           "CERT_REJECTED": "Сертификация отклонена"
         },
         "open_certification": "Открыть сертификацию",
-        "col_registered": "Регистрация"
+        "col_registered": "Регистрация",
+        "btn_unban": "Снять бан",
+        "btn_unlock": "Разблокировать"
       },
       "certif_tab": {
         "empty_certifs": "Нет ожидающих запросов на сертификацию 🎉",
@@ -4814,7 +4876,11 @@
         "status_pending": "Открыта",
         "status_dismissed": "Закрыта",
         "status_all": "Все статусы",
-        "toggle_hint": "Показать или скрыть жалобы на этого рекламодателя"
+        "toggle_hint": "Показать или скрыть жалобы на этого рекламодателя",
+        "count_hint": "Жалобы, ещё не обработанные",
+        "open_profile": "Открыть профиль рекламодателя",
+        "write_advertiser": "Написать рекламодателю",
+        "write_author": "Написать автору жалобы"
       },
       "logs_tab": {
         "moderator_label": "Модератор",
@@ -5164,7 +5230,11 @@
       "login_banned": "Этот аккаунт забанен.",
       "login_locked": "Этот аккаунт заблокирован. Обратитесь к администратору.",
       "admin_directory_average": "в среднем {average}/5",
-      "admin_reports_count": "Жалоб: {count}"
+      "admin_reports_count": "Жалоб: {count}",
+      "admin_message_prompt": "Сообщение (аккаунт увидит его в своих сообщениях):",
+      "admin_message_sent": "Сообщение отправлено. Переписка во вкладке «Сообщения».",
+      "admin_message_subject_profile": "О вашем профиле",
+      "admin_message_subject_report": "О вашей жалобе"
     },
     "support": {
       "title": "Сообщения",
@@ -5514,7 +5584,9 @@
           "CERT_REJECTED": "Сертифікацію відхилено"
         },
         "open_certification": "Відкрити сертифікацію",
-        "col_registered": "Реєстрація"
+        "col_registered": "Реєстрація",
+        "btn_unban": "Зняти бан",
+        "btn_unlock": "Розблокувати"
       },
       "certif_tab": {
         "empty_certifs": "Немає очікуваних запитів на сертифікацію 🎉",
@@ -5561,7 +5633,11 @@
         "status_pending": "Відкрита",
         "status_dismissed": "Закрита",
         "status_all": "Усі статуси",
-        "toggle_hint": "Показати або сховати скарги на цього рекламодавця"
+        "toggle_hint": "Показати або сховати скарги на цього рекламодавця",
+        "count_hint": "Скарги, ще не оброблені",
+        "open_profile": "Відкрити профіль рекламодавця",
+        "write_advertiser": "Написати рекламодавцю",
+        "write_author": "Написати автору скарги"
       },
       "logs_tab": {
         "moderator_label": "Модератор",
@@ -5911,7 +5987,11 @@
       "login_banned": "Цей обліковий запис забанено.",
       "login_locked": "Цей обліковий запис заблоковано. Зверніться до адміністратора.",
       "admin_directory_average": "у середньому {average}/5",
-      "admin_reports_count": "Скарг: {count}"
+      "admin_reports_count": "Скарг: {count}",
+      "admin_message_prompt": "Повідомлення (обліковий запис побачить його у своїх повідомленнях):",
+      "admin_message_sent": "Повідомлення надіслано. Розмова у вкладці «Повідомлення».",
+      "admin_message_subject_profile": "Про ваш профіль",
+      "admin_message_subject_report": "Про вашу скаргу"
     },
     "support": {
       "title": "Повідомлення",
@@ -6261,7 +6341,9 @@
           "CERT_REJECTED": "توثيق مرفوض"
         },
         "open_certification": "فتح التوثيق",
-        "col_registered": "التسجيل"
+        "col_registered": "التسجيل",
+        "btn_unban": "رفع الحظر",
+        "btn_unlock": "إلغاء القفل"
       },
       "certif_tab": {
         "empty_certifs": "لا توجد طلبات اعتماد معلقة 🎉",
@@ -6308,7 +6390,11 @@
         "status_pending": "قيد المعالجة",
         "status_dismissed": "مؤرشف",
         "status_all": "كل الحالات",
-        "toggle_hint": "إظهار أو إخفاء بلاغات هذا المعلن"
+        "toggle_hint": "إظهار أو إخفاء بلاغات هذا المعلن",
+        "count_hint": "بلاغات لم تُعالج بعد",
+        "open_profile": "فتح ملف المعلن",
+        "write_advertiser": "إرسال رسالة إلى المعلن",
+        "write_author": "إرسال رسالة إلى صاحب البلاغ"
       },
       "logs_tab": {
         "moderator_label": "المشرف",
@@ -6658,7 +6744,11 @@
       "login_banned": "تم حظر هذا الحساب.",
       "login_locked": "هذا الحساب مقفل. تواصل مع أحد المشرفين.",
       "admin_directory_average": "المتوسط {average}/5",
-      "admin_reports_count": "عدد البلاغات: {count}"
+      "admin_reports_count": "عدد البلاغات: {count}",
+      "admin_message_prompt": "الرسالة المراد إرسالها (يجدها الحساب في رسائله):",
+      "admin_message_sent": "تم إرسال الرسالة. المحادثة في تبويب الرسائل.",
+      "admin_message_subject_profile": "بخصوص ملفك",
+      "admin_message_subject_report": "بخصوص بلاغك"
     },
     "support": {
       "title": "الرسائل",

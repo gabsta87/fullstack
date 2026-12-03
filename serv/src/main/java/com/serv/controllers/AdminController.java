@@ -651,6 +651,8 @@ public class AdminController {
                             worker.getId(),
                             worker.getUsername(),
                             worker.getEmail().getValue(),
+                            worker.isBanned(),
+                            worker.isLocked(),
                             activeCount,
                             reportDetails
                     );

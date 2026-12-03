@@ -10,11 +10,15 @@ public record AdminWorkerReportDTO(
         UUID workerId,
         String workerUsername,
         String workerEmail,
+        boolean banned,
+        boolean locked,
         long reportCount,
         List<ReportDetailDTO> reports
 ) {
     public record ReportDetailDTO(
             Long reportId,
+            // The account that reported (an admin may write to it)
+            UUID authorId,
             String authorEmail,
             String reportStatus,
             String reason,
@@ -23,6 +27,7 @@ public record AdminWorkerReportDTO(
         public static ReportDetailDTO from(Report report) {
             return new ReportDetailDTO(
                     report.getId(),
+                    report.getAuthor().getId(),
                     report.getAuthor().getEmail().getValue(),
                     report.getStatus().toString(),
                     report.getReason(),

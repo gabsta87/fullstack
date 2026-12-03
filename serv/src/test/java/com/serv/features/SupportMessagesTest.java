@@ -135,6 +135,54 @@ class SupportMessagesTest extends IntegrationTest {
         assertThat(getJson(client, "/account/support/unread-count").get("count").asLong()).isZero();
     }
 
+    private ResultActions adminStarts(Admin admin, Object body) throws Exception {
+        return mvc.perform(post("/admin/support/tickets").header("Authorization", bearer(admin))
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(body)));
+    }
+
+    @Test
+    @DisplayName("An admin writes first to an account: an unread conversation for the user, handled for the admins, logged")
+    void adminStartsConversation() throws Exception {
+        Admin admin = createAdmin("moderator@venus.test");
+        Worker worker = createWorker("w@venus.test");
+
+        JsonNode detail = json.readTree(adminStarts(admin, Map.of("userId", worker.getId().toString(),
+                        "subject", "About a report", "message", "Could you tell us more?"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        long ticketId = detail.get("ticket").get("id").asLong();
+        assertThat(detail.get("ticket").get("status").asString()).isEqualTo("ANSWERED");
+        assertThat(detail.get("messages").get(0).get("fromAdmin").asBoolean()).isTrue();
+
+        assertThat(getJson(worker, "/account/support/unread-count").get("count").asLong()).isEqualTo(1);
+        mvc.perform(get("/account/support/tickets/" + ticketId).header("Authorization", bearer(worker)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.messages[0].fromSupport").value(true))
+                .andExpect(jsonPath("$.messages[0].content").value("Could you tell us more?"));
+        // The user answers: back in the admins' list
+        userWrites(worker, ticketId, "Sure.").andExpect(status().isOk());
+        assertThat(ids(inbox(admin, ""))).containsExactly(ticketId);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'SUPPORT_START'",
+                Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Writing first: unknown account 404, an admin 400, invalid fields 400; nothing saved")
+    void adminStartsConversation_invalid() throws Exception {
+        Admin admin = createAdmin("moderator@venus.test");
+        Client client = createClient("c@venus.test");
+        adminStarts(admin, Map.of("userId", java.util.UUID.randomUUID().toString(), "subject", "S", "message", "M"))
+                .andExpect(status().isNotFound());
+        adminStarts(admin, Map.of("userId", createAdmin("other@venus.test").getId().toString(), "subject", "S", "message", "M"))
+                .andExpect(status().isBadRequest());
+        adminStarts(admin, Map.of("userId", client.getId().toString(), "subject", " ", "message", "M"))
+                .andExpect(status().isBadRequest());
+        adminStarts(admin, Map.of("userId", client.getId().toString(), "subject", "S",
+                "message", "x".repeat(InputLimits.SUPPORT_MESSAGE_MAX + 1))).andExpect(status().isBadRequest());
+        adminStarts(admin, Map.of("userId", "not-a-uuid", "subject", "S", "message", "M")).andExpect(status().isBadRequest());
+        adminStarts(admin, Map.of("subject", "S", "message", "M")).andExpect(status().isBadRequest());
+        assertThat(ticketRepository.count()).isZero();
+    }
+
     @Test
     @DisplayName("The user writing again puts an answered or closed ticket back in the admin's list")
     void userWritesAgain_reopens() throws Exception {

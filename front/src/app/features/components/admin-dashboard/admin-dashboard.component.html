@@ -489,58 +489,97 @@
             </ng-template>
           </p-table>
         } @else {
-        <!-- One row per reported advertiser; the chevron unfolds the texts of their reports -->
-        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm" dataKey="workerId" [tableStyle]="{'min-width': '30rem'}">
+        <!-- One row per reported advertiser: a click on the row unfolds their reports, one per line -->
+        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm reported-table" dataKey="workerId">
           <ng-template #header>
             <tr>
-              <th pSortableColumn="reportCount" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_count }}</span></th>
               <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
-              <th>{{ t.common?.email }}</th>
+              <th pSortableColumn="reportCount" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_count }}</span></th>
+              <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
             </tr>
           </ng-template>
           <ng-template #body let-item>
-            <tr>
+            <tr class="reported-row" [class.open]="expandedReports.has(item.workerId)" tabindex="0" role="button"
+                [attr.aria-expanded]="expandedReports.has(item.workerId)" [title]="t.admin?.reports_tab?.toggle_hint"
+                (click)="toggleReports(item.workerId)"
+                (keydown.enter)="$event.target === $event.currentTarget && toggleReports(item.workerId)">
               <td>
-                <button type="button" class="zone-toggle" (click)="toggleReports(item.workerId)"
-                        [attr.aria-expanded]="expandedReports.has(item.workerId)" [title]="t.admin?.reports_tab?.toggle_hint">
-                  <ion-icon [name]="expandedReports.has(item.workerId) ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
-                  <p-tag [value]="languageService.msg('admin_reports_count', { count: item.reportCount })" severity="danger"></p-tag>
-                </button>
+                <span class="reported-name">
+                  <ion-icon [name]="expandedReports.has(item.workerId) ? 'chevron-down-outline' : 'chevron-forward-outline'" aria-hidden="true"></ion-icon>
+                  <strong>{{ item.workerUsername || item.workerEmail }}</strong>
+                  @if (item.workerUsername) { <span class="cell-sub">{{ item.workerEmail }}</span> }
+                </span>
               </td>
               <td>
-                <a class="clickable-username" (click)="viewProfile({ id: item.workerId, role: 'WORKER' })">{{ item.workerUsername || item.workerEmail }}</a>
+                <span class="report-count" [class.zero]="!item.reportCount" [title]="t.admin?.reports_tab?.count_hint">{{ item.reportCount }}</span>
               </td>
-              <td>{{ item.workerEmail }}</td>
+              <!-- Actions on the advertiser: same icons and colours as everywhere in the dashboard -->
+              <td class="reported-actions-col" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+                <div class="icon-actions">
+                  <ion-button size="small" fill="outline" (click)="viewProfile({ id: item.workerId, role: 'WORKER' })"
+                              [title]="t.admin?.reports_tab?.open_profile" [attr.aria-label]="t.admin?.reports_tab?.open_profile">
+                    <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+                  </ion-button>
+                  <ion-button size="small" fill="outline" (click)="writeTo(item.workerId, 'admin_message_subject_profile')"
+                              [title]="t.admin?.reports_tab?.write_advertiser" [attr.aria-label]="t.admin?.reports_tab?.write_advertiser">
+                    <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+                  </ion-button>
+                  <ion-button size="small" color="warning" [fill]="item.locked ? 'solid' : 'outline'" (click)="lockReportedWorker(item)"
+                              [title]="item.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock"
+                              [attr.aria-label]="item.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock">
+                    <ion-icon slot="icon-only" [name]="item.locked ? 'lock-closed-outline' : 'lock-open-outline'"></ion-icon>
+                  </ion-button>
+                  <ion-button size="small" color="danger" [fill]="item.banned ? 'solid' : 'outline'" (click)="banReportedWorker(item)"
+                              [title]="item.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban"
+                              [attr.aria-label]="item.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban">
+                    <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+                  </ion-button>
+                </div>
+              </td>
             </tr>
             @if (expandedReports.has(item.workerId)) {
               <tr class="report-details-row">
                 <td colspan="3">
-                  <ul class="report-details">
-                    @for (rep of item.reports; track rep.reportId) {
-                      <li [class.dismissed-report-item]="rep.reportStatus === 'DISMISSED'">
-                        <div class="report-details-head">
-                          <span class="report-date-text">{{ rep.createdAt | date:adminDateTime }}</span>
-                          <span>{{ t.admin?.reports_tab?.author_label }} {{ rep.authorEmail }}</span>
-                          @if (rep.reportStatus === 'DISMISSED') {
-                            <span class="dismissed-badge-text">{{ t.admin?.reports_tab?.dismissed_suffix }}</span>
-                          } @else {
-                            <ion-button size="small" fill="outline" color="medium" (click)="dismissReport(rep.reportId)">
-                              {{ t.admin?.reports_tab?.btn_dismiss }}
-                            </ion-button>
-                          }
-                        </div>
-                        <p class="report-reason" [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</p>
-                      </li>
-                    }
-                  </ul>
-                  <div class="reports-modal-actions">
-                    <ion-button color="danger" size="small" (click)="banReportedWorker(item)">
-                      {{ t.admin?.reports_tab?.btn_ban_worker }}
-                    </ion-button>
-                    <ion-button color="warning" size="small" (click)="lockReportedWorker(item)">
-                      {{ t.admin?.reports_tab?.btn_lock_account }}
-                    </ion-button>
-                  </div>
+                  <table class="report-lines">
+                    <thead>
+                      <tr>
+                        <th>{{ t.admin?.logs_tab?.col_date }}</th>
+                        <th>{{ t.admin?.reports_tab?.author_label }}</th>
+                        <th>{{ t.admin?.directory?.col_content }}</th>
+                        <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (rep of item.reports; track rep.reportId) {
+                        <tr [class.dismissed-report-row]="rep.reportStatus === 'DISMISSED'">
+                          <td class="nowrap-cell">{{ rep.createdAt | date:adminDateTime }}</td>
+                          <td>{{ rep.authorEmail }}</td>
+                          <td class="report-reason">
+                            <span [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</span>
+                            @if (rep.reportStatus === 'DISMISSED') {
+                              <span class="dismissed-badge-text">{{ t.admin?.reports_tab?.dismissed_suffix }}</span>
+                            }
+                          </td>
+                          <td class="reported-actions-col">
+                            <div class="icon-actions">
+                              @if (rep.reportStatus === 'PENDING') {
+                                <ion-button size="small" fill="outline" color="medium" (click)="dismissReport(rep.reportId)"
+                                            [title]="t.admin?.reports_tab?.btn_dismiss" [attr.aria-label]="t.admin?.reports_tab?.btn_dismiss">
+                                  <ion-icon slot="icon-only" name="checkmark-done-outline"></ion-icon>
+                                </ion-button>
+                              }
+                              @if (rep.authorId) {
+                                <ion-button size="small" fill="outline" (click)="writeTo(rep.authorId, 'admin_message_subject_report')"
+                                            [title]="t.admin?.reports_tab?.write_author" [attr.aria-label]="t.admin?.reports_tab?.write_author">
+                                  <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+                                </ion-button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </td>
               </tr>
             }
