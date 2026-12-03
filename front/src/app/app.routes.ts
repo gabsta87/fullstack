@@ -56,6 +56,10 @@ export const routes: Routes = [
   { path: 'admin-dashboard',
     loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard],
   },
+  // An admin's own account (email, password)
+  { path: 'admin-account',
+    loadComponent: () => import('./features/components/admin-account/admin-account.component').then(m => m.AdminAccountComponent), canActivate: [authGuard, adminOnlyGuard],
+  },
   { path: 'account-router', canActivate: [authGuard, accountRedirectGuard], children: []},
 
   { path: '**', redirectTo: '', pathMatch: 'full' },
