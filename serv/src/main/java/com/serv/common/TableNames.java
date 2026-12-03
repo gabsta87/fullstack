@@ -36,6 +36,10 @@ public final class TableNames {
     public static final String SUPPORT_TICKETS = "support_tickets";
     public static final String SUPPORT_MESSAGES = "support_messages";
 
+    // Private conversations between two admins
+    public static final String ADMIN_CONVERSATIONS = "admin_conversations";
+    public static final String ADMIN_CONVERSATION_MESSAGES = "admin_conversation_messages";
+
     // Phone directory (the ratings themselves live in the separate directory service)
     public static final String DIRECTORY_ACCESS = "directory_access";
     public static final String DIRECTORY_CONFIG = "directory_config";

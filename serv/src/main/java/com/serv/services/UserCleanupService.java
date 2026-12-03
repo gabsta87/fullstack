@@ -28,6 +28,7 @@ public class UserCleanupService {
     private final SupportMessageRepository supportMessageRepository;
     private final DirectoryAccessRepository directoryAccessRepository;
     private final LegalTextRepository legalTextRepository;
+    private final AdminConversationService adminConversationService;
 
     @Transactional
     public void deleteUserCompletely(VenusUser user) {
@@ -77,6 +78,7 @@ public class UserCleanupService {
             adminAuditLogRepository.detachAdmin(user.getId(), user.getId().toString(), AdminAuditLogDTO.displayName(user));
             certificationRequestRepository.releaseReviewsOf(user.getId());
             legalTextRepository.clearAuthor(user.getId());
+            adminConversationService.detach(user.getId());
         }
         adminAuditLogRepository.nullifyUserTarget(user.getId());
         passwordResetTokenRepository.deleteAllByUserId(user.getId());

@@ -22,10 +22,12 @@ import java.util.Locale;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class SchemaUpgrades implements ApplicationRunner {
 
-    /** Columns that became optional: table, column. */
-    static final List<String[]> NOW_NULLABLE = List.of(
+    record Column(String table, String name) {}
+
+    /** Columns that became optional. */
+    static final List<Column> NOW_NULLABLE = List.of(
             // An admin's account can be deleted: their log entries stay, without the link (former_admin_id / name)
-            new String[]{"admin_audit_logs", "admin_id"}
+            new Column("admin_audit_logs", "admin_id")
     );
 
     private final JdbcTemplate jdbc;
@@ -41,8 +43,8 @@ public class SchemaUpgrades implements ApplicationRunner {
             return meta.getDatabaseProductName();
         });
         if (product == null || !product.toLowerCase(Locale.ROOT).contains("mysql")) return;
-        for (String[] column : NOW_NULLABLE) {
-            makeNullable(column[0], column[1]);
+        for (Column column : NOW_NULLABLE) {
+            makeNullable(column.table(), column.name());
         }
     }
 
