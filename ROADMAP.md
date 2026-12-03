@@ -11,6 +11,10 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+Branche du treizième lot : `fix/batch-13`.
+
+- [x] serv+front : noter la date de la clé de l'annuaire, pour savoir quand elle a été renouvelée pour la dernière fois — *un renouvellement écrasait la date d'appairage (« Appairé le » montrait en fait le dernier renouvellement). Les deux dates sont maintenant séparées : « Appairé le … » et « Clé actuelle depuis le … » (appairage ou dernier renouvellement), dans l'onglet Administration. Pour un annuaire appairé avant ce lot, la date de la clé reprend l'ancienne date. Le renouvellement est aussi dans le journal admin (`DIRECTORY_KEY_RENEWED`)*
+
 Branche du douzième lot : `fix/batch-12`.
 
 - [x] serv+front : l'adresse de l'annuaire doit pouvoir être saisie dans le panneau admin (le champ n'était pas modifiable) — *elle était réservée aux super-admins, et aucun compte ne peut encore le devenir. Décision du propriétaire : tous les admins règlent l'adresse, appairent et renouvellent la clé. Changer d'adresse retire toujours la clé, qui ne part donc jamais vers un autre serveur ; seul risque accepté : un admin malveillant pourrait appairer son propre serveur et recevoir les recherches des annonceurs (empreintes des numéros). Exception : si `DIRECTORY_API_KEY` est fixé, cette clé suivrait l'adresse, qui reste alors réservée aux super-admins (403, événement `SECURITY`, message expliqué dans le formulaire). **Trouvé ensuite** : le champ n'avait pas de cadre et ressemblait à du texte (cadre ajouté, comme les réglages), et « Vide : annuaire indisponible » se lisait comme « l'annuaire est vide » : remplacé par « Sans adresse, l'annuaire est désactivé pour les annonceurs »*
