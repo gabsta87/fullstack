@@ -305,9 +305,21 @@ ion-modal.image-preview-modal {
   &.on::before { background: var(--ion-color-success); }
 }
 
-// ── Settings (Administration tab) ──
-.settings-card {
+// ── Settings (Administration tab): one centred column of cards ──
+.administration-tab {
   max-width: 52rem;
+  margin: 0 auto;
+}
+
+.team-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.settings-card {
   padding: 1rem 1.25rem;
   border: 1px solid var(--ion-color-step-150, #ddd);
   border-radius: 12px;
