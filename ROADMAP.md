@@ -17,6 +17,9 @@ TODO
 - [ ] front : laissons tomber le format américain. de toutes façons il était faux après modification. il aurait du avoir l'année en premier, puis le mois, et enfin le jour. 
 - [ ] front : profile-management/certification : bug : lors d'une demande de certification, on voit le champ pour déposer la photo de certification. On peut cliquer pour avoir le navigateur, mais le bug survient si j'essaye de glisser une photo dessus. Il se trouve que c'est la page en arrière plan qui va récupérer la photo. Donc soit on peut résoudre ce problème, tout en laissant la page dessous attraper toutes les photos, sauf quand la modale est ouverte, soit c'est pas possible, et du coup on n'affiche pas de zone de drop dans la modale, et on oblige à cliquer sur un bouton pour avoir le navigateur de fichiers.
 - [ ] front : admin-dashboard/team management : un super-admin doit pouvoir inviter un autre super-admin.
+- [ ] Les annonceurs doivent pouvoir faire un refresh sur leur compte 4 fois par jour, afin de remonter dans la liste des annonceurs. la variable galleryPositionPriority sert à cela. Quand un annonceur fait un refresh, la valeur de galleryPositionPriority de son profil est mise à max(galleryPositionPriority)+1
+- [ ] Les admins doivent avoir leur onglet compte dans le header, afin de pouvoir gérer leur mot de passe/email comme les autres utilisateurs
+- [ ] éventuellement : dans phpmyadmin, on peut rendre un champ éditable en double cliquant dessus. si on pouvait avoir le même comportement, on pourrait s'épargner les boutons Editer notamment pour les services et zones.
 
 ## 2. Fonctionnalités (une branche chacune)
 
