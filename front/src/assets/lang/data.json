@@ -429,8 +429,8 @@
         "banned": "Banned",
         "locked": "Locked",
         "deleted_account": "Deleted account",
-        "by_author": "All their reviews",
-        "by_number": "Reviews of this number",
+        "by_author": "All ratings by this author",
+        "by_number": "All ratings of this number, with its average",
         "show_account": "Show account",
         "hide": "Hide",
         "unhide": "Show again",
@@ -457,7 +457,12 @@
         "author_label": "Author",
         "author_hint": "Advertiser who wrote the rating",
         "target_label": "Rated number",
-        "target_hint": "Phone number the rating is about (only its fingerprint is stored: the number itself is never shown)"
+        "target_hint": "Phone number the rating is about (only its fingerprint is stored: the number itself is never shown)",
+        "col_score": "Score",
+        "col_date": "Date",
+        "col_content": "Rating",
+        "col_actions": "Actions",
+        "open_profile": "Open the author's profile"
       },
       "minors_label": "minors",
       "team": {
@@ -669,7 +674,8 @@
       "admin_team_ban_confirm": "Ban {email}? The admin is logged out and can no longer log in until the ban is lifted.",
       "admin_team_unban_confirm": "Lift the ban of {email}? The admin can log in again with their rights.",
       "login_banned": "This account has been banned.",
-      "login_locked": "This account is locked. Contact an administrator."
+      "login_locked": "This account is locked. Contact an administrator.",
+      "admin_directory_average": "average {average}/5"
     },
     "support": {
       "title": "Messages",
@@ -1173,8 +1179,8 @@
         "banned": "Banni",
         "locked": "Verrouillé",
         "deleted_account": "Compte supprimé",
-        "by_author": "Tous ses avis",
-        "by_number": "Avis sur ce numéro",
+        "by_author": "Toutes les notes de cet auteur",
+        "by_number": "Toutes les notes de ce numéro, avec sa moyenne",
         "show_account": "Voir le compte",
         "hide": "Masquer",
         "unhide": "Réafficher",
@@ -1201,7 +1207,12 @@
         "author_label": "Auteur",
         "author_hint": "Annonceur qui a écrit l'avis",
         "target_label": "Numéro noté",
-        "target_hint": "Numéro de téléphone visé par l'avis (seule son empreinte est gardée : le numéro lui-même n'est jamais affiché)"
+        "target_hint": "Numéro de téléphone visé par l'avis (seule son empreinte est gardée : le numéro lui-même n'est jamais affiché)",
+        "col_score": "Note",
+        "col_date": "Date",
+        "col_content": "Contenu",
+        "col_actions": "Actions",
+        "open_profile": "Ouvrir le profil de l'auteur"
       },
       "minors_label": "mineurs",
       "team": {
@@ -1413,7 +1424,8 @@
       "admin_team_ban_confirm": "Bannir {email} ? L'admin est déconnecté et ne peut plus se connecter tant que le bannissement n'est pas levé.",
       "admin_team_unban_confirm": "Lever le bannissement de {email} ? L'admin peut de nouveau se connecter avec ses droits.",
       "login_banned": "Ce compte a été banni.",
-      "login_locked": "Ce compte est verrouillé. Contactez un administrateur."
+      "login_locked": "Ce compte est verrouillé. Contactez un administrateur.",
+      "admin_directory_average": "moyenne {average}/5"
     },
     "support": {
       "title": "Messages",
@@ -1912,8 +1924,8 @@
         "banned": "Gesperrt",
         "locked": "Blockiert",
         "deleted_account": "Gelöschtes Konto",
-        "by_author": "Alle Bewertungen",
-        "by_number": "Bewertungen dieser Nummer",
+        "by_author": "Alle Bewertungen dieses Autors",
+        "by_number": "Alle Bewertungen dieser Nummer, mit Durchschnitt",
         "show_account": "Konto anzeigen",
         "hide": "Ausblenden",
         "unhide": "Wieder anzeigen",
@@ -1940,7 +1952,12 @@
         "author_label": "Verfasser",
         "author_hint": "Inserent, der die Bewertung geschrieben hat",
         "target_label": "Bewertete Nummer",
-        "target_hint": "Telefonnummer, um die es in der Bewertung geht (nur ihr Fingerabdruck wird gespeichert: die Nummer selbst wird nie angezeigt)"
+        "target_hint": "Telefonnummer, um die es in der Bewertung geht (nur ihr Fingerabdruck wird gespeichert: die Nummer selbst wird nie angezeigt)",
+        "col_score": "Note",
+        "col_date": "Datum",
+        "col_content": "Inhalt",
+        "col_actions": "Aktionen",
+        "open_profile": "Profil des Autors öffnen"
       },
       "minors_label": "Minderjährige",
       "team": {
@@ -2152,7 +2169,8 @@
       "admin_team_ban_confirm": "{email} sperren? Der Admin wird abgemeldet und kann sich bis zur Aufhebung nicht mehr anmelden.",
       "admin_team_unban_confirm": "Sperre von {email} aufheben? Der Admin kann sich mit seinen Rechten wieder anmelden.",
       "login_banned": "Dieses Konto wurde gesperrt.",
-      "login_locked": "Dieses Konto ist gesperrt. Wenden Sie sich an einen Administrator."
+      "login_locked": "Dieses Konto ist gesperrt. Wenden Sie sich an einen Administrator.",
+      "admin_directory_average": "Durchschnitt {average}/5"
     },
     "support": {
       "title": "Nachrichten",
@@ -2651,8 +2669,8 @@
         "banned": "Baneado",
         "locked": "Bloqueado",
         "deleted_account": "Cuenta eliminada",
-        "by_author": "Todas sus opiniones",
-        "by_number": "Opiniones sobre este número",
+        "by_author": "Todas las notas de este autor",
+        "by_number": "Todas las notas de este número, con su media",
         "show_account": "Ver la cuenta",
         "hide": "Ocultar",
         "unhide": "Volver a mostrar",
@@ -2679,7 +2697,12 @@
         "author_label": "Autor",
         "author_hint": "Anunciante que escribió la valoración",
         "target_label": "Número valorado",
-        "target_hint": "Número de teléfono al que se refiere la valoración (solo se guarda su huella: el número nunca se muestra)"
+        "target_hint": "Número de teléfono al que se refiere la valoración (solo se guarda su huella: el número nunca se muestra)",
+        "col_score": "Nota",
+        "col_date": "Fecha",
+        "col_content": "Contenido",
+        "col_actions": "Acciones",
+        "open_profile": "Abrir el perfil del autor"
       },
       "minors_label": "menores",
       "team": {
@@ -2891,7 +2914,8 @@
       "admin_team_ban_confirm": "¿Expulsar a {email}? El admin se desconecta y no puede iniciar sesión hasta que se levante la expulsión.",
       "admin_team_unban_confirm": "¿Levantar la expulsión de {email}? El admin puede volver a iniciar sesión con sus derechos.",
       "login_banned": "Esta cuenta ha sido expulsada.",
-      "login_locked": "Esta cuenta está bloqueada. Contacte con un administrador."
+      "login_locked": "Esta cuenta está bloqueada. Contacte con un administrador.",
+      "admin_directory_average": "media {average}/5"
     },
     "support": {
       "title": "Mensajes",
@@ -3390,8 +3414,8 @@
         "banned": "Banido",
         "locked": "Bloqueado",
         "deleted_account": "Conta eliminada",
-        "by_author": "Todas as suas avaliações",
-        "by_number": "Avaliações deste número",
+        "by_author": "Todas as notas deste autor",
+        "by_number": "Todas as notas deste número, com a sua média",
         "show_account": "Ver a conta",
         "hide": "Ocultar",
         "unhide": "Voltar a mostrar",
@@ -3418,7 +3442,12 @@
         "author_label": "Autor",
         "author_hint": "Anunciante que escreveu a avaliação",
         "target_label": "Número avaliado",
-        "target_hint": "Número de telefone a que se refere a avaliação (só se guarda a sua impressão: o número nunca é mostrado)"
+        "target_hint": "Número de telefone a que se refere a avaliação (só se guarda a sua impressão: o número nunca é mostrado)",
+        "col_score": "Nota",
+        "col_date": "Data",
+        "col_content": "Conteúdo",
+        "col_actions": "Ações",
+        "open_profile": "Abrir o perfil do autor"
       },
       "minors_label": "menores",
       "team": {
@@ -3630,7 +3659,8 @@
       "admin_team_ban_confirm": "Banir {email}? O admin é desligado e não pode iniciar sessão até o banimento ser levantado.",
       "admin_team_unban_confirm": "Levantar o banimento de {email}? O admin pode voltar a iniciar sessão com os seus direitos.",
       "login_banned": "Esta conta foi banida.",
-      "login_locked": "Esta conta está bloqueada. Contacte um administrador."
+      "login_locked": "Esta conta está bloqueada. Contacte um administrador.",
+      "admin_directory_average": "média {average}/5"
     },
     "support": {
       "title": "Mensagens",
@@ -4129,8 +4159,8 @@
         "banned": "Bannato",
         "locked": "Bloccato",
         "deleted_account": "Account eliminato",
-        "by_author": "Tutte le sue recensioni",
-        "by_number": "Recensioni di questo numero",
+        "by_author": "Tutti i voti di questo autore",
+        "by_number": "Tutti i voti di questo numero, con la media",
         "show_account": "Vedi l'account",
         "hide": "Nascondi",
         "unhide": "Mostra di nuovo",
@@ -4157,7 +4187,12 @@
         "author_label": "Autore",
         "author_hint": "Inserzionista che ha scritto la valutazione",
         "target_label": "Numero valutato",
-        "target_hint": "Numero di telefono a cui si riferisce la valutazione (se ne conserva solo l'impronta: il numero non viene mai mostrato)"
+        "target_hint": "Numero di telefono a cui si riferisce la valutazione (se ne conserva solo l'impronta: il numero non viene mai mostrato)",
+        "col_score": "Voto",
+        "col_date": "Data",
+        "col_content": "Contenuto",
+        "col_actions": "Azioni",
+        "open_profile": "Apri il profilo dell'autore"
       },
       "minors_label": "minorenni",
       "team": {
@@ -4369,7 +4404,8 @@
       "admin_team_ban_confirm": "Bandire {email}? L'admin viene disconnesso e non può più accedere finché il bando non è revocato.",
       "admin_team_unban_confirm": "Revocare il bando di {email}? L'admin può di nuovo accedere con i suoi diritti.",
       "login_banned": "Questo account è stato bandito.",
-      "login_locked": "Questo account è bloccato. Contatta un amministratore."
+      "login_locked": "Questo account è bloccato. Contatta un amministratore.",
+      "admin_directory_average": "media {average}/5"
     },
     "support": {
       "title": "Messaggi",
@@ -4868,8 +4904,8 @@
         "banned": "Забанен",
         "locked": "Заблокирован",
         "deleted_account": "Аккаунт удалён",
-        "by_author": "Все отзывы автора",
-        "by_number": "Отзывы об этом номере",
+        "by_author": "Все оценки этого автора",
+        "by_number": "Все оценки этого номера и средняя",
         "show_account": "Открыть аккаунт",
         "hide": "Скрыть",
         "unhide": "Показать снова",
@@ -4896,7 +4932,12 @@
         "author_label": "Автор",
         "author_hint": "Рекламодатель, написавший отзыв",
         "target_label": "Оценённый номер",
-        "target_hint": "Номер телефона, к которому относится отзыв (хранится только его отпечаток: сам номер никогда не показывается)"
+        "target_hint": "Номер телефона, к которому относится отзыв (хранится только его отпечаток: сам номер никогда не показывается)",
+        "col_score": "Оценка",
+        "col_date": "Дата",
+        "col_content": "Содержание",
+        "col_actions": "Действия",
+        "open_profile": "Открыть профиль автора"
       },
       "minors_label": "несовершеннолетние",
       "team": {
@@ -5108,7 +5149,8 @@
       "admin_team_ban_confirm": "Забанить {email}? Админ будет отключён и не сможет войти, пока бан не снят.",
       "admin_team_unban_confirm": "Снять бан с {email}? Админ снова сможет войти со своими правами.",
       "login_banned": "Этот аккаунт забанен.",
-      "login_locked": "Этот аккаунт заблокирован. Обратитесь к администратору."
+      "login_locked": "Этот аккаунт заблокирован. Обратитесь к администратору.",
+      "admin_directory_average": "в среднем {average}/5"
     },
     "support": {
       "title": "Сообщения",
@@ -5607,8 +5649,8 @@
         "banned": "Заблоковано (бан)",
         "locked": "Заблоковано",
         "deleted_account": "Акаунт видалено",
-        "by_author": "Усі відгуки автора",
-        "by_number": "Відгуки про цей номер",
+        "by_author": "Усі оцінки цього автора",
+        "by_number": "Усі оцінки цього номера та середня",
         "show_account": "Відкрити акаунт",
         "hide": "Приховати",
         "unhide": "Показати знову",
@@ -5635,7 +5677,12 @@
         "author_label": "Автор",
         "author_hint": "Рекламодавець, який написав відгук",
         "target_label": "Оцінений номер",
-        "target_hint": "Номер телефону, якого стосується відгук (зберігається лише його відбиток: сам номер ніколи не показується)"
+        "target_hint": "Номер телефону, якого стосується відгук (зберігається лише його відбиток: сам номер ніколи не показується)",
+        "col_score": "Оцінка",
+        "col_date": "Дата",
+        "col_content": "Зміст",
+        "col_actions": "Дії",
+        "open_profile": "Відкрити профіль автора"
       },
       "minors_label": "неповнолітні",
       "team": {
@@ -5847,7 +5894,8 @@
       "admin_team_ban_confirm": "Забанити {email}? Адміна буде відключено, і він не зможе увійти, доки бан не знято.",
       "admin_team_unban_confirm": "Зняти бан з {email}? Адмін знову зможе увійти зі своїми правами.",
       "login_banned": "Цей обліковий запис забанено.",
-      "login_locked": "Цей обліковий запис заблоковано. Зверніться до адміністратора."
+      "login_locked": "Цей обліковий запис заблоковано. Зверніться до адміністратора.",
+      "admin_directory_average": "у середньому {average}/5"
     },
     "support": {
       "title": "Повідомлення",
@@ -6346,8 +6394,8 @@
         "banned": "محظور",
         "locked": "مقفل",
         "deleted_account": "حساب محذوف",
-        "by_author": "كل تقييماته",
-        "by_number": "تقييمات هذا الرقم",
+        "by_author": "كل تقييمات هذا الكاتب",
+        "by_number": "كل تقييمات هذا الرقم مع المتوسط",
         "show_account": "عرض الحساب",
         "hide": "إخفاء",
         "unhide": "إظهار مجددًا",
@@ -6374,7 +6422,12 @@
         "author_label": "الكاتب",
         "author_hint": "المعلن الذي كتب التقييم",
         "target_label": "الرقم المُقيَّم",
-        "target_hint": "رقم الهاتف الذي يخص التقييم (لا تُحفظ إلا بصمته: لا يُعرض الرقم نفسه أبدًا)"
+        "target_hint": "رقم الهاتف الذي يخص التقييم (لا تُحفظ إلا بصمته: لا يُعرض الرقم نفسه أبدًا)",
+        "col_score": "التقييم",
+        "col_date": "التاريخ",
+        "col_content": "المحتوى",
+        "col_actions": "الإجراءات",
+        "open_profile": "فتح ملف الكاتب"
       },
       "minors_label": "القاصرون",
       "team": {
@@ -6586,7 +6639,8 @@
       "admin_team_ban_confirm": "حظر {email}؟ يتم تسجيل خروج المشرف ولا يستطيع الدخول حتى يُرفع الحظر.",
       "admin_team_unban_confirm": "رفع الحظر عن {email}؟ يستطيع المشرف تسجيل الدخول مجددًا بصلاحياته.",
       "login_banned": "تم حظر هذا الحساب.",
-      "login_locked": "هذا الحساب مقفل. تواصل مع أحد المشرفين."
+      "login_locked": "هذا الحساب مقفل. تواصل مع أحد المشرفين.",
+      "admin_directory_average": "المتوسط {average}/5"
     },
     "support": {
       "title": "الرسائل",

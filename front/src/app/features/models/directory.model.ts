@@ -75,6 +75,8 @@ export interface DirectoryPage<T> {
   total: number;
   page: number;
   size: number;
+  /** Mean score of every rating matching the filters (all pages); null when none (moderation list). */
+  average?: number | null;
 }
 
 export interface DirectoryConfig {

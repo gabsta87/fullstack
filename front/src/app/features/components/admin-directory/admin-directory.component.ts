@@ -1,12 +1,11 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, OnInit, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {Router} from '@angular/router';
 import {CommonModule, formatDate} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {
-  arrowForwardOutline, callOutline, closeOutline, eyeOffOutline, eyeOutline, openOutline, personOutline, refreshOutline, trashOutline
-} from 'ionicons/icons';
+import {closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, refreshOutline, trashOutline} from 'ionicons/icons';
 import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {DirectoryAdminRating, DirectoryAuthor, DirectoryRatingFilter} from '../../models/directory.model';
@@ -16,8 +15,9 @@ import {ADMIN_DATE_TIME} from '../../utils/admin-dates';
 export type HiddenFilter = 'all' | 'visible' | 'hidden';
 
 /**
- * Moderation of the phone directory: ratings with their author's account (newest change first),
- * all ratings of one advertiser or of one number, hide (with a reason) / show again / delete.
+ * Moderation of the phone directory, one rating per row (newest change first): click an author for all their
+ * ratings, a number for all its ratings, with the average score of what the filters match; open the author's
+ * profile; hide (with a reason) / show again / delete.
  * Every action is written in the admin log by the backend.
  */
 @Component({
@@ -28,9 +28,6 @@ export type HiddenFilter = 'all' | 'visible' | 'hidden';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AdminDirectoryComponent implements OnInit {
-
-  /** An account to show in the users table (email, or id when the email is unknown). */
-  @Output() showUser = new EventEmitter<string>();
 
   readonly pageSize = 50;
   readonly hiddenFilters: HiddenFilter[] = ['all', 'visible', 'hidden'];
@@ -43,11 +40,13 @@ export class AdminDirectoryComponent implements OnInit {
 
   items: DirectoryAdminRating[] | null = null;
   total = 0;
+  /** Average score of every rating the filters match (all pages); null when there is none. */
+  average: number | null = null;
   busy = false;
   errorKey: string | null = null;
 
-  constructor(private directory: DirectoryService, public languageService: LanguageManagerService) {
-    addIcons({arrowForwardOutline, callOutline, closeOutline, eyeOffOutline, eyeOutline, openOutline, personOutline, refreshOutline, trashOutline});
+  constructor(private directory: DirectoryService, private router: Router, public languageService: LanguageManagerService) {
+    addIcons({closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, refreshOutline, trashOutline});
   }
 
   ngOnInit(): void {
@@ -73,9 +72,11 @@ export class AdminDirectoryComponent implements OnInit {
       const result = await this.directory.ratings(this.filter, this.page, this.pageSize);
       this.items = result.items;
       this.total = result.total;
+      this.average = result.average ?? null;
     } catch (err) {
       this.items = [];
       this.total = 0;
+      this.average = null;
       this.errorKey = this.errorFor(err);
     } finally {
       this.busy = false;
@@ -154,8 +155,13 @@ export class AdminDirectoryComponent implements OnInit {
     }
   }
 
-  openAccount(author: DirectoryAuthor): void {
-    this.showUser.emit(author.email || author.id);
+  /** The author's profile page (authors are advertisers); back returns to the dashboard. */
+  openProfile(author: DirectoryAuthor): void {
+    this.router.navigate(['/profile'], { queryParams: { id: author.id }, state: { from: this.router.url } });
+  }
+
+  formatAverage(value: number): string {
+    return String(Math.round(value * 10) / 10);
   }
 
   formatDate(iso: string | null | undefined): string {

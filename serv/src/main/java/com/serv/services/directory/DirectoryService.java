@@ -147,13 +147,13 @@ public class DirectoryService {
         String authorRef = null;
         if (workerId != null) {
             Optional<DirectoryAccess> access = accessRepository.findById(workerId);
-            if (access.isEmpty()) return new Page<>(List.of(), 0, page, size); // never used the directory
+            if (access.isEmpty()) return new Page<>(List.of(), 0, page, size, null); // never used the directory
             authorRef = access.get().getAuthorRef();
         }
         Page<ModerationRating> result = client.search(url, authorRef, entryId, hidden, page, size);
         Map<String, Author> authors = authorsOf(result.items().stream().map(ModerationRating::authorRef).toList());
         return new Page<>(result.items().stream().map(r -> AdminRating.of(r, authors.get(r.authorRef()))).toList(),
-                result.total(), result.page(), result.size());
+                result.total(), result.page(), result.size(), result.average());
     }
 
     @Transactional

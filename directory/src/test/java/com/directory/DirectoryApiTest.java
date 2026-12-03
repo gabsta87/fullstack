@@ -269,6 +269,10 @@ class DirectoryApiTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertThat(page.get("total").asLong()).isEqualTo(2);
         assertThat(page.get("items").get(0).get("authorRef").asString()).isEqualTo(writer);
+        assertThat(page.get("average").asDouble()).isEqualTo(3.0); // (1 + 5) / 2, over every page
+        long entryA = page.get("items").get(1).get("entryId").asLong();
+        mvc.perform(withKey(get("/api/v1/moderation/ratings").param("entryId", String.valueOf(entryA))))
+                .andExpect(jsonPath("$.total").value(2)).andExpect(jsonPath("$.average").value(1.5));
         long theft = page.get("items").get(1).get("id").asLong();
 
         mvc.perform(withKey(post("/api/v1/moderation/ratings/" + theft + "/hide"))
@@ -287,7 +291,7 @@ class DirectoryApiTest {
         mvc.perform(withKey(delete("/api/v1/moderation/ratings/" + theft))).andExpect(status().isNoContent());
         mvc.perform(withKey(delete("/api/v1/moderation/ratings/" + theft))).andExpect(status().isNotFound());
         mvc.perform(withKey(get("/api/v1/moderation/ratings").param("hidden", "true")))
-                .andExpect(jsonPath("$.total").value(0));
+                .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.average").doesNotExist());
     }
 
     @Test

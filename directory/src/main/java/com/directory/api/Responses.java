@@ -54,5 +54,6 @@ public final class Responses {
         }
     }
 
-    public record PageResult<T>(List<T> items, long total, int page, int size) {}
+    /** average: mean score of every rating matching the filters (all pages), null when none. */
+    public record PageResult<T>(List<T> items, long total, int page, int size, Double average) {}
 }

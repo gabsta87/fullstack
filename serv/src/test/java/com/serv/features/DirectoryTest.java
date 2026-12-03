@@ -285,7 +285,7 @@ class DirectoryTest extends IntegrationTest {
                 new ModerationRating(1L, 10L, mine, 1, Set.of(DirectoryCategory.THEFT), "Stole", now, now, false, null, null),
                 new ModerationRating(2L, 10L, theirs, 2, Set.of(), null, now, now, false, null, null),
                 new ModerationRating(3L, 11L, "deleted-account-ref-0000", 5, Set.of(), null, now, now, false, null, null)),
-                3, 0, 50));
+                3, 0, 50, 2.67));
 
         JsonNode page = json.readTree(mvc.perform(get("/admin/directory/ratings").header("Authorization", bearer(admin)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
@@ -294,6 +294,7 @@ class DirectoryTest extends IntegrationTest {
         assertThat(page.get("items").get(1).get("author").get("id").asString()).isEqualTo(other.getId().toString());
         assertThat(page.get("items").get(2).get("author").isNull()).isTrue();
         assertThat(page.toString()).doesNotContain(mine).doesNotContain("authorRef");
+        assertThat(page.get("average").asDouble()).isEqualTo(2.67);
 
         mvc.perform(get("/admin/directory/ratings").param("workerId", worker.getId().toString())
                 .header("Authorization", bearer(admin))).andExpect(status().isOk());
