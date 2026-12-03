@@ -86,6 +86,30 @@ class AdminRightsTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Only a super admin invites a super admin (every right, logged as SUPER_ADMIN)")
+    void superAdminInvitation() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        String body = toJson(Map.of("email", "boss2@venus.test", "superAdmin", true));
+        assertThat(statusOf(post("/admin/invite").header("Authorization", bearer(staff))
+                .contentType(MediaType.APPLICATION_JSON).content(body))).isEqualTo(403);
+        assertThat(userRepository.findByEmail("boss2@venus.test")).isEmpty();
+
+        Admin boss = createSuperAdmin("boss@venus.test");
+        mvc.perform(post("/admin/invite").header("Authorization", bearer(boss))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        Admin created = adminRepository.findByEmail(new com.serv.database.entities.Email("boss2@venus.test")).orElseThrow();
+        assertThat(created.getRole()).isEqualTo(com.serv.common.UserRole.SUPER_ADMIN);
+        assertThat(created.isLocked()).isTrue();
+        assertThat(created.effectiveRights()).containsExactlyInAnyOrder(AdminRight.values());
+        assertThat(jdbc.queryForObject("SELECT target_snapshot FROM admin_audit_logs WHERE action_type = 'INVITE_ADMIN'",
+                String.class)).contains("SUPER_ADMIN");
+
+        // A super admin stays out of reach of the staff manager
+        setStatus(staff, created.getId(), "{\"locked\":false}").andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Staff manager: invites with rights, changes the rights of admins and acts on their accounts; not on workers")
     void staffManager() throws Exception {
         Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
