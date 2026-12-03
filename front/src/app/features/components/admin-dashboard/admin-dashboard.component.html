@@ -207,21 +207,16 @@
               <!-- Certification and revocation -->
               <td>
                 <div class="certif-cell-wrapper">
-                  @if (user.certificationStatus === 'CERTIFIED' && !user.certified) {
-                    <span class="cert-expired">{{ languageService.msg('admin_cert_expired') }}</span>
-                  } @else {
-                    <span>{{ user.certificationStatus || '' }}</span>
-                  }
+                  <!-- The status opens the certification when there is one to see (no separate button) -->
+                  @let certLabel = user.certificationStatus === 'CERTIFIED' && !user.certified
+                    ? languageService.msg('admin_cert_expired') : (user.certificationStatus || '');
                   @if (hasCertificationToOpen(user)) {
-                    <ion-button
-                      size="small"
-                      [fill]="certificationNeedsAction(user) ? 'solid' : 'outline'"
-                      [color]="certificationNeedsAction(user) ? 'warning' : 'medium'"
-                      (click)="openUserCertification(user)"
-                      [title]="$safeNavigationMigration(t.admin?.users_tab?.open_certification)"
-                      class="admin-action-btn">
-                      <ion-icon slot="icon-only" name="shield-checkmark-outline"></ion-icon>
-                    </ion-button>
+                    <button type="button" class="cert-link" [class.needs-action]="certificationNeedsAction(user)"
+                            [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified"
+                            (click)="openUserCertification(user)"
+                            [title]="$safeNavigationMigration(t.admin?.users_tab?.open_certification)">{{ certLabel }}</button>
+                  } @else {
+                    <span [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified">{{ certLabel }}</span>
                   }
                   @if (user.certified) {
                     <ion-button
