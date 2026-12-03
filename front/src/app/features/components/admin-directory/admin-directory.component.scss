@@ -9,7 +9,7 @@
   color: var(--text);
 }
 
-.ad-head {
+.dm-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -20,14 +20,14 @@
   }
 }
 
-.ad-filters {
+.dm-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.ad-filter-chip {
+.dm-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -46,31 +46,31 @@
   }
 }
 
-.ad-total {
+.dm-total {
   margin-left: auto;
   font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-.ad-loading {
+.dm-loading {
   display: flex;
   justify-content: center;
   padding: 24px;
 }
 
-.ad-empty,
-.ad-error {
+.dm-empty,
+.dm-error {
   margin: 0;
   padding: 16px;
   text-align: center;
   color: var(--text-muted);
 }
 
-.ad-error {
+.dm-error {
   color: var(--ion-color-danger);
 }
 
-.ad-list {
+.dm-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -94,16 +94,17 @@
   }
 }
 
+// Class prefix "dm-" (directory moderation), never "ad-": ad blockers hide such elements
 // Score, author → number, date, reasons and actions on one line (wraps on narrow screens)
-.ad-line {
+.dm-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
 }
 
-.ad-who,
-.ad-target {
+.dm-who,
+.dm-target {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -112,29 +113,29 @@
   min-width: 0;
 }
 
-.ad-label {
+.dm-label {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
-.ad-muted {
+.dm-muted {
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
-.ad-arrow {
+.dm-arrow {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
 
-.ad-date {
+.dm-date {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
-.ad-score {
+.dm-score {
   font-size: 0.8rem;
   font-weight: 600;
   padding: 2px 8px;
@@ -145,7 +146,7 @@
   &.negative { color: #fff; background: var(--ion-color-danger); }
 }
 
-.ad-badge {
+.dm-badge {
   font-size: 0.75rem;
   padding: 2px 8px;
   border-radius: 999px;
@@ -159,7 +160,7 @@
   }
 }
 
-.ad-chip {
+.dm-chip {
   font-size: 0.75rem;
   padding: 2px 8px;
   border-radius: 999px;
@@ -167,21 +168,21 @@
   background: var(--bg);
 }
 
-.ad-comment {
+.dm-comment {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.9rem;
 }
 
-.ad-hidden-reason {
+.dm-hidden-reason {
   margin: 0;
   font-size: 0.8rem;
   color: var(--text-muted);
   font-style: italic;
 }
 
-.ad-actions {
+.dm-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -192,7 +193,7 @@
   }
 }
 
-.ad-pages {
+.dm-pages {
   display: flex;
   justify-content: center;
   align-items: center;
