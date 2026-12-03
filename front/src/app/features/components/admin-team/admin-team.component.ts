@@ -4,7 +4,7 @@ import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {banOutline, lockClosedOutline, trashOutline} from 'ionicons/icons';
+import {banOutline, lockClosedOutline, lockOpenOutline, trashOutline} from 'ionicons/icons';
 import {InputTextModule} from 'primeng/inputtext';
 import {firstValueFrom, Subscription} from 'rxjs';
 import {AdminService} from '../../services/admin-service';
@@ -52,7 +52,7 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
 
   constructor(private adminService: AdminService, private auth: AuthService,
               public languageService: LanguageManagerService) {
-    addIcons({banOutline, lockClosedOutline, trashOutline});
+    addIcons({banOutline, lockClosedOutline, lockOpenOutline, trashOutline});
   }
 
   get canManageStaff(): boolean {

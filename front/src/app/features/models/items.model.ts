@@ -49,6 +49,8 @@ export interface AdminWorkerReport{
   workerId: string;
   workerUsername: string;
   workerEmail: string;
+  banned: boolean;
+  locked: boolean;
   reportCount: number;
   reports: Report[];
 }
@@ -67,6 +69,7 @@ export interface ReportRow {
 
 export interface Report{
   reportId: number;
+  authorId: string | null;
   authorEmail: string;
   reportStatus : string;
   reason: string;

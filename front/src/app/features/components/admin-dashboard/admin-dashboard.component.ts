@@ -29,7 +29,7 @@ import { addIcons } from "ionicons";
 import {
   addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, trashOutline, personAddOutline,
   shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline
 } from "ionicons/icons";
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
 import { startWith, switchMap, tap } from "rxjs/operators";
@@ -339,7 +339,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   ) {
     addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
       personAddOutline, shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline
     });
   }
 
@@ -738,15 +738,30 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (this.expandedReports.has(workerId)) this.expandedReports.delete(workerId); else this.expandedReports.add(workerId);
   }
 
+  /** Ban or lift the ban of a reported advertiser (a ban is confirmed first). */
   async banReportedWorker(item: AdminWorkerReport) {
-    if (!confirm(this.languageService.msg('admin_ban_confirm', { name: item.workerUsername || item.workerEmail }))) return;
-    await this.banUser({ id: item.workerId }, false);
+    if (!item.banned && !confirm(this.languageService.msg('admin_ban_confirm', { name: item.workerUsername || item.workerEmail }))) return;
+    await this.banUser({ id: item.workerId }, item.banned);
   }
 
   async lockReportedWorker(item: AdminWorkerReport) {
-    await this.setLocked({ id: item.workerId }, true);
+    await this.setLocked({ id: item.workerId }, !item.locked);
     this.adminService.refreshReports();
     this.adminService.refreshUsers();
+  }
+
+  /** A message to an account (a conversation in its messages, started by the admin). */
+  async writeTo(userId: string, subjectKey: string) {
+    const message = prompt(this.languageService.msg('admin_message_prompt'));
+    if (message === null || !message.trim()) return;
+    try {
+      await firstValueFrom(this.adminService.startSupportTicket(userId, this.languageService.msg(subjectKey),
+        message.trim().slice(0, InputLimits.SUPPORT_MESSAGE_MAX)));
+      alert(this.languageService.msg('admin_message_sent'));
+    } catch (err) {
+      console.error('Could not send the message', err);
+      alert(this.languageService.msg('admin_request_error'));
+    }
   }
 
   async dismissReport(reportId: number) {

@@ -263,6 +263,11 @@ export class AdminService {
     return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}/messages`, {content});
   }
 
+  /** A conversation the admin starts with a visitor or an advertiser (it appears in their messages). */
+  startSupportTicket(userId: string, subject: string, message: string): Observable<AdminSupportTicketDetail> {
+    return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets`, {userId, subject, message});
+  }
+
   /** Handled without a reply: leaves the "to handle" list. */
   closeSupportTicket(id: number): Observable<AdminSupportTicketDetail> {
     return this.http.post<AdminSupportTicketDetail>(`${this.apiUrl}/support/tickets/${id}/close`, {});

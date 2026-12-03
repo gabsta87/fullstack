@@ -2,11 +2,11 @@ import { EMPTY_REPORT_FILTER, filterReports, flattenReports, reportIdOfLog } fro
 
 describe('reports helpers', () => {
   const summary = [
-    { workerId: 'w1', workerUsername: 'Luna', workerEmail: 'luna@x', reportCount: 1, reports: [
-      { reportId: 1, authorEmail: 'a@x', reportStatus: 'DISMISSED', reason: 'Fake photos', createdAt: '2026-11-01T10:00:00' },
-      { reportId: 3, authorEmail: 'b@x', reportStatus: 'PENDING', reason: 'Spam', createdAt: '2026-11-03T10:00:00' }] },
-    { workerId: 'w2', workerUsername: 'Mira', workerEmail: 'mira@x', reportCount: 0, reports: [
-      { reportId: 2, authorEmail: 'a@x', reportStatus: 'DISMISSED', reason: 'Rude', createdAt: '2026-11-02T10:00:00' }] },
+    { workerId: 'w1', workerUsername: 'Luna', workerEmail: 'luna@x', banned: false, locked: false, reportCount: 1, reports: [
+      { reportId: 1, authorId: 'c1', authorEmail: 'a@x', reportStatus: 'DISMISSED', reason: 'Fake photos', createdAt: '2026-11-01T10:00:00' },
+      { reportId: 3, authorId: 'c1', authorEmail: 'b@x', reportStatus: 'PENDING', reason: 'Spam', createdAt: '2026-11-03T10:00:00' }] },
+    { workerId: 'w2', workerUsername: 'Mira', workerEmail: 'mira@x', banned: false, locked: false, reportCount: 0, reports: [
+      { reportId: 2, authorId: 'c1', authorEmail: 'a@x', reportStatus: 'DISMISSED', reason: 'Rude', createdAt: '2026-11-02T10:00:00' }] },
   ];
 
   it('lists every report newest first, dismissed ones included', () => {

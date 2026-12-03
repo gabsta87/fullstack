@@ -56,11 +56,12 @@
               <!-- Icons only: the label is in the tooltip and read by screen readers -->
               <td class="action-col">
                 @if (canManage(a) && !a.banned) {
-                  <ion-button class="team-action" size="small" [fill]="a.locked ? 'solid' : 'outline'" color="warning" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)"
+                  <ion-button class="team-action" [class.on]="a.locked" size="small" [fill]="a.locked ? 'solid' : 'outline'" color="warning" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)"
                               [title]="a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock_hint"
                               [attr.aria-label]="(a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock) + ' — ' + a.email"
                               [attr.aria-pressed]="a.locked">
-                    <ion-icon slot="icon-only" name="lock-closed-outline"></ion-icon>
+                    <!-- The state: open padlock while active, closed (filled yellow) while locked -->
+                    <ion-icon slot="icon-only" [name]="a.locked ? 'lock-closed-outline' : 'lock-open-outline'"></ion-icon>
                   </ion-button>
                 }
               </td>

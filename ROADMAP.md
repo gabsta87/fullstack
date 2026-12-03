@@ -151,6 +151,13 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du dix-neuvième lot : `fix/batch-19`.
+
+- [x] front : admin-dashboard/signalements : pseudo/email en première colonne, nombre de signalements en simple nombre ; toute la ligne de l'annonceur déplie ses signalements (plus de lien) ; actions sur l'annonceur en icônes sur sa ligne (mêmes icônes et couleurs) avec un bouton pour consulter le compte — *icônes : profil, message, cadenas (ouvert / fermé jaune), bannissement (rouge plein si banni, confirmation au bannissement). La ligne se déplie aussi au clavier (Entrée)*
+- [x] front : admin-dashboard/signalements : un signalement par ligne, colonnes Date, Auteur, Contenu, Actions (classer sans suite, envoyer un message au compte) — ***Changé avec** : envoyer un message n'existait pas, un admin ne pouvait que répondre. Ajout de `POST /admin/support/tickets` (droit Modération) : l'admin écrit en premier à un visiteur ou un annonceur, la conversation arrive non lue dans ses messages (sujet « À propos de votre signalement » / « À propos de votre profil »), journalisée `SUPPORT_START` ; jamais vers un admin (400)*
+- [x] front : admin-dashboard : cadenas ouvert quand le compte est actif, fermé quand il est verrouillé, traits blancs sur le fond jaune comme les autres icônes pleines — *dans l'équipe et les signalements ; les boutons jaunes pleins du tableau des utilisateurs écrivent aussi en blanc*
+- [x] front : admin-dashboard : quand la page n'est pas assez large, les onglets doivent rester visibles (cf. admin_toolbar.png) — *les onglets passent sur une deuxième ligne, noms complets, au lieu d'être coupés*
+
 Branche du dix-huitième lot : `fix/batch-18`.
 
 - [x] front : admin-dashboard/équipe : le cadenas d'un admin verrouillé a le fond jaune, même code couleur que le bannissement — *cadenas fermé, contour jaune quand l'admin est actif, plein jaune quand il est verrouillé*
