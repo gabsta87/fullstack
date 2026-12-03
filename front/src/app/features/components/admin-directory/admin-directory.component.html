@@ -1,10 +1,7 @@
 @if (languageService.currentLanguage$ | async; as t) {
   <div class="admin-directory">
     <div class="dm-head">
-      <div>
-        <h2>{{ t.admin?.directory?.title }}</h2>
-        <p class="admin-subtitle-text">{{ t.admin?.directory?.subtitle }}</p>
-      </div>
+      <p class="admin-subtitle-text">{{ t.admin?.directory?.subtitle }}</p>
       <ion-button size="small" fill="clear" (click)="load()" [disabled]="busy" [title]="t.admin?.directory?.refresh">
         <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
       </ion-button>

@@ -423,7 +423,7 @@
       },
       "directory": {
         "title": "Phone directory",
-        "subtitle": "Advertisers' reviews with their author's identity (never shown to advertisers). Every action is written to the logs.",
+        "subtitle": "Advertisers' ratings with the identity of their author (never shown to advertisers). Every action of an admin on these ratings is written in the logs.",
         "refresh": "Refresh",
         "filter_all": "All",
         "filter_visible": "Visible",
@@ -1185,7 +1185,7 @@
       },
       "directory": {
         "title": "Annuaire téléphonique",
-        "subtitle": "Avis des annonceurs avec l'identité de leur auteur (jamais montrée aux annonceurs). Chaque action est inscrite dans les logs.",
+        "subtitle": "Avis des annonceurs avec l'identité de leur auteur (jamais montrée aux annonceurs). Chaque action d'un admin sur ces avis est inscrite dans les logs.",
         "refresh": "Actualiser",
         "filter_all": "Tous",
         "filter_visible": "Visibles",
@@ -1942,7 +1942,7 @@
       },
       "directory": {
         "title": "Telefonverzeichnis",
-        "subtitle": "Bewertungen der Inserent·innen mit der Identität der Verfasser·innen (für Inserent·innen nie sichtbar). Jede Aktion wird protokolliert.",
+        "subtitle": "Bewertungen der Inserenten mit der Identität ihres Autors (den Inserenten nie gezeigt). Jede Aktion eines Admins an diesen Bewertungen wird in den Logs festgehalten.",
         "refresh": "Aktualisieren",
         "filter_all": "Alle",
         "filter_visible": "Sichtbar",
@@ -2699,7 +2699,7 @@
       },
       "directory": {
         "title": "Directorio telefónico",
-        "subtitle": "Opiniones de los anunciantes con la identidad de su autor (nunca mostrada a los anunciantes). Cada acción queda registrada en los logs.",
+        "subtitle": "Valoraciones de los anunciantes con la identidad de su autor (nunca mostrada a los anunciantes). Cada acción de un admin sobre estas valoraciones queda registrada en los logs.",
         "refresh": "Actualizar",
         "filter_all": "Todas",
         "filter_visible": "Visibles",
@@ -3456,7 +3456,7 @@
       },
       "directory": {
         "title": "Diretório telefónico",
-        "subtitle": "Avaliações dos anunciantes com a identidade do autor (nunca mostrada aos anunciantes). Cada ação fica registada nos logs.",
+        "subtitle": "Avaliações dos anunciantes com a identidade do autor (nunca mostrada aos anunciantes). Cada ação de um admin sobre estas avaliações fica registada nos logs.",
         "refresh": "Atualizar",
         "filter_all": "Todas",
         "filter_visible": "Visíveis",
@@ -4213,7 +4213,7 @@
       },
       "directory": {
         "title": "Elenco telefonico",
-        "subtitle": "Recensioni degli inserzionisti con l'identità dell'autore (mai mostrata agli inserzionisti). Ogni azione è registrata nei log.",
+        "subtitle": "Valutazioni degli inserzionisti con l'identità dell'autore (mai mostrata agli inserzionisti). Ogni azione di un admin su queste valutazioni è registrata nei log.",
         "refresh": "Aggiorna",
         "filter_all": "Tutte",
         "filter_visible": "Visibili",
@@ -4970,7 +4970,7 @@
       },
       "directory": {
         "title": "Телефонный справочник",
-        "subtitle": "Отзывы рекламодателей с указанием автора (рекламодатели его никогда не видят). Каждое действие записывается в журнал.",
+        "subtitle": "Оценки рекламодателей с указанием автора (рекламодателям не показывается). Каждое действие админа с этими оценками записывается в журнал.",
         "refresh": "Обновить",
         "filter_all": "Все",
         "filter_visible": "Видимые",
@@ -5727,7 +5727,7 @@
       },
       "directory": {
         "title": "Телефонний довідник",
-        "subtitle": "Відгуки рекламодавців із зазначенням автора (рекламодавці його ніколи не бачать). Кожна дія записується в журнал.",
+        "subtitle": "Оцінки рекламодавців із зазначенням автора (рекламодавцям не показується). Кожна дія адміна з цими оцінками записується в журнал.",
         "refresh": "Оновити",
         "filter_all": "Усі",
         "filter_visible": "Видимі",
@@ -6484,7 +6484,7 @@
       },
       "directory": {
         "title": "دليل الهاتف",
-        "subtitle": "تقييمات المعلنين مع هوية كاتبها (لا تظهر أبدًا للمعلنين). كل إجراء يُسجَّل في السجلات.",
+        "subtitle": "تقييمات المعلنين مع هوية كاتبها (لا تُعرض أبدًا على المعلنين). كل إجراء يقوم به مشرف على هذه التقييمات يُسجَّل في السجلات.",
         "refresh": "تحديث",
         "filter_all": "الكل",
         "filter_visible": "الظاهرة",
