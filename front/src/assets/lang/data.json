@@ -701,7 +701,8 @@
       "admin_message_subject_account": "Message from the Venus team",
       "admin_conversation_with": "With {name}",
       "terms_intro_deadline": "A new version of these terms was published. Your profile stays visible until {date}: accept it by then, or it will be hidden until you do.",
-      "terms_deadline_notice": "New terms of use: your profile stays visible until {date}. Accept them by then so it is not hidden."
+      "terms_deadline_notice": "New terms of use: your profile stays visible until {date}. Accept them by then so it is not hidden.",
+      "terms_badge": "Terms"
     },
     "support": {
       "title": "Messages",
@@ -1489,7 +1490,8 @@
       "admin_message_subject_account": "Message de l'équipe Venus",
       "admin_conversation_with": "Avec {name}",
       "terms_intro_deadline": "Une nouvelle version de ce contrat a été publiée. Votre profil reste visible jusqu'au {date} : acceptez-la d'ici là, sinon il sera masqué jusqu'à votre acceptation.",
-      "terms_deadline_notice": "Nouveau contrat d'utilisation : votre profil reste visible jusqu'au {date}. Acceptez-le d'ici là pour qu'il ne soit pas masqué."
+      "terms_deadline_notice": "Nouveau contrat d'utilisation : votre profil reste visible jusqu'au {date}. Acceptez-le d'ici là pour qu'il ne soit pas masqué.",
+      "terms_badge": "Contrat"
     },
     "support": {
       "title": "Messages",
@@ -2272,7 +2274,8 @@
       "admin_message_subject_account": "Nachricht vom Venus-Team",
       "admin_conversation_with": "Mit {name}",
       "terms_intro_deadline": "Eine neue Fassung dieser Bedingungen wurde veröffentlicht. Ihr Profil bleibt bis zum {date} sichtbar: Akzeptieren Sie sie bis dahin, sonst wird es ausgeblendet, bis Sie zustimmen.",
-      "terms_deadline_notice": "Neue Nutzungsbedingungen: Ihr Profil bleibt bis zum {date} sichtbar. Akzeptieren Sie sie bis dahin, damit es nicht ausgeblendet wird."
+      "terms_deadline_notice": "Neue Nutzungsbedingungen: Ihr Profil bleibt bis zum {date} sichtbar. Akzeptieren Sie sie bis dahin, damit es nicht ausgeblendet wird.",
+      "terms_badge": "Vertrag"
     },
     "support": {
       "title": "Nachrichten",
@@ -3055,7 +3058,8 @@
       "admin_message_subject_account": "Mensaje del equipo de Venus",
       "admin_conversation_with": "Con {name}",
       "terms_intro_deadline": "Se ha publicado una nueva versión de este contrato. Tu perfil sigue visible hasta el {date}: acéptala antes de esa fecha o se ocultará hasta que la aceptes.",
-      "terms_deadline_notice": "Nuevo contrato de uso: tu perfil sigue visible hasta el {date}. Acéptalo antes para que no se oculte."
+      "terms_deadline_notice": "Nuevo contrato de uso: tu perfil sigue visible hasta el {date}. Acéptalo antes para que no se oculte.",
+      "terms_badge": "Contrato"
     },
     "support": {
       "title": "Mensajes",
@@ -3838,7 +3842,8 @@
       "admin_message_subject_account": "Mensagem da equipa Venus",
       "admin_conversation_with": "Com {name}",
       "terms_intro_deadline": "Foi publicada uma nova versão deste contrato. O seu perfil continua visível até {date}: aceite-a até lá, caso contrário ficará oculto até a aceitar.",
-      "terms_deadline_notice": "Novo contrato de utilização: o seu perfil continua visível até {date}. Aceite-o até lá para que não fique oculto."
+      "terms_deadline_notice": "Novo contrato de utilização: o seu perfil continua visível até {date}. Aceite-o até lá para que não fique oculto.",
+      "terms_badge": "Contrato"
     },
     "support": {
       "title": "Mensagens",
@@ -4621,7 +4626,8 @@
       "admin_message_subject_account": "Messaggio dal team Venus",
       "admin_conversation_with": "Con {name}",
       "terms_intro_deadline": "È stata pubblicata una nuova versione di questo contratto. Il tuo profilo resta visibile fino al {date}: accettala entro allora, altrimenti sarà nascosto finché non la accetti.",
-      "terms_deadline_notice": "Nuovo contratto d'uso: il tuo profilo resta visibile fino al {date}. Accettalo entro allora perché non venga nascosto."
+      "terms_deadline_notice": "Nuovo contratto d'uso: il tuo profilo resta visibile fino al {date}. Accettalo entro allora perché non venga nascosto.",
+      "terms_badge": "Contratto"
     },
     "support": {
       "title": "Messaggi",
@@ -5404,7 +5410,8 @@
       "admin_message_subject_account": "Сообщение от команды Venus",
       "admin_conversation_with": "С {name}",
       "terms_intro_deadline": "Опубликована новая версия договора. Ваш профиль остаётся видимым до {date}: примите её до этой даты, иначе он будет скрыт до принятия.",
-      "terms_deadline_notice": "Новый договор: ваш профиль остаётся видимым до {date}. Примите его до этой даты, чтобы профиль не скрыли."
+      "terms_deadline_notice": "Новый договор: ваш профиль остаётся видимым до {date}. Примите его до этой даты, чтобы профиль не скрыли.",
+      "terms_badge": "Договор"
     },
     "support": {
       "title": "Сообщения",
@@ -6187,7 +6194,8 @@
       "admin_message_subject_account": "Повідомлення від команди Venus",
       "admin_conversation_with": "З {name}",
       "terms_intro_deadline": "Опубліковано нову версію договору. Ваш профіль залишається видимим до {date}: прийміть її до цієї дати, інакше його буде приховано до прийняття.",
-      "terms_deadline_notice": "Новий договір: ваш профіль залишається видимим до {date}. Прийміть його до цієї дати, щоб профіль не приховали."
+      "terms_deadline_notice": "Новий договір: ваш профіль залишається видимим до {date}. Прийміть його до цієї дати, щоб профіль не приховали.",
+      "terms_badge": "Договір"
     },
     "support": {
       "title": "Повідомлення",
@@ -6970,7 +6978,8 @@
       "admin_message_subject_account": "رسالة من فريق Venus",
       "admin_conversation_with": "مع {name}",
       "terms_intro_deadline": "نُشرت نسخة جديدة من هذا العقد. يبقى ملفك ظاهرًا حتى {date}: اقبلها قبل ذلك، وإلا سيُخفى حتى تقبلها.",
-      "terms_deadline_notice": "عقد استخدام جديد: يبقى ملفك ظاهرًا حتى {date}. اقبله قبل ذلك حتى لا يُخفى."
+      "terms_deadline_notice": "عقد استخدام جديد: يبقى ملفك ظاهرًا حتى {date}. اقبله قبل ذلك حتى لا يُخفى.",
+      "terms_badge": "العقد"
     },
     "support": {
       "title": "الرسائل",

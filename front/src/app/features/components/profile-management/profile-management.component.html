@@ -92,18 +92,21 @@
                   }
                 </ion-button>
               }
+              <!-- Terms: green once accepted (read again), yellow while still public until the deadline, red once hidden -->
+              <ion-button [color]="!workerTerms.pending ? 'success' : (workerTerms.deadline ? 'warning' : 'danger')"
+                class="status-badge terms-badge"
+                size="small"
+                [title]="!workerTerms.pending ? languageService.msg('terms_view')
+                  : (workerTerms.deadline ? languageService.msg('terms_deadline_notice', { date: workerTerms.deadline }) : languageService.msg('missing_terms'))"
+                (click)="workerTerms.show(!workerTerms.pending)">
+                <ion-icon [name]="workerTerms.pending ? 'alert-circle-outline' : 'document-text-outline'" slot="start"></ion-icon>
+                {{ languageService.msg('terms_badge') }}
+              </ion-button>
             </div>
             @if (refreshMessage) {
               <p class="refresh-message" [class.error]="!refreshMessage.ok" role="status">{{ languageService.msg(refreshMessage.key) }}</p>
             } @else if (refreshStatus && refreshesLeft === 0) {
               <p class="refresh-message">{{ refreshNextText() }}</p>
-            }
-            <!-- The terms accepted stay readable (photos: resizing and watermark, rules of the ad...) -->
-            @if (!workerTerms.pending) {
-              <ion-button fill="clear" size="small" class="terms-view-btn" (click)="workerTerms.show(true)">
-                <ion-icon name="document-text-outline" slot="start"></ion-icon>
-                {{ languageService.msg('terms_view') }}
-              </ion-button>
             }
           </div>
         </section>

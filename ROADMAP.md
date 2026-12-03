@@ -150,6 +150,12 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du vingt-deuxième lot : `fix/batch-22`.
+
+- [x] front : gestion du profil, une pastille « Contrat » à côté de En ligne / Visible / Remonter / Certification remplace le bouton « Consulter le contrat » — *verte une fois le contrat accepté (le relire), jaune pendant le délai d'acceptation d'une nouvelle version, rouge quand le profil est masqué faute d'acceptation ; elle ouvre le contrat (lecture seule si accepté, sinon avec « J'accepte »). Les bandeaux restent. Le contrat continue de s'afficher seul à chaque connexion ou rechargement du site tant qu'il n'est pas accepté, pas à chaque page*
+
+- [x] front : le texte du contrat avait une hauteur limitée (40 % de l'écran) même quand la fenêtre pouvait en montrer plus — *le texte prend toute la hauteur restante de la fenêtre (au moins 12rem), les boutons restent visibles ; sur grand écran la fenêtre du contrat est plus haute (92 % de l'écran, 1100 px au plus) et plus large (760 px). Vérifié sur grand écran et sur mobile*
+
 Branche du vingt-et-unième lot : `fix/batch-21`.
 
 - [x] serv : s'assurer qu'il n'y a pas de faille lors de la suppression d'un compte admin puis de la re-création de ce compte en tant que client (droits résiduels) — *aucun droit résiduel : les droits sont portés par la ligne de l'admin (supprimée), le nouveau compte a un autre identifiant, et les jetons de l'ancien compte sont refusés (identifiant + adresse vérifiés à chaque requête). **Trouvé en route** : un admin qui avait déjà agi ne pouvait pas être supprimé (409 : ses lignes de logs le référençaient). Corrigé : les logs gardent son id et son nom (« compte supprimé » dans l'onglet Logs), ses revues de certification en cours sont libérées, ses textes légaux restent. La colonne `admin_id` des logs devient facultative sur MySQL au démarrage (`SchemaUpgrades`, une seule fois). Test `AdminDeletionTest`*

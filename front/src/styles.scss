@@ -11,6 +11,11 @@ ion-modal::part(content) {
   border-radius: 16px;
   overflow: hidden;
 }
+// Worker terms: a long text, the modal takes most of the height of large screens (full screen on phones)
+ion-modal.worker-terms-modal {
+  --height: min(92vh, 1100px);
+  --width: min(760px, 100%);
+}
 .content-with-bottom-spacing {
   --padding-bottom: 120px;
 }
