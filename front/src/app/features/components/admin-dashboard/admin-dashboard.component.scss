@@ -580,3 +580,34 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 
   &.wide { width: min(36rem, 60vw); }
 }
+
+// Reports tab, by profile: the unfolded reports of one advertiser
+.report-details-row td { background: var(--bg); }
+
+.report-details {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .report-reason { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.report-details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+
+  ion-button { margin: 0 0 0 auto; }
+}

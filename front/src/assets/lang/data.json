@@ -326,7 +326,8 @@
         "search_placeholder": "Profile, author, reason, #id…",
         "status_pending": "Pending",
         "status_dismissed": "Dismissed",
-        "status_all": "All statuses"
+        "status_all": "All statuses",
+        "toggle_hint": "Show or hide the reports of this advertiser"
       },
       "logs_tab": {
         "moderator_label": "Moderator",
@@ -675,7 +676,8 @@
       "admin_team_unban_confirm": "Lift the ban of {email}? The admin can log in again with their rights.",
       "login_banned": "This account has been banned.",
       "login_locked": "This account is locked. Contact an administrator.",
-      "admin_directory_average": "average {average}/5"
+      "admin_directory_average": "average {average}/5",
+      "admin_reports_count": "{count} report(s)"
     },
     "support": {
       "title": "Messages",
@@ -1076,7 +1078,8 @@
         "search_placeholder": "Annonceur, auteur, motif, n°…",
         "status_pending": "En cours",
         "status_dismissed": "Classé",
-        "status_all": "Tous les statuts"
+        "status_all": "Tous les statuts",
+        "toggle_hint": "Afficher ou masquer les signalements de cet annonceur"
       },
       "logs_tab": {
         "moderator_label": "Modérateur ",
@@ -1425,7 +1428,8 @@
       "admin_team_unban_confirm": "Lever le bannissement de {email} ? L'admin peut de nouveau se connecter avec ses droits.",
       "login_banned": "Ce compte a été banni.",
       "login_locked": "Ce compte est verrouillé. Contactez un administrateur.",
-      "admin_directory_average": "moyenne {average}/5"
+      "admin_directory_average": "moyenne {average}/5",
+      "admin_reports_count": "{count} signalement(s)"
     },
     "support": {
       "title": "Messages",
@@ -1821,7 +1825,8 @@
         "search_placeholder": "Profil, Verfasser, Grund, Nr.…",
         "status_pending": "Offen",
         "status_dismissed": "Abgelegt",
-        "status_all": "Alle Status"
+        "status_all": "Alle Status",
+        "toggle_hint": "Meldungen dieses Inserenten ein- oder ausblenden"
       },
       "logs_tab": {
         "moderator_label": "Moderator",
@@ -2170,7 +2175,8 @@
       "admin_team_unban_confirm": "Sperre von {email} aufheben? Der Admin kann sich mit seinen Rechten wieder anmelden.",
       "login_banned": "Dieses Konto wurde gesperrt.",
       "login_locked": "Dieses Konto ist gesperrt. Wenden Sie sich an einen Administrator.",
-      "admin_directory_average": "Durchschnitt {average}/5"
+      "admin_directory_average": "Durchschnitt {average}/5",
+      "admin_reports_count": "{count} Meldung(en)"
     },
     "support": {
       "title": "Nachrichten",
@@ -2566,7 +2572,8 @@
         "search_placeholder": "Perfil, autor, motivo, n.º…",
         "status_pending": "Pendiente",
         "status_dismissed": "Archivada",
-        "status_all": "Todos los estados"
+        "status_all": "Todos los estados",
+        "toggle_hint": "Mostrar u ocultar los informes de este anunciante"
       },
       "logs_tab": {
         "moderator_label": "Moderador",
@@ -2915,7 +2922,8 @@
       "admin_team_unban_confirm": "¿Levantar la expulsión de {email}? El admin puede volver a iniciar sesión con sus derechos.",
       "login_banned": "Esta cuenta ha sido expulsada.",
       "login_locked": "Esta cuenta está bloqueada. Contacte con un administrador.",
-      "admin_directory_average": "media {average}/5"
+      "admin_directory_average": "media {average}/5",
+      "admin_reports_count": "{count} informe(s)"
     },
     "support": {
       "title": "Mensajes",
@@ -3311,7 +3319,8 @@
         "search_placeholder": "Perfil, autor, motivo, n.º…",
         "status_pending": "Pendente",
         "status_dismissed": "Arquivada",
-        "status_all": "Todos os estados"
+        "status_all": "Todos os estados",
+        "toggle_hint": "Mostrar ou ocultar as denúncias deste anunciante"
       },
       "logs_tab": {
         "moderator_label": "Moderador",
@@ -3660,7 +3669,8 @@
       "admin_team_unban_confirm": "Levantar o banimento de {email}? O admin pode voltar a iniciar sessão com os seus direitos.",
       "login_banned": "Esta conta foi banida.",
       "login_locked": "Esta conta está bloqueada. Contacte um administrador.",
-      "admin_directory_average": "média {average}/5"
+      "admin_directory_average": "média {average}/5",
+      "admin_reports_count": "{count} denúncia(s)"
     },
     "support": {
       "title": "Mensagens",
@@ -4056,7 +4066,8 @@
         "search_placeholder": "Profilo, autore, motivo, n.…",
         "status_pending": "In corso",
         "status_dismissed": "Archiviata",
-        "status_all": "Tutti gli stati"
+        "status_all": "Tutti gli stati",
+        "toggle_hint": "Mostra o nascondi le segnalazioni di questo inserzionista"
       },
       "logs_tab": {
         "moderator_label": "Moderatore",
@@ -4405,7 +4416,8 @@
       "admin_team_unban_confirm": "Revocare il bando di {email}? L'admin può di nuovo accedere con i suoi diritti.",
       "login_banned": "Questo account è stato bandito.",
       "login_locked": "Questo account è bloccato. Contatta un amministratore.",
-      "admin_directory_average": "media {average}/5"
+      "admin_directory_average": "media {average}/5",
+      "admin_reports_count": "{count} segnalazione/i"
     },
     "support": {
       "title": "Messaggi",
@@ -4801,7 +4813,8 @@
         "search_placeholder": "Профиль, автор, причина, №…",
         "status_pending": "Открыта",
         "status_dismissed": "Закрыта",
-        "status_all": "Все статусы"
+        "status_all": "Все статусы",
+        "toggle_hint": "Показать или скрыть жалобы на этого рекламодателя"
       },
       "logs_tab": {
         "moderator_label": "Модератор",
@@ -5150,7 +5163,8 @@
       "admin_team_unban_confirm": "Снять бан с {email}? Админ снова сможет войти со своими правами.",
       "login_banned": "Этот аккаунт забанен.",
       "login_locked": "Этот аккаунт заблокирован. Обратитесь к администратору.",
-      "admin_directory_average": "в среднем {average}/5"
+      "admin_directory_average": "в среднем {average}/5",
+      "admin_reports_count": "Жалоб: {count}"
     },
     "support": {
       "title": "Сообщения",
@@ -5546,7 +5560,8 @@
         "search_placeholder": "Профіль, автор, причина, №…",
         "status_pending": "Відкрита",
         "status_dismissed": "Закрита",
-        "status_all": "Усі статуси"
+        "status_all": "Усі статуси",
+        "toggle_hint": "Показати або сховати скарги на цього рекламодавця"
       },
       "logs_tab": {
         "moderator_label": "Модератор",
@@ -5895,7 +5910,8 @@
       "admin_team_unban_confirm": "Зняти бан з {email}? Адмін знову зможе увійти зі своїми правами.",
       "login_banned": "Цей обліковий запис забанено.",
       "login_locked": "Цей обліковий запис заблоковано. Зверніться до адміністратора.",
-      "admin_directory_average": "у середньому {average}/5"
+      "admin_directory_average": "у середньому {average}/5",
+      "admin_reports_count": "Скарг: {count}"
     },
     "support": {
       "title": "Повідомлення",
@@ -6291,7 +6307,8 @@
         "search_placeholder": "الملف، الكاتب، السبب، الرقم…",
         "status_pending": "قيد المعالجة",
         "status_dismissed": "مؤرشف",
-        "status_all": "كل الحالات"
+        "status_all": "كل الحالات",
+        "toggle_hint": "إظهار أو إخفاء بلاغات هذا المعلن"
       },
       "logs_tab": {
         "moderator_label": "المشرف",
@@ -6640,7 +6657,8 @@
       "admin_team_unban_confirm": "رفع الحظر عن {email}؟ يستطيع المشرف تسجيل الدخول مجددًا بصلاحياته.",
       "login_banned": "تم حظر هذا الحساب.",
       "login_locked": "هذا الحساب مقفل. تواصل مع أحد المشرفين.",
-      "admin_directory_average": "المتوسط {average}/5"
+      "admin_directory_average": "المتوسط {average}/5",
+      "admin_reports_count": "عدد البلاغات: {count}"
     },
     "support": {
       "title": "الرسائل",
