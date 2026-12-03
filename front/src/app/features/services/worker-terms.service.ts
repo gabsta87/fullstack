@@ -80,7 +80,7 @@ export class WorkerTermsService {
         component: WorkerTermsComponent,
         componentProps: { text, readOnly },
         backdropDismiss: readOnly,
-        cssClass: 'adult-notice-modal',
+        cssClass: ['adult-notice-modal', 'worker-terms-modal'],
       });
       await modal.present();
       await modal.onDidDismiss();
