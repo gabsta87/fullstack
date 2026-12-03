@@ -5,6 +5,7 @@ import com.serv.database.entities.Client;
 import com.serv.database.entities.VenusUser;
 import com.serv.database.entities.Worker;
 import com.serv.database.repositories.*;
+import com.serv.dto.AdminAuditLogDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ public class UserCleanupService {
     private final SupportTicketRepository supportTicketRepository;
     private final SupportMessageRepository supportMessageRepository;
     private final DirectoryAccessRepository directoryAccessRepository;
+    private final LegalTextRepository legalTextRepository;
 
     @Transactional
     public void deleteUserCompletely(VenusUser user) {
@@ -70,6 +72,11 @@ public class UserCleanupService {
             // An admin's replies stay in the users' conversations, without the link to the deleted account
             supportMessageRepository.clearAuthor(user.getId());
             supportTicketRepository.clearHandledBy(user.getId());
+            // What the admin did stays in the logs, signed with the id and name they had; nothing else keeps a link
+            // to the account, so an address registered again starts with no right at all
+            adminAuditLogRepository.detachAdmin(user.getId(), user.getId().toString(), AdminAuditLogDTO.displayName(user));
+            certificationRequestRepository.releaseReviewsOf(user.getId());
+            legalTextRepository.clearAuthor(user.getId());
         }
         adminAuditLogRepository.nullifyUserTarget(user.getId());
         passwordResetTokenRepository.deleteAllByUserId(user.getId());

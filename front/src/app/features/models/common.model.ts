@@ -46,6 +46,8 @@ export interface AdminLog {
   id: number;
   adminId: string;
   adminName: string;
+  /** The admin's account was deleted since: adminId / adminName are the ones it had. */
+  adminDeleted?: boolean;
   actionType: string;
   details?: string;
   /** Role of the user (WORKER, CLIENT…), SERVICE, REGION, LEGAL_TEXT or SETTINGS; absent for deleted items (see targetSnapshot) */

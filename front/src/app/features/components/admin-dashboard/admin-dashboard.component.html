@@ -798,7 +798,7 @@
           <ng-template #body let-log>
             <tr class="log-row">
               <td class="log-col-date nowrap-cell">{{ log.createdAt | date:adminDateTime }}</td>
-              <td class="log-col-admin">{{ log.adminName }}</td>
+              <td class="log-col-admin">{{ log.adminName }}@if (log.adminDeleted) { <span class="log-admin-deleted">{{ t.admin?.logs_tab?.deleted_admin }}</span>}</td>
               <td class="log-col-action">{{ log.actionType }}</td>
               <td class="log-col-target">
                 @if (log.targetType) {

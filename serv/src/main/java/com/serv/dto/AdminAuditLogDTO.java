@@ -13,6 +13,8 @@ public record AdminAuditLogDTO(
         Long id,
         String adminId,
         String adminName,
+        // The admin's account was deleted since: adminId / adminName are the ones it had
+        boolean adminDeleted,
         String actionType,
         String details,
         String targetType,
@@ -49,8 +51,9 @@ public record AdminAuditLogDTO(
         VenusUser admin = log.getAdmin();
         return new AdminAuditLogDTO(
                 log.getId(),
-                admin.getId().toString(),
-                admin.getUsername() != null ? admin.getUsername() : admin.getEmail().getValue(), // admins only see this
+                admin != null ? admin.getId().toString() : log.getFormerAdminId(),
+                admin != null ? displayName(admin) : log.getFormerAdminName(),
+                admin == null,
                 log.getActionType(),
                 log.getDetails(),
                 type,
@@ -60,5 +63,10 @@ public record AdminAuditLogDTO(
                 log.getTargetSnapshot(),
                 log.getCreatedAt()
         );
+    }
+
+    /** Name shown for an admin (admins only see the log): username, else address. */
+    public static String displayName(VenusUser admin) {
+        return admin.getUsername() != null ? admin.getUsername() : admin.getEmail().getValue();
     }
 }

@@ -345,7 +345,8 @@
         "empty": "No entry.",
         "col_date": "Date",
         "col_details": "Details",
-        "see_report": "See the report"
+        "see_report": "See the report",
+        "deleted_admin": "(account deleted)"
       },
       "services_tab": {
         "title": "Services List",
@@ -1110,7 +1111,8 @@
         "empty": "Aucune entrée.",
         "col_date": "Date",
         "col_details": "Détails",
-        "see_report": "Voir le signalement"
+        "see_report": "Voir le signalement",
+        "deleted_admin": "(compte supprimé)"
       },
       "services_tab": {
         "title": "Liste des Services",
@@ -1870,7 +1872,8 @@
         "empty": "Kein Eintrag.",
         "col_date": "Datum",
         "col_details": "Details",
-        "see_report": "Meldung ansehen"
+        "see_report": "Meldung ansehen",
+        "deleted_admin": "(Konto gelöscht)"
       },
       "services_tab": {
         "title": "Liste der Dienstleistungen",
@@ -2630,7 +2633,8 @@
         "empty": "Ninguna entrada.",
         "col_date": "Fecha",
         "col_details": "Detalles",
-        "see_report": "Ver la denuncia"
+        "see_report": "Ver la denuncia",
+        "deleted_admin": "(cuenta eliminada)"
       },
       "services_tab": {
         "title": "Lista de servicios",
@@ -3390,7 +3394,8 @@
         "empty": "Nenhuma entrada.",
         "col_date": "Data",
         "col_details": "Detalhes",
-        "see_report": "Ver a denúncia"
+        "see_report": "Ver a denúncia",
+        "deleted_admin": "(conta eliminada)"
       },
       "services_tab": {
         "title": "Lista de serviços",
@@ -4150,7 +4155,8 @@
         "empty": "Nessuna voce.",
         "col_date": "Data",
         "col_details": "Dettagli",
-        "see_report": "Vedi la segnalazione"
+        "see_report": "Vedi la segnalazione",
+        "deleted_admin": "(account eliminato)"
       },
       "services_tab": {
         "title": "Elenco dei servizi",
@@ -4910,7 +4916,8 @@
         "empty": "Нет записей.",
         "col_date": "Дата",
         "col_details": "Подробности",
-        "see_report": "Открыть жалобу"
+        "see_report": "Открыть жалобу",
+        "deleted_admin": "(аккаунт удалён)"
       },
       "services_tab": {
         "title": "Список услуг",
@@ -5670,7 +5677,8 @@
         "empty": "Немає записів.",
         "col_date": "Дата",
         "col_details": "Подробиці",
-        "see_report": "Відкрити скаргу"
+        "see_report": "Відкрити скаргу",
+        "deleted_admin": "(акаунт видалено)"
       },
       "services_tab": {
         "title": "Список послуг",
@@ -6430,7 +6438,8 @@
         "empty": "لا توجد إدخالات.",
         "col_date": "التاريخ",
         "col_details": "التفاصيل",
-        "see_report": "عرض البلاغ"
+        "see_report": "عرض البلاغ",
+        "deleted_admin": "(تم حذف الحساب)"
       },
       "services_tab": {
         "title": "قائمة الخدمات",

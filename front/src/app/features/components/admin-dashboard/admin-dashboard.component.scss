@@ -479,6 +479,7 @@ ion-modal.image-preview-modal {
 
 .log-col-date { width: 9.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .log-col-admin { width: 12%; overflow-wrap: anywhere; }
+.log-admin-deleted { display: block; font-size: 0.8em; color: var(--text-muted); }
 .log-col-action { width: 13rem; overflow-wrap: anywhere; }
 td.log-col-action { font-size: 0.85rem; }
 .log-col-target { width: 12%; overflow-wrap: anywhere; }
