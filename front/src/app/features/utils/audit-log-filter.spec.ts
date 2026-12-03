@@ -26,6 +26,13 @@ describe('audit log filter', () => {
     expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'luna' }).map(l => l.id)).toEqual([1]);
   });
 
+  it('keeps the entries of a range of days', () => {
+    const dated = [log({ id: 1, createdAt: '2026-11-20T09:00:00' }), log({ id: 2, createdAt: '2026-11-26T23:30:00' })];
+    expect(filterAuditLogs(dated, { ...EMPTY_AUDIT_LOG_FILTER, from: '2026-11-21' }).map(l => l.id)).toEqual([2]);
+    expect(filterAuditLogs(dated, { ...EMPTY_AUDIT_LOG_FILTER, to: '2026-11-20' }).map(l => l.id)).toEqual([1]);
+    expect(filterAuditLogs(dated, { ...EMPTY_AUDIT_LOG_FILTER, from: '2026-11-26', to: '2026-11-26' }).map(l => l.id)).toEqual([2]);
+  });
+
   it('lists each admin and action once', () => {
     const choices = auditLogChoices(logs);
     expect(choices.admins).toEqual([{ id: 'a1', name: 'Alice' }, { id: 'a2', name: 'Bob' }]);

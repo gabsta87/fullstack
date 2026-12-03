@@ -19,7 +19,9 @@
               <th class="right-col">{{ t.admin?.team?.['right_' + r] }}</th>
             }
             <th>{{ t.admin?.team?.col_state }}</th>
-            <th></th>
+            <th>{{ t.admin?.team?.col_online }}</th>
+            <th class="action-col"><span class="sr-only">{{ t.admin?.team?.lock }}</span></th>
+            <th class="action-col"><span class="sr-only">{{ t.admin?.team?.delete }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -45,12 +47,23 @@
                 @else if (a.locked) { <span class="warn" [title]="t.admin?.team?.locked_hint">{{ t.admin?.team?.locked }}</span> }
                 @else { <span class="ok">{{ t.admin?.team?.active }}</span> }
               </td>
-              <td class="actions">
+              <td class="online">
+                <span class="dot" [class.on]="a.online" aria-hidden="true"></span>
+                {{ a.online ? t.admin?.team?.online : t.admin?.team?.offline }}
+              </td>
+              <!-- One column per action, same width: the buttons line up from row to row -->
+              <td class="action-col">
                 @if (canManage(a)) {
-                  <ion-button size="small" fill="outline" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)">
+                  <ion-button class="team-action" size="small" fill="outline" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)">
+                    <ion-icon slot="start" [name]="a.locked ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
                     {{ a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock }}
                   </ion-button>
-                  <ion-button size="small" fill="outline" color="danger" [disabled]="!!busyId" (click)="remove(a)">
+                }
+              </td>
+              <td class="action-col">
+                @if (canManage(a)) {
+                  <ion-button class="team-action" size="small" fill="outline" color="danger" [disabled]="!!busyId" (click)="remove(a)">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
                     {{ t.admin?.team?.delete }}
                   </ion-button>
                 }

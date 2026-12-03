@@ -34,8 +34,11 @@ import {
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
 import { startWith, switchMap, tap } from "rxjs/operators";
 import {
-  certificationNeedsAction, filterUsersByStatus, hasCertificationToOpen, isMinorUser, USER_STATUS_FILTERS, UserStatusFilter
+  certificationNeedsAction, EMPTY_USER_DATE_FILTER, filterUsersByDate, filterUsersByStatus, hasCertificationToOpen,
+  isMinorUser, USER_DATE_FIELDS, USER_STATUS_FILTERS, UserDateFilter, UserStatusFilter
 } from "../../utils/admin-users";
+import {searchServices, searchZones} from "../../utils/admin-lists";
+import {DATE_STYLES, dateFormat, DateStyle, readDateStyle, saveDateStyle} from "../../utils/admin-dates";
 import { AdminLog, AdminSetting, CertificationRequest, Service } from "../../models/common.model";
 import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
@@ -69,7 +72,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /** Object URL of the private certification photo currently displayed (released on close). */
   private certificationObjectUrl: string | null = null;
 
-  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
+  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'team' | 'settings' = 'users';
 
   /** Daily moderation tabs (users, certifications, reports, messages, directory): the MODERATION right. */
   get canModerate(): boolean {
@@ -100,6 +103,27 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.userStatusFilter$.next(filter);
   }
 
+  /** Range of days on one date of the users (registration by default). */
+  readonly userDateFields = USER_DATE_FIELDS;
+  userDateFilter: UserDateFilter = { ...EMPTY_USER_DATE_FILTER };
+  private userDateFilter$ = new BehaviorSubject<UserDateFilter>(this.userDateFilter);
+
+  setUserDateFilter(change: Partial<UserDateFilter>): void {
+    this.userDateFilter = { ...this.userDateFilter, ...change };
+    this.userDateFilter$.next(this.userDateFilter);
+  }
+
+  /** European (31.12.2026) or American (12/31/2026) dates, remembered on this browser. */
+  readonly dateStyles = DATE_STYLES;
+  dateStyle: DateStyle = readDateStyle();
+  get dateFmt(): string { return dateFormat(this.dateStyle); }
+  get dateTimeFmt(): string { return dateFormat(this.dateStyle, true); }
+
+  setDateStyle(style: DateStyle): void {
+    this.dateStyle = style;
+    saveDateStyle(style);
+  }
+
   /** The red minors badge of the users tab: the tab, filtered on minors. */
   showMinors(event: Event): void {
     event.stopPropagation();
@@ -127,6 +151,23 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /** Parent zones shown with their children (collapsed by default: real lists get long). */
   expandedZones = new Set<number>();
   private expandedZones$ = new BehaviorSubject<Set<number>>(this.expandedZones);
+  /** Searches of the Services and Zones tabs. */
+  serviceSearch = '';
+  zoneSearch = '';
+  private serviceSearch$ = new BehaviorSubject<string>('');
+  private zoneSearch$ = new BehaviorSubject<string>('');
+  displayedServices$!: Observable<Service[]>;
+
+  setServiceSearch(text: string): void {
+    this.serviceSearch = text;
+    this.serviceSearch$.next(text);
+  }
+
+  setZoneSearch(text: string): void {
+    this.zoneSearch = text;
+    this.zoneSearch$.next(text);
+  }
+
   visibleZones$!: Observable<{ id: number; name: string; level: number; parentId: number | null; childCount: number }[]>;
 
   toggleZone(id: number) {
@@ -138,6 +179,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   // ── Reports: per profile (pending ones) or every report (dismissed included) ──
   reportsView: 'profiles' | 'all' = 'profiles';
+  /** State buttons of the reports list (null: all), same look as the Messages tab. */
+  readonly reportStatuses: ReportFilter['status'][] = ['PENDING', 'DISMISSED', null];
   reportedProfiles$!: Observable<AdminWorkerReport[]>;
   allReports$!: Observable<ReportRow[]>;
   reportFilter: ReportFilter = { ...EMPTY_REPORT_FILTER };
@@ -208,6 +251,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.usersSearch = '';
     this.selectedRole = null;
     this.setUserStatusFilter(null);
+    this.setUserDateFilter({ ...EMPTY_USER_DATE_FILTER });
     table.filterGlobal('', 'contains');
     table.filter(null, 'role', 'equals');
   }
@@ -305,15 +349,15 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Without moderation, the dashboard opens on what this admin may see
-    if (!this.canModerate) this.currentTab = this.canEditSite ? 'services' : 'admins';
+    if (!this.canModerate) this.currentTab = this.canEditSite ? 'services' : 'team';
     // Users come from the service's reactive stream
     this.users$ = this.adminService.users$;
     const reportedIds$ = this.adminService.reportsSummary$.pipe(
       map(list => new Set((list || []).filter(w => w.reportCount > 0).map(w => w.workerId))),
       startWith(new Set<string>())
     );
-    this.displayedUsers$ = combineLatest([this.users$, reportedIds$, this.userStatusFilter$]).pipe(
-      map(([users, reportedIds, filter]) => filterUsersByStatus(users || [], filter, reportedIds))
+    this.displayedUsers$ = combineLatest([this.users$, reportedIds$, this.userStatusFilter$, this.userDateFilter$]).pipe(
+      map(([users, reportedIds, filter, dates]) => filterUsersByDate(filterUsersByStatus(users || [], filter, reportedIds), dates))
     );
 
     // Newest first (sorted by the server); filtered by admin, action and target
@@ -350,8 +394,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         return result;
       })
     );
-    this.visibleZones$ = combineLatest([this.flatZones$, this.expandedZones$]).pipe(
-      map(([zones, expanded]) => zones.filter(z => z.level === 0 || (z.parentId !== null && expanded.has(z.parentId)))));
+    this.visibleZones$ = combineLatest([this.flatZones$, this.expandedZones$, this.zoneSearch$]).pipe(
+      map(([zones, expanded, text]) => searchZones(zones, expanded, text)));
+    this.displayedServices$ = combineLatest([this.services$, this.serviceSearch$]).pipe(
+      map(([services, text]) => searchServices(services || [], text)));
 
     this.submitCertification$.pipe(
       switchMap(({ requestId, approved, comment }) =>

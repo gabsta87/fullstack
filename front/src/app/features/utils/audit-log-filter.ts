@@ -1,19 +1,24 @@
 import { AdminLog } from '../models/common.model';
+import { inDateRange } from './admin-dates';
 
 export interface AuditLogFilter {
   adminId: string | null;
   actionType: string | null;
   /** Matches the target (label, id, snapshot) and the details, case-insensitive. */
   text: string;
+  /** Days of the entry (yyyy-MM-dd from the date inputs), both included; null: no limit. */
+  from: string | null;
+  to: string | null;
 }
 
-export const EMPTY_AUDIT_LOG_FILTER: AuditLogFilter = { adminId: null, actionType: null, text: '' };
+export const EMPTY_AUDIT_LOG_FILTER: AuditLogFilter = { adminId: null, actionType: null, text: '', from: null, to: null };
 
 export function filterAuditLogs(logs: AdminLog[], filter: AuditLogFilter): AdminLog[] {
   const text = filter.text.trim().toLowerCase();
   return logs.filter(log =>
     (!filter.adminId || log.adminId === filter.adminId) &&
     (!filter.actionType || log.actionType === filter.actionType) &&
+    inDateRange(log.createdAt, filter) &&
     (!text || [log.targetLabel, log.targetId, log.targetSnapshot, log.details]
       .some(value => value?.toLowerCase().includes(text))));
 }
