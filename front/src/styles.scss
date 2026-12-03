@@ -105,3 +105,26 @@ ion-modal::part(content) {
 }
 
 .p-select-option { cursor: pointer; }
+
+// ── Admin: state filter (pending / handled / all…), same look in every tab (from the Messages tab) ──
+.state-filter {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-card);
+  border-radius: var(--radius-sm);
+
+  button {
+    padding: 7px 14px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  }
+}

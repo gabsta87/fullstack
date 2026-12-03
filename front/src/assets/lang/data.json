@@ -446,7 +446,11 @@
         "config_pair_again_hint": "Only after a reset of the directory (reset-pairing, see its README): a new code is then in its logs. A mere outage needs nothing, the current key will work again.",
         "config_pair": "Pair",
         "config_renew_key": "Renew the key",
-        "config_site_only": "Only site managers change this address."
+        "config_site_only": "Only site managers change this address.",
+        "author_label": "Author",
+        "author_hint": "Advertiser who wrote the rating",
+        "target_label": "Rated number",
+        "target_hint": "Phone number the rating is about (only its fingerprint is stored: the number itself is never shown)"
       },
       "minors_label": "minors",
       "team": {
@@ -1157,7 +1161,11 @@
         "config_pair_again_hint": "Seulement après une réinitialisation de l'annuaire (reset-pairing, voir son README) : un nouveau code est alors dans ses logs. Une simple coupure ne demande rien, la clé actuelle resservira.",
         "config_pair": "Appairer",
         "config_renew_key": "Renouveler la clé",
-        "config_site_only": "Seuls les gestionnaires du site changent cette adresse."
+        "config_site_only": "Seuls les gestionnaires du site changent cette adresse.",
+        "author_label": "Auteur",
+        "author_hint": "Annonceur qui a écrit l'avis",
+        "target_label": "Numéro noté",
+        "target_hint": "Numéro de téléphone visé par l'avis (seule son empreinte est gardée : le numéro lui-même n'est jamais affiché)"
       },
       "minors_label": "mineurs",
       "team": {
@@ -1863,7 +1871,11 @@
         "config_pair_again_hint": "Nur nach einem Zurücksetzen des Verzeichnisses (reset-pairing, siehe README): Dann steht ein neuer Code in seinen Logs. Eine einfache Unterbrechung erfordert nichts, der aktuelle Schlüssel funktioniert wieder.",
         "config_pair": "Koppeln",
         "config_renew_key": "Schlüssel erneuern",
-        "config_site_only": "Nur Seitenverwalter ändern diese Adresse."
+        "config_site_only": "Nur Seitenverwalter ändern diese Adresse.",
+        "author_label": "Verfasser",
+        "author_hint": "Inserent, der die Bewertung geschrieben hat",
+        "target_label": "Bewertete Nummer",
+        "target_hint": "Telefonnummer, um die es in der Bewertung geht (nur ihr Fingerabdruck wird gespeichert: die Nummer selbst wird nie angezeigt)"
       },
       "minors_label": "Minderjährige",
       "team": {
@@ -2569,7 +2581,11 @@
         "config_pair_again_hint": "Solo después de reiniciar la vinculación del directorio (reset-pairing, ver su README): entonces hay un código nuevo en sus logs. Un simple corte no requiere nada, la clave actual volverá a servir.",
         "config_pair": "Vincular",
         "config_renew_key": "Renovar la clave",
-        "config_site_only": "Solo los gestores del sitio cambian esta dirección."
+        "config_site_only": "Solo los gestores del sitio cambian esta dirección.",
+        "author_label": "Autor",
+        "author_hint": "Anunciante que escribió la valoración",
+        "target_label": "Número valorado",
+        "target_hint": "Número de teléfono al que se refiere la valoración (solo se guarda su huella: el número nunca se muestra)"
       },
       "minors_label": "menores",
       "team": {
@@ -3275,7 +3291,11 @@
         "config_pair_again_hint": "Só após reiniciar o emparelhamento do diretório (reset-pairing, ver o README): há então um novo código nos seus logs. Uma simples interrupção não exige nada, a chave atual voltará a funcionar.",
         "config_pair": "Emparelhar",
         "config_renew_key": "Renovar a chave",
-        "config_site_only": "Só os gestores do site alteram este endereço."
+        "config_site_only": "Só os gestores do site alteram este endereço.",
+        "author_label": "Autor",
+        "author_hint": "Anunciante que escreveu a avaliação",
+        "target_label": "Número avaliado",
+        "target_hint": "Número de telefone a que se refere a avaliação (só se guarda a sua impressão: o número nunca é mostrado)"
       },
       "minors_label": "menores",
       "team": {
@@ -3981,7 +4001,11 @@
         "config_pair_again_hint": "Solo dopo un reset dell'elenco (reset-pairing, vedi il README): nei suoi log c'è allora un nuovo codice. Una semplice interruzione non richiede nulla, la chiave attuale tornerà a funzionare.",
         "config_pair": "Abbina",
         "config_renew_key": "Rinnova la chiave",
-        "config_site_only": "Solo i gestori del sito cambiano questo indirizzo."
+        "config_site_only": "Solo i gestori del sito cambiano questo indirizzo.",
+        "author_label": "Autore",
+        "author_hint": "Inserzionista che ha scritto la valutazione",
+        "target_label": "Numero valutato",
+        "target_hint": "Numero di telefono a cui si riferisce la valutazione (se ne conserva solo l'impronta: il numero non viene mai mostrato)"
       },
       "minors_label": "minorenni",
       "team": {
@@ -4687,7 +4711,11 @@
         "config_pair_again_hint": "Только после сброса сопряжения справочника (reset-pairing, см. README): тогда в его логах появится новый код. При простом обрыве связи ничего делать не нужно, текущий ключ снова заработает.",
         "config_pair": "Сопрячь",
         "config_renew_key": "Обновить ключ",
-        "config_site_only": "Этот адрес меняют только менеджеры сайта."
+        "config_site_only": "Этот адрес меняют только менеджеры сайта.",
+        "author_label": "Автор",
+        "author_hint": "Рекламодатель, написавший отзыв",
+        "target_label": "Оценённый номер",
+        "target_hint": "Номер телефона, к которому относится отзыв (хранится только его отпечаток: сам номер никогда не показывается)"
       },
       "minors_label": "несовершеннолетние",
       "team": {
@@ -5393,7 +5421,11 @@
         "config_pair_again_hint": "Лише після скидання сполучення довідника (reset-pairing, див. README): тоді в його логах з'явиться новий код. Простий обрив зв'язку нічого не вимагає, поточний ключ знову працюватиме.",
         "config_pair": "Сполучити",
         "config_renew_key": "Оновити ключ",
-        "config_site_only": "Цю адресу змінюють лише менеджери сайту."
+        "config_site_only": "Цю адресу змінюють лише менеджери сайту.",
+        "author_label": "Автор",
+        "author_hint": "Рекламодавець, який написав відгук",
+        "target_label": "Оцінений номер",
+        "target_hint": "Номер телефону, якого стосується відгук (зберігається лише його відбиток: сам номер ніколи не показується)"
       },
       "minors_label": "неповнолітні",
       "team": {
@@ -6099,7 +6131,11 @@
         "config_pair_again_hint": "فقط بعد إعادة تعيين ربط الدليل (reset-pairing، راجع ملف README): يظهر حينها رمز جديد في سجلاته. الانقطاع البسيط لا يتطلب شيئًا، وسيعمل المفتاح الحالي من جديد.",
         "config_pair": "ربط",
         "config_renew_key": "تجديد المفتاح",
-        "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع."
+        "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع.",
+        "author_label": "الكاتب",
+        "author_hint": "المعلن الذي كتب التقييم",
+        "target_label": "الرقم المُقيَّم",
+        "target_hint": "رقم الهاتف الذي يخص التقييم (لا تُحفظ إلا بصمته: لا يُعرض الرقم نفسه أبدًا)"
       },
       "minors_label": "القاصرون",
       "team": {
