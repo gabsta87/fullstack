@@ -1,3 +1,4 @@
+import type { AdminRight as AdminRightName } from './roles';
 import { PhotoItem, Comment, VideoItem } from "./items.model";
 import { GeographicZone, GeographicZoneWithParent } from "./filter.model";
 import {CertificationRequest, SpokenLanguage} from "./common.model";
@@ -9,6 +10,8 @@ export interface BaseUser {
   id: string;
   username: string;
   role: UserRole;
+  /** Effective rights of an admin (every right for a super admin); null for the other accounts. */
+  rights?: AdminRightName[] | null;
   email?: string;
   geographicZone: GeographicZone | null;
   language?: LanguageCode;
@@ -119,4 +122,16 @@ export interface WorkerProfileUpdate {
   phone?: string;
   mainPhotoId?: string;
   birthdate?: string;
+}
+
+/** An admin in the team table (Administration tab), mirror of AdminDTO. */
+export interface TeamAdmin {
+  id: string;
+  username: string;
+  email: string;
+  role: UserRole;
+  /** Effective rights (every right for a super admin). */
+  rights: AdminRightName[];
+  locked: boolean;
+  banned: boolean;
 }

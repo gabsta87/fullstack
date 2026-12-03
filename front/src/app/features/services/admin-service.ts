@@ -3,11 +3,11 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {BehaviorSubject, firstValueFrom, Observable, Subject} from 'rxjs';
 import {auditTime, shareReplay, startWith, switchMap, tap} from 'rxjs/operators';
 import {environment} from "../../../environments/environment";
-import {AdminUser, WorkerPrivateProfile} from "../models/user.model";
+import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
 import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
-import {UserRole} from "../models/roles";
+import {AdminRight, UserRole} from "../models/roles";
 import {AdminWorkerReport} from "../models/items.model";
 import {AdminSupportTicket, AdminSupportTicketDetail, NO_PENDING, PendingCounts, TicketFilter} from "../models/support.model";
 
@@ -197,6 +197,15 @@ export class AdminService {
     });
 
 
+    // The team changed; if it is our own rights, the dashboard follows them at once
+    this.adminEventSource.addEventListener('ADMINS_UPDATED', (event) => {
+      this.zone.run(() => {
+        this.adminsChanged.next();
+        const id = String((event as MessageEvent).data ?? '').replace(/"/g, '');
+        if (id && id === this.authService.getUser()?.id) this.authService.reloadAccount();
+      });
+    });
+
     this.adminEventSource.onerror = (err) => {
       console.warn('Admin SSE stream interrupted', err);
       if (this.adminEventSource?.readyState === EventSource.CLOSED) {
@@ -226,6 +235,11 @@ export class AdminService {
   }
 
   public refreshPendingCounts() {
+    // Waiting items are moderation work: other admins have no badges
+    if (!this.authService.hasRight(AdminRight.MODERATION)) {
+      this.pendingCountsSubject.next(NO_PENDING);
+      return;
+    }
     this.http.get<PendingCounts>(`${this.apiUrl}/pending-counts`).subscribe({
       next: counts => this.pendingCountsSubject.next(counts),
       error: err => console.warn('Could not load the pending counts', err),
@@ -375,9 +389,24 @@ export class AdminService {
 
   // ── ADMINS ───────────────────────────────────
 
-  inviteAdmin(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/invite`, { email }).pipe(
-      tap(() => this.refreshUsers())
+  /** Fires when an admin's rights or account changed (team table). */
+  private adminsChanged = new Subject<void>();
+  readonly adminsChanged$ = this.adminsChanged.asObservable();
+
+  /** Every admin, super admins first, with their rights. */
+  getAdmins(): Observable<TeamAdmin[]> {
+    return this.http.get<TeamAdmin[]>(`${this.apiUrl}/admins`);
+  }
+
+  updateAdminRights(id: string, rights: AdminRight[]): Observable<TeamAdmin> {
+    return this.http.put<TeamAdmin>(`${this.apiUrl}/admins/${id}/rights`, { rights }).pipe(
+      tap(() => this.adminsChanged.next())
+    );
+  }
+
+  inviteAdmin(email: string, rights: AdminRight[]): Observable<TeamAdmin> {
+    return this.http.post<TeamAdmin>(`${this.apiUrl}/invite`, { email, rights }).pipe(
+      tap(() => { this.refreshUsers(); this.adminsChanged.next(); })
     );
   }
 }

@@ -7,6 +7,8 @@
     <ion-toolbar class="venus-tabs admin-tabs">
       <ion-segment [(ngModel)]="currentTab" mode="md">
         @let pending = pendingCounts$ | async;
+        <!-- Tabs shown by right (AdminRight); the backend refuses the rest anyway -->
+        @if (canModerate) {
         <ion-segment-button value="users">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.users }}</span><span class="tab-count">{{ (users$ | async)?.length || 0 }}</span>@if (pending?.minors) {<span class="tab-count pending clickable-count" (click)="showMinors($event)" [title]="languageService.msg('admin_minors_pending', { count: pending?.minors ?? 0 })">{{ pending?.minors }}</span>}</ion-label>
         </ion-segment-button>
@@ -25,12 +27,15 @@
         <ion-segment-button value="directory">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.directory }}</span></ion-label>
         </ion-segment-button>
+        }
+        @if (canEditSite) {
         <ion-segment-button value="services">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.services }}</span><span class="tab-count">{{ (services$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
         <ion-segment-button value="zones">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.zones }}</span><span class="tab-count">{{ (zones$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
+        }
         <ion-segment-button value="logs">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.logs }}</span><span class="tab-count">{{ (displayedAuditLogs$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
@@ -713,7 +718,7 @@
                 @if (log.targetType) {
                   <span class="log-target-type">{{ log.targetType }}</span>
                 }
-                @if (isAccountTarget(log)) {
+                @if (isAccountTarget(log) && canModerate) {
                   <!-- Advertiser: their profile (moderation there); other accounts: the users table -->
                   <a class="clickable-username" (click)="openLogTarget(log)">{{ log.targetLabel || log.targetEmail || log.targetId }}</a>
                   @if (log.targetEmail && log.targetLabel) {
@@ -757,6 +762,7 @@
                   <div class="setting-input">
                     <input pInputText type="number" inputmode="numeric" step="1"
                            [id]="'setting-' + s.key" [name]="s.key" [min]="s.min" [max]="s.max"
+                           [disabled]="!canEditSite"
                            [(ngModel)]="settingsDraft[s.key]" (ngModelChange)="settingsMessage = null" />
                     <span class="setting-unit">{{ settingUnit(s.key, t) }}</span>
                   </div>
@@ -766,6 +772,7 @@
                   </span>
                 </div>
               }
+              @if (canEditSite) {
               <div class="settings-actions">
                 @let error = settingsError(settings);
                 @if (error) {
@@ -778,23 +785,17 @@
                   {{ t.admin?.settings?.save }}
                 </ion-button>
               </div>
+              } @else {
+                <p class="admin-subtitle-text">{{ t.admin?.team?.site_read_only }}</p>
+              }
             </form>
           </section>
         }
         <section class="settings-card ion-margin-bottom">
           <admin-directory-config></admin-directory-config>
         </section>
-        <section class="settings-card team-card ion-margin-bottom">
-          <div>
-            <h2>{{ t.admin?.admins_tab?.title }}</h2>
-            <p class="admin-subtitle-text">
-              {{ t.admin?.admins_tab?.subtitle }}
-            </p>
-          </div>
-          <ion-button color="primary" size="small" (click)="inviteAdminModal()">
-            <ion-icon slot="start" name="person-add-outline"></ion-icon>
-            {{ t.admin?.admins_tab?.btn_invite }}
-          </ion-button>
+        <section class="settings-card ion-margin-bottom">
+          <admin-team></admin-team>
         </section>
       </div>
     }

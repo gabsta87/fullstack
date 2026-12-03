@@ -3,7 +3,6 @@ import { Table } from 'primeng/table';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  AlertController,
   IonBadge,
   IonButton,
   IonButtons,
@@ -42,8 +41,9 @@ import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
 import { WorkerPrivateProfile, AdminUser } from "../../models/user.model";
 import { AuthService } from "../../services/auth.service";
-import { UserRole } from "../../models/roles";
+import { AdminRight, UserRole } from "../../models/roles";
 import { canManageAccount } from "../../utils/admin-rights";
+import { AdminTeamComponent } from "../admin-team/admin-team.component";
 import { auditLogChoices, AuditLogFilter, EMPTY_AUDIT_LOG_FILTER, filterAuditLogs } from "../../utils/audit-log-filter";
 import {Select} from "primeng/select";
 import {AdminWorkerReport, ReportRow} from "../../models/items.model";
@@ -60,7 +60,7 @@ import {PendingCounts} from "../../models/support.model";
 @Component({
     selector: 'app-admin-dashboard',
     imports: [CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
-        HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent],
+        HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-dashboard.component.scss']
@@ -70,6 +70,16 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   private certificationObjectUrl: string | null = null;
 
   currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'admins' = 'users';
+
+  /** Daily moderation tabs (users, certifications, reports, messages, directory): the MODERATION right. */
+  get canModerate(): boolean {
+    return this.authService.hasRight(AdminRight.MODERATION);
+  }
+
+  /** Site settings, zones and services: the SITE right. */
+  get canEditSite(): boolean {
+    return this.authService.hasRight(AdminRight.SITE);
+  }
 
   /** Messages, certifications and reports waiting for an admin: red badges on their tabs. */
   get pendingCounts$(): Observable<PendingCounts> {
@@ -256,7 +266,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private adminService: AdminService,
-    private alertCtrl: AlertController,
     private location: Location,
     private authService: AuthService,
     private router : Router,
@@ -295,6 +304,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // Without moderation, the dashboard opens on what this admin may see
+    if (!this.canModerate) this.currentTab = this.canEditSite ? 'services' : 'admins';
     // Users come from the service's reactive stream
     this.users$ = this.adminService.users$;
     const reportedIds$ = this.adminService.reportsSummary$.pipe(
@@ -687,37 +698,5 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     } else {
       alert(this.languageService.msg('admin_not_worker', { role: user.role }));
     }
-  }
-
-  async inviteAdminModal() {
-    const alertRef = await this.alertCtrl.create({
-      header: this.languageService.msg('admin_invite_title'),
-      inputs: [
-        { name: 'email', type: 'email', placeholder: this.languageService.msg('admin_invite_placeholder') }
-      ],
-      buttons: [
-        { text: this.languageService.currentLanguage$.value?.common?.cancel || 'Cancel', role: 'cancel' },
-        {
-          text: this.languageService.msg('admin_invite_send'),
-          handler: async (data) => {
-            if (!data.email || data.email.trim() === '') {
-              alert(this.languageService.msg('admin_invite_email_required'));
-              return false;
-            }
-            try {
-              await firstValueFrom(this.adminService.inviteAdmin(data.email.trim()));
-              alert(this.languageService.msg('admin_invite_success'));
-              this.adminService.refreshUsers();
-              return true;
-            } catch (err: any) {
-              console.error('Admin invitation failed', err);
-              alert(this.languageService.msg(err?.status === 409 ? 'email_taken' : 'admin_invite_error'));
-              return false;
-            }
-          }
-        }
-      ]
-    });
-    await alertRef.present();
   }
 }

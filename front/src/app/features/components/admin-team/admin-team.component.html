@@ -1,0 +1,95 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <h2>{{ t.admin?.admins_tab?.title }}</h2>
+  <p class="team-hint">{{ canManageStaff ? t.admin?.team?.subtitle_staff : t.admin?.team?.subtitle_read }}</p>
+
+  <!-- What each right allows -->
+  <ul class="team-legend">
+    @for (r of rights; track r) {
+      <li><strong>{{ t.admin?.team?.['right_' + r] }}</strong> — {{ t.admin?.team?.['right_' + r + '_hint'] }}</li>
+    }
+  </ul>
+
+  @if (admins) {
+    <div class="team-table-wrap">
+      <table class="team-table">
+        <thead>
+          <tr>
+            <th>{{ t.admin?.team?.col_admin }}</th>
+            @for (r of rights; track r) {
+              <th class="right-col">{{ t.admin?.team?.['right_' + r] }}</th>
+            }
+            <th>{{ t.admin?.team?.col_state }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of admins; track a.id) {
+            <tr [class.busy]="busyId === a.id">
+              <td>
+                <div class="admin-name">
+                  {{ a.username }}
+                  @if (a.role === superAdminRole) { <span class="tag super">{{ t.admin?.team?.super_admin }}</span> }
+                  @if (a.id === myId) { <span class="tag">{{ t.admin?.team?.you }}</span> }
+                </div>
+                @if (a.email !== a.username) { <div class="admin-email">{{ a.email }}</div> }
+              </td>
+              @for (r of rights; track r) {
+                <td class="right-col">
+                  <input type="checkbox" [checked]="has(a, r)" [disabled]="!canEdit(a) || !!busyId"
+                         [attr.aria-label]="t.admin?.team?.['right_' + r] + ' — ' + a.email"
+                         (change)="toggleRight(a, r)" />
+                </td>
+              }
+              <td class="state">
+                @if (a.banned) { <span class="bad">{{ t.admin?.team?.banned }}</span> }
+                @else if (a.locked) { <span class="warn">{{ t.admin?.team?.locked }}</span> }
+                @else { <span class="ok">{{ t.admin?.team?.active }}</span> }
+              </td>
+              <td class="actions">
+                @if (canManage(a)) {
+                  <ion-button size="small" fill="outline" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)">
+                    {{ a.locked ? t.admin?.team?.unlock : t.admin?.team?.lock }}
+                  </ion-button>
+                  <ion-button size="small" fill="outline" color="danger" [disabled]="!!busyId" (click)="remove(a)">
+                    {{ t.admin?.team?.delete }}
+                  </ion-button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (message) {
+    <p class="team-status" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</p>
+  }
+
+  @if (canManageStaff) {
+    <form class="team-invite" (ngSubmit)="invite()">
+      <h3>{{ t.admin?.admins_tab?.btn_invite }}</h3>
+      <label for="invite-email" class="team-label">{{ t.admin?.team?.invite_email }}</label>
+      <input pInputText id="invite-email" name="email" type="email" autocomplete="off"
+             [placeholder]="languageService.msg('admin_invite_placeholder')" [maxlength]="emailMax"
+             [(ngModel)]="inviteEmail" (ngModelChange)="inviteMessage = null"
+             [class.invalid]="inviteEmail.trim().length > 0 && !inviteEmailValid" />
+      <fieldset class="invite-rights">
+        <legend class="team-label">{{ t.admin?.team?.invite_rights }}</legend>
+        @for (r of rights; track r) {
+          <label class="invite-right">
+            <input type="checkbox" [name]="'invite-' + r" [checked]="inviteRights.has(r)" (change)="toggleInviteRight(r)" />
+            {{ t.admin?.team?.['right_' + r] }}
+          </label>
+        }
+      </fieldset>
+      <div class="invite-actions">
+        @if (inviteMessage) {
+          <span class="team-status" [class.error]="!inviteMessage.ok">{{ languageService.msg(inviteMessage.key) }}</span>
+        }
+        <ion-button type="submit" size="small" [disabled]="inviting || !inviteEmailValid">
+          {{ languageService.msg('admin_invite_send') }}
+        </ion-button>
+      </div>
+    </form>
+  }
+}

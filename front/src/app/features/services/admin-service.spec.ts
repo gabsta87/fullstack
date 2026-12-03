@@ -8,6 +8,7 @@ import { FakeEventSource } from '../../../testing/fake-event-source';
 import { BehaviorSubject, of } from 'rxjs';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { UserRole } from '../models/roles';
+import { hasAdminRight } from '../utils/admin-rights';
 
 describe('AdminService.loadCertificationPhoto', () => {
   let service: AdminService;
@@ -20,7 +21,7 @@ describe('AdminService.loadCertificationPhoto', () => {
       providers: [
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { isAuthenticated$: of(true), getUser: () => null } },
+        { provide: AuthService, useValue: { isAuthenticated$: of(true), getUser: () => null, hasRight: () => false } },
       ],
     });
     service = TestBed.inject(AdminService);
@@ -56,18 +57,21 @@ describe('AdminService live updates (SSE)', () => {
   let restore: () => void;
   let auth$: BehaviorSubject<boolean>;
   let user: any;
+  let reloadAccount: jasmine.Spy;
   const api = `${environment.apiBase}/admin`;
 
   beforeEach(() => {
     restore = FakeEventSource.install();
     localStorage.setItem('auth_token', 'admin-token');
     auth$ = new BehaviorSubject<boolean>(true);
-    user = { role: UserRole.ADMIN };
+    user = { id: 'me', role: UserRole.ADMIN, rights: ['MODERATION'] };
+    reloadAccount = jasmine.createSpy('reloadAccount');
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { isAuthenticated$: auth$, getUser: () => user } },
+        { provide: AuthService, useValue: { isAuthenticated$: auth$, getUser: () => user,
+          hasRight: (right: string) => hasAdminRight(user, right as any), reloadAccount } },
       ],
     });
     service = TestBed.inject(AdminService);
@@ -85,6 +89,23 @@ describe('AdminService live updates (SSE)', () => {
   function counts(messages: number, certifications: number, reports: number) {
     return { messages, certifications, reports, minors: 0, total: messages + certifications + reports };
   }
+
+  it('reloads the own account when another admin changed our rights, and tells the team table', () => {
+    let teamChanges = 0;
+    service.adminsChanged$.subscribe(() => teamChanges++);
+    const stream = FakeEventSource.instances[0];
+    stream.emit('ADMINS_UPDATED', 'someone-else');
+    expect(reloadAccount).not.toHaveBeenCalled();
+    stream.emit('ADMINS_UPDATED', 'me');
+    expect(reloadAccount).toHaveBeenCalledTimes(1);
+    expect(teamChanges).toBe(2);
+  });
+
+  it('asks no pending counts without the moderation right (no badges)', () => {
+    user = { id: 'me', role: UserRole.ADMIN, rights: ['SITE'] };
+    service.refreshPendingCounts();
+    httpMock.expectNone(`${api}/pending-counts`);
+  });
 
   it('reloads the users once when other admins change accounts, and the audit log on any action', fakeAsync(() => {
     const seen: number[] = [];
