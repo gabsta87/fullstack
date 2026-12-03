@@ -232,7 +232,8 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     for (const [field, key] of checks) {
       if (this.isFieldMissing(field, me)) missing.push(this.languageService.msg(key));
     }
-    if (this.workerTerms.pending) missing.push(this.languageService.msg('missing_terms'));
+    // During the delay given by a new version the profile is still public: a separate notice, not a missing item
+    if (this.workerTerms.pending && !this.workerTerms.deadline) missing.push(this.languageService.msg('missing_terms'));
 
     return missing;
   }

@@ -17,7 +17,12 @@ public enum SettingKey {
     /** Phone directory: days of access opened by each new rating (not added up: counted from the last one). */
     DIRECTORY_ACCESS_DAYS_PER_RATING(5, 1, 60),
     /** Phone directory: minutes an advertiser waits between two ratings. */
-    DIRECTORY_RATING_INTERVAL_MINUTES(45, 0, 1_440);
+    DIRECTORY_RATING_INTERVAL_MINUTES(45, 0, 1_440),
+    /**
+     * Days an advertiser keeps a public profile after a new version of the worker terms, to accept it
+     * (0: hidden at once). Applies to the versions published afterwards.
+     */
+    TERMS_ACCEPTANCE_DAYS(30, 0, 365);
 
     private final int defaultValue;
     private final int min;

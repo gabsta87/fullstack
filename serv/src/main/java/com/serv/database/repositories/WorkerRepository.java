@@ -30,19 +30,6 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     @Query("SELECT MAX(w.galleryPositionPriority) FROM Worker w ")
     Integer findMaxGalleryPositionPriority();
 
-    // TODO check logic
-    @Query("""
-    SELECT w FROM Worker w
-    WHERE (w.hasBeenActiveToday = true OR w.isAvailable = true)
-      AND w.isInvalid = false
-      AND w.isBanned = false
-      AND w.isExpired = false
-      AND w.isHidden = false
-      AND w.isLocked = false
-      AND w.termsAccepted = true
-    """)
-    List<Worker> findValidActiveOrAvailableWorkers();
-
     /** Advertisers declaring an age under 18 (born after {@code adultBirthdateLimit}) whom no admin banned yet. */
     @Query("SELECT COUNT(w) FROM Worker w WHERE w.birthdate > :adultBirthdateLimit AND w.isBanned = false")
     long countMinorsNotBanned(@Param("adultBirthdateLimit") java.time.LocalDate adultBirthdateLimit);
@@ -55,8 +42,12 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     /** Certifications approved before their end date was stored (see CertificationDatesMigration). */
     List<Worker> findByCertifiedAtIsNotNullAndCertificationExpiresAtIsNull();
 
-    /** A new version of the worker terms in this language: every advertiser who accepted it there must accept again. */
+    /**
+     * A new version of the worker terms in this language: every advertiser who accepted it there must accept again,
+     * their profile staying public until {@code graceUntil} (null: hidden at once).
+     */
     @Modifying(flushAutomatically = true)
-    @Query("UPDATE Worker w SET w.termsAccepted = false WHERE w.termsLanguage = :language AND w.termsAccepted = true")
-    int clearTermsAcceptance(@Param("language") String language);
+    @Query("UPDATE Worker w SET w.termsAccepted = false, w.termsGraceUntil = :graceUntil "
+            + "WHERE w.termsLanguage = :language AND w.termsAccepted = true")
+    int clearTermsAcceptance(@Param("language") String language, @Param("graceUntil") java.time.Instant graceUntil);
 }

@@ -194,7 +194,10 @@ export class AuthService {
   getUser(): BaseUser | null { return this.currentAccount; }
   /** After the advertiser accepted the worker terms (the server checked the version). */
   setTermsPending(pending: boolean) {
-    if (this.currentAccount) this.currentAccount = { ...this.currentAccount, termsPending: pending };
+    if (this.currentAccount) {
+      this.currentAccount = { ...this.currentAccount, termsPending: pending,
+        termsDeadline: pending ? this.currentAccount.termsDeadline : null };
+    }
   }
   setRedirectUrl(url: string) { this.redirectUrl = url; }
 }

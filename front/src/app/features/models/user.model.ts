@@ -14,6 +14,8 @@ export interface BaseUser {
   rights?: AdminRightName[] | null;
   /** An advertiser who has not accepted the current worker terms (profile hidden until then); null for others. */
   termsPending?: boolean | null;
+  /** While termsPending: until when the profile stays public (a new version was published); null once hidden. */
+  termsDeadline?: string | null;
   email?: string;
   geographicZone: GeographicZone | null;
   language?: LanguageCode;

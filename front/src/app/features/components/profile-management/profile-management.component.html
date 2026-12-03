@@ -23,6 +23,14 @@
             </div>
           </div>
         }
+        <!-- New version of the terms: still public until the deadline, then hidden until accepted -->
+        @if (workerTerms.deadline; as deadline) {
+          <div class="terms-deadline-banner" role="status">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <p>{{ languageService.msg('terms_deadline_notice', { date: deadline }) }}</p>
+            <ion-button size="small" (click)="workerTerms.show()">{{ languageService.msg('terms_read') }}</ion-button>
+          </div>
+        }
         <!-- Header: avatar + name + statuses -->
         <section class="pm-hero">
           <div class="avatar-wrapper">

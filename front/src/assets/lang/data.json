@@ -393,7 +393,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Wait between two reviews",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Minimum time between two reviews by the same advertiser.",
         "unit_days": "days",
-        "unit_minutes": "min"
+        "unit_minutes": "min",
+        "TERMS_ACCEPTANCE_DAYS": "Delay to accept new terms",
+        "TERMS_ACCEPTANCE_DAYS_hint": "After a new version of the advertisers' terms, those who accepted the previous one stay visible this many days to accept it (0: hidden at once). For the versions published from now on."
       },
       "support": {
         "filter_pending": "To handle",
@@ -697,7 +699,9 @@
       "terms_accepted_intro": "You have accepted this version of the terms.",
       "admin_message_send": "Send a message to this account",
       "admin_message_subject_account": "Message from the Venus team",
-      "admin_conversation_with": "With {name}"
+      "admin_conversation_with": "With {name}",
+      "terms_intro_deadline": "A new version of these terms was published. Your profile stays visible until {date}: accept it by then, or it will be hidden until you do.",
+      "terms_deadline_notice": "New terms of use: your profile stays visible until {date}. Accept them by then so it is not hidden."
     },
     "support": {
       "title": "Messages",
@@ -1177,7 +1181,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Attente entre deux avis",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Délai minimum entre deux avis d'un même annonceur.",
         "unit_days": "jours",
-        "unit_minutes": "min"
+        "unit_minutes": "min",
+        "TERMS_ACCEPTANCE_DAYS": "Délai pour accepter un nouveau contrat",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Après une nouvelle version du contrat des annonceurs, ceux qui avaient accepté la précédente restent visibles ce nombre de jours pour l'accepter (0 : masqués aussitôt). Pour les versions publiées à partir de maintenant."
       },
       "support": {
         "filter_pending": "À traiter",
@@ -1481,7 +1487,9 @@
       "terms_accepted_intro": "Vous avez accepté cette version du contrat.",
       "admin_message_send": "Envoyer un message à ce compte",
       "admin_message_subject_account": "Message de l'équipe Venus",
-      "admin_conversation_with": "Avec {name}"
+      "admin_conversation_with": "Avec {name}",
+      "terms_intro_deadline": "Une nouvelle version de ce contrat a été publiée. Votre profil reste visible jusqu'au {date} : acceptez-la d'ici là, sinon il sera masqué jusqu'à votre acceptation.",
+      "terms_deadline_notice": "Nouveau contrat d'utilisation : votre profil reste visible jusqu'au {date}. Acceptez-le d'ici là pour qu'il ne soit pas masqué."
     },
     "support": {
       "title": "Messages",
@@ -1956,7 +1964,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Wartezeit zwischen zwei Bewertungen",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Mindestabstand zwischen zwei Bewertungen derselben Person.",
         "unit_days": "Tage",
-        "unit_minutes": "Min."
+        "unit_minutes": "Min.",
+        "TERMS_ACCEPTANCE_DAYS": "Frist für neue Bedingungen",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Nach einer neuen Fassung der Inserentenbedingungen bleiben diejenigen, die die vorherige akzeptiert hatten, so viele Tage sichtbar, um sie zu akzeptieren (0: sofort ausgeblendet). Für ab jetzt veröffentlichte Fassungen."
       },
       "support": {
         "filter_pending": "Zu bearbeiten",
@@ -2260,7 +2270,9 @@
       "terms_accepted_intro": "Sie haben diese Fassung der Bedingungen akzeptiert.",
       "admin_message_send": "Diesem Konto eine Nachricht senden",
       "admin_message_subject_account": "Nachricht vom Venus-Team",
-      "admin_conversation_with": "Mit {name}"
+      "admin_conversation_with": "Mit {name}",
+      "terms_intro_deadline": "Eine neue Fassung dieser Bedingungen wurde veröffentlicht. Ihr Profil bleibt bis zum {date} sichtbar: Akzeptieren Sie sie bis dahin, sonst wird es ausgeblendet, bis Sie zustimmen.",
+      "terms_deadline_notice": "Neue Nutzungsbedingungen: Ihr Profil bleibt bis zum {date} sichtbar. Akzeptieren Sie sie bis dahin, damit es nicht ausgeblendet wird."
     },
     "support": {
       "title": "Nachrichten",
@@ -2735,7 +2747,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Espera entre dos opiniones",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Tiempo mínimo entre dos opiniones del mismo anunciante.",
         "unit_days": "días",
-        "unit_minutes": "min"
+        "unit_minutes": "min",
+        "TERMS_ACCEPTANCE_DAYS": "Plazo para aceptar un nuevo contrato",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Tras una nueva versión del contrato de anunciantes, quienes aceptaron la anterior siguen visibles este número de días para aceptarla (0: ocultos al instante). Para las versiones publicadas a partir de ahora."
       },
       "support": {
         "filter_pending": "Por atender",
@@ -3039,7 +3053,9 @@
       "terms_accepted_intro": "Has aceptado esta versión del contrato.",
       "admin_message_send": "Enviar un mensaje a esta cuenta",
       "admin_message_subject_account": "Mensaje del equipo de Venus",
-      "admin_conversation_with": "Con {name}"
+      "admin_conversation_with": "Con {name}",
+      "terms_intro_deadline": "Se ha publicado una nueva versión de este contrato. Tu perfil sigue visible hasta el {date}: acéptala antes de esa fecha o se ocultará hasta que la aceptes.",
+      "terms_deadline_notice": "Nuevo contrato de uso: tu perfil sigue visible hasta el {date}. Acéptalo antes para que no se oculte."
     },
     "support": {
       "title": "Mensajes",
@@ -3514,7 +3530,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Espera entre duas avaliações",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Tempo mínimo entre duas avaliações do mesmo anunciante.",
         "unit_days": "dias",
-        "unit_minutes": "min"
+        "unit_minutes": "min",
+        "TERMS_ACCEPTANCE_DAYS": "Prazo para aceitar um novo contrato",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Após uma nova versão do contrato dos anunciantes, quem aceitou a anterior continua visível este número de dias para a aceitar (0: ocultos de imediato). Para as versões publicadas a partir de agora."
       },
       "support": {
         "filter_pending": "A tratar",
@@ -3818,7 +3836,9 @@
       "terms_accepted_intro": "Aceitou esta versão do contrato.",
       "admin_message_send": "Enviar uma mensagem a esta conta",
       "admin_message_subject_account": "Mensagem da equipa Venus",
-      "admin_conversation_with": "Com {name}"
+      "admin_conversation_with": "Com {name}",
+      "terms_intro_deadline": "Foi publicada uma nova versão deste contrato. O seu perfil continua visível até {date}: aceite-a até lá, caso contrário ficará oculto até a aceitar.",
+      "terms_deadline_notice": "Novo contrato de utilização: o seu perfil continua visível até {date}. Aceite-o até lá para que não fique oculto."
     },
     "support": {
       "title": "Mensagens",
@@ -4293,7 +4313,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Attesa tra due recensioni",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Intervallo minimo tra due recensioni dello stesso inserzionista.",
         "unit_days": "giorni",
-        "unit_minutes": "min"
+        "unit_minutes": "min",
+        "TERMS_ACCEPTANCE_DAYS": "Termine per accettare un nuovo contratto",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Dopo una nuova versione del contratto degli inserzionisti, chi aveva accettato la precedente resta visibile per questo numero di giorni per accettarla (0: nascosti subito). Per le versioni pubblicate da ora in poi."
       },
       "support": {
         "filter_pending": "Da gestire",
@@ -4597,7 +4619,9 @@
       "terms_accepted_intro": "Hai accettato questa versione del contratto.",
       "admin_message_send": "Invia un messaggio a questo account",
       "admin_message_subject_account": "Messaggio dal team Venus",
-      "admin_conversation_with": "Con {name}"
+      "admin_conversation_with": "Con {name}",
+      "terms_intro_deadline": "È stata pubblicata una nuova versione di questo contratto. Il tuo profilo resta visibile fino al {date}: accettala entro allora, altrimenti sarà nascosto finché non la accetti.",
+      "terms_deadline_notice": "Nuovo contratto d'uso: il tuo profilo resta visibile fino al {date}. Accettalo entro allora perché non venga nascosto."
     },
     "support": {
       "title": "Messaggi",
@@ -5072,7 +5096,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Пауза между отзывами",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Минимальный интервал между двумя отзывами одного рекламодателя.",
         "unit_days": "дн.",
-        "unit_minutes": "мин"
+        "unit_minutes": "мин",
+        "TERMS_ACCEPTANCE_DAYS": "Срок для принятия нового договора",
+        "TERMS_ACCEPTANCE_DAYS_hint": "После новой версии договора рекламодателей те, кто принял предыдущую, остаются видимыми столько дней, чтобы её принять (0: скрываются сразу). Для версий, опубликованных с этого момента."
       },
       "support": {
         "filter_pending": "К обработке",
@@ -5376,7 +5402,9 @@
       "terms_accepted_intro": "Вы приняли эту версию договора.",
       "admin_message_send": "Отправить сообщение этому аккаунту",
       "admin_message_subject_account": "Сообщение от команды Venus",
-      "admin_conversation_with": "С {name}"
+      "admin_conversation_with": "С {name}",
+      "terms_intro_deadline": "Опубликована новая версия договора. Ваш профиль остаётся видимым до {date}: примите её до этой даты, иначе он будет скрыт до принятия.",
+      "terms_deadline_notice": "Новый договор: ваш профиль остаётся видимым до {date}. Примите его до этой даты, чтобы профиль не скрыли."
     },
     "support": {
       "title": "Сообщения",
@@ -5851,7 +5879,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "Пауза між відгуками",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "Мінімальний інтервал між двома відгуками одного рекламодавця.",
         "unit_days": "дн.",
-        "unit_minutes": "хв"
+        "unit_minutes": "хв",
+        "TERMS_ACCEPTANCE_DAYS": "Термін для прийняття нового договору",
+        "TERMS_ACCEPTANCE_DAYS_hint": "Після нової версії договору рекламодавців ті, хто прийняв попередню, залишаються видимими стільки днів, щоб її прийняти (0: приховуються одразу). Для версій, опублікованих відтепер."
       },
       "support": {
         "filter_pending": "До опрацювання",
@@ -6155,7 +6185,9 @@
       "terms_accepted_intro": "Ви прийняли цю версію договору.",
       "admin_message_send": "Надіслати повідомлення цьому акаунту",
       "admin_message_subject_account": "Повідомлення від команди Venus",
-      "admin_conversation_with": "З {name}"
+      "admin_conversation_with": "З {name}",
+      "terms_intro_deadline": "Опубліковано нову версію договору. Ваш профіль залишається видимим до {date}: прийміть її до цієї дати, інакше його буде приховано до прийняття.",
+      "terms_deadline_notice": "Новий договір: ваш профіль залишається видимим до {date}. Прийміть його до цієї дати, щоб профіль не приховали."
     },
     "support": {
       "title": "Повідомлення",
@@ -6630,7 +6662,9 @@
         "DIRECTORY_RATING_INTERVAL_MINUTES": "الانتظار بين تقييمين",
         "DIRECTORY_RATING_INTERVAL_MINUTES_hint": "الحد الأدنى للوقت بين تقييمين من المعلن نفسه.",
         "unit_days": "أيام",
-        "unit_minutes": "دقيقة"
+        "unit_minutes": "دقيقة",
+        "TERMS_ACCEPTANCE_DAYS": "مهلة قبول عقد جديد",
+        "TERMS_ACCEPTANCE_DAYS_hint": "بعد نسخة جديدة من عقد المعلنين، يبقى من قبلوا النسخة السابقة ظاهرين هذا العدد من الأيام لقبولها (0: إخفاء فوري). للنسخ المنشورة من الآن فصاعدًا."
       },
       "support": {
         "filter_pending": "للمعالجة",
@@ -6934,7 +6968,9 @@
       "terms_accepted_intro": "لقد قبلت هذه النسخة من العقد.",
       "admin_message_send": "إرسال رسالة إلى هذا الحساب",
       "admin_message_subject_account": "رسالة من فريق Venus",
-      "admin_conversation_with": "مع {name}"
+      "admin_conversation_with": "مع {name}",
+      "terms_intro_deadline": "نُشرت نسخة جديدة من هذا العقد. يبقى ملفك ظاهرًا حتى {date}: اقبلها قبل ذلك، وإلا سيُخفى حتى تقبلها.",
+      "terms_deadline_notice": "عقد استخدام جديد: يبقى ملفك ظاهرًا حتى {date}. اقبله قبل ذلك حتى لا يُخفى."
     },
     "support": {
       "title": "الرسائل",
