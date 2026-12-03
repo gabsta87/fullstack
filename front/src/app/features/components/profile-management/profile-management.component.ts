@@ -1,4 +1,5 @@
-import {Component, OnInit, ChangeDetectionStrategy, HostListener} from '@angular/core';
+import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener} from '@angular/core';
+import {refreshDelay} from '../../utils/refresh-delay';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
 import {
@@ -33,13 +34,14 @@ import {filter, firstValueFrom, map, Observable} from "rxjs";
 import {BODY_TYPES_LIST, EYES_COLOR_LIST, HAIR_COLOR_LIST, PhotoItem, VideoItem} from "../../models/items.model";
 import {ActivatedRoute} from "@angular/router";
 import {WorkerPrivateProfile, WorkerProfileUpdate} from "../../models/user.model";
-import {StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
+import {RefreshStatus, StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
 import {tap} from "rxjs/operators";
 import {addIcons} from "ionicons";
 import {
   addCircleOutline, camera, cloudUploadOutline, move, star, starOutline, trashOutline,timeOutline, cameraOutline,
   warningOutline, shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, eyeOffOutline,
-  eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline
+  eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
+  arrowUpCircleOutline
 } from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
 import {DirectoryComponent} from "../directory/directory.component";
@@ -60,7 +62,7 @@ import {certificationState} from "../../utils/certification-state";
 import {sortByMastery} from "../../utils/languages";
 import {siteLanguageTag} from "../../interceptors/jwt.interceptor";
 import {formatFileSize} from "../../utils/file-size";
-import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/file-drag";
+import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "../../utils/file-drag";
 
 @Component({
     selector: 'app-profile-management',
@@ -70,7 +72,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, splitUploadable} from "../../utils/fil
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./profile-management.component.scss']
 })
-export class ProfileManagementComponent implements OnInit {
+export class ProfileManagementComponent implements OnInit, OnDestroy {
 
   activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'subscription' = 'profile';
 
@@ -109,7 +111,8 @@ export class ProfileManagementComponent implements OnInit {
     addIcons({
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
-      eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline
+      eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
+      arrowUpCircleOutline
     });
   }
 
@@ -122,6 +125,7 @@ export class ProfileManagementComponent implements OnInit {
 
     await firstValueFrom(this.workerAccountService.getCurrentAccount());
     void this.workerAccountService.refreshStorage();
+    void this.loadRefreshStatus();
 
     // 2. Single stream for the UI, keeps the form in sync
     this.currentUser$ = this.workerAccountService.listenToMyAccount().pipe(
@@ -373,6 +377,69 @@ export class ProfileManagementComponent implements OnInit {
     await this.workerAccountService.setVisibility(currentVisibility);
   }
 
+  // ── Refresh: back to the top of the gallery, a few times a day ─────────────
+
+  refreshStatus: RefreshStatus | null = null;
+  refreshing = false;
+  refreshMessage: { key: string; ok: boolean; params?: Record<string, string | number> } | null = null;
+
+  get refreshesLeft(): number {
+    return this.refreshStatus ? Math.max(0, this.refreshStatus.max - this.refreshStatus.used) : 0;
+  }
+
+  /** "Next move up possible in 3 h 20 min" (or "in 12 min"); kept current by a timer while refreshes are used up. */
+  refreshNextText(): string {
+    const delay = refreshDelay(this.refreshStatus?.nextAvailableAt);
+    if (!delay) return '';
+    return delay.hours > 0
+      ? this.languageService.msg('refresh_next_hours', { hours: delay.hours, minutes: delay.minutes })
+      : this.languageService.msg('refresh_next_minutes', { minutes: delay.minutes });
+  }
+
+  private refreshTimer?: ReturnType<typeof setInterval>;
+
+  /** While no refresh is left: redraw the delay every 30 s, and reload the status once it is over. */
+  private watchRefreshDelay(): void {
+    clearInterval(this.refreshTimer);
+    if (!this.refreshStatus?.nextAvailableAt) return;
+    this.refreshTimer = setInterval(() => {
+      if (!refreshDelay(this.refreshStatus?.nextAvailableAt)) {
+        clearInterval(this.refreshTimer);
+        void this.loadRefreshStatus();
+      }
+    }, 30_000);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.refreshTimer);
+  }
+
+  private async loadRefreshStatus(): Promise<void> {
+    try {
+      this.refreshStatus = await this.workerAccountService.getRefreshStatus();
+      this.watchRefreshDelay();
+    } catch (err) {
+      console.warn('Could not load the refresh status', err);
+    }
+  }
+
+  async refreshGallery(): Promise<void> {
+    if (this.refreshing || !this.refreshStatus || this.refreshesLeft === 0) return;
+    this.refreshing = true;
+    this.refreshMessage = null;
+    try {
+      const { done, status } = await this.workerAccountService.refreshGallery();
+      this.refreshStatus = status;
+      this.watchRefreshDelay();
+      this.refreshMessage = done ? { key: 'refresh_done', ok: true } : { key: 'refresh_used', ok: false };
+    } catch (err) {
+      console.warn('Refresh failed', err);
+      this.refreshMessage = { key: 'refresh_error', ok: false };
+    } finally {
+      this.refreshing = false;
+    }
+  }
+
   /**
    * Phone: digits and spaces, with an optional leading "+".
    * The field is corrected while typing (ionInput); on leaving the field (ionChange)
@@ -446,6 +513,7 @@ export class ProfileManagementComponent implements OnInit {
   onWindowDragEnter(event: DragEvent) {
     if (!isFileDrag(event)) return;
     event.preventDefault();
+    if (isOverlayOpen()) return; // a modal (certification) takes the files, not the page
     this.fileDragDepth++;
     this.isFileDragOnPage = true;
     this.activeTab = 'photos';
@@ -455,7 +523,7 @@ export class ProfileManagementComponent implements OnInit {
   onWindowDragOver(event: DragEvent) {
     if (!isFileDrag(event)) return;
     event.preventDefault(); // otherwise the browser opens the file
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+    if (event.dataTransfer) event.dataTransfer.dropEffect = isOverlayOpen() ? 'none' : 'copy';
   }
 
   @HostListener('window:dragleave', ['$event'])
@@ -471,6 +539,7 @@ export class ProfileManagementComponent implements OnInit {
     event.preventDefault();
     this.fileDragDepth = 0;
     this.isFileDragOnPage = false;
+    if (isOverlayOpen()) return; // dropped beside the modal's drop zone: ignored
     await this.processAndUploadFiles(Array.from(event.dataTransfer?.files ?? []));
   }
 

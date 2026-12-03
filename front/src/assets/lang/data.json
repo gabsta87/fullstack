@@ -154,7 +154,8 @@
       "drop_zone_text": "Drag and drop your photo here or click to browse",
       "format_hint": "Accepted formats: JPG, PNG",
       "submit_btn": "Submit for validation",
-      "preview_helper_text": "Once you've obtained certification, if you add new photos or videos, you'll need to go through the certification process again. Be sure to upload all your photos to the site before requesting certification."
+      "preview_helper_text": "Once you've obtained certification, if you add new photos or videos, you'll need to go through the certification process again. Be sure to upload all your photos to the site before requesting certification.",
+      "drop_wrong_file": "Only a photo (image file) can be used."
     },
     "forgot_password": {
       "title": "Forgot password",
@@ -232,7 +233,9 @@
         "reorder_hint": "Drag the photos to change their order",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Move up",
+      "refresh_hint": "Puts your profile back at the top of the gallery (4 times per 24 hours)"
     },
     "admin": {
       "tabs": {
@@ -484,12 +487,14 @@
         "locked_hint": "Locked by an admin, or invitation not accepted yet",
         "col_online": "Connection",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super admin",
+        "invite_super_hint": "Every right; no admin can lock or delete a super admin"
       },
-      "date_style": "Date format",
       "date_field": "Date searched",
       "date_from": "From (included)",
-      "date_to": "To (included)"
+      "date_to": "To (included)",
+      "inline_edit_hint": "Double-click to edit (Enter saves, Escape cancels)"
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -517,8 +522,6 @@
       "admin_delete_user_confirm": "Only delete accounts when necessary (creation error); banning is preferred.\nDo you really want to delete the account of {name}?",
       "admin_service_name_prompt": "Name of the new service:",
       "admin_service_desc_prompt": "Description (optional):",
-      "admin_service_rename_prompt": "Service name:",
-      "admin_service_edit_desc_prompt": "Description:",
       "admin_service_name_empty": "The service name cannot be empty.",
       "admin_service_create_error": "Could not create the service.",
       "admin_service_update_error": "Could not update the service.",
@@ -526,7 +529,6 @@
       "admin_service_delete_error": "Could not delete the service.",
       "admin_zone_child_prompt": "Name of the new sub-region:",
       "admin_zone_parent_prompt": "Name of the new region:",
-      "admin_zone_rename_prompt": "Region name:",
       "admin_zone_create_error": "Could not create the region.",
       "admin_zone_update_error": "Could not update the region.",
       "admin_zone_delete_confirm": "Do you really want to delete this region?",
@@ -651,7 +653,12 @@
       "terms_outdated": "These terms have just been updated: here is the new version.",
       "terms_error": "Your acceptance could not be saved. Please try again later.",
       "missing_terms": "Terms of use not accepted",
-      "terms_read": "Read and accept the terms"
+      "terms_read": "Read and accept the terms",
+      "refresh_done": "Your profile is back at the top of the gallery.",
+      "refresh_used": "You have used your 4 refreshes of the last 24 hours.",
+      "refresh_error": "The refresh failed, please try again.",
+      "refresh_next_hours": "Next move up possible in {hours} h {minutes} min",
+      "refresh_next_minutes": "Next move up possible in {minutes} min"
     },
     "support": {
       "title": "Messages",
@@ -880,7 +887,8 @@
       "drop_zone_text": "Glissez votre photo ici ou cliquez pour parcourir",
       "format_hint": "Formats acceptés : JPG, PNG",
       "submit_btn": "Envoyer pour validation",
-      "preview_helper_text": "Une fois la certification obtenue, si vous ajoutez de nouvelles photos ou vidéos, vous devrez refaire la certification. Pensez à bien mettre sur le site toutes vos photos avant de demander une certification"
+      "preview_helper_text": "Une fois la certification obtenue, si vous ajoutez de nouvelles photos ou vidéos, vous devrez refaire la certification. Pensez à bien mettre sur le site toutes vos photos avant de demander une certification",
+      "drop_wrong_file": "Seule une photo (fichier image) peut être utilisée."
     },
     "forgot_password": {
       "title": "Mot de passe oublié",
@@ -958,7 +966,9 @@
         "reorder_hint": "Glissez les photos pour changer leur ordre",
         "unit_kb": "Ko",
         "unit_mb": "Mo"
-      }
+      },
+      "refresh_btn": "Remonter",
+      "refresh_hint": "Remet votre profil en tête de la galerie (4 fois par 24 heures)"
     },
     "admin": {
       "tabs": {
@@ -1210,12 +1220,14 @@
         "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée",
         "col_online": "Connexion",
         "online": "En ligne",
-        "offline": "Hors ligne"
+        "offline": "Hors ligne",
+        "invite_super": "Super-admin",
+        "invite_super_hint": "Tous les droits ; aucun admin ne peut verrouiller ni supprimer un super-admin"
       },
-      "date_style": "Format des dates",
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
-      "date_to": "Au (inclus)"
+      "date_to": "Au (inclus)",
+      "inline_edit_hint": "Double-cliquer pour modifier (Entrée enregistre, Échap annule)"
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1243,8 +1255,6 @@
       "admin_delete_user_confirm": "Ne supprimer les comptes qu'en cas de nécessité (erreur de création) ; privilégier le bannissement.\nVoulez-vous vraiment supprimer le compte de {name} ?",
       "admin_service_name_prompt": "Nom du nouveau service :",
       "admin_service_desc_prompt": "Description (optionnelle) :",
-      "admin_service_rename_prompt": "Nom du service :",
-      "admin_service_edit_desc_prompt": "Description :",
       "admin_service_name_empty": "Le nom du service ne peut pas être vide.",
       "admin_service_create_error": "Impossible de créer le service.",
       "admin_service_update_error": "Impossible de modifier le service.",
@@ -1252,7 +1262,6 @@
       "admin_service_delete_error": "Impossible de supprimer le service.",
       "admin_zone_child_prompt": "Nom de la nouvelle sous-région :",
       "admin_zone_parent_prompt": "Nom de la nouvelle région :",
-      "admin_zone_rename_prompt": "Nom de la région :",
       "admin_zone_create_error": "Impossible de créer la région.",
       "admin_zone_update_error": "Impossible de modifier la région.",
       "admin_zone_delete_confirm": "Voulez-vous vraiment supprimer cette région ?",
@@ -1377,7 +1386,12 @@
       "terms_outdated": "Le contrat vient d'être mis à jour : voici la nouvelle version.",
       "terms_error": "Votre acceptation n'a pas pu être enregistrée. Réessayez plus tard.",
       "missing_terms": "Contrat d'utilisation non accepté",
-      "terms_read": "Lire et accepter le contrat"
+      "terms_read": "Lire et accepter le contrat",
+      "refresh_done": "Votre profil est de nouveau en tête de la galerie.",
+      "refresh_used": "Vous avez utilisé vos 4 remontées des dernières 24 heures.",
+      "refresh_error": "La remontée a échoué, réessayez.",
+      "refresh_next_hours": "Prochaine remontée possible dans {hours} h {minutes} min",
+      "refresh_next_minutes": "Prochaine remontée possible dans {minutes} min"
     },
     "support": {
       "title": "Messages",
@@ -1601,7 +1615,8 @@
       "drop_zone_text": "Ziehen Sie Ihr Foto hierher oder klicken Sie zum Durchsuchen",
       "format_hint": "Akzeptierte Formate: JPG, PNG",
       "submit_btn": "Zur Überprüfung senden",
-      "preview_helper_text": "Sobald Sie die Zertifizierung erhalten haben, müssen Sie den Zertifizierungsprozess erneut durchlaufen, wenn Sie neue Fotos oder Videos hinzufügen. Denken Sie daran, alle Ihre Fotos auf der Website hochzuladen, bevor Sie eine Zertifizierung beantragen."
+      "preview_helper_text": "Sobald Sie die Zertifizierung erhalten haben, müssen Sie den Zertifizierungsprozess erneut durchlaufen, wenn Sie neue Fotos oder Videos hinzufügen. Denken Sie daran, alle Ihre Fotos auf der Website hochzuladen, bevor Sie eine Zertifizierung beantragen.",
+      "drop_wrong_file": "Nur ein Foto (Bilddatei) kann verwendet werden."
     },
     "forgot_password": {
       "title": "Passwort vergessen",
@@ -1679,7 +1694,9 @@
         "reorder_hint": "Ziehen Sie die Fotos, um ihre Reihenfolge zu ändern",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Nach oben",
+      "refresh_hint": "Setzt Ihr Profil wieder an die Spitze der Galerie (4-mal pro 24 Stunden)"
     },
     "admin": {
       "tabs": {
@@ -1931,12 +1948,14 @@
         "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen",
         "col_online": "Verbindung",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super-Admin",
+        "invite_super_hint": "Alle Rechte; kein Admin kann einen Super-Admin sperren oder löschen"
       },
-      "date_style": "Datumsformat",
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
-      "date_to": "Bis (einschließlich)"
+      "date_to": "Bis (einschließlich)",
+      "inline_edit_hint": "Doppelklicken zum Bearbeiten (Enter speichert, Esc bricht ab)"
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1964,8 +1983,6 @@
       "admin_delete_user_confirm": "Konten nur bei Bedarf löschen (Fehler bei der Erstellung); Sperren ist vorzuziehen.\nMöchten Sie das Konto von {name} wirklich löschen?",
       "admin_service_name_prompt": "Name des neuen Dienstes:",
       "admin_service_desc_prompt": "Beschreibung (optional):",
-      "admin_service_rename_prompt": "Name des Dienstes:",
-      "admin_service_edit_desc_prompt": "Beschreibung:",
       "admin_service_name_empty": "Der Name des Dienstes darf nicht leer sein.",
       "admin_service_create_error": "Der Dienst konnte nicht erstellt werden.",
       "admin_service_update_error": "Der Dienst konnte nicht geändert werden.",
@@ -1973,7 +1990,6 @@
       "admin_service_delete_error": "Der Dienst konnte nicht gelöscht werden.",
       "admin_zone_child_prompt": "Name der neuen Unterregion:",
       "admin_zone_parent_prompt": "Name der neuen Region:",
-      "admin_zone_rename_prompt": "Name der Region:",
       "admin_zone_create_error": "Die Region konnte nicht erstellt werden.",
       "admin_zone_update_error": "Die Region konnte nicht geändert werden.",
       "admin_zone_delete_confirm": "Möchten Sie diese Region wirklich löschen?",
@@ -2098,7 +2114,12 @@
       "terms_outdated": "Die Bedingungen wurden gerade aktualisiert: Hier ist die neue Fassung.",
       "terms_error": "Ihre Zustimmung konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
       "missing_terms": "Nutzungsbedingungen nicht akzeptiert",
-      "terms_read": "Bedingungen lesen und akzeptieren"
+      "terms_read": "Bedingungen lesen und akzeptieren",
+      "refresh_done": "Ihr Profil steht wieder an der Spitze der Galerie.",
+      "refresh_used": "Sie haben Ihre 4 Aktualisierungen der letzten 24 Stunden genutzt.",
+      "refresh_error": "Das Hochsetzen ist fehlgeschlagen, bitte erneut versuchen.",
+      "refresh_next_hours": "Nächstes Hochsetzen möglich in {hours} Std. {minutes} Min.",
+      "refresh_next_minutes": "Nächstes Hochsetzen möglich in {minutes} Min."
     },
     "support": {
       "title": "Nachrichten",
@@ -2322,7 +2343,8 @@
       "drop_zone_text": "Arrastra tu foto aquí o haz clic para explorar",
       "format_hint": "Formatos aceptados: JPG, PNG",
       "submit_btn": "Enviar para validación",
-      "preview_helper_text": "Una vez obtenida la certificación, si añades nuevas fotos o vídeos, tendrás que volver a solicitarla. Asegúrate de subir todas tus fotos a la página web antes de solicitar la certificación."
+      "preview_helper_text": "Una vez obtenida la certificación, si añades nuevas fotos o vídeos, tendrás que volver a solicitarla. Asegúrate de subir todas tus fotos a la página web antes de solicitar la certificación.",
+      "drop_wrong_file": "Solo se puede usar una foto (archivo de imagen)."
     },
     "forgot_password": {
       "title": "Contraseña olvidada",
@@ -2400,7 +2422,9 @@
         "reorder_hint": "Arrastre las fotos para cambiar su orden",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Subir",
+      "refresh_hint": "Vuelve a poner tu perfil al principio de la galería (4 veces cada 24 horas)"
     },
     "admin": {
       "tabs": {
@@ -2652,12 +2676,14 @@
         "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada",
         "col_online": "Conexión",
         "online": "En línea",
-        "offline": "Desconectado"
+        "offline": "Desconectado",
+        "invite_super": "Superadministrador",
+        "invite_super_hint": "Todos los derechos; ningún administrador puede bloquear ni eliminar a un superadministrador"
       },
-      "date_style": "Formato de fecha",
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
-      "date_to": "Hasta (incluido)"
+      "date_to": "Hasta (incluido)",
+      "inline_edit_hint": "Doble clic para editar (Intro guarda, Esc cancela)"
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -2685,8 +2711,6 @@
       "admin_delete_user_confirm": "Elimine cuentas solo si es necesario (error de creación); es preferible el bloqueo.\n¿Seguro que quiere eliminar la cuenta de {name}?",
       "admin_service_name_prompt": "Nombre del nuevo servicio:",
       "admin_service_desc_prompt": "Descripción (opcional):",
-      "admin_service_rename_prompt": "Nombre del servicio:",
-      "admin_service_edit_desc_prompt": "Descripción:",
       "admin_service_name_empty": "El nombre del servicio no puede estar vacío.",
       "admin_service_create_error": "No se pudo crear el servicio.",
       "admin_service_update_error": "No se pudo modificar el servicio.",
@@ -2694,7 +2718,6 @@
       "admin_service_delete_error": "No se pudo eliminar el servicio.",
       "admin_zone_child_prompt": "Nombre de la nueva subregión:",
       "admin_zone_parent_prompt": "Nombre de la nueva región:",
-      "admin_zone_rename_prompt": "Nombre de la región:",
       "admin_zone_create_error": "No se pudo crear la región.",
       "admin_zone_update_error": "No se pudo modificar la región.",
       "admin_zone_delete_confirm": "¿Seguro que quiere eliminar esta región?",
@@ -2819,7 +2842,12 @@
       "terms_outdated": "Las condiciones se acaban de actualizar: esta es la nueva versión.",
       "terms_error": "No se pudo guardar tu aceptación. Inténtalo de nuevo más tarde.",
       "missing_terms": "Condiciones de uso no aceptadas",
-      "terms_read": "Leer y aceptar las condiciones"
+      "terms_read": "Leer y aceptar las condiciones",
+      "refresh_done": "Tu perfil vuelve a estar al principio de la galería.",
+      "refresh_used": "Has usado tus 4 subidas de las últimas 24 horas.",
+      "refresh_error": "La subida ha fallado, inténtalo de nuevo.",
+      "refresh_next_hours": "Próxima subida posible dentro de {hours} h {minutes} min",
+      "refresh_next_minutes": "Próxima subida posible dentro de {minutes} min"
     },
     "support": {
       "title": "Mensajes",
@@ -3043,7 +3071,8 @@
       "drop_zone_text": "Arraste a sua foto para aqui ou clique para procurar",
       "format_hint": "Formatos aceites: JPG, PNG",
       "submit_btn": "Enviar para validação",
-      "preview_helper_text": "Depois de obter a certificação, se adicionar novas fotografias ou vídeos, terá de repetir o processo de certificação. Lembre-se de publicar todas as suas fotografias no site antes de solicitar a certificação."
+      "preview_helper_text": "Depois de obter a certificação, se adicionar novas fotografias ou vídeos, terá de repetir o processo de certificação. Lembre-se de publicar todas as suas fotografias no site antes de solicitar a certificação.",
+      "drop_wrong_file": "Só pode ser usada uma foto (ficheiro de imagem)."
     },
     "forgot_password": {
       "title": "Palavra-passe esquecida",
@@ -3121,7 +3150,9 @@
         "reorder_hint": "Arraste as fotos para mudar a sua ordem",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Subir",
+      "refresh_hint": "Coloca o seu perfil de novo no topo da galeria (4 vezes a cada 24 horas)"
     },
     "admin": {
       "tabs": {
@@ -3373,12 +3404,14 @@
         "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite",
         "col_online": "Ligação",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Superadministrador",
+        "invite_super_hint": "Todos os direitos; nenhum administrador pode bloquear nem eliminar um superadministrador"
       },
-      "date_style": "Formato da data",
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
-      "date_to": "Até (incluído)"
+      "date_to": "Até (incluído)",
+      "inline_edit_hint": "Duplo clique para editar (Enter guarda, Esc cancela)"
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3406,8 +3439,6 @@
       "admin_delete_user_confirm": "Elimine contas apenas quando necessário (erro de criação); é preferível o banimento.\nQuer mesmo eliminar a conta de {name}?",
       "admin_service_name_prompt": "Nome do novo serviço:",
       "admin_service_desc_prompt": "Descrição (opcional):",
-      "admin_service_rename_prompt": "Nome do serviço:",
-      "admin_service_edit_desc_prompt": "Descrição:",
       "admin_service_name_empty": "O nome do serviço não pode estar vazio.",
       "admin_service_create_error": "Não foi possível criar o serviço.",
       "admin_service_update_error": "Não foi possível alterar o serviço.",
@@ -3415,7 +3446,6 @@
       "admin_service_delete_error": "Não foi possível eliminar o serviço.",
       "admin_zone_child_prompt": "Nome da nova sub-região:",
       "admin_zone_parent_prompt": "Nome da nova região:",
-      "admin_zone_rename_prompt": "Nome da região:",
       "admin_zone_create_error": "Não foi possível criar a região.",
       "admin_zone_update_error": "Não foi possível alterar a região.",
       "admin_zone_delete_confirm": "Quer mesmo eliminar esta região?",
@@ -3540,7 +3570,12 @@
       "terms_outdated": "As condições acabam de ser atualizadas: eis a nova versão.",
       "terms_error": "Não foi possível guardar a sua aceitação. Tente novamente mais tarde.",
       "missing_terms": "Condições de utilização não aceites",
-      "terms_read": "Ler e aceitar as condições"
+      "terms_read": "Ler e aceitar as condições",
+      "refresh_done": "O seu perfil está de novo no topo da galeria.",
+      "refresh_used": "Já usou as suas 4 subidas das últimas 24 horas.",
+      "refresh_error": "A subida falhou, tente novamente.",
+      "refresh_next_hours": "Próxima subida possível dentro de {hours} h {minutes} min",
+      "refresh_next_minutes": "Próxima subida possível dentro de {minutes} min"
     },
     "support": {
       "title": "Mensagens",
@@ -3764,7 +3799,8 @@
       "drop_zone_text": "Trascina la tua foto qui o clicca per sfogliare",
       "format_hint": "Formati accettati: JPG, PNG",
       "submit_btn": "Invia per la convalida",
-      "preview_helper_text": "Una volta ottenuta la certificazione, se aggiungete nuove foto o video, dovrete ripetere la procedura di certificazione. Ricordatevi di caricare tutte le vostre foto sul sito prima di richiedere la certificazione."
+      "preview_helper_text": "Una volta ottenuta la certificazione, se aggiungete nuove foto o video, dovrete ripetere la procedura di certificazione. Ricordatevi di caricare tutte le vostre foto sul sito prima di richiedere la certificazione.",
+      "drop_wrong_file": "Si può usare solo una foto (file immagine)."
     },
     "forgot_password": {
       "title": "Password dimenticata",
@@ -3842,7 +3878,9 @@
         "reorder_hint": "Trascina le foto per cambiarne l'ordine",
         "unit_kb": "KB",
         "unit_mb": "MB"
-      }
+      },
+      "refresh_btn": "Risali",
+      "refresh_hint": "Riporta il tuo profilo in cima alla galleria (4 volte ogni 24 ore)"
     },
     "admin": {
       "tabs": {
@@ -4094,12 +4132,14 @@
         "locked_hint": "Bloccato da un admin, o invito non ancora accettato",
         "col_online": "Connessione",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "invite_super": "Super amministratore",
+        "invite_super_hint": "Tutti i diritti; nessun amministratore può bloccare o eliminare un super amministratore"
       },
-      "date_style": "Formato della data",
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
-      "date_to": "Al (incluso)"
+      "date_to": "Al (incluso)",
+      "inline_edit_hint": "Doppio clic per modificare (Invio salva, Esc annulla)"
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -4127,8 +4167,6 @@
       "admin_delete_user_confirm": "Elimina gli account solo se necessario (errore di creazione); è preferibile il ban.\nVuoi davvero eliminare l'account di {name}?",
       "admin_service_name_prompt": "Nome del nuovo servizio:",
       "admin_service_desc_prompt": "Descrizione (facoltativa):",
-      "admin_service_rename_prompt": "Nome del servizio:",
-      "admin_service_edit_desc_prompt": "Descrizione:",
       "admin_service_name_empty": "Il nome del servizio non può essere vuoto.",
       "admin_service_create_error": "Impossibile creare il servizio.",
       "admin_service_update_error": "Impossibile modificare il servizio.",
@@ -4136,7 +4174,6 @@
       "admin_service_delete_error": "Impossibile eliminare il servizio.",
       "admin_zone_child_prompt": "Nome della nuova sottoregione:",
       "admin_zone_parent_prompt": "Nome della nuova regione:",
-      "admin_zone_rename_prompt": "Nome della regione:",
       "admin_zone_create_error": "Impossibile creare la regione.",
       "admin_zone_update_error": "Impossibile modificare la regione.",
       "admin_zone_delete_confirm": "Vuoi davvero eliminare questa regione?",
@@ -4261,7 +4298,12 @@
       "terms_outdated": "Le condizioni sono appena state aggiornate: ecco la nuova versione.",
       "terms_error": "Impossibile salvare la tua accettazione. Riprova più tardi.",
       "missing_terms": "Condizioni d'uso non accettate",
-      "terms_read": "Leggi e accetta le condizioni"
+      "terms_read": "Leggi e accetta le condizioni",
+      "refresh_done": "Il tuo profilo è di nuovo in cima alla galleria.",
+      "refresh_used": "Hai usato le tue 4 risalite delle ultime 24 ore.",
+      "refresh_error": "La risalita non è riuscita, riprova.",
+      "refresh_next_hours": "Prossima risalita possibile tra {hours} h {minutes} min",
+      "refresh_next_minutes": "Prossima risalita possibile tra {minutes} min"
     },
     "support": {
       "title": "Messaggi",
@@ -4485,7 +4527,8 @@
       "drop_zone_text": "Перетащите фото сюда или нажмите для выбора",
       "format_hint": "Поддерживаемые форматы: JPG, PNG",
       "submit_btn": "Отправить на проверку",
-      "preview_helper_text": "После получения сертификации, если вы добавите новые фотографии или видео, вам придётся пройти сертификацию заново. Не забудьте разместить на сайте все свои фотографии, прежде чем подавать заявку на сертификацию."
+      "preview_helper_text": "После получения сертификации, если вы добавите новые фотографии или видео, вам придётся пройти сертификацию заново. Не забудьте разместить на сайте все свои фотографии, прежде чем подавать заявку на сертификацию.",
+      "drop_wrong_file": "Можно использовать только фотографию (файл изображения)."
     },
     "forgot_password": {
       "title": "Забыли пароль",
@@ -4563,7 +4606,9 @@
         "reorder_hint": "Перетаскивайте фото, чтобы изменить порядок",
         "unit_kb": "КБ",
         "unit_mb": "МБ"
-      }
+      },
+      "refresh_btn": "Поднять",
+      "refresh_hint": "Поднимает ваш профиль в начало галереи (4 раза за 24 часа)"
     },
     "admin": {
       "tabs": {
@@ -4815,12 +4860,14 @@
         "locked_hint": "Заблокирован администратором или приглашение ещё не принято",
         "col_online": "Подключение",
         "online": "В сети",
-        "offline": "Не в сети"
+        "offline": "Не в сети",
+        "invite_super": "Суперадминистратор",
+        "invite_super_hint": "Все права; никакой администратор не может заблокировать или удалить суперадминистратора"
       },
-      "date_style": "Формат даты",
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
-      "date_to": "По (включительно)"
+      "date_to": "По (включительно)",
+      "inline_edit_hint": "Дважды щёлкните для изменения (Enter — сохранить, Esc — отмена)"
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -4848,8 +4895,6 @@
       "admin_delete_user_confirm": "Удаляйте аккаунты только при необходимости (ошибка создания); предпочтительна блокировка.\nВы действительно хотите удалить аккаунт {name}?",
       "admin_service_name_prompt": "Название новой услуги:",
       "admin_service_desc_prompt": "Описание (необязательно):",
-      "admin_service_rename_prompt": "Название услуги:",
-      "admin_service_edit_desc_prompt": "Описание:",
       "admin_service_name_empty": "Название услуги не может быть пустым.",
       "admin_service_create_error": "Не удалось создать услугу.",
       "admin_service_update_error": "Не удалось изменить услугу.",
@@ -4857,7 +4902,6 @@
       "admin_service_delete_error": "Не удалось удалить услугу.",
       "admin_zone_child_prompt": "Название нового подрегиона:",
       "admin_zone_parent_prompt": "Название нового региона:",
-      "admin_zone_rename_prompt": "Название региона:",
       "admin_zone_create_error": "Не удалось создать регион.",
       "admin_zone_update_error": "Не удалось изменить регион.",
       "admin_zone_delete_confirm": "Вы действительно хотите удалить этот регион?",
@@ -4982,7 +5026,12 @@
       "terms_outdated": "Условия только что обновились: вот новая версия.",
       "terms_error": "Не удалось сохранить ваше согласие. Повторите попытку позже.",
       "missing_terms": "Условия использования не приняты",
-      "terms_read": "Прочитать и принять условия"
+      "terms_read": "Прочитать и принять условия",
+      "refresh_done": "Ваш профиль снова в начале галереи.",
+      "refresh_used": "Вы использовали 4 поднятия за последние 24 часа.",
+      "refresh_error": "Не удалось поднять профиль, попробуйте ещё раз.",
+      "refresh_next_hours": "Следующее поднятие возможно через {hours} ч {minutes} мин",
+      "refresh_next_minutes": "Следующее поднятие возможно через {minutes} мин"
     },
     "support": {
       "title": "Сообщения",
@@ -5206,7 +5255,8 @@
       "drop_zone_text": "Перетягніть фото сюди або натисніть для вибору",
       "format_hint": "Підтримувані формати: JPG, PNG",
       "submit_btn": "Надіслати на перевірку",
-      "preview_helper_text": "Після отримання сертифікації, якщо ви додасте нові фотографії або відео, вам доведеться пройти сертифікацію заново. Не забудьте завантажити на сайт усі свої фотографії, перш ніж подавати заявку на сертифікацію."
+      "preview_helper_text": "Після отримання сертифікації, якщо ви додасте нові фотографії або відео, вам доведеться пройти сертифікацію заново. Не забудьте завантажити на сайт усі свої фотографії, перш ніж подавати заявку на сертифікацію.",
+      "drop_wrong_file": "Можна використати лише фотографію (файл зображення)."
     },
     "forgot_password": {
       "title": "Забули пароль",
@@ -5284,7 +5334,9 @@
         "reorder_hint": "Перетягуйте фото, щоб змінити порядок",
         "unit_kb": "КБ",
         "unit_mb": "МБ"
-      }
+      },
+      "refresh_btn": "Підняти",
+      "refresh_hint": "Піднімає ваш профіль на початок галереї (4 рази за 24 години)"
     },
     "admin": {
       "tabs": {
@@ -5536,12 +5588,14 @@
         "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято",
         "col_online": "Підключення",
         "online": "У мережі",
-        "offline": "Не в мережі"
+        "offline": "Не в мережі",
+        "invite_super": "Суперадміністратор",
+        "invite_super_hint": "Усі права; жоден адміністратор не може заблокувати чи видалити суперадміністратора"
       },
-      "date_style": "Формат дати",
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
-      "date_to": "По (включно)"
+      "date_to": "По (включно)",
+      "inline_edit_hint": "Двічі клацніть, щоб змінити (Enter — зберегти, Esc — скасувати)"
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -5569,8 +5623,6 @@
       "admin_delete_user_confirm": "Видаляйте облікові записи лише за потреби (помилка створення); краще заблокувати.\nВи справді хочете видалити обліковий запис {name}?",
       "admin_service_name_prompt": "Назва нової послуги:",
       "admin_service_desc_prompt": "Опис (необов'язково):",
-      "admin_service_rename_prompt": "Назва послуги:",
-      "admin_service_edit_desc_prompt": "Опис:",
       "admin_service_name_empty": "Назва послуги не може бути порожньою.",
       "admin_service_create_error": "Не вдалося створити послугу.",
       "admin_service_update_error": "Не вдалося змінити послугу.",
@@ -5578,7 +5630,6 @@
       "admin_service_delete_error": "Не вдалося видалити послугу.",
       "admin_zone_child_prompt": "Назва нового підрегіону:",
       "admin_zone_parent_prompt": "Назва нового регіону:",
-      "admin_zone_rename_prompt": "Назва регіону:",
       "admin_zone_create_error": "Не вдалося створити регіон.",
       "admin_zone_update_error": "Не вдалося змінити регіон.",
       "admin_zone_delete_confirm": "Ви справді хочете видалити цей регіон?",
@@ -5703,7 +5754,12 @@
       "terms_outdated": "Умови щойно оновилися: ось нова версія.",
       "terms_error": "Не вдалося зберегти вашу згоду. Спробуйте пізніше.",
       "missing_terms": "Умови користування не прийнято",
-      "terms_read": "Прочитати й прийняти умови"
+      "terms_read": "Прочитати й прийняти умови",
+      "refresh_done": "Ваш профіль знову на початку галереї.",
+      "refresh_used": "Ви використали 4 підняття за останні 24 години.",
+      "refresh_error": "Не вдалося підняти профіль, спробуйте ще раз.",
+      "refresh_next_hours": "Наступне підняття можливе через {hours} год {minutes} хв",
+      "refresh_next_minutes": "Наступне підняття можливе через {minutes} хв"
     },
     "support": {
       "title": "Повідомлення",
@@ -5927,7 +5983,8 @@
       "drop_zone_text": "اسحب صورتك وأسقطها هنا أو انقر للتصفح",
       "format_hint": "التنسيقات المقبولة: JPG, PNG",
       "submit_btn": "إرسال للتحقق",
-      "preview_helper_text": "بمجرد الحصول على الشهادة، إذا أضفت صورًا أو مقاطع فيديو جديدة، فسيتعين عليك إعادة إجراء عملية التصديق. تذكر أن تنشر جميع صورك على الموقع قبل التقدم بطلب للحصول على الشهادة."
+      "preview_helper_text": "بمجرد الحصول على الشهادة، إذا أضفت صورًا أو مقاطع فيديو جديدة، فسيتعين عليك إعادة إجراء عملية التصديق. تذكر أن تنشر جميع صورك على الموقع قبل التقدم بطلب للحصول على الشهادة.",
+      "drop_wrong_file": "يمكن استخدام صورة فقط (ملف صورة)."
     },
     "forgot_password": {
       "title": "نسيت كلمة المرور",
@@ -6005,7 +6062,9 @@
         "reorder_hint": "اسحب الصور لتغيير ترتيبها",
         "unit_kb": "ك.ب",
         "unit_mb": "م.ب"
-      }
+      },
+      "refresh_btn": "رفع",
+      "refresh_hint": "يعيد ملفك إلى أعلى المعرض (4 مرات كل 24 ساعة)"
     },
     "admin": {
       "tabs": {
@@ -6257,12 +6316,14 @@
         "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد",
         "col_online": "الاتصال",
         "online": "متصل",
-        "offline": "غير متصل"
+        "offline": "غير متصل",
+        "invite_super": "مشرف أعلى",
+        "invite_super_hint": "جميع الصلاحيات؛ لا يمكن لأي مشرف قفل حساب مشرف أعلى أو حذفه"
       },
-      "date_style": "تنسيق التاريخ",
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
-      "date_to": "إلى (ضمنًا)"
+      "date_to": "إلى (ضمنًا)",
+      "inline_edit_hint": "انقر نقرًا مزدوجًا للتعديل (Enter للحفظ، Esc للإلغاء)"
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
@@ -6290,8 +6351,6 @@
       "admin_delete_user_confirm": "لا تحذف الحسابات إلا عند الضرورة (خطأ في الإنشاء)؛ يُفضَّل الحظر.\nهل تريد حقًا حذف حساب {name}؟",
       "admin_service_name_prompt": "اسم الخدمة الجديدة:",
       "admin_service_desc_prompt": "الوصف (اختياري):",
-      "admin_service_rename_prompt": "اسم الخدمة:",
-      "admin_service_edit_desc_prompt": "الوصف:",
       "admin_service_name_empty": "لا يمكن أن يكون اسم الخدمة فارغًا.",
       "admin_service_create_error": "تعذر إنشاء الخدمة.",
       "admin_service_update_error": "تعذر تعديل الخدمة.",
@@ -6299,7 +6358,6 @@
       "admin_service_delete_error": "تعذر حذف الخدمة.",
       "admin_zone_child_prompt": "اسم المنطقة الفرعية الجديدة:",
       "admin_zone_parent_prompt": "اسم المنطقة الجديدة:",
-      "admin_zone_rename_prompt": "اسم المنطقة:",
       "admin_zone_create_error": "تعذر إنشاء المنطقة.",
       "admin_zone_update_error": "تعذر تعديل المنطقة.",
       "admin_zone_delete_confirm": "هل تريد حقًا حذف هذه المنطقة؟",
@@ -6424,7 +6482,12 @@
       "terms_outdated": "تم تحديث الشروط للتو: إليك النسخة الجديدة.",
       "terms_error": "تعذر حفظ موافقتك. يرجى المحاولة لاحقًا.",
       "missing_terms": "لم يتم قبول شروط الاستخدام",
-      "terms_read": "قراءة الشروط وقبولها"
+      "terms_read": "قراءة الشروط وقبولها",
+      "refresh_done": "عاد ملفك إلى أعلى المعرض.",
+      "refresh_used": "لقد استخدمت مرات الرفع الأربع خلال آخر 24 ساعة.",
+      "refresh_error": "فشل الرفع، حاول مرة أخرى.",
+      "refresh_next_hours": "الرفع التالي ممكن بعد {hours} س {minutes} د",
+      "refresh_next_minutes": "الرفع التالي ممكن بعد {minutes} د"
     },
     "support": {
       "title": "الرسائل",

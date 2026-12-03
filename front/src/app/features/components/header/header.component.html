@@ -58,12 +58,11 @@
               <span class="btn-label">{{ t.header?.dashboard || 'Dashboard' }}</span>
             </ion-button>
           }
-          @if (!authService.isAdmin) {
-            <ion-button (click)="openAccount()" fill="clear" class="nav-link-btn">
-              <ion-icon name="person-circle-outline" slot="start"></ion-icon>
-              <span class="btn-label">{{ t.header?.account }}</span>
-            </ion-button>
-          }
+          <!-- Account: profile or settings page by role (admins: email and password) -->
+          <ion-button (click)="openAccount()" fill="clear" class="nav-link-btn">
+            <ion-icon name="person-circle-outline" slot="start"></ion-icon>
+            <span class="btn-label">{{ t.header?.account }}</span>
+          </ion-button>
           <ion-button (click)="onLogout()" fill="clear" class="nav-link-btn">
             <ion-icon name="log-out-outline" slot="start"></ion-icon>
             <span class="btn-label">{{ t.header?.logout }}</span>

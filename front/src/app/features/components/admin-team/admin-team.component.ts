@@ -43,6 +43,8 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   inviteEmail = '';
   inviteRights = new Set<AdminRight>([AdminRight.MODERATION]);
   inviting = false;
+  /** Invite a super admin (offered to super admins only). */
+  inviteSuper = false;
   inviteMessage: { key: string; ok: boolean } | null = null;
 
   private sub?: Subscription;
@@ -54,6 +56,10 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
 
   get canManageStaff(): boolean {
     return this.auth.hasRight(AdminRight.STAFF);
+  }
+
+  get isSuperAdmin(): boolean {
+    return this.auth.getUser()?.role === UserRole.SUPER_ADMIN;
   }
 
   get myId(): string | undefined {
@@ -134,9 +140,11 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
     this.inviting = true;
     this.inviteMessage = null;
     try {
+      const asSuper = this.inviteSuper && this.isSuperAdmin;
       await firstValueFrom(this.adminService.inviteAdmin(this.inviteEmail.trim(),
-        ADMIN_RIGHTS.filter(r => this.inviteRights.has(r))));
+        ADMIN_RIGHTS.filter(r => asSuper || this.inviteRights.has(r)), asSuper));
       this.inviteEmail = '';
+      this.inviteSuper = false;
       this.inviteRights = new Set<AdminRight>([AdminRight.MODERATION]);
       this.inviteMessage = { key: 'admin_invite_success', ok: true };
     } catch (err) {

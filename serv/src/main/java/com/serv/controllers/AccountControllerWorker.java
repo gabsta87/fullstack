@@ -43,6 +43,7 @@ public class AccountControllerWorker {
     private final com.serv.services.video.VideoProcessingService videoProcessingService;
     private final com.serv.services.SettingsService settingsService;
     private final LegalTextRepository legalTextRepository;
+    private final com.serv.services.GalleryRefreshService galleryRefreshService;
 
     @Transactional(readOnly = true)
     @GetMapping("/me")
@@ -84,6 +85,19 @@ public class AccountControllerWorker {
         Worker saved = workerRepository.save(worker);
         log.info("Worker {} accepted the worker terms {} v{}", saved.getId(), current.getLanguage(), current.getVersion());
         return TermsStatusDTO.of(saved);
+    }
+
+    /** Refreshes used over the last 24 hours, and when the next one is possible (null: now). */
+    @GetMapping("/refresh")
+    public com.serv.services.GalleryRefreshService.Status getRefresh(Worker worker) {
+        return galleryRefreshService.status(worker.getId());
+    }
+
+    /** Back to the top of the gallery; 429 (with the same status) once the daily refreshes are used. */
+    @PostMapping("/refresh")
+    public ResponseEntity<com.serv.services.GalleryRefreshService.Status> refresh(Worker worker) {
+        var result = galleryRefreshService.refresh(worker.getId());
+        return ResponseEntity.status(result.done() ? HttpStatus.OK : HttpStatus.TOO_MANY_REQUESTS).body(result.status());
     }
 
     /** Media storage used by the worker and their limit, in bytes (shown on profile management). */

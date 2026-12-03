@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.time.LocalDateTime;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -696,18 +697,25 @@ public class AdminController {
             catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error", "Invalid email format.")); }
         }
 
+        // Only a super admin creates another super admin
+        if (req.asSuperAdmin() && !admin.isSuperAdmin()) {
+            log.warn("SECURITY admin {} tried to invite a super admin", admin.getId());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Only a super admin can invite a super admin."));
+        }
+
         // 1. Reject duplicates
         if (userRepository.findByEmail(email.getValue()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email already taken."));
         }
 
         // 2. Create the admin account, locked
-        Admin newAdmin = new Admin();
+        Admin newAdmin = req.asSuperAdmin() ? new SuperAdmin() : new Admin();
         newAdmin.setEmail(email);
         newAdmin.setUsername(email.toString());
         newAdmin.setLocked(true); // Locked until the first password is set
         newAdmin.setPassword("PENDING_ACTIVATION_" + UUID.randomUUID()); // Not a valid BCrypt hash: nobody can log in with it
-        newAdmin.setRights(req.rights() == null ? AdminRight.defaults() : req.rights());
+        newAdmin.setRights(req.asSuperAdmin() ? EnumSet.allOf(AdminRight.class)
+                : req.rights() == null ? AdminRight.defaults() : req.rights());
         adminRepository.save(newAdmin);
 
         // 3. Send the invitation (password reset flow in invitation mode)
@@ -719,7 +727,7 @@ public class AdminController {
         logAdminAction(admin, "INVITE_ADMIN", newAdmin,
                 "Admin account pre-created with rights " + newAdmin.effectiveRights().stream().sorted().toList()
                         + "; activation email sent (password reset flow).",
-                Map.of("invited_email", email.toString(), "role_assigned", "ADMIN",
+                Map.of("invited_email", email.toString(), "role_assigned", newAdmin.getRole().name(),
                         "rights", newAdmin.effectiveRights().stream().sorted().map(Enum::name).toList()));
 
         return ResponseEntity.ok(AdminDTO.from(newAdmin));

@@ -27,7 +27,7 @@ import { TagModule } from 'primeng/tag';
 import { AdminService } from '../../services/admin-service';
 import { addIcons } from "ionicons";
 import {
-  addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, pencilOutline, trashOutline, personAddOutline,
+  addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, trashOutline, personAddOutline,
   shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
       chevronDownOutline
 } from "ionicons/icons";
@@ -38,7 +38,8 @@ import {
   isMinorUser, USER_DATE_FIELDS, USER_STATUS_FILTERS, UserDateFilter, UserStatusFilter
 } from "../../utils/admin-users";
 import {searchServices, searchZones} from "../../utils/admin-lists";
-import {DATE_STYLES, dateFormat, DateStyle, readDateStyle, saveDateStyle} from "../../utils/admin-dates";
+import {ADMIN_DATE, ADMIN_DATE_TIME} from "../../utils/admin-dates";
+import {InputLimits} from "../../utils/input-limits";
 import { AdminLog, AdminSetting, CertificationRequest, Service } from "../../models/common.model";
 import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
@@ -113,16 +114,9 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.userDateFilter$.next(this.userDateFilter);
   }
 
-  /** European (31.12.2026) or American (12/31/2026) dates, remembered on this browser. */
-  readonly dateStyles = DATE_STYLES;
-  dateStyle: DateStyle = readDateStyle();
-  get dateFmt(): string { return dateFormat(this.dateStyle); }
-  get dateTimeFmt(): string { return dateFormat(this.dateStyle, true); }
-
-  setDateStyle(style: DateStyle): void {
-    this.dateStyle = style;
-    saveDateStyle(style);
-  }
+  /** Dates of the dashboard: 31.12.2026 (and 31.12.2026 14:05). */
+  readonly adminDate = ADMIN_DATE;
+  readonly adminDateTime = ADMIN_DATE_TIME;
 
   /** The red minors badge of the users tab: the tab, filtered on minors. */
   showMinors(event: Event): void {
@@ -315,7 +309,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     private router : Router,
     protected languageService : LanguageManagerService
   ) {
-    addIcons({ addOutline, trashOutline, pencilOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
+    addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
       personAddOutline, shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
       chevronDownOutline
     });
@@ -471,25 +465,56 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  async editServiceModal(service: any) {
-    const name = prompt(this.languageService.msg('admin_service_rename_prompt'), service.name);
-    if (name === null) return;
-    if (name.trim() === '') {
-      alert(this.languageService.msg('admin_service_name_empty'));
-      return;
-    }
+  // ── Inline editing (double click or Enter on a cell, like phpMyAdmin): Enter or leaving saves, Escape cancels ──
 
-    const description = prompt(this.languageService.msg('admin_service_edit_desc_prompt'), service.description || '');
-    if (description === null) return;
+  readonly serviceNameMax = InputLimits.NAME_MAX;
+  readonly serviceDescMax = InputLimits.DESCRIPTION_MAX;
+  readonly zoneNameMax = InputLimits.NAME_MAX;
+  editing: { kind: 'service-name' | 'service-desc' | 'zone'; id: number } | null = null;
+  editValue = '';
 
+  isEditing(kind: 'service-name' | 'service-desc' | 'zone', id: number): boolean {
+    return this.editing?.kind === kind && this.editing.id === id;
+  }
+
+  startEdit(kind: 'service-name' | 'service-desc' | 'zone', id: number, value: string): boolean {
+    this.editing = { kind, id };
+    this.editValue = value;
+    setTimeout(() => {
+      const input = document.querySelector<HTMLInputElement>('input.inline-edit');
+      input?.focus();
+      input?.select();
+    });
+    return true;
+  }
+
+  cancelEdit(): void {
+    this.editing = null;
+  }
+
+  /** item: the service or the zone of the edited cell. Called by Enter and by blur: only the first one saves. */
+  async saveEdit(item: any): Promise<void> {
+    const editing = this.editing;
+    if (!editing || editing.id !== item.id) return;
+    this.editing = null;
+    const value = this.editValue.trim();
     try {
-      await firstValueFrom(this.adminService.updateService({
-        id: service.id,
-        name: name.trim(),
-        description: description.trim()
-      }));
-    } catch (err:any) {
-      alert(this.languageService.msg(err?.status === 409 ? 'admin_service_exists' : 'admin_service_update_error'));
+      if (editing.kind === 'zone') {
+        if (!value || value === item.name) return;
+        await firstValueFrom(this.adminService.updateRegion({ id: item.id, name: value, parentId: item.parentId }));
+      } else if (editing.kind === 'service-name') {
+        if (!value) { alert(this.languageService.msg('admin_service_name_empty')); return; }
+        if (value === item.name) return;
+        await firstValueFrom(this.adminService.updateService({ id: item.id, name: value, description: item.description ?? '' }));
+      } else {
+        if (value === (item.description ?? '')) return;
+        await firstValueFrom(this.adminService.updateService({ id: item.id, name: item.name, description: value }));
+      }
+    } catch (err: any) {
+      const zone = editing.kind === 'zone';
+      alert(this.languageService.msg(err?.status === 409
+        ? (zone ? 'admin_zone_exists' : 'admin_service_exists')
+        : (zone ? 'admin_zone_update_error' : 'admin_service_update_error')));
     }
   }
 
@@ -516,21 +541,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       }));
     } catch (err: any) {
       alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_exists' : 'admin_zone_create_error'));
-    }
-  }
-
-  async editZoneName(zone: any) {
-    const newName = prompt(this.languageService.msg('admin_zone_rename_prompt'), zone.name);
-    if (!newName || newName.trim() === '' || newName === zone.name) return;
-
-    try {
-      await firstValueFrom(this.adminService.updateRegion({
-        id: zone.id,
-        name: newName.trim(),
-        parentId: zone.parentId
-      }));
-    } catch (err: any) {
-      alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_exists' : 'admin_zone_update_error'));
     }
   }
 

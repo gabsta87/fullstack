@@ -1,0 +1,13 @@
+<app-header></app-header>
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-content class="ion-padding content-with-bottom-spacing">
+    <div class="admin-account">
+      <h1>{{ t.header?.account }}</h1>
+      <ion-card class="ion-no-margin">
+        <ion-card-content>
+          <account-settings [initialEmail]="email"></account-settings>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </ion-content>
+}

@@ -1,33 +1,6 @@
-/**
- * Dates of the admin dashboard: European (31.12.2026) or American (12/31/2026) display, chosen by the admin
- * and remembered on this browser, and filtering by a range of days.
- */
-export type DateStyle = 'eu' | 'us';
-
-export const DATE_STYLES: DateStyle[] = ['eu', 'us'];
-const STORAGE_KEY = 'admin_date_style';
-
-export function readDateStyle(): DateStyle {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'us' ? 'us' : 'eu';
-  } catch {
-    return 'eu';
-  }
-}
-
-export function saveDateStyle(style: DateStyle): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, style);
-  } catch {
-    // Private mode: the choice lasts for this page only
-  }
-}
-
-/** Angular DatePipe format of a day, or of a day and time. */
-export function dateFormat(style: DateStyle, withTime = false): string {
-  if (style === 'us') return withTime ? 'MM/dd/yyyy h:mm a' : 'MM/dd/yyyy';
-  return withTime ? 'dd.MM.yyyy HH:mm' : 'dd.MM.yyyy';
-}
+/** Dates of the admin dashboard (Angular DatePipe formats): day, and day with time. */
+export const ADMIN_DATE = 'dd.MM.yyyy';
+export const ADMIN_DATE_TIME = 'dd.MM.yyyy HH:mm';
 
 /**
  * Local day (yyyy-MM-dd) of a server date: a plain day (birthdate) is kept as is,

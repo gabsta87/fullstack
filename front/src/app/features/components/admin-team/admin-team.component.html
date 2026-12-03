@@ -88,9 +88,16 @@
              [class.invalid]="inviteEmail.trim().length > 0 && !inviteEmailValid" />
       <fieldset class="invite-rights">
         <legend class="team-label">{{ t.admin?.team?.invite_rights }}</legend>
+        @if (isSuperAdmin) {
+          <label class="invite-right invite-super" [title]="t.admin?.team?.invite_super_hint">
+            <input type="checkbox" name="invite-super" [(ngModel)]="inviteSuper" (ngModelChange)="inviteMessage = null" />
+            {{ t.admin?.team?.invite_super }}
+          </label>
+        }
         @for (r of rights; track r) {
-          <label class="invite-right">
-            <input type="checkbox" [name]="'invite-' + r" [checked]="inviteRights.has(r)" (change)="toggleInviteRight(r)" />
+          <label class="invite-right" [class.disabled]="inviteSuper">
+            <input type="checkbox" [name]="'invite-' + r" [checked]="inviteSuper || inviteRights.has(r)" [disabled]="inviteSuper"
+                   (change)="toggleInviteRight(r)" />
             {{ t.admin?.team?.['right_' + r] }}
           </label>
         }

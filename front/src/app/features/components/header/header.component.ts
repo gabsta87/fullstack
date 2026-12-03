@@ -101,7 +101,8 @@ export class HeaderComponent {
       return;
     }
 
-    await this.router.navigate(['/account-router']);
+    // The admins' dashboard has its own button: "Account" leads them to their email and password
+    await this.router.navigate([this.authService.isAdmin ? '/admin-account' : '/account-router']);
   }
 
   changeLanguage(langCode: string) {

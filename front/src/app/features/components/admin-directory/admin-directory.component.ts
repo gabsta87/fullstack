@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, OnInit, Output} from '@angular/core';
-import {CommonModule} from '@angular/common';
+import {CommonModule, formatDate} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
@@ -11,7 +11,7 @@ import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {DirectoryAdminRating, DirectoryAuthor, DirectoryRatingFilter} from '../../models/directory.model';
 import {DIRECTORY_HIDE_REASON_MAX, scoreTone} from '../../utils/directory';
-import {siteLanguageTag} from '../../interceptors/jwt.interceptor';
+import {ADMIN_DATE_TIME} from '../../utils/admin-dates';
 
 export type HiddenFilter = 'all' | 'visible' | 'hidden';
 
@@ -160,7 +160,7 @@ export class AdminDirectoryComponent implements OnInit {
 
   formatDate(iso: string | null | undefined): string {
     if (!iso) return '';
-    return new Intl.DateTimeFormat(siteLanguageTag(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+    return formatDate(iso, ADMIN_DATE_TIME, 'en');
   }
 
   private errorFor(err: unknown): string {

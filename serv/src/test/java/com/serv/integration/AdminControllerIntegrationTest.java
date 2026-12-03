@@ -97,7 +97,7 @@ class AdminControllerIntegrationTest extends com.serv.support.IntegrationTest {
     @Test
     @DisplayName("WORKFLOW - admin lifecycle: invitation -> stored in database -> deletion with the STAFF right only")
     void adminInvitationAndDeletionWorkflow() throws Exception {
-        AdminInvitation invitationReq = new AdminInvitation("new.admin@venus.com", null);
+        AdminInvitation invitationReq = new AdminInvitation("new.admin@venus.com", null, null);
         String superAdminToken = jwtProvider.generateToken(createSuperAdmin("root@venus.com"));
 
         // 1. INVITATION / PRE-CREATION OF THE ADMIN: refused without the STAFF right

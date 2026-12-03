@@ -66,7 +66,8 @@ class AuthenticationTest extends IntegrationTest {
                     .andExpect(jsonPath("$.user.role").value("CLIENT"))
                     .andReturn().getResponse().getContentAsString();
             String token = json.readTree(body).get("token").asString();
-            sessionCheck("Bearer " + token).andExpect(status().isOk());
+            sessionCheck("Bearer " + token).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.email").value("alice@venus.test")); // own address, for the account page
         }
 
         @Test

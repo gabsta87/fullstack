@@ -1,23 +1,6 @@
-import { dateFormat, inDateRange, localDay, readDateStyle, saveDateStyle } from './admin-dates';
+import { inDateRange, localDay } from './admin-dates';
 
 describe('admin dates', () => {
-  afterEach(() => localStorage.removeItem('admin_date_style'));
-
-  it('formats days the European or the American way', () => {
-    expect(dateFormat('eu')).toBe('dd.MM.yyyy');
-    expect(dateFormat('eu', true)).toBe('dd.MM.yyyy HH:mm');
-    expect(dateFormat('us')).toBe('MM/dd/yyyy');
-    expect(dateFormat('us', true)).toBe('MM/dd/yyyy h:mm a');
-  });
-
-  it('remembers the chosen style, European by default', () => {
-    expect(readDateStyle()).toBe('eu');
-    saveDateStyle('us');
-    expect(readDateStyle()).toBe('us');
-    localStorage.setItem('admin_date_style', 'anything');
-    expect(readDateStyle()).toBe('eu');
-  });
-
   it('reads plain days as they are and date-times in local time', () => {
     expect(localDay('1994-05-12')).toBe('1994-05-12');
     expect(localDay('2026-12-03T10:15:00')).toBe('2026-12-03');

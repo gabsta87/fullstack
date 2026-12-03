@@ -98,12 +98,6 @@
                    (change)="setUserDateFilter({ to: $any($event.target).value || null })"
                    [title]="t.admin?.date_to" [attr.aria-label]="t.admin?.date_to" />
           </div>
-          <div class="state-filter" role="group" [attr.aria-label]="t.admin?.date_style">
-            @for (style of dateStyles; track style) {
-              <button type="button" [class.active]="dateStyle === style" [attr.aria-pressed]="dateStyle === style" (click)="setDateStyle(style)"
-                      [title]="t.admin?.date_style">{{ style === 'eu' ? '31.12.2026' : '12/31/2026' }}</button>
-            }
-          </div>
           @if (usersSearch || selectedRole || userStatusFilter || userDateFilter.from || userDateFilter.to) {
             <ion-button fill="clear" size="small" (click)="clearUserFilters(dt)">
               <ion-icon slot="start" name="close-circle-outline"></ion-icon>
@@ -165,8 +159,8 @@
               <td>
                 <p-tag [value]="user.role"></p-tag>
               </td>
-              <td class="nowrap-cell">{{ user.createdAt | date:dateFmt }}</td>
-              <td class="nowrap-cell" [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate | date:dateFmt }}</td>
+              <td class="nowrap-cell">{{ user.createdAt | date:adminDate }}</td>
+              <td class="nowrap-cell" [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate | date:adminDate }}</td>
               <!-- Banned column with explanatory tooltip -->
               <td>
                 <ion-button size="small"
@@ -243,10 +237,10 @@
                 </div>
               </td>
               <td>
-                {{ (user.certifiedAt | date:dateFmt) || '' }}
+                {{ (user.certifiedAt | date:adminDate) || '' }}
                 @if (user.certificationExpiresAt) {
                   <div class="cert-until" [class.cert-expired]="!user.certified">
-                    {{ languageService.msg('admin_cert_until', { date: (user.certificationExpiresAt | date:dateFmt) ?? '' }) }}
+                    {{ languageService.msg('admin_cert_until', { date: (user.certificationExpiresAt | date:adminDate) ?? '' }) }}
                   </div>
                 }
               </td>
@@ -293,7 +287,7 @@
                         </span>
                       }
                     </h2>
-                    <p>{{ t.admin?.certif_tab?.requested_on }} {{ req.createdAt | date:dateTimeFmt }} — {{ t.admin?.certif_tab?.code_required }} <code>{{ req.verificationCode }}</code></p>
+                    <p>{{ t.admin?.certif_tab?.requested_on }} {{ req.createdAt | date:adminDateTime }} — {{ t.admin?.certif_tab?.code_required }} <code>{{ req.verificationCode }}</code></p>
                   </ion-label>
                   <ion-badge [color]="req.underReview ? 'medium' : 'warning'" slot="end">
                     {{ req.underReview ? t.admin?.certif_tab?.badge_blocked : t.admin?.certif_tab?.badge_pending }}
@@ -351,7 +345,7 @@
               @let reviewed = selectedWorkerDetails.certificationRequest;
               <p><strong>{{ t.admin?.certif_tab?.status_label }}</strong> {{ reviewed?.status }}
                 @if (reviewed?.processedAt) {
-                  — {{ t.admin?.certif_tab?.processed_on }} {{ reviewed?.processedAt | date:dateTimeFmt }}
+                  — {{ t.admin?.certif_tab?.processed_on }} {{ reviewed?.processedAt | date:adminDateTime }}
                 }
               </p>
               @if (reviewed?.comment && reviewed?.status !== 'CERTIFIED') {
@@ -473,7 +467,7 @@
             </ng-template>
             <ng-template #body let-r>
               <tr [class.dismissed-report-row]="r.reportStatus === 'DISMISSED'">
-                <td class="nowrap-cell">{{ r.createdAt | date:dateTimeFmt }}</td>
+                <td class="nowrap-cell">{{ r.createdAt | date:adminDateTime }}</td>
                 <td>
                   <a class="clickable-username" (click)="viewProfile({ id: r.workerId, role: 'WORKER' })">{{ r.workerUsername || r.workerEmail }}</a>
                   <div class="cell-sub">{{ r.workerEmail }}</div>
@@ -563,7 +557,7 @@
                       }
                     </p>
                     <p><strong>{{ t.admin?.reports_tab?.reason_label }}</strong> <span [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</span></p>
-                    <p><small class="report-date-text">{{ t.admin?.reports_tab?.date_label }} {{ rep.createdAt | date:dateTimeFmt }}</small></p>
+                    <p><small class="report-date-text">{{ t.admin?.reports_tab?.date_label }} {{ rep.createdAt | date:adminDateTime }}</small></p>
                   </ion-label>
                   @if (rep.reportStatus === 'PENDING') {
                     <ion-button
@@ -618,15 +612,30 @@
           <ng-template #body let-service>
             <tr>
               <td class="actions-col nowrap-cell">
-                <ion-button size="small" fill="clear" color="medium" (click)="editServiceModal(service)" [title]="$safeNavigationMigration(t.common?.edit)">
-                  <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
-                </ion-button>
                 <ion-button size="small" fill="clear" color="danger" (click)="deleteService(service.id)" [title]="$safeNavigationMigration(t.common?.delete)">
                   <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
                 </ion-button>
               </td>
-              <td class="nowrap-cell"><span class="font-weight-500">{{ service.name }}</span></td>
-              <td class="service-desc">{{ service.description || '—' }}</td>
+              <td class="nowrap-cell editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('service-name', service.id, service.name)"
+                  (keydown.enter)="$event.target === $event.currentTarget && startEdit('service-name', service.id, service.name)">
+                @if (isEditing('service-name', service.id)) {
+                  <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="serviceNameMax"
+                         (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
+                } @else {
+                  <span class="font-weight-500">{{ service.name }}</span>
+                }
+              </td>
+              <td class="service-desc editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('service-desc', service.id, service.description || '')"
+                  (keydown.enter)="$event.target === $event.currentTarget && startEdit('service-desc', service.id, service.description || '')">
+                @if (isEditing('service-desc', service.id)) {
+                  <input pInputText class="inline-edit wide" [(ngModel)]="editValue" [maxlength]="serviceDescMax"
+                         (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
+                } @else {
+                  {{ service.description || '—' }}
+                }
+              </td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -664,9 +673,6 @@
           <ng-template #body let-zone>
             <tr [ngClass]="{'parent-zone-row': zone.level === 0}">
               <td class="actions-col nowrap-cell">
-                <ion-button size="small" fill="clear" color="medium" (click)="editZoneName(zone)" [title]="$safeNavigationMigration(t.common?.edit)">
-                  <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
-                </ion-button>
                 <ion-button size="small" fill="clear" color="danger" (click)="deleteZone(zone.id)" [title]="$safeNavigationMigration(t.common?.delete)">
                   <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
                 </ion-button>
@@ -676,8 +682,14 @@
                   </ion-button>
                 }
               </td>
-              <td class="nowrap-cell" [style.padding-left.px]="12 + (zone.level * 28)">
-                @if (zone.level === 0) {
+              <td class="nowrap-cell editable-cell" [style.padding-left.px]="12 + (zone.level * 28)" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('zone', zone.id, zone.name)"
+                  (keydown.enter)="$event.target === $event.currentTarget && zone.level !== 0 && startEdit('zone', zone.id, zone.name)"
+                  [attr.tabindex]="zone.level === 0 ? null : 0">
+                @if (isEditing('zone', zone.id)) {
+                  <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="zoneNameMax"
+                         (keydown.enter)="saveEdit(zone)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(zone)" />
+                } @else if (zone.level === 0) {
                   <button type="button" class="zone-toggle" (click)="toggleZone(zone.id)"
                           [attr.aria-expanded]="expandedZones.has(zone.id)" [disabled]="!zone.childCount">
                     <ion-icon [name]="expandedZones.has(zone.id) ? 'chevron-down-outline' : 'chevron-forward-outline'"
@@ -747,12 +759,6 @@
                    (change)="setAuditLogFilter({ to: $any($event.target).value || null })"
                    [title]="t.admin?.date_to" [attr.aria-label]="t.admin?.date_to" />
           </div>
-          <div class="state-filter" role="group" [attr.aria-label]="t.admin?.date_style">
-            @for (style of dateStyles; track style) {
-              <button type="button" [class.active]="dateStyle === style" [attr.aria-pressed]="dateStyle === style" (click)="setDateStyle(style)"
-                      [title]="t.admin?.date_style">{{ style === 'eu' ? '31.12.2026' : '12/31/2026' }}</button>
-            }
-          </div>
           @if (logFilter?.text || logFilter?.adminId || logFilter?.actionType || logFilter?.from || logFilter?.to) {
             <ion-button fill="clear" size="small" (click)="auditLogFilter$.next(emptyAuditLogFilter)">
               <ion-icon slot="start" name="close-circle-outline"></ion-icon>
@@ -773,7 +779,7 @@
           </ng-template>
           <ng-template #body let-log>
             <tr class="log-row">
-              <td class="log-col-date nowrap-cell">{{ log.createdAt | date:dateTimeFmt }}</td>
+              <td class="log-col-date nowrap-cell">{{ log.createdAt | date:adminDateTime }}</td>
               <td class="log-col-admin">{{ log.adminName }}</td>
               <td class="log-col-action">{{ log.actionType }}</td>
               <td class="log-col-target">

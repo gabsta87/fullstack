@@ -27,7 +27,8 @@
       </div>
     </div>
     <!-- Upload area or photo preview -->
-    <div class="upload-section">
+    <div class="upload-section" [class.drag-over]="isDragOver"
+         (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
       <h3>{{ t.certification?.step2_title }}</h3>
       <!-- Selected or existing image: preview -->
       @if (previewUrl) {
@@ -45,7 +46,9 @@
           <span class="format-hint">{{ t.certification?.format_hint }}</span>
         </div>
       }
-      <!-- Otherwise: drop zone -->
+      @if (wrongFile) {
+        <p class="wrong-file">{{ t.certification?.drop_wrong_file }}</p>
+      }
       <input #fileInput type="file" accept="image/*" (change)="onFileSelected($event)" style="display: none;" />
       <!-- Additional text from the translations -->
       <p class="preview-helper-text">

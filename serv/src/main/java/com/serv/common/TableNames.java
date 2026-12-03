@@ -21,6 +21,7 @@ public final class TableNames {
     public static final String VIDEOS = "videos";
     public static final String WORKER_SERVICES = "workers_services";
     public static final String WORKER_LANGUAGES = "workers_languages";
+    public static final String WORKER_GALLERY_REFRESHES = "worker_gallery_refreshes";
     public static final String CERTIFICATION_REQUESTS = "certification_requests";
 
     // Client data

@@ -54,6 +54,19 @@
                 <ion-icon [name]="!me.hidden ? 'eye-outline' : 'eye-off-outline'" slot="start"></ion-icon>
                 {{ !me.hidden ? t.common?.visible : t.common?.invisible }}
               </ion-button>
+              <!-- Refresh: back to the top of the gallery (a few times per 24 hours) -->
+              @if (refreshStatus) {
+                <ion-button color="primary" class="status-badge" size="small"
+                  [disabled]="refreshing || refreshesLeft === 0"
+                  [title]="refreshesLeft === 0
+                    ? refreshNextText()
+                    : (t.profile_management?.refresh_hint ?? '')"
+                  (click)="refreshGallery()">
+                  <ion-icon name="arrow-up-circle-outline" slot="start"></ion-icon>
+                  {{ t.profile_management?.refresh_btn }}
+                  <span class="refresh-count">{{ refreshesLeft }}/{{ refreshStatus.max }}</span>
+                </ion-button>
+              }
               <!-- Dynamic certification badge -->
               @if (currentUser$ | async; as me) {
                 <ion-button
@@ -72,6 +85,11 @@
                 </ion-button>
               }
             </div>
+            @if (refreshMessage) {
+              <p class="refresh-message" [class.error]="!refreshMessage.ok" role="status">{{ languageService.msg(refreshMessage.key) }}</p>
+            } @else if (refreshStatus && refreshesLeft === 0) {
+              <p class="refresh-message">{{ refreshNextText() }}</p>
+            }
           </div>
         </section>
         <!-- Tab navigation -->
