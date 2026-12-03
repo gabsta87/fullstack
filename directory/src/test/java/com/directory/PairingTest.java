@@ -133,6 +133,26 @@ class PairingTest {
     }
 
     @Test
+    @DisplayName("Reset (command reset-pairing): the paired key is refused and a new pairing is possible")
+    void reset(CapturedOutput output) throws Exception {
+        String code = currentCode();
+        pair(code, KEY).andExpect(status().isOk());
+
+        assertThat(pairing.reset()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM partner", Integer.class)).isZero();
+        lookupWith(KEY).andExpect(status().isUnauthorized());
+        assertThat(output.getOut()).contains("SECURITY pairing reset");
+
+        // The spent code gives a new one (as a restart would), which pairs the new key
+        pair(code, NEW_KEY).andExpect(status().isGone());
+        pair(currentCode(), NEW_KEY).andExpect(status().isOk());
+        lookupWith(NEW_KEY).andExpect(status().isOk());
+        lookupWith(KEY).andExpect(status().isUnauthorized());
+        assertThat(pairing.reset()).isTrue();
+        assertThat(pairing.reset()).isFalse();
+    }
+
+    @Test
     @DisplayName("Venus renews its key with the current one; the old key stops working")
     void changeKey() throws Exception {
         pair(currentCode(), KEY).andExpect(status().isOk());

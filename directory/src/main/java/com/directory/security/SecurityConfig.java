@@ -2,6 +2,7 @@ package com.directory.security;
 
 import com.directory.service.PairingService;
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 
 /** Every endpoint needs the server-to-server key, except the health check used by Docker and the pairing. */
 @Configuration
+@ConditionalOnWebApplication // not in the one-shot reset-pairing command
 public class SecurityConfig {
 
     /** No user accounts here (only the server key): replaces Spring's generated default password. */

@@ -43,8 +43,12 @@ Nothing to copy by hand: Venus chooses its own key and gives it to the directory
 - Once paired, `/api/v1/pair` answers 409: nobody else can pair. 10 attempts per 10 minutes at most
   (all callers together); wrong codes are logged with `SECURITY`.
 - *Renew the key* (dashboard) replaces the key; the request is authenticated with the current one.
-- Start over (Venus lost its database, another Venus…): delete the row of `partner`, then restart:
-  `docker exec -it directory-db mysql -u root -p directory -e "DELETE FROM partner"` and `docker restart directory`.
+- A broken connection (network, restart of either side) needs nothing: both sides keep the key, the same
+  key works again as soon as the directory answers.
+- Start over (Venus lost its key: database restored from an older backup, new Venus…): forget the paired
+  Venus, then restart to get a new code, and use *Pair again* in Venus' Administration tab:
+  `docker exec directory java -jar app.jar reset-pairing` then `docker restart directory`.
+  The reset is logged with `SECURITY`; until a new pairing, Venus' requests are refused.
 - Manual setup instead: set the same `DIRECTORY_API_KEY` (32+ characters) on both servers. Pairing is then off.
 
 ## API (`/api/v1`, header `X-Directory-Key`)

@@ -7,13 +7,152 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 > Modèle économique : le site loue aux annonceurs la mise en ligne de leur annonce. Il ne gère jamais les rendez-vous ni les échanges entre visiteurs et annonceurs.
 
-## 1. Prêt — petites corrections (commits isolés)
+## 1. TODO — petites corrections (commits isolés)
+
+À chaque itération, chaque point est réglé dans le lot suivant (voir « Historique des lots », en fin de fichier) ou rangé dans la bonne rubrique.
 
 TODO
 
-- [ ] front : dans admin-dashboard, le drop-down menu ne doit pas être limité, surtout si on a la place (pas de scroll bar latérale) (cf '/Users/principal/Downloads/admin dropdown.png')
-- Roadmap.md : Déplace les features au-dessus de l'historique des corrections. mais laisse le TODO tout en haut. D'autre part, trie les features pour avoir celles encore à faire en haut de la liste. De manière générale, ce qui est encore à faire doit primer sur ce qui est historique. Donc les points à réfléchir, doivent venir également avant l'historique des batches.
-- Si pour une raison ou pour une autre, la connexion entre venus-backend et l'annuaire est rompue, on peut toujours utiliser la même clé pour rétablir la connexion ? sinon, il faut prévoir une commande pour permettre de réinitialiser la clé sur l'annuaire, pour rétablir une nouvelle connexion avec venus backend.
+## 2. Fonctionnalités (une branche chacune)
+
+À faire d'abord, puis celles déjà faites (barrées).
+
+| Branche | Sujet | Notes |
+|---|---|---|
+| `feat/legal-texts-admin` | Onglet admin des textes légaux : modifier ou ajouter une version, historique horodaté (preuve légale) | sélecteur de langue plutôt qu'une ligne par langue ; vue de toutes les langues côte à côte (modale ou page) ; l'API existe déjà (`POST /admin/legal`, versions par langue) |
+| `feat/phone-directory` | Annuaire téléphonique annoté pour la sécurité des annonceurs (service séparé, hébergé dans un autre pays) | voir le détail sous le tableau ; **décisions et avis juridique en attente** |
+| `feat/comment-moderation` | Signalement de commentaires par les annonceurs + modération admin | |
+| `feat/age-certification` | Certification de l'âge par les admins | voir aussi §6 (mineurs) |
+| `feat/city-alert-email` | Alerte email quand un profil arrive dans la ville souhaitée | nécessite un service d'envoi d'email |
+| `feat/gallery-cache` | Cache pour réduire les requêtes de la galerie | après les tests, idéalement |
+| `feat/admin-users-table` | Alléger la table utilisateurs de l'admin-dashboard (lente à charger) sans perdre le filtrage sur l'ensemble des utilisateurs | piste : pagination + filtrage côté serveur (endpoint paginé `GET /admin/users?page&size&q&role&status`), DTO de liste allégé (détails chargés à l'ouverture d'une ligne), index SQL sur les colonnes filtrées |
+| `feat/availability-calendar` | Les annonceurs affichent leurs jours de disponibilité à venir dans un calendrier, visible par les clients sur leur profil | affichage seul : les RDV ne sont jamais gérés par le site, visiteur et annonceur s'arrangent entre eux |
+| `feat/admin-mobile` | Dashboard admin utilisable sur mobile : swipes latéraux entre les onglets | surtout traiter les demandes de certification, les signalements et les messages (éventuellement consulter les logs). Gros chantier (tables PrimeNG à remplacer par des cartes sur petit écran) : déplacé depuis la rubrique 1 |
+| `feat/admin-rights` | Les super-admins gèrent les droits des admins | droits de base, puis droits séparés : textes légaux, gestion des autres admins, réglages du site (stockage par annonceur, annuaire…). Soit des cases à cocher sur les lignes admin de la table utilisateurs (visibles par les admins, modifiables par les super-admins seulement), soit un onglet réservé aux super-admins. L'invitation d'un admin rejoint ces fonctions de gestion (droits, modification des salaires…). Plus tard : salaires des admins visibles par les super-admins. Aujourd'hui aucun super-admin n'existe : il faudra un moyen d'en désigner un (pour l'instant l'adresse de l'annuaire leur est réservée seulement si `DIRECTORY_API_KEY` est fixé). Déplacé depuis la rubrique 1 (deux fois) |
+| `feat/worker-terms` | « Contrat d'utilisation » affiché aux annonceurs | règles : aucune pratique illégale ; avoir plus de 18 ans ; les photos des annonces sont celles de l'annonceur (qui n'est pas obligé de montrer son visage). *Proposition : un nouveau texte légal versionné (comme le texte d'accueil), modifiable par les admins, montré à l'inscription comme annonceur et à la connexion quand une nouvelle version existe ; acceptation enregistrée avec la version et la date (preuve). **À trancher** : bloquant (pas de profil public sans acceptation) ou simple affichage ? annonceurs existants : acceptation demandée à la prochaine connexion ? rédaction du texte (avis juridique ?).* Déplacé depuis la rubrique 1 |
+| ~~`feat/video-upload`~~ | ✅ Upload vidéo : compression, stockage, miniature | *fait : la vidéo envoyée (100 Mo max) reste dans le dossier privé, puis est traitée en arrière-plan, une à la fois (CPU du NAS) : vérification que c'est bien une vidéo, 2 minutes max, ré-encodage MP4 H.264/AAC 720p 30 i/s (≈ 2,5× plus léger sur le test), **métadonnées supprimées (position GPS des téléphones)**, miniature JPEG. L'annonceur voit « traitement… », puis la vidéo, ou la raison du refus ; les visiteurs ne voient que les vidéos prêtes. Une vidéo en cours au redémarrage est reprise. ffmpeg installé dans l'image backend et dans la CI. **À décider** : durée max (2 min) et taille max (100 Mo) sont des choix par défaut* |
+| ~~`feat/account-credentials`~~ | ✅ Changer mot de passe / email, protégé par l'ancien mot de passe et par e-mail | *le changement existait déjà (mot de passe actuel exigé, autres sessions déconnectées) pour visiteurs et annonceurs. Ajouté : e-mail d'avertissement au compte quand son mot de passe change (avec lien « réinitialiser »), et à l'**ancienne** adresse quand l'e-mail change (avec l'adresse du support, `app.support-email`) — si quelqu'un d'autre a fait le changement, le propriétaire le sait. Envoyés après l'enregistrement, dans la langue du site. Les admins n'ont pas encore d'écran compte (cf. §6)* |
+| ~~`feat/admin-settings`~~ | ✅ Onglet « Administration » : réglages modifiables sans redéploiement | *fait : table `app_settings`, `GET/PUT /admin/settings` (tous les admins), tout ou rien, chaque modification dans le journal avec l'ancienne et la nouvelle valeur, mise à jour en direct chez les autres admins. Réglages : validité d'une certification (8 mois), ouverture du renouvellement (2 mois avant la fin), stockage par compte gratuit (50 Mo, photos et vidéos ensemble ; le réduire ne supprime rien, seuls les nouveaux envois sont bloqués). Les paliers payants gardent leurs limites codées en dur (jamais sous la limite gratuite) jusqu'à la tarification. Le bouton du menu s'appelle « Dashboard », l'onglet « Administration » regroupe réglages et équipe* |
+| ~~`feat/back-online-alert`~~ | ✅ « Me notifier son retour » | *fait : bouton visible pour un visiteur connecté sur un profil indisponible ; un seul e-mail au prochain retour (profil disponible **et** public), dans la langue du site au moment de l'abonnement, envoyé en arrière-plan après l'enregistrement ; l'alerte se termine alors (pas de lien de désabonnement nécessaire : on se désabonne avec le même bouton en attendant). Alertes supprimées avec le compte du visiteur ou de l'annonceur ; 200 alertes max par visiteur* |
+| ~~`feat/support-messages`~~ | ✅ Messagerie du site : visiteurs et annonceurs écrivent aux admins | *fait : « Nous contacter » ouvre la page Messages (au lieu d'un e-mail). Une demande = une discussion (sujet + messages) ; elle est « à traiter » tant que l'utilisateur a écrit en dernier, jusqu'à une réponse d'un admin ou « Marquer comme traité » ; réécrire la rouvre. L'utilisateur voit « Équipe Venus », les admins voient quel admin a répondu (et le dernier qui l'a traitée). Onglet admin « Messages » : du plus ancien au plus récent (dernier message), filtres À traiter / Traités / Tous, recherche par nom, e-mail, id, n° de demande (#12) ou sujet ; les demandes d'un même utilisateur sont regroupées (nombre sur chaque ligne, « Autres demandes » dans la discussion, « Toutes ses demandes »). Badges rouges : bouton Dashboard (total, détail au survol) et onglets Messages / Certifications / Signalements ; pastille sur « Nous contacter » quand une réponse n'est pas lue. Tout en direct (SSE). Réponses, clôtures et réouvertures dans le journal admin. Limites : 5 demandes en attente par compte, 200 messages par discussion, 20 messages par heure. Discussions supprimées avec le compte. **Pas d'e-mail** quand un admin répond (l'utilisateur le voit en revenant sur le site) : à décider* |
+| ~~`feat/certification-validity`~~ | ✅ Validité des certifications (anciennement `feat/certification-expiration`) | *rien à expirer, aucune tâche planifiée : la validité se calcule à chaque lecture. À l'approbation, le serveur fixe la date de fin et celle d'ouverture du renouvellement d'après les réglages ; modifier les réglages ensuite ne change pas les certifications en cours (comme une date d'expiration sur un document). **Bug corrigé** : « Renouveler » était proposé à partir de 6 mois mais le serveur refusait (409) tant que la certification était valide ; le renouvellement est maintenant possible pendant sa période, et le badge reste jusqu'à la validation (un refus laisse la certification en cours). Les admins voient « Expirée » et la date de fin, et ne peuvent plus révoquer une certification expirée. Les certifications existantes ont reçu la règle des 8 mois au démarrage. Pas d'e-mail de rappel (décision du propriétaire)* |
+| ~~`feat/photo-management-ui`~~ | ✅ Gestion des photos plus jolie et moderne | *fait : voir §1 (glisser-déposer, photo de profil, poids, zone de dépôt sur toute la page)* |
+| ~~`feat/clear-filters`~~ | ✅ Croix / touche Échap pour annuler le filtrage courant | *fait : galerie — Échap vide le nom (déjà en place), croix dans le champ nom, bouton « Effacer » (icône croix) qui remet tous les filtres à zéro, région comprise ; admin — table utilisateurs et journal : Échap vide la recherche, bouton « Effacer » dès qu'un filtre est actif. Les autres tables admin n'ont pas de filtre* |
+
+### Annuaire téléphonique (`feat/phone-directory`)
+
+**Demande (propriétaire).** Pour la sécurité des annonceuses/eurs, un annuaire hébergé sur un serveur dans un autre pays répertorie les numéros de téléphone connus des annonceurs. Un annonceur peut noter un numéro (de 1 à 5) avec un commentaire optionnel, et demander si un numéro y figure : il reçoit alors l'ensemble des avis le concernant. Un admin modère les messages enregistrés. Pour inciter à alimenter l'annuaire, l'accès au contenu demande de publier régulièrement : durée d'accès initiale réglable dans le dashboard admin (en jours), puis l'accès nécessite de publier. Nouvel onglet dans profile-management. L'adresse de cet annuaire pourrait être configurable par les admins dans leur onglet administration
+
+Catégories proposées (plusieurs possibles par avis) : hygiène · négociation / radinerie · comportement bizarre / mythomanie · dangerosité · drogue / alcoolémie · voleur · violence · non-respect des prestations / viol · harcèlement · autre (commentaire obligatoire).
+
+**Décidé**
+- **Service séparé** : application Spring Boot dans le dossier `directory/` du même dépôt, avec son Dockerfile et son workflow (déclenché seulement par `directory/`). *(fait, étape 1)*
+- **Jamais appelé par les navigateurs** : seul le backend Venus l'interroge, avec une clé serveur à serveur ; c'est Venus qui applique comptes, droits d'accès et limites. *(fait côté annuaire)*
+- **Aucun numéro en clair** : le navigateur normalise le numéro (format international) et envoie seulement son empreinte (SHA-256) ; Venus ne reçoit donc jamais le numéro. L'annuaire ne stocke qu'un HMAC de cette empreinte avec sa clé secrète : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base. *(fait côté annuaire)*
+- **Auteurs** : l'annuaire ne connaît qu'un pseudonyme par compte, et les avis montrés aux annonceurs ne sont jamais signés. **Les admins voient l'identité de l'auteur** de chaque avis et peuvent afficher **tous les avis d'un auteur** (Venus fait le lien pseudonyme → compte).
+- **Un avis par annonceur et par numéro**, modifiable et retirable. Raisons (catégories, plusieurs possibles) seulement pour les notes ≤ 3, « autre » avec un commentaire obligatoire. *(fait côté annuaire)*
+- **Contre les fausses accusations** : les avis négatifs d'un numéro ne sont affichés qu'à partir de **deux avis négatifs** (d'annonceurs différents) ; en dessous, rien de négatif n'est montré ni compté. *(fait côté annuaire)*
+- Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur. *(fait côté annuaire)*
+- **Modération** dans le dashboard admin : masquer (avec motif), réafficher, supprimer ; chaque action dans le journal admin. Recherches limitées par jour et journalisées (anti-aspiration). *(fait côté annuaire : 100 recherches par jour et par auteur)*
+- **Accès** : durée d'accès initiale réglable par les admins (en jours) ; ensuite un annonceur ne peut noter qu'une fois toutes les 45 minutes, et une publication donne accès pour 5 jours (non cumulable).
+- **Adresse de l'annuaire** réglable par les admins dans l'onglet Administration.
+
+**Avancement (`feat/phone-directory`)**
+- [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
+- [x] Étape 2 — backend Venus : client de l'annuaire (clé serveur, délais courts, jamais de redirection suivie), pseudonyme des auteurs (HMAC de l'id du compte avec une clé propre à Venus, gardé dans `directory_access` pour que les admins retrouvent l'auteur), règles d'accès (durée initiale à partir de la première visite, une note toutes les 45 minutes, nouvelle ou modifiée, un **nouvel** avis ouvre 5 jours comptés depuis lui, non cumulables ; retirer son avis reste toujours possible), compte verrouillé refusé. Réglages dans l'onglet Administration : durée initiale (7 jours par défaut), jours ouverts par avis (5), attente entre deux notes (45 min). Endpoints annonceur (`/account/worker/directory/…`) et admin (`/admin/directory/…` : avis avec l'identité de l'auteur, tous les avis d'un annonceur, masquer / réafficher / supprimer dans le journal admin). **Adresse de l'annuaire réglable par les super-admins seulement**, en https, sans identifiants ni paramètres : la clé serveur part vers cette adresse, un admin qui la changerait pourrait la récupérer et lire tout l'annuaire sans limite. Clés dans les variables `DIRECTORY_API_KEY` et `DIRECTORY_AUTHOR_KEY` (vides = annuaire indisponible). Testé de bout en bout sur la stack locale
+- [x] Étape 3 — front : onglet « Annuaire » dans profile-management (saisie du numéro au format international, empreinte calculée dans le navigateur, résultat avec le rapport positifs / négatifs), onglet de modération dans le dashboard (identité des auteurs, tous les avis d'un auteur), 9 langues — *numéro normalisé au format E.164 (+41…, Suisse par défaut sans indicatif) puis haché en SHA-256 dans le navigateur : seule l'empreinte part. L'annonceur voit son accès (date de fin, attente avant le prochain avis), vérifie un numéro (positifs / neutres / négatifs, moyenne, raisons, avis non signés) et note, modifie ou retire son avis ; noter reste possible sans accès (un nouvel avis le rouvre). Onglet « Annuaire » du dashboard : avis avec l'auteur, filtres masqués / visibles, tous les avis d'un auteur ou d'un numéro, masquer avec motif, réafficher, supprimer, lien vers le compte. Onglet Administration : libellés des 3 réglages, adresse de l'annuaire (lecture seule sauf super-admins), état des clés et de la connexion. Testé de bout en bout avec un annuaire local*
+- [x] Appairage automatique Venus ↔ annuaire (`feat/directory-pairing`) — *plus aucune clé à recopier : au démarrage, tant qu'il n'est pas appairé, l'annuaire écrit un code à usage unique dans ses logs (valable 1 h ; un essai avec un code expiré en fait écrire un nouveau, sans redémarrage). Un admin saisit l'adresse et ce code dans l'onglet Administration (réservé aux super-admins avant le lot 12) ; Venus tire sa propre clé, l'annuaire n'en garde que l'empreinte, puis refuse tout autre appairage (409). Bouton « Renouveler la clé » ; changer d'adresse retire la clé. La clé des pseudonymes est tirée une fois et gardée en base si `DIRECTORY_AUTHOR_KEY` est vide. `DIRECTORY_API_KEY` reste possible (réglage manuel, appairage désactivé). Recommencer : voir `directory/README.md`*
+- [ ] Étape 4 — déploiement sur le serveur de l'annuaire (pays et hébergeur à choisir)
+
+**À décider**
+- **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
+- Pays et hébergeur de l'annuaire.
+- Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
+- Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
+- Durée d'accès initiale par défaut : 7 jours (réglable), comptée depuis la première visite de l'onglet. À confirmer.
+- Suppression d'un compte annonceur : ses avis restent dans l'annuaire, mais plus rien ne les relie au compte (les admins voient « compte supprimé »). Alternative : les supprimer avec le compte.
+- ~~Il n'y a aujourd'hui aucun super-admin : il en faut un pour régler l'adresse de l'annuaire~~ — *tous les admins la règlent depuis le lot 12 (sauf avec `DIRECTORY_API_KEY`)*
+
+## 3. Mise en ligne
+
+- [ ] `chore/deploy-infomaniak` — hébergement Infomaniak
+- [ ] `feat/seo` — référencement Google (meta, sitemap, robots.txt, SSR/prerender ?)
+
+## 4. Sécurité — suites de l'audit (`chore/tests`)
+
+- [ ] infra : limitation de débit par IP dans nginx (`limit_req`) pour inscription / login / reset, une fois la vraie IP client connue derrière le reverse proxy Synology
+- [ ] infra : CSP sur l'application Angular et HSTS (au niveau du reverse proxy Synology, qui termine le HTTPS) — à tester page par page, Ionic et Stripe utilisant des styles inline
+
+- [x] visiteurs anonymes bloqués (401 partout, y compris la connexion) quand le navigateur gardait un jeton de l'ancien déploiement : sur les routes publiques un jeton invalide est désormais ignoré (`PublicAccessTest`)
+- [x] connexion refusée (403 CORS) quand le site est servi sur un port non standard : nginx transmet l'hôte, le port et le protocole publics
+- [x] **Déploiement** : créer le secret GitHub `JWT_SECRET` (≥ 32 caractères, ex. `openssl rand -base64 48`) avant de merger — sinon le déploiement s'arrête
+- [x] infra : phpMyAdmin configurable (`PHPMYADMIN_BIND`) : réseau local sur le NAS de staging, `127.0.0.1` + tunnel SSH sur un serveur public
+- [x] infra : photos de certification stockées hors de `/media` (volume `private-media`), servies uniquement aux admins par l'API ; migration automatique des anciennes photos au démarrage
+- [x] infra : en-têtes de sécurité nginx (nosniff, X-Frame-Options, Referrer-Policy, CSP sandbox sur `/media`) et `client_max_body_size 110m` — *syntaxe à valider au premier démarrage (`nginx -t`)*
+- [x] front : l'intercepteur enregistre le jeton renvoyé dans `X-Auth-Token` et n'envoie plus le jeton qu'à notre API
+- [x] décidé : un compte `locked` est un blocage temporaire, il peut se connecter pour y remédier (≠ banni). Vérification d'email avant usage du compte : variable `EMAIL_VERIFICATION_REQUIRED` (false en staging, à mettre à true en production)
+- [x] décidé : jetons longs (30 jours, révocables), réglables par `JWT_EXPIRATION` (ex. `P90D`)
+
+## 5. À réfléchir (ne pas implémenter)
+
+- **Duos** : Possibilité de lien vers un autre compte pour les duos
+- **Tri de la galerie** : certifiés d'abord, puis par date de refresh. *La partie sans paiement (certifiés → date) pourrait être faite tout de suite ; refresh payant / cooldown à décider.*
+- **Mineurs** : notification quand un utilisateur s'inscrit avec une date de naissance < 18 ans → message aux autorités locales ? Ou impossibilité de créer le compte ? ou bannissement de compte ? Qui, comment, selon quel pays ? (lié à la sécurité des annonceurs mineurs selon les pays) — *décidé (lot 10) : pas de blocage automatique (une faute de frappe doit rester corrigeable) ; profil invisible et notification des admins, qui peuvent bannir. Reste ouvert : alerte aux autorités (jamais implémentée, l'ancien code ne faisait qu'un log)*
+- **Favoris** les admins et annonceurs ont-ils les droits des visiteurs ? peuvent-ils avoir des favoris ?
+- **Admin** Les admins ont-ils besoin de l'onglet compte ? 
+- **Certification** : une fois certifié, les photos doivent-elles rester figées ? (seule la suppression est autorisée pour l'instant) pour éviter la fraude ? Peut-être laisse un certain nombre de slots photos libres de changements après certification, genre 2 ou 3.
+- **Serveur stateless / montée en charge** : pouvoir lancer plusieurs instances du backend. État actuellement gardé en mémoire à déplacer (DB ou Redis) : flux SSE (`SseStreamService`), limitation des connexions (`AbuseProtectionService`), tâches planifiées (`@Scheduled`, à exécuter sur une seule instance), future file de tarification. Les médias sont sur disque local → stockage partagé (cf. Azure Blob en §7).
+- **Super Admin** (sans la partie paiement) : tous les droits admin, ajout/suppression d'admins
+- **Super-admins entre eux** : un super-admin peut bannir / supprimer un admin (sauf lui-même) ; peut-il le faire sur un autre super-admin ? Aujourd'hui non (refusé par le serveur). Il faudra une façon de retirer un super-admin (au moins par un accès direct à la base, ou une règle « deux super-admins doivent valider »)
+- **Statistiques** : nombre de consultations par profil (et par heure)
+
+## 6. Plus tard (site gratuit pour l'instant)
+
+- Système de paiement (Stripe — comment tester avant la mise en prod ?) — *`/payment/**` est fermé (`denyAll`) tant que le site est gratuit ; à rouvrir avec des tests (webhook public mais signé, montant/worker vérifiés côté serveur)*
+- Tarification workers : file d'événements persistée en DB pour la consommation de temps (voir détail dans l'ancien `serv/TODO`)
+- Abonnements workers (annuel, mensuel…), refresh payant, auto-refresh programmé
+- Super Admin : voir les paiements, modifier les tarifications
+- Workers : voir leurs paiements et tarifications
+- Système de paiement en liquide via employé (quittance, photo, calcul du dû)
+- Publicité : suppression des pubs payante (clients / workers, 2 CHF/mois)
+- Migration du stockage vers Azure Blob (containers privés, SAS, CDN)
+
+## 7. Notes laissées pour plus tard
+
+- [ ] admins : les modifications faites par un annonceur sur son propre profil ne rafraîchissent pas la table admin en direct (seulement les actions admin) — à faire si utile, la table étant déjà lourde (`feat/admin-users-table`)
+  - REPONSE : PAS BESOIN - par contre, le rafraichissement devra se faire sur la page du profil pour l'administrateur (quand elle sera créée)
+  - *fait pour la page profil (`feat/admin-profile-actions`) : après chaque modification par l'annonceur, les admins reçoivent seulement l'id du profil ; la table du dashboard l'ignore*
+- [ ] e-mails : envoyés dans la langue du site au moment de la demande ; un e-mail déclenché plus tard (alerte de ville) devra stocker la langue préférée de l'utilisateur
+- [x] serv : deux endpoints de suppression de commentaire par un admin font la même chose (`DELETE /admin/comments/{id}` et `/admin/comment/{id}`) : n'en garder qu'un — *fait dans `fix/batch-2`*
+- [x] serv : la colonne `legal_text.content` (varchar 255) n'est plus utilisée (remplacée par `body`) : à supprimer à la main (`ALTER TABLE legal_text DROP COLUMN content`) ou avec un outil de migration (Flyway) le jour où il y aura de vraies données
+
+## 8. Chantiers transverses (branches `chore/…`) — terminés
+
+- [x] `chore/tests` — mise en place des tests : non-régression, bugs existants, cas non standards / sécurité
+  - [x] serv : infrastructure d'intégration (H2, vrais JWT), matrice d'autorisation, auth/jetons, uploads, validation, IDOR, droits admin, photos de certification privées — 334 tests
+  - [x] front : tests Angular (`ng test`) — intercepteur JWT, AuthService (SSE inclus), guards, formulaire de connexion, utilitaires, photo de certification — 51 tests
+  - [x] CI : tests backend + front sur GitHub avant tout déploiement (et sur chaque pull request)
+- [x] `chore/english-docs` — commentaires et noms de tests en anglais (~450 commentaires, code inchangé vérifié automatiquement)
+  - [x] textes encore en français codés en dur : messages de l'API et journal admin en anglais ; e-mails traduits dans les 9 langues (`messages*.properties`, langue du site envoyée par le front) ; messages du front (`alert`, `confirm`, erreurs) dans `data.json` (section `messages`)
+- [x] `chore/logging` — logs SLF4J avec id de requête, événements `SECURITY` / `ADMIN` sans données personnelles, rotation des logs Docker, plus de `console.log` côté front
+- [x] `chore/warnings` — zéro warning au démarrage Spring, à la compilation Java (`-Xlint:all` activé en permanence), au build Angular et dans les tests
+- [x] `chore/refactoring` — code mort supprimé (composant Stripe, services et resolver inutilisés), Angular Material retiré, CSS globaux chargés une seule fois (plus de Sass `@import`), build Angular moderne (esbuild, 844 → 491 paquets npm) ; rendu vérifié par 30 captures comparées pixel par pixel. Le SCSS des composants n'avait presque pas de duplication : pas de factorisation forcée
+- [x] `chore/deps-upgrade` — Spring Boot 3.3 → 4.1.3, Gradle 8.14, Angular 18 → 22, PrimeNG 18 → 22, TypeScript 6, Node 24, MySQL 8.0 → 9.7 LTS ; dépendances inutiles retirées (serveur d'autorisation OAuth2, Thymeleaf, Spring Session, paquets Stripe/Express du front)
+  - [x] MySQL 9.7 LTS sur un volume neuf (`db-data-mysql97`) : les données de test repartent de zéro. L'ancien volume peut être supprimé sur le NAS : `docker volume rm venus_db-data`. **Le jour où il y aura de vraies données (Infomaniak)** : sauvegarder avant toute montée MySQL, une LTS à la fois.
+  - [x] `chore/ionic-standalone` : 9 composants importent encore `@ionic/angular` (`IonicModule`, contrôleurs) alors que l'appli démarre en standalone. Migrer vers `@ionic/angular/standalone` (import des composants utilisés), ce qui supprime l'avertissement Vite du chargeur paresseux et, à terme, `ionic-elements.ts`. Comparaison visuelle nécessaire ; à faire avant Ionic 9
+  - [x] Ionic 8 → 9 (majeure, changements visuels possibles) : branche dédiée avec comparaison visuelle — *`chore/ionic-9` : imports depuis `@ionic/angular` (le chemin `/standalone` n'existe plus), seule régression visuelle corrigée = hauteur minimale du textarea de description (72 px en md)*
+  - [x] `chore/java-25` — Java 21 → 25 LTS et Gradle 8.14 → 9.9.3 (serv et annuaire) : toolchain, images Docker, CI ; JDK 25 téléchargé automatiquement par Gradle s'il manque
+  - [x] `@angular/material` retiré (dans `chore/refactoring`)
+
+---
+
+## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du quatorzième lot : `fix/batch-14`.
+
+- [x] front : dans admin-dashboard, les menus déroulants ne doivent pas être limités (pas de barre de défilement quand il y a la place) — *PrimeNG coupait toutes les listes à 200 px : les 6 menus du dashboard montent maintenant jusqu'à 60 % de la hauteur de l'écran (les 8 filtres d'état tiennent sans défiler)*
+- [x] ROADMAP : fonctionnalités au-dessus de l'historique, TODO tout en haut, ce qui reste à faire avant ce qui est fait — *nouvel ordre : TODO, fonctionnalités (à faire, puis faites), mise en ligne, sécurité (ouverts d'abord), à réfléchir, plus tard, notes, chantiers terminés, puis l'historique des lots ; aucune ligne perdue (vérifié)*
+- [x] annuaire : si la connexion avec venus-backend est rompue, la même clé resservira-t-elle ? sinon, une commande pour réinitialiser la clé sur l'annuaire — *une simple coupure (réseau, redémarrage, NAS éteint) ne demande rien : la clé est gardée des deux côtés et resservira. Si un côté perd la clé (base de Venus restaurée depuis une ancienne sauvegarde, nouvelle installation) : nouvelle commande `docker exec directory java -jar app.jar reset-pairing` (oublie le Venus appairé, événement `SECURITY`), puis `docker restart directory` pour un nouveau code, et bouton « Appairer à nouveau » dans l'onglet Administration (même adresse). Testé de bout en bout*
 
 Branche du treizième lot : `fix/batch-13`.
 
@@ -138,136 +277,3 @@ Branche du deuxième lot : `fix/batch-2`.
 - [x] ajouter la documentation (en anglais) pour tout le projet, concise — *`README.md`, `serv/README.md`, `front/README.md`*
 - [x] s'assurer du fonctionnement des SSEStream (admins notifiés des actions des autres admins ; annonceurs notifiés des modifs des admins) — *bannissement → déconnexion immédiate de l'annonceur ; verrouillage, certification → profil mis à jour en direct*
 - [x] corrigés en vérifiant : session non restaurée quand on ouvrait directement une page publique (profil affiché comme visiteur) ; photos invisibles sur profile-management en production (`/api/media` → 404)
-
-### Notes laissées pour plus tard
-
-- [x] serv : deux endpoints de suppression de commentaire par un admin font la même chose (`DELETE /admin/comments/{id}` et `/admin/comment/{id}`) : n'en garder qu'un — *fait dans `fix/batch-2`*
-- [x] serv : la colonne `legal_text.content` (varchar 255) n'est plus utilisée (remplacée par `body`) : à supprimer à la main (`ALTER TABLE legal_text DROP COLUMN content`) ou avec un outil de migration (Flyway) le jour où il y aura de vraies données
-- [ ] admins : les modifications faites par un annonceur sur son propre profil ne rafraîchissent pas la table admin en direct (seulement les actions admin) — à faire si utile, la table étant déjà lourde (`feat/admin-users-table`)
-  - REPONSE : PAS BESOIN - par contre, le rafraichissement devra se faire sur la page du profil pour l'administrateur (quand elle sera créée)
-  - *fait pour la page profil (`feat/admin-profile-actions`) : après chaque modification par l'annonceur, les admins reçoivent seulement l'id du profil ; la table du dashboard l'ignore*
-- [ ] e-mails : envoyés dans la langue du site au moment de la demande ; un e-mail déclenché plus tard (alerte de ville) devra stocker la langue préférée de l'utilisateur
-
-## 2. Prêt — fonctionnalités (une branche chacune)
-
-| Branche | Sujet | Notes |
-|---|---|---|
-| ~~`feat/video-upload`~~ | ✅ Upload vidéo : compression, stockage, miniature | *fait : la vidéo envoyée (100 Mo max) reste dans le dossier privé, puis est traitée en arrière-plan, une à la fois (CPU du NAS) : vérification que c'est bien une vidéo, 2 minutes max, ré-encodage MP4 H.264/AAC 720p 30 i/s (≈ 2,5× plus léger sur le test), **métadonnées supprimées (position GPS des téléphones)**, miniature JPEG. L'annonceur voit « traitement… », puis la vidéo, ou la raison du refus ; les visiteurs ne voient que les vidéos prêtes. Une vidéo en cours au redémarrage est reprise. ffmpeg installé dans l'image backend et dans la CI. **À décider** : durée max (2 min) et taille max (100 Mo) sont des choix par défaut* |
-| ~~`feat/account-credentials`~~ | ✅ Changer mot de passe / email, protégé par l'ancien mot de passe et par e-mail | *le changement existait déjà (mot de passe actuel exigé, autres sessions déconnectées) pour visiteurs et annonceurs. Ajouté : e-mail d'avertissement au compte quand son mot de passe change (avec lien « réinitialiser »), et à l'**ancienne** adresse quand l'e-mail change (avec l'adresse du support, `app.support-email`) — si quelqu'un d'autre a fait le changement, le propriétaire le sait. Envoyés après l'enregistrement, dans la langue du site. Les admins n'ont pas encore d'écran compte (cf. §6)* |
-| `feat/legal-texts-admin` | Onglet admin des textes légaux : modifier ou ajouter une version, historique horodaté (preuve légale) | sélecteur de langue plutôt qu'une ligne par langue ; vue de toutes les langues côte à côte (modale ou page) ; l'API existe déjà (`POST /admin/legal`, versions par langue) |
-| ~~`feat/admin-settings`~~ | ✅ Onglet « Administration » : réglages modifiables sans redéploiement | *fait : table `app_settings`, `GET/PUT /admin/settings` (tous les admins), tout ou rien, chaque modification dans le journal avec l'ancienne et la nouvelle valeur, mise à jour en direct chez les autres admins. Réglages : validité d'une certification (8 mois), ouverture du renouvellement (2 mois avant la fin), stockage par compte gratuit (50 Mo, photos et vidéos ensemble ; le réduire ne supprime rien, seuls les nouveaux envois sont bloqués). Les paliers payants gardent leurs limites codées en dur (jamais sous la limite gratuite) jusqu'à la tarification. Le bouton du menu s'appelle « Dashboard », l'onglet « Administration » regroupe réglages et équipe* |
-| ~~`feat/back-online-alert`~~ | ✅ « Me notifier son retour » | *fait : bouton visible pour un visiteur connecté sur un profil indisponible ; un seul e-mail au prochain retour (profil disponible **et** public), dans la langue du site au moment de l'abonnement, envoyé en arrière-plan après l'enregistrement ; l'alerte se termine alors (pas de lien de désabonnement nécessaire : on se désabonne avec le même bouton en attendant). Alertes supprimées avec le compte du visiteur ou de l'annonceur ; 200 alertes max par visiteur* |
-| ~~`feat/support-messages`~~ | ✅ Messagerie du site : visiteurs et annonceurs écrivent aux admins | *fait : « Nous contacter » ouvre la page Messages (au lieu d'un e-mail). Une demande = une discussion (sujet + messages) ; elle est « à traiter » tant que l'utilisateur a écrit en dernier, jusqu'à une réponse d'un admin ou « Marquer comme traité » ; réécrire la rouvre. L'utilisateur voit « Équipe Venus », les admins voient quel admin a répondu (et le dernier qui l'a traitée). Onglet admin « Messages » : du plus ancien au plus récent (dernier message), filtres À traiter / Traités / Tous, recherche par nom, e-mail, id, n° de demande (#12) ou sujet ; les demandes d'un même utilisateur sont regroupées (nombre sur chaque ligne, « Autres demandes » dans la discussion, « Toutes ses demandes »). Badges rouges : bouton Dashboard (total, détail au survol) et onglets Messages / Certifications / Signalements ; pastille sur « Nous contacter » quand une réponse n'est pas lue. Tout en direct (SSE). Réponses, clôtures et réouvertures dans le journal admin. Limites : 5 demandes en attente par compte, 200 messages par discussion, 20 messages par heure. Discussions supprimées avec le compte. **Pas d'e-mail** quand un admin répond (l'utilisateur le voit en revenant sur le site) : à décider* |
-| `feat/phone-directory` | Annuaire téléphonique annoté pour la sécurité des annonceurs (service séparé, hébergé dans un autre pays) | voir le détail sous le tableau ; **décisions et avis juridique en attente** |
-| `feat/comment-moderation` | Signalement de commentaires par les annonceurs + modération admin | |
-| `feat/age-certification` | Certification de l'âge par les admins | voir aussi §6 (mineurs) |
-| ~~`feat/certification-validity`~~ | ✅ Validité des certifications (anciennement `feat/certification-expiration`) | *rien à expirer, aucune tâche planifiée : la validité se calcule à chaque lecture. À l'approbation, le serveur fixe la date de fin et celle d'ouverture du renouvellement d'après les réglages ; modifier les réglages ensuite ne change pas les certifications en cours (comme une date d'expiration sur un document). **Bug corrigé** : « Renouveler » était proposé à partir de 6 mois mais le serveur refusait (409) tant que la certification était valide ; le renouvellement est maintenant possible pendant sa période, et le badge reste jusqu'à la validation (un refus laisse la certification en cours). Les admins voient « Expirée » et la date de fin, et ne peuvent plus révoquer une certification expirée. Les certifications existantes ont reçu la règle des 8 mois au démarrage. Pas d'e-mail de rappel (décision du propriétaire)* |
-| `feat/city-alert-email` | Alerte email quand un profil arrive dans la ville souhaitée | nécessite un service d'envoi d'email |
-| `feat/gallery-cache` | Cache pour réduire les requêtes de la galerie | après les tests, idéalement |
-| ~~`feat/photo-management-ui`~~ | ✅ Gestion des photos plus jolie et moderne | *fait : voir §1 (glisser-déposer, photo de profil, poids, zone de dépôt sur toute la page)* |
-| `feat/admin-users-table` | Alléger la table utilisateurs de l'admin-dashboard (lente à charger) sans perdre le filtrage sur l'ensemble des utilisateurs | piste : pagination + filtrage côté serveur (endpoint paginé `GET /admin/users?page&size&q&role&status`), DTO de liste allégé (détails chargés à l'ouverture d'une ligne), index SQL sur les colonnes filtrées |
-| ~~`feat/clear-filters`~~ | ✅ Croix / touche Échap pour annuler le filtrage courant | *fait : galerie — Échap vide le nom (déjà en place), croix dans le champ nom, bouton « Effacer » (icône croix) qui remet tous les filtres à zéro, région comprise ; admin — table utilisateurs et journal : Échap vide la recherche, bouton « Effacer » dès qu'un filtre est actif. Les autres tables admin n'ont pas de filtre* |
-| `feat/availability-calendar` | Les annonceurs affichent leurs jours de disponibilité à venir dans un calendrier, visible par les clients sur leur profil | affichage seul : les RDV ne sont jamais gérés par le site, visiteur et annonceur s'arrangent entre eux |
-| `feat/admin-mobile` | Dashboard admin utilisable sur mobile : swipes latéraux entre les onglets | surtout traiter les demandes de certification, les signalements et les messages (éventuellement consulter les logs). Gros chantier (tables PrimeNG à remplacer par des cartes sur petit écran) : déplacé depuis la rubrique 1 |
-| `feat/admin-rights` | Les super-admins gèrent les droits des admins | droits de base, puis droits séparés : textes légaux, gestion des autres admins, réglages du site (stockage par annonceur, annuaire…). Soit des cases à cocher sur les lignes admin de la table utilisateurs (visibles par les admins, modifiables par les super-admins seulement), soit un onglet réservé aux super-admins. L'invitation d'un admin rejoint ces fonctions de gestion (droits, modification des salaires…). Plus tard : salaires des admins visibles par les super-admins. Aujourd'hui aucun super-admin n'existe : il faudra un moyen d'en désigner un (pour l'instant l'adresse de l'annuaire leur est réservée seulement si `DIRECTORY_API_KEY` est fixé). Déplacé depuis la rubrique 1 (deux fois) |
-| `feat/worker-terms` | « Contrat d'utilisation » affiché aux annonceurs | règles : aucune pratique illégale ; avoir plus de 18 ans ; les photos des annonces sont celles de l'annonceur (qui n'est pas obligé de montrer son visage). *Proposition : un nouveau texte légal versionné (comme le texte d'accueil), modifiable par les admins, montré à l'inscription comme annonceur et à la connexion quand une nouvelle version existe ; acceptation enregistrée avec la version et la date (preuve). **À trancher** : bloquant (pas de profil public sans acceptation) ou simple affichage ? annonceurs existants : acceptation demandée à la prochaine connexion ? rédaction du texte (avis juridique ?).* Déplacé depuis la rubrique 1 |
-
-### Annuaire téléphonique (`feat/phone-directory`)
-
-**Demande (propriétaire).** Pour la sécurité des annonceuses/eurs, un annuaire hébergé sur un serveur dans un autre pays répertorie les numéros de téléphone connus des annonceurs. Un annonceur peut noter un numéro (de 1 à 5) avec un commentaire optionnel, et demander si un numéro y figure : il reçoit alors l'ensemble des avis le concernant. Un admin modère les messages enregistrés. Pour inciter à alimenter l'annuaire, l'accès au contenu demande de publier régulièrement : durée d'accès initiale réglable dans le dashboard admin (en jours), puis l'accès nécessite de publier. Nouvel onglet dans profile-management. L'adresse de cet annuaire pourrait être configurable par les admins dans leur onglet administration
-
-Catégories proposées (plusieurs possibles par avis) : hygiène · négociation / radinerie · comportement bizarre / mythomanie · dangerosité · drogue / alcoolémie · voleur · violence · non-respect des prestations / viol · harcèlement · autre (commentaire obligatoire).
-
-**Décidé**
-- **Service séparé** : application Spring Boot dans le dossier `directory/` du même dépôt, avec son Dockerfile et son workflow (déclenché seulement par `directory/`). *(fait, étape 1)*
-- **Jamais appelé par les navigateurs** : seul le backend Venus l'interroge, avec une clé serveur à serveur ; c'est Venus qui applique comptes, droits d'accès et limites. *(fait côté annuaire)*
-- **Aucun numéro en clair** : le navigateur normalise le numéro (format international) et envoie seulement son empreinte (SHA-256) ; Venus ne reçoit donc jamais le numéro. L'annuaire ne stocke qu'un HMAC de cette empreinte avec sa clé secrète : on peut vérifier un numéro donné, pas lister ni extraire les numéros, même avec une copie de la base. *(fait côté annuaire)*
-- **Auteurs** : l'annuaire ne connaît qu'un pseudonyme par compte, et les avis montrés aux annonceurs ne sont jamais signés. **Les admins voient l'identité de l'auteur** de chaque avis et peuvent afficher **tous les avis d'un auteur** (Venus fait le lien pseudonyme → compte).
-- **Un avis par annonceur et par numéro**, modifiable et retirable. Raisons (catégories, plusieurs possibles) seulement pour les notes ≤ 3, « autre » avec un commentaire obligatoire. *(fait côté annuaire)*
-- **Contre les fausses accusations** : les avis négatifs d'un numéro ne sont affichés qu'à partir de **deux avis négatifs** (d'annonceurs différents) ; en dessous, rien de négatif n'est montré ni compté. *(fait côté annuaire)*
-- Le **rapport avis positifs / négatifs** est affiché, pour que chacun/e décide de travailler ou non avec ce visiteur. *(fait côté annuaire)*
-- **Modération** dans le dashboard admin : masquer (avec motif), réafficher, supprimer ; chaque action dans le journal admin. Recherches limitées par jour et journalisées (anti-aspiration). *(fait côté annuaire : 100 recherches par jour et par auteur)*
-- **Accès** : durée d'accès initiale réglable par les admins (en jours) ; ensuite un annonceur ne peut noter qu'une fois toutes les 45 minutes, et une publication donne accès pour 5 jours (non cumulable).
-- **Adresse de l'annuaire** réglable par les admins dans l'onglet Administration.
-
-**Avancement (`feat/phone-directory`)**
-- [x] Étape 1 — service `directory/` : stockage d'un HMAC seulement (ni numéro ni empreinte du navigateur), auteurs en pseudonymes, un avis par auteur et par numéro (modifiable, retirable), raisons seulement pour les notes ≤ 3 (« autre » avec commentaire), négatifs visibles à partir de deux auteurs différents (seuil « négatif » : note ≤ 2, réglable), avis jamais signés, 100 recherches par jour et par auteur, modération (liste par auteur / par numéro / masqués, masquer avec motif, réafficher, supprimer), clé serveur à serveur. Image Docker (non root), `docker-compose.yml` propre au serveur de l'annuaire, tests (23) et CI. Voir `directory/README.md`
-- [x] Étape 2 — backend Venus : client de l'annuaire (clé serveur, délais courts, jamais de redirection suivie), pseudonyme des auteurs (HMAC de l'id du compte avec une clé propre à Venus, gardé dans `directory_access` pour que les admins retrouvent l'auteur), règles d'accès (durée initiale à partir de la première visite, une note toutes les 45 minutes, nouvelle ou modifiée, un **nouvel** avis ouvre 5 jours comptés depuis lui, non cumulables ; retirer son avis reste toujours possible), compte verrouillé refusé. Réglages dans l'onglet Administration : durée initiale (7 jours par défaut), jours ouverts par avis (5), attente entre deux notes (45 min). Endpoints annonceur (`/account/worker/directory/…`) et admin (`/admin/directory/…` : avis avec l'identité de l'auteur, tous les avis d'un annonceur, masquer / réafficher / supprimer dans le journal admin). **Adresse de l'annuaire réglable par les super-admins seulement**, en https, sans identifiants ni paramètres : la clé serveur part vers cette adresse, un admin qui la changerait pourrait la récupérer et lire tout l'annuaire sans limite. Clés dans les variables `DIRECTORY_API_KEY` et `DIRECTORY_AUTHOR_KEY` (vides = annuaire indisponible). Testé de bout en bout sur la stack locale
-- [x] Étape 3 — front : onglet « Annuaire » dans profile-management (saisie du numéro au format international, empreinte calculée dans le navigateur, résultat avec le rapport positifs / négatifs), onglet de modération dans le dashboard (identité des auteurs, tous les avis d'un auteur), 9 langues — *numéro normalisé au format E.164 (+41…, Suisse par défaut sans indicatif) puis haché en SHA-256 dans le navigateur : seule l'empreinte part. L'annonceur voit son accès (date de fin, attente avant le prochain avis), vérifie un numéro (positifs / neutres / négatifs, moyenne, raisons, avis non signés) et note, modifie ou retire son avis ; noter reste possible sans accès (un nouvel avis le rouvre). Onglet « Annuaire » du dashboard : avis avec l'auteur, filtres masqués / visibles, tous les avis d'un auteur ou d'un numéro, masquer avec motif, réafficher, supprimer, lien vers le compte. Onglet Administration : libellés des 3 réglages, adresse de l'annuaire (lecture seule sauf super-admins), état des clés et de la connexion. Testé de bout en bout avec un annuaire local*
-- [x] Appairage automatique Venus ↔ annuaire (`feat/directory-pairing`) — *plus aucune clé à recopier : au démarrage, tant qu'il n'est pas appairé, l'annuaire écrit un code à usage unique dans ses logs (valable 1 h ; un essai avec un code expiré en fait écrire un nouveau, sans redémarrage). Un admin saisit l'adresse et ce code dans l'onglet Administration (réservé aux super-admins avant le lot 12) ; Venus tire sa propre clé, l'annuaire n'en garde que l'empreinte, puis refuse tout autre appairage (409). Bouton « Renouveler la clé » ; changer d'adresse retire la clé. La clé des pseudonymes est tirée une fois et gardée en base si `DIRECTORY_AUTHOR_KEY` est vide. `DIRECTORY_API_KEY` reste possible (réglage manuel, appairage désactivé). Recommencer : voir `directory/README.md`*
-- [ ] Étape 4 — déploiement sur le serveur de l'annuaire (pays et hébergeur à choisir)
-
-**À décider**
-- **Avis juridique avant la mise en ligne** : données personnelles de tiers non consentants et accusations de délits ; l'hébergement à l'étranger ne supprime pas les obligations (nLPD suisse, RGPD) ; durée de conservation des avis, demande de retrait d'un numéro.
-- Pays et hébergeur de l'annuaire.
-- Qui consulte : tous les annonceurs, ou seulement les certifiés (limite les faux comptes créés pour lire l'annuaire) ?
-- Seuil « négatif » : note ≤ 2 (choisi par défaut, réglable sur le serveur de l'annuaire) — à confirmer
-- Durée d'accès initiale par défaut : 7 jours (réglable), comptée depuis la première visite de l'onglet. À confirmer.
-- Suppression d'un compte annonceur : ses avis restent dans l'annuaire, mais plus rien ne les relie au compte (les admins voient « compte supprimé »). Alternative : les supprimer avec le compte.
-- ~~Il n'y a aujourd'hui aucun super-admin : il en faut un pour régler l'adresse de l'annuaire~~ — *tous les admins la règlent depuis le lot 12 (sauf avec `DIRECTORY_API_KEY`)*
-
-## 3. Chantiers transverses (branches `chore/…`)
-
-À faire tôt : ils facilitent tout le reste.
-
-- [x] `chore/tests` — mise en place des tests : non-régression, bugs existants, cas non standards / sécurité
-  - [x] serv : infrastructure d'intégration (H2, vrais JWT), matrice d'autorisation, auth/jetons, uploads, validation, IDOR, droits admin, photos de certification privées — 334 tests
-  - [x] front : tests Angular (`ng test`) — intercepteur JWT, AuthService (SSE inclus), guards, formulaire de connexion, utilitaires, photo de certification — 51 tests
-  - [x] CI : tests backend + front sur GitHub avant tout déploiement (et sur chaque pull request)
-- [x] `chore/english-docs` — commentaires et noms de tests en anglais (~450 commentaires, code inchangé vérifié automatiquement)
-  - [x] textes encore en français codés en dur : messages de l'API et journal admin en anglais ; e-mails traduits dans les 9 langues (`messages*.properties`, langue du site envoyée par le front) ; messages du front (`alert`, `confirm`, erreurs) dans `data.json` (section `messages`)
-- [x] `chore/logging` — logs SLF4J avec id de requête, événements `SECURITY` / `ADMIN` sans données personnelles, rotation des logs Docker, plus de `console.log` côté front
-- [x] `chore/warnings` — zéro warning au démarrage Spring, à la compilation Java (`-Xlint:all` activé en permanence), au build Angular et dans les tests
-- [x] `chore/refactoring` — code mort supprimé (composant Stripe, services et resolver inutilisés), Angular Material retiré, CSS globaux chargés une seule fois (plus de Sass `@import`), build Angular moderne (esbuild, 844 → 491 paquets npm) ; rendu vérifié par 30 captures comparées pixel par pixel. Le SCSS des composants n'avait presque pas de duplication : pas de factorisation forcée
-- [x] `chore/deps-upgrade` — Spring Boot 3.3 → 4.1.3, Gradle 8.14, Angular 18 → 22, PrimeNG 18 → 22, TypeScript 6, Node 24, MySQL 8.0 → 9.7 LTS ; dépendances inutiles retirées (serveur d'autorisation OAuth2, Thymeleaf, Spring Session, paquets Stripe/Express du front)
-  - [x] MySQL 9.7 LTS sur un volume neuf (`db-data-mysql97`) : les données de test repartent de zéro. L'ancien volume peut être supprimé sur le NAS : `docker volume rm venus_db-data`. **Le jour où il y aura de vraies données (Infomaniak)** : sauvegarder avant toute montée MySQL, une LTS à la fois.
-  - [x] `chore/ionic-standalone` : 9 composants importent encore `@ionic/angular` (`IonicModule`, contrôleurs) alors que l'appli démarre en standalone. Migrer vers `@ionic/angular/standalone` (import des composants utilisés), ce qui supprime l'avertissement Vite du chargeur paresseux et, à terme, `ionic-elements.ts`. Comparaison visuelle nécessaire ; à faire avant Ionic 9
-  - [x] Ionic 8 → 9 (majeure, changements visuels possibles) : branche dédiée avec comparaison visuelle — *`chore/ionic-9` : imports depuis `@ionic/angular` (le chemin `/standalone` n'existe plus), seule régression visuelle corrigée = hauteur minimale du textarea de description (72 px en md)*
-  - [x] `chore/java-25` — Java 21 → 25 LTS et Gradle 8.14 → 9.9.3 (serv et annuaire) : toolchain, images Docker, CI ; JDK 25 téléchargé automatiquement par Gradle s'il manque
-  - [x] `@angular/material` retiré (dans `chore/refactoring`)
-
-## 4. Sécurité — suites de l'audit (`chore/tests`)
-
-- [x] visiteurs anonymes bloqués (401 partout, y compris la connexion) quand le navigateur gardait un jeton de l'ancien déploiement : sur les routes publiques un jeton invalide est désormais ignoré (`PublicAccessTest`)
-- [x] connexion refusée (403 CORS) quand le site est servi sur un port non standard : nginx transmet l'hôte, le port et le protocole publics
-
-- [x] **Déploiement** : créer le secret GitHub `JWT_SECRET` (≥ 32 caractères, ex. `openssl rand -base64 48`) avant de merger — sinon le déploiement s'arrête
-- [x] infra : phpMyAdmin configurable (`PHPMYADMIN_BIND`) : réseau local sur le NAS de staging, `127.0.0.1` + tunnel SSH sur un serveur public
-- [x] infra : photos de certification stockées hors de `/media` (volume `private-media`), servies uniquement aux admins par l'API ; migration automatique des anciennes photos au démarrage
-- [ ] infra : limitation de débit par IP dans nginx (`limit_req`) pour inscription / login / reset, une fois la vraie IP client connue derrière le reverse proxy Synology
-- [x] infra : en-têtes de sécurité nginx (nosniff, X-Frame-Options, Referrer-Policy, CSP sandbox sur `/media`) et `client_max_body_size 110m` — *syntaxe à valider au premier démarrage (`nginx -t`)*
-- [ ] infra : CSP sur l'application Angular et HSTS (au niveau du reverse proxy Synology, qui termine le HTTPS) — à tester page par page, Ionic et Stripe utilisant des styles inline
-- [x] front : l'intercepteur enregistre le jeton renvoyé dans `X-Auth-Token` et n'envoie plus le jeton qu'à notre API
-- [x] décidé : un compte `locked` est un blocage temporaire, il peut se connecter pour y remédier (≠ banni). Vérification d'email avant usage du compte : variable `EMAIL_VERIFICATION_REQUIRED` (false en staging, à mettre à true en production)
-- [x] décidé : jetons longs (30 jours, révocables), réglables par `JWT_EXPIRATION` (ex. `P90D`)
-
-## 5. Mise en ligne
-
-- [ ] `chore/deploy-infomaniak` — hébergement Infomaniak
-- [ ] `feat/seo` — référencement Google (meta, sitemap, robots.txt, SSR/prerender ?)
-
----
-
-## 6. À réfléchir (ne pas implémenter)
-
-- **Duos** : Possibilité de lien vers un autre compte pour les duos
-- **Tri de la galerie** : certifiés d'abord, puis par date de refresh. *La partie sans paiement (certifiés → date) pourrait être faite tout de suite ; refresh payant / cooldown à décider.*
-- **Mineurs** : notification quand un utilisateur s'inscrit avec une date de naissance < 18 ans → message aux autorités locales ? Ou impossibilité de créer le compte ? ou bannissement de compte ? Qui, comment, selon quel pays ? (lié à la sécurité des annonceurs mineurs selon les pays) — *décidé (lot 10) : pas de blocage automatique (une faute de frappe doit rester corrigeable) ; profil invisible et notification des admins, qui peuvent bannir. Reste ouvert : alerte aux autorités (jamais implémentée, l'ancien code ne faisait qu'un log)*
-- **Favoris** les admins et annonceurs ont-ils les droits des visiteurs ? peuvent-ils avoir des favoris ?
-- **Admin** Les admins ont-ils besoin de l'onglet compte ? 
-- **Certification** : une fois certifié, les photos doivent-elles rester figées ? (seule la suppression est autorisée pour l'instant) pour éviter la fraude ? Peut-être laisse un certain nombre de slots photos libres de changements après certification, genre 2 ou 3.
-- **Serveur stateless / montée en charge** : pouvoir lancer plusieurs instances du backend. État actuellement gardé en mémoire à déplacer (DB ou Redis) : flux SSE (`SseStreamService`), limitation des connexions (`AbuseProtectionService`), tâches planifiées (`@Scheduled`, à exécuter sur une seule instance), future file de tarification. Les médias sont sur disque local → stockage partagé (cf. Azure Blob en §7).
-- **Super Admin** (sans la partie paiement) : tous les droits admin, ajout/suppression d'admins
-- **Super-admins entre eux** : un super-admin peut bannir / supprimer un admin (sauf lui-même) ; peut-il le faire sur un autre super-admin ? Aujourd'hui non (refusé par le serveur). Il faudra une façon de retirer un super-admin (au moins par un accès direct à la base, ou une règle « deux super-admins doivent valider »)
-- **Statistiques** : nombre de consultations par profil (et par heure)
-
-## 7. Plus tard (site gratuit pour l'instant)
-
-- Système de paiement (Stripe — comment tester avant la mise en prod ?) — *`/payment/**` est fermé (`denyAll`) tant que le site est gratuit ; à rouvrir avec des tests (webhook public mais signé, montant/worker vérifiés côté serveur)*
-- Tarification workers : file d'événements persistée en DB pour la consommation de temps (voir détail dans l'ancien `serv/TODO`)
-- Abonnements workers (annuel, mensuel…), refresh payant, auto-refresh programmé
-- Super Admin : voir les paiements, modifier les tarifications
-- Workers : voir leurs paiements et tarifications
-- Système de paiement en liquide via employé (quittance, photo, calcul du dû)
-- Publicité : suppression des pubs payante (clients / workers, 2 CHF/mois)
-- Migration du stockage vers Azure Blob (containers privés, SAS, CDN)
