@@ -1,4 +1,6 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {SupportComponent} from '../support/support.component';
+import {SupportService} from '../../services/support.service';
+import {Component, OnInit, ChangeDetectionStrategy, inject} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {
@@ -34,14 +36,16 @@ import {Comment} from "../../models/items.model";
 
 @Component({
     selector: 'app-account',
-    imports: [CommonModule, FormsModule, IonButton, IonCol, IonContent, IonGrid, IonIcon, IonLabel, IonRow, IonSegment, IonSegmentButton, IonSpinner, IonTextarea, IonToolbar, WorkerCardComponent, HeaderComponent, AccountSettingsComponent],
+    imports: [CommonModule, FormsModule, IonButton, IonCol, IonContent, IonGrid, IonIcon, IonLabel, IonRow, IonSegment, IonSegmentButton, IonSpinner, IonTextarea, IonToolbar, WorkerCardComponent, HeaderComponent, AccountSettingsComponent, SupportComponent],
     templateUrl: './account.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account.component.scss']
 })
 export class AccountComponent implements OnInit {
   currentUser$: Observable<ClientProfile>;
-  activeTab: 'favorites' | 'settings' | 'comments' | 'account' = 'favorites';
+  activeTab: 'favorites' | 'settings' | 'comments' | 'messages' | 'account' = 'favorites';
+  /** Unread replies of the admins (badge on the Messages tab). */
+  readonly unreadSupport$ = inject(SupportService).unreadCount$;
 
   locations!:GeographicZone[] ;
   availableServices: string[] | undefined;
@@ -67,7 +71,17 @@ export class AccountComponent implements OnInit {
     );
   }
 
+  /** The open tab stays in the address (?tab=), without a new history entry: the header's Messages link always works. */
+  keepTabInUrl(tab: string): void {
+    this.router.navigate([], {queryParams: {tab}, queryParamsHandling: 'merge', replaceUrl: true});
+  }
+
   async ngOnInit(): Promise<void> {
+    // /account?tab=messages (the header's Messages link) opens that tab, also when the page is already open
+    this.route.queryParamMap.subscribe(params => {
+      const tab = params.get('tab');
+      if (tab === 'messages' || tab === 'comments' || tab === 'account' || tab === 'favorites') this.activeTab = tab;
+    });
     this.route.data.subscribe((data) => {
       this.availableServices = data['services'] || [];
       this.locations = data['locations'] || [];

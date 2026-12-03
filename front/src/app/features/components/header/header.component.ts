@@ -1,3 +1,4 @@
+import {AdminConversationService} from '../../services/admin-conversation.service';
 import {Component, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {Router, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
@@ -47,6 +48,8 @@ export class HeaderComponent {
   readonly unreadSupport$;
   /** What the admins still have to handle. */
   readonly pendingCounts$;
+  /** Admins: private conversations with an unread message (badge on the account button). */
+  readonly unreadAdminConversations$;
 
   constructor(
     public authService: AuthService,
@@ -55,7 +58,9 @@ export class HeaderComponent {
     public langService: LanguageManagerService,
     supportService: SupportService,
     adminService: AdminService,
+    adminConversationService: AdminConversationService,
   ) {
+    this.unreadAdminConversations$ = adminConversationService.unreadCount$;
     this.unreadSupport$ = supportService.unreadCount$;
     this.pendingCounts$ = adminService.pendingCounts$;
     addIcons({
@@ -101,7 +106,7 @@ export class HeaderComponent {
       return;
     }
 
-    // The admins' dashboard has its own button: "Account" leads them to their email and password
+    // The admins' dashboard has its own button: "Account" leads them to their messages, email and password
     await this.router.navigate([this.authService.isAdmin ? '/admin-account' : '/account-router']);
   }
 

@@ -245,6 +245,13 @@
                 }
               </td>
               <td class="ion-text-center">
+                <!-- Message to a visitor or an advertiser: the conversation reaches their messages, unread -->
+                @if (canModerate && (user.role === 'CLIENT' || user.role === 'WORKER')) {
+                  <ion-button size="small" fill="clear" (click)="writeTo(user.id, 'admin_message_subject_account')"
+                    [title]="languageService.msg('admin_message_send')" [attr.aria-label]="languageService.msg('admin_message_send')">
+                    <ion-icon name="mail-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                }
                 @if (canManage(user)) {
                   <ion-button size="small" fill="clear" color="danger" (click)="deleteUser(user)" [title]="$safeNavigationMigration(t.common?.delete)">
                     <ion-icon name="trash-outline" slot="icon-only"></ion-icon>

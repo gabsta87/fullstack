@@ -20,6 +20,7 @@
             }
             <th>{{ t.admin?.team?.col_state }}</th>
             <th>{{ t.admin?.team?.col_online }}</th>
+            <th class="action-col"><span class="sr-only">{{ t.admin?.team?.message }}</span></th>
             <th class="action-col"><span class="sr-only">{{ t.admin?.team?.lock }}</span></th>
             <th class="action-col"><span class="sr-only">{{ t.admin?.team?.ban }}</span></th>
             <th class="action-col"><span class="sr-only">{{ t.admin?.team?.delete }}</span></th>
@@ -54,6 +55,16 @@
               </td>
               <!-- One column per action, same width: the buttons line up from row to row -->
               <!-- Icons only: the label is in the tooltip and read by screen readers -->
+              <!-- Private message: the form of the account page's Messages tab, addressed to this admin -->
+              <td class="action-col">
+                @if (canWriteTo(a)) {
+                  <ion-button class="team-action" size="small" fill="outline" routerLink="/admin-account"
+                              [queryParams]="{ tab: 'messages', to: a.id }"
+                              [title]="t.admin?.team?.message" [attr.aria-label]="t.admin?.team?.message + ' — ' + a.email">
+                    <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+                  </ion-button>
+                }
+              </td>
               <td class="action-col">
                 @if (canManage(a) && !a.banned) {
                   <ion-button class="team-action" [class.on]="a.locked" size="small" [fill]="a.locked ? 'solid' : 'outline'" color="warning" [disabled]="!!busyId" (click)="setLocked(a, !a.locked)"

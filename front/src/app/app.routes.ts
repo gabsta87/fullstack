@@ -49,10 +49,8 @@ export const routes: Routes = [
       locations:  geographicZonesResolver,
     }, canActivate: [authGuard, workerOnlyGuard] },
   { path: 'reset-password', component: ResetPasswordComponent },
-  // "Contact us": visitors' and advertisers' conversations with the admins
-  { path: 'messages',
-    loadComponent: () => import('./features/components/support/support.component').then(m => m.SupportComponent),
-    canActivate: [authGuard, supportUserGuard] },
+  // "Contact us": the Messages tab of the account page (visitors and advertisers write to the admins)
+  { path: 'messages', children: [], canActivate: [authGuard, supportUserGuard] },
   { path: 'admin-dashboard',
     loadComponent: () => import('./features/components/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent), canActivate: [authGuard, adminOnlyGuard],
   },

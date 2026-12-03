@@ -1,4 +1,6 @@
-import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener} from '@angular/core';
+import {SupportComponent} from '../support/support.component';
+import {SupportService} from '../../services/support.service';
+import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener, inject} from '@angular/core';
 import {refreshDelay} from '../../utils/refresh-delay';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
@@ -32,7 +34,7 @@ import {FormsModule} from "@angular/forms";
 import {HeaderComponent} from "../header/header.component";
 import {filter, firstValueFrom, map, Observable} from "rxjs";
 import {BODY_TYPES_LIST, EYES_COLOR_LIST, HAIR_COLOR_LIST, PhotoItem, VideoItem} from "../../models/items.model";
-import {ActivatedRoute} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {WorkerPrivateProfile, WorkerProfileUpdate} from "../../models/user.model";
 import {RefreshStatus, StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
 import {tap} from "rxjs/operators";
@@ -66,7 +68,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "
 
 @Component({
     selector: 'app-profile-management',
-    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent,
+    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent, SupportComponent,
       CdkDropList, CdkDrag, CdkDragPlaceholder],
     templateUrl: './profile-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -74,7 +76,9 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "
 })
 export class ProfileManagementComponent implements OnInit, OnDestroy {
 
-  activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'subscription' = 'profile';
+  activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'messages' | 'subscription' = 'profile';
+  /** Unread replies of the admins (badge on the Messages tab). */
+  readonly unreadSupport$ = inject(SupportService).unreadCount$;
 
   currentUser$! : Observable<WorkerPrivateProfile>;
   allServices!  : Service[];
@@ -105,6 +109,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
   constructor(protected workerAccountService: WorkerAccountService,
               private accountService : AccountService,
               private route : ActivatedRoute,
+              private router: Router,
               private modalController: ModalController,
               protected languageService: LanguageManagerService,
               protected workerTerms: WorkerTermsService) {
@@ -116,7 +121,16 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** The open tab stays in the address (?tab=), without a new history entry: the header's Messages link always works. */
+  keepTabInUrl(tab: string): void {
+    this.router.navigate([], {queryParams: {tab}, queryParamsHandling: 'merge', replaceUrl: true});
+  }
+
   async ngOnInit(): Promise<void> {
+    // /profile-management?tab=messages (the header's Messages link) opens that tab, also when the page is already open
+    this.route.queryParamMap.subscribe(params => {
+      if (params.get('tab') === 'messages') this.activeTab = 'messages';
+    });
     // 1. Static data
     this.route.data.subscribe((data) => {
       this.allServices = data['services'] || [];

@@ -3,10 +3,9 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
-import {IonButton, IonContent, IonIcon, IonSpinner} from '@ionic/angular';
+import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {addOutline, chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
-import {HeaderComponent} from '../header/header.component';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {SupportService} from '../../services/support.service';
 import {SupportTicket} from '../../models/support.model';
@@ -14,12 +13,12 @@ import {InputLimits} from '../../utils/input-limits';
 import {canSend, supportErrorKey, ticketStatusKey} from '../../utils/support';
 
 /**
- * "Contact us" for visitors and advertisers: their conversations with the admins.
+ * "Contact us" for visitors and advertisers, in the Messages tab of their account page: their conversations with the admins.
  * Wide screens show the list and the open conversation side by side; phones show one at a time.
  */
 @Component({
   selector: 'app-support',
-  imports: [CommonModule, FormsModule, HeaderComponent, IonContent, IonIcon, IonButton, IonSpinner],
+  imports: [CommonModule, FormsModule, IonIcon, IonButton, IonSpinner],
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,

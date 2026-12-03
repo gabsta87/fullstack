@@ -27,6 +27,9 @@ export class AuthService {
   /** Id of a support ticket an admin answered, closed or reopened (live, from the account stream). */
   private supportUpdatesSubject = new Subject<number>();
   public supportUpdates$ = this.supportUpdatesSubject.asObservable();
+  /** Id of an admin's private conversation that changed (admins only). */
+  private adminConversationUpdatesSubject = new Subject<number>();
+  public adminConversationUpdates$ = this.adminConversationUpdatesSubject.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -108,6 +111,10 @@ export class AuthService {
 
     this.eventSource.addEventListener('support-update', (event: MessageEvent) => {
       this.zone.run(() => this.supportUpdatesSubject.next(Number(event.data)));
+    });
+
+    this.eventSource.addEventListener('admin-conversation-update', (event: MessageEvent) => {
+      this.zone.run(() => this.adminConversationUpdatesSubject.next(Number(event.data)));
     });
 
     this.eventSource.addEventListener('session-expired', () => {

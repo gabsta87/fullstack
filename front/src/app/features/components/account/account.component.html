@@ -4,7 +4,7 @@
   @if (currentUser$ | async; as user) {
     <ion-content class="venus-content">
       <ion-toolbar class="venus-tabs">
-        <ion-segment [(ngModel)]="activeTab" mode="md">
+        <ion-segment [(ngModel)]="activeTab" (ngModelChange)="keepTabInUrl($event)" mode="md">
           <ion-segment-button value="favorites">
             <ion-label>{{ t.account?.tabs?.favorites }} ({{user.favorites.length}}) </ion-label>
           </ion-segment-button>
@@ -14,6 +14,9 @@
           <!--        <ion-segment-button value="settings">-->
           <!--          <ion-label>{{ t.account?.tabs?.settings }}</ion-label>-->
         <!--        </ion-segment-button>-->
+        <ion-segment-button value="messages">
+          <ion-label>{{ t.account?.tabs?.messages }}@if (unreadSupport$ | async; as unread) { <span class="tab-badge">{{ unread }}</span>}</ion-label>
+        </ion-segment-button>
         <ion-segment-button value="account">
           <ion-label>{{ t.account?.tabs?.account }}</ion-label>
         </ion-segment-button>
@@ -134,6 +137,10 @@
 <!--          </ion-card>-->
 <!--        </div>-->
 <!--      </div>-->
+<!-- MESSAGES TAB: conversations with the admins -->
+@if (activeTab === 'messages') {
+  <app-support></app-support>
+}
 <!-- ACCOUNT TAB -->
 @if (activeTab === 'account') {
   <div class="fade-in ion-padding">

@@ -1,0 +1,125 @@
+<!-- Messages tab of the admin account page: private conversations between two admins -->
+@if (languageService.currentLanguage$ | async; as t) {
+  <div class="support-page" [class.has-detail]="selected || composing">
+
+    <aside class="ticket-list">
+      <div class="list-head">
+        <h1>{{ t.admin_messages?.title }}</h1>
+        <ion-button size="small" class="new-btn" (click)="startNew()" [disabled]="!admins.length">
+          <ion-icon slot="start" name="add-outline"></ion-icon>
+          {{ t.admin_messages?.new }}
+        </ion-button>
+      </div>
+      <p class="intro">{{ t.admin_messages?.subtitle }}</p>
+
+      @if (conversations === null) {
+        <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
+      } @else if (conversations.length === 0) {
+        <p class="empty">{{ t.admin_messages?.empty }}</p>
+      } @else {
+        <ul>
+          @for (c of conversations; track c.id) {
+            <li>
+              <button type="button" class="ticket-row" [class.active]="selected?.id === c.id"
+                      [class.unread]="c.unread" (click)="open(c.id)">
+                <span class="row-top">
+                  <span class="row-subject">{{ c.subject }}</span>
+                  @if (c.unread) {
+                    <span class="unread-pill">{{ t.admin_messages?.new_message }}</span>
+                  }
+                </span>
+                <span class="row-bottom">
+                  <span class="row-with">{{ c.otherName }}@if (c.otherDeleted) { · {{ t.admin_messages?.deleted }}}</span>
+                  <span class="row-date">{{ c.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <section class="ticket-detail">
+      @if (composing) {
+        <button type="button" class="back-link" (click)="backToList()">
+          <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
+        </button>
+        <form class="new-form" (ngSubmit)="sendNew()">
+          <h2>{{ t.admin_messages?.new }}</h2>
+          <label for="admin-msg-to">{{ t.admin_messages?.to }}</label>
+          <select id="admin-msg-to" name="to" [(ngModel)]="to" required>
+            <option value="" disabled>{{ t.admin_messages?.to_placeholder }}</option>
+            @for (a of admins; track a.id) {
+              <option [value]="a.id">{{ adminLabel(a) }}</option>
+            }
+          </select>
+
+          <label for="admin-msg-subject">{{ t.support?.subject }}</label>
+          <input id="admin-msg-subject" name="subject" type="text" [(ngModel)]="subject"
+                 [maxlength]="limits.SUPPORT_SUBJECT_MAX" required>
+          <span class="counter">{{ subject.length }} / {{ limits.SUPPORT_SUBJECT_MAX }}</span>
+
+          <label for="admin-msg-message">{{ t.support?.message }}</label>
+          <textarea id="admin-msg-message" name="message" rows="8" [(ngModel)]="message"
+                    [maxlength]="limits.SUPPORT_MESSAGE_MAX" required></textarea>
+          <span class="counter">{{ message.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+
+          @if (errorKey) {
+            <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
+          }
+          <div class="form-actions">
+            <ion-button type="submit" [disabled]="sending || !canStart">
+              @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+              <ion-icon slot="start" name="send-outline"></ion-icon>
+              {{ t.support?.send }}
+            </ion-button>
+          </div>
+        </form>
+      } @else if (selected) {
+        <button type="button" class="back-link" (click)="backToList()">
+          <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
+        </button>
+        <header class="conversation-head">
+          <h2>{{ selected.subject }}</h2>
+          <span class="with">{{ languageService.msg('admin_conversation_with', { name: selected.otherName }) }}</span>
+        </header>
+
+        <div class="thread" #thread>
+          @for (m of selected.messages ?? []; track m.id) {
+            <div class="bubble" [class.mine]="m.mine" [class.support]="!m.mine">
+              <span class="bubble-author">{{ m.mine ? t.support?.you : m.authorName }}</span>
+              <p class="bubble-text">{{ m.content }}</p>
+              <span class="bubble-date">{{ m.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+          }
+        </div>
+
+        @if (selected.otherDeleted) {
+          <p class="closed-hint">{{ t.admin_messages?.deleted_hint }}</p>
+        } @else {
+          <form class="reply-form" (ngSubmit)="sendReply()">
+            <textarea name="reply" rows="3" [(ngModel)]="reply" [maxlength]="limits.SUPPORT_MESSAGE_MAX"
+                      [placeholder]="t.support?.reply_placeholder" [attr.aria-label]="t.support?.message"
+                      (keydown)="onReplyKeydown($event)"></textarea>
+            @if (errorKey) {
+              <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
+            }
+            <div class="form-actions">
+              <span class="counter">{{ reply.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+              <ion-button type="submit" [disabled]="sending || !canSend(reply, limits.SUPPORT_MESSAGE_MAX)">
+                @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+                <ion-icon slot="start" name="send-outline"></ion-icon>
+                {{ t.support?.send }}
+              </ion-button>
+            </div>
+          </form>
+        }
+      } @else {
+        <div class="select-hint">
+          <ion-icon name="chatbubbles-outline"></ion-icon>
+          <p>{{ t.admin_messages?.select_hint }}</p>
+        </div>
+      }
+    </section>
+  </div>
+}

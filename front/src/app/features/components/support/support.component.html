@@ -1,7 +1,5 @@
-<app-header></app-header>
-
+<!-- The Messages tab of the account page (visitors and advertisers): the page around it scrolls -->
 @if (languageService.currentLanguage$ | async; as t) {
-  <ion-content class="support-content content-with-bottom-spacing">
     <div class="support-page" [class.has-detail]="selected || composing">
 
       <!-- ── Conversations list ─────────────────────────────────────────── -->
@@ -120,5 +118,4 @@
         }
       </section>
     </div>
-  </ion-content>
 }
