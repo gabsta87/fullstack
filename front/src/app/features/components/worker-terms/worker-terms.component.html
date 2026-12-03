@@ -1,0 +1,24 @@
+<ion-content class="ion-padding">
+  <div class="adult-notice" role="dialog" aria-labelledby="worker-terms-title">
+    <!-- Read the terms in your language -->
+    <div class="notice-languages" role="group">
+      @for (lang of languageService.availableLanguages; track lang.code) {
+        <button type="button" class="flag-btn" [class.active]="lang.code === languageService.currentCode"
+                [class.loading]="loading === lang.code" [attr.aria-pressed]="lang.code === languageService.currentCode"
+                [attr.aria-label]="lang.label" [title]="lang.label" (click)="selectLanguage(lang.code)">
+          <img [src]="lang.flag" alt="" />
+        </button>
+      }
+    </div>
+    <h1 id="worker-terms-title">{{ languageService.msg('terms_title') }}</h1>
+    <p class="terms-intro">{{ languageService.msg('terms_intro') }}</p>
+    <div class="adult-notice-text terms-text">{{ text.content }}</div>
+    @if (errorKey) {
+      <p class="terms-error" role="alert">{{ languageService.msg(errorKey) }}</p>
+    }
+    <div class="adult-notice-actions">
+      <ion-button expand="block" [disabled]="saving || !!loading" (click)="accept()">{{ languageService.msg('terms_accept') }}</ion-button>
+      <ion-button expand="block" fill="outline" color="medium" [disabled]="saving" (click)="later()">{{ languageService.msg('terms_later') }}</ion-button>
+    </div>
+  </div>
+</ion-content>

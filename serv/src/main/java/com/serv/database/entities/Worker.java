@@ -88,6 +88,21 @@ public class Worker extends VenusUser {
     // invalid status
     private boolean isInvalid;
 
+    /**
+     * The advertiser accepted the current version of the worker terms ({@code WORKER_TERMS}) in
+     * {@link #termsLanguage}. Cleared when the admins publish a new version in that language: the
+     * profile is then hidden until the new version is accepted.
+     */
+    @Column(name = "terms_accepted", columnDefinition = "BOOLEAN NOT NULL DEFAULT FALSE")
+    private boolean termsAccepted = false;
+    /** Language and version of the last accepted terms, and when (legal proof: the text is never overwritten). */
+    @Column(name = "terms_language", length = 5)
+    private String termsLanguage;
+    @Column(name = "terms_version")
+    private Integer termsVersion;
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
     // by WORKERS
     // hidden by the worker himself. The profile won't appear in the gallery
     private boolean isHidden = false;
@@ -224,7 +239,7 @@ public class Worker extends VenusUser {
     }
 
     public boolean isValid(){
-        return getAge() >= 18 && !isInvalid() && !isBanned() && !isExpired() && !isHidden() && ! isLocked();
+        return getAge() >= 18 && !isInvalid() && !isBanned() && !isExpired() && !isHidden() && !isLocked() && termsAccepted;
     }
 
     /** Fields required for a profile to be shown publicly (codes shown to admins, translated by the front). */
@@ -233,7 +248,7 @@ public class Worker extends VenusUser {
 
     /**
      * Why this profile is not publicly visible: missing fields ({@link #REQUIRED_FIELDS}), then
-     * {@code MINOR}, {@code BANNED}, {@code LOCKED}, {@code HIDDEN}, {@code EXPIRED}. Empty for a valid profile.
+     * {@code MINOR}, {@code BANNED}, {@code LOCKED}, {@code HIDDEN}, {@code EXPIRED}, {@code TERMS} (current worker terms not accepted). Empty for a valid profile.
      * Not a getter on purpose (not serialized with the entity).
      */
     public List<String> profileIssues() {
@@ -251,6 +266,7 @@ public class Worker extends VenusUser {
         if (isLocked()) issues.add("LOCKED");
         if (isHidden) issues.add("HIDDEN");
         if (isExpired) issues.add("EXPIRED");
+        if (!termsAccepted) issues.add("TERMS");
         return issues;
     }
 

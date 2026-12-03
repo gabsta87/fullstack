@@ -6,6 +6,7 @@ import com.serv.database.repositories.*;
 import com.serv.dto.WorkerFullProfileDTO;
 import com.serv.requests.UpdateWorkerProfile;
 import com.serv.requests.UpdateWorkerLanguage;
+import com.serv.requests.AcceptWorkerTerms;
 import com.serv.services.MediaStorageService;
 import com.serv.services.SseStreamService;
 import jakarta.validation.Valid;
@@ -41,6 +42,7 @@ public class AccountControllerWorker {
     private final com.serv.services.AvailabilityAlertService availabilityAlertService;
     private final com.serv.services.video.VideoProcessingService videoProcessingService;
     private final com.serv.services.SettingsService settingsService;
+    private final LegalTextRepository legalTextRepository;
 
     @Transactional(readOnly = true)
     @GetMapping("/me")
@@ -51,6 +53,37 @@ public class AccountControllerWorker {
 
         // 2. Map to the DTO (lazy collections load within the session, batched by @BatchSize)
         return ResponseEntity.ok(WorkerFullProfileDTO.from(managedWorker));
+    }
+
+    /** Whether the advertiser accepted the current worker terms (their profile is public only then). */
+    public record TermsStatusDTO(boolean accepted, String language, Integer version, java.time.Instant acceptedAt) {
+        static TermsStatusDTO of(Worker worker) {
+            return new TermsStatusDTO(worker.isTermsAccepted(), worker.getTermsLanguage(),
+                    worker.getTermsVersion(), worker.getTermsAcceptedAt());
+        }
+    }
+
+    /**
+     * Accepts the worker terms shown to the advertiser. Only the current version of that language is
+     * accepted (409 if the admins published a newer one meanwhile, 404 if there is none in that language).
+     */
+    @PostMapping("/terms")
+    public TermsStatusDTO acceptTerms(@Valid @RequestBody AcceptWorkerTerms req, Worker user) {
+        LegalText current = legalTextRepository
+                .findFirstByNameAndLanguageOrderByVersionDesc(LegalText.WORKER_TERMS, req.language())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No terms in this language."));
+        if (current.getVersion() != req.version()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "These terms are not the current version.");
+        }
+        Worker worker = workerRepository.findById(user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker not found"));
+        worker.setTermsAccepted(true);
+        worker.setTermsLanguage(current.getLanguage());
+        worker.setTermsVersion(current.getVersion());
+        worker.setTermsAcceptedAt(java.time.Instant.now());
+        Worker saved = workerRepository.save(worker);
+        log.info("Worker {} accepted the worker terms {} v{}", saved.getId(), current.getLanguage(), current.getVersion());
+        return TermsStatusDTO.of(saved);
     }
 
     /** Media storage used by the worker and their limit, in bytes (shown on profile management). */

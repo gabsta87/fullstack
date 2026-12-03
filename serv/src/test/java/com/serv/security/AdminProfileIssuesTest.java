@@ -33,7 +33,7 @@ class AdminProfileIssuesTest extends IntegrationTest {
         mvc.perform(get("/admin/users").header("Authorization", bearer(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(issuesOf(worker)).value(contains(
-                        "USERNAME", "DESCRIPTION", "LOCATION", "PHONE", "BIRTHDATE", "SERVICES", "PHOTOS")));
+                        "USERNAME", "DESCRIPTION", "LOCATION", "PHONE", "BIRTHDATE", "SERVICES", "PHOTOS", "TERMS")));
     }
 
     @Test

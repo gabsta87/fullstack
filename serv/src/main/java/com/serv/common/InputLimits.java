@@ -31,6 +31,8 @@ public final class InputLimits {
     public static final String LEGAL_KEY_PATTERN = "[A-Z][A-Z_]{0,39}";
     /** Site language codes (front data.json keys). */
     public static final String SITE_LANGUAGE_PATTERN = "fr|en|de|es|pt|it|ru|ua|ar";
+    /** Highest legal text version accepted in a request (versions start at 1). */
+    public static final int LEGAL_VERSION_MAX = 1_000_000;
     public static final int LIST_MAX = 50;
 
     // Support messages (users -> admins)

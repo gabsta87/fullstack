@@ -198,6 +198,11 @@ public class TestDataInitializer implements ApplicationRunner {
         w.setGalleryPositionPriority(0);
         w.addSpokenLanguage(new WorkerLanguage(Language.EN, 3));
         w.setExpired(false);
+        // Generated profiles stand for advertisers who already accepted the first worker terms
+        w.setTermsAccepted(true);
+        w.setTermsLanguage("en");
+        w.setTermsVersion(1);
+        w.setTermsAcceptedAt(Instant.now());
         w.setRemainingDaysCredit(remainingDays);
         w.setActive(remainingDays > 0 && available);
 

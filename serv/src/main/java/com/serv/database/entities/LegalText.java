@@ -24,6 +24,8 @@ public class LegalText {
 
     /** Notice shown on the first visit: the site is reserved for adults. */
     public static final String ADULT_NOTICE = "ADULT_NOTICE";
+    /** Rules an advertiser accepts before their profile is public; each language is versioned on its own. */
+    public static final String WORKER_TERMS = "WORKER_TERMS";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

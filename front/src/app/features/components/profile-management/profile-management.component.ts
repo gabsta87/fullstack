@@ -51,6 +51,7 @@ import {ModalController} from "@ionic/angular";
 import {CertificationModalComponent} from "../certification-modal/certification-modal.component";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
+import {WorkerTermsService} from "../../services/worker-terms.service";
 import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
 import {formatPhone} from "../../utils/phone";
 import {birthdateBounds, birthdateError} from "../../utils/birthdate";
@@ -103,7 +104,8 @@ export class ProfileManagementComponent implements OnInit {
               private accountService : AccountService,
               private route : ActivatedRoute,
               private modalController: ModalController,
-              protected languageService: LanguageManagerService) {
+              protected languageService: LanguageManagerService,
+              protected workerTerms: WorkerTermsService) {
     addIcons({
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
@@ -212,6 +214,7 @@ export class ProfileManagementComponent implements OnInit {
     for (const [field, key] of checks) {
       if (this.isFieldMissing(field, me)) missing.push(this.languageService.msg(key));
     }
+    if (this.workerTerms.pending) missing.push(this.languageService.msg('missing_terms'));
 
     return missing;
   }

@@ -12,6 +12,8 @@ export interface BaseUser {
   role: UserRole;
   /** Effective rights of an admin (every right for a super admin); null for the other accounts. */
   rights?: AdminRightName[] | null;
+  /** An advertiser who has not accepted the current worker terms (profile hidden until then); null for others. */
+  termsPending?: boolean | null;
   email?: string;
   geographicZone: GeographicZone | null;
   language?: LanguageCode;

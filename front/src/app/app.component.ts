@@ -1,11 +1,13 @@
 import {Component, ChangeDetectionStrategy, OnInit} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {ModalController} from "@ionic/angular";
-import {firstValueFrom} from "rxjs";
+import {distinctUntilChanged, filter, firstValueFrom} from "rxjs";
 import {CommonService} from "./features/services/common-service";
 import {LanguageManagerService} from "./features/services/language-manager.service";
 import {AdultNoticeComponent} from "./features/components/adult-notice/adult-notice.component";
 import {mustShowAdultNotice, readAcceptedNotice} from "./features/utils/adult-notice";
+import {AuthService} from "./features/services/auth.service";
+import {WorkerTermsService} from "./features/services/worker-terms.service";
 
 @Component({
     selector: 'app-root',
@@ -18,10 +20,15 @@ export class AppComponent implements OnInit {
 
   constructor(private commonService: CommonService,
               private languageService: LanguageManagerService,
-              private modalCtrl: ModalController) {}
+              private modalCtrl: ModalController,
+              private authService: AuthService,
+              private workerTerms: WorkerTermsService) {}
 
   ngOnInit() {
     void this.showAdultNoticeIfNeeded();
+    // An advertiser who has not accepted the current worker terms sees them at login (their profile is hidden until then).
+    // Once per login: the session check re-emits "authenticated" every minute, "Later" must stay later.
+    this.authService.isAuthenticated$.pipe(distinctUntilChanged(), filter(Boolean)).subscribe(() => void this.workerTerms.showIfPending());
   }
 
   /** The site is reserved for adults: the legal notice is accepted before browsing. */
