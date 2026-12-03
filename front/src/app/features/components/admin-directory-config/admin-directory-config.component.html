@@ -20,6 +20,9 @@
           <span>{{ t.admin?.directory?.config_key_from_env }}</span>
         } @else if (config.pairedAt) {
           <span>{{ t.admin?.directory?.config_paired_on }} {{ config.pairedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          @if (config.keyChangedAt) {
+            <span>{{ t.admin?.directory?.config_key_since }} {{ config.keyChangedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          }
         } @else {
           <span class="bad">{{ t.admin?.directory?.config_not_paired }}</span>
         }
