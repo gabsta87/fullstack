@@ -106,7 +106,6 @@ class AdminConversationTest extends IntegrationTest {
     void invalid() throws Exception {
         Admin a = createAdmin("a@venus.test");
         Admin b = createAdmin("b@venus.test");
-        start(a, b.getId(), "", "Hello").andExpect(status().isBadRequest());
         start(a, b.getId(), "Subject", " ").andExpect(status().isBadRequest());
         start(a, b.getId(), "x".repeat(InputLimits.SUPPORT_SUBJECT_MAX + 1), "Hello").andExpect(status().isBadRequest());
         start(a, b.getId(), "Subject", "x".repeat(InputLimits.SUPPORT_MESSAGE_MAX + 1)).andExpect(status().isBadRequest());
@@ -121,6 +120,37 @@ class AdminConversationTest extends IntegrationTest {
         reply(a, id, "").andExpect(status().isBadRequest());
         reply(a, id, "x".repeat(InputLimits.SUPPORT_MESSAGE_MAX + 1)).andExpect(status().isBadRequest());
         mvc.perform(get(BASE + "/abc").header("Authorization", bearer(a))).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Like a chat: two admins share one thread, whoever writes first, the subject is optional")
+    void oneThreadPerAdmin() throws Exception {
+        Admin a = createAdmin("a@venus.test");
+        Admin b = createAdmin("b@venus.test");
+        Admin c = createAdmin("c@venus.test");
+
+        long first = startOk(a, b);
+        String noSubject = mvc.perform(post(BASE).header("Authorization", bearer(b)).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("recipientId", a.getId(), "message", "Answer"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        JsonNode thread = json.readTree(noSubject);
+        assertThat(thread.get("id").asLong()).isEqualTo(first);
+        assertThat(thread.get("messages")).hasSize(2);
+        assertThat(thread.get("messages").get(1).get("mine").asBoolean()).isTrue();
+        // Unread for a, read for b (who just wrote)
+        assertThat(json.readTree(mvc.perform(get(BASE + "/unread-count").header("Authorization", bearer(a)))
+                .andReturn().getResponse().getContentAsString()).get("count").asLong()).isEqualTo(1);
+        assertThat(json.readTree(mvc.perform(get(BASE + "/unread-count").header("Authorization", bearer(b)))
+                .andReturn().getResponse().getContentAsString()).get("count").asLong()).isZero();
+
+        startOk(a, c);
+        startOk(a, b);
+        JsonNode list = json.readTree(mvc.perform(get(BASE).header("Authorization", bearer(a)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(list).hasSize(2);
+        assertThat(list.get(0).get("otherId").asString()).isEqualTo(b.getId().toString()); // latest message first
+        assertThat(list.get(1).get("otherId").asString()).isEqualTo(c.getId().toString());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_conversations", Long.class)).isEqualTo(2);
     }
 
     @Test
