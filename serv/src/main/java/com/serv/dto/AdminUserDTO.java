@@ -30,7 +30,9 @@ public record AdminUserDTO(
         Integer[] servicesId,
         GeographicZoneWithParentDTO geographicZone,
         // Why a worker profile is not public (see {@link Worker#profileIssues()}); empty otherwise
-        List<String> profileIssues
+        List<String> profileIssues,
+        // Registration date (ISO-8601 instant), searchable in the users table
+        String createdAt
 ) {
     /**
      * @param online for admins: whether they are connected right now (shown in the "available" column);
@@ -99,7 +101,8 @@ public record AdminUserDTO(
                 certificationRequestDateParam,
                 servicesId,
                 zoneDto,
-                profileIssues
+                profileIssues,
+                user.getCreatedAt() != null ? user.getCreatedAt().toString() : null
         );
     }
 
