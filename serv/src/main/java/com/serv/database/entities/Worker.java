@@ -80,6 +80,13 @@ public class Worker extends VenusUser {
     // Use to sort the photos in the gallery. Higher comes first.
     private int galleryPositionPriority;
 
+    /** Times of the advertiser's refreshes (back to the top of the gallery), only the last 24 hours are kept. */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = TableNames.WORKER_GALLERY_REFRESHES, joinColumns = @JoinColumn(name = "worker_id"))
+    @Column(name = "refreshed_at", nullable = false)
+    @ToString.Exclude
+    private List<Instant> galleryRefreshes = new ArrayList<>();
+
     // by SYSTEM
     // Has the worker been active today?
     private boolean hasBeenActiveToday;

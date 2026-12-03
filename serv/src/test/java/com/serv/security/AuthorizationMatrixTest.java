@@ -108,6 +108,8 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.PATCH, "/account/worker/photos/reorder"),
                 new Endpoint(HttpMethod.POST, "/account/worker/spoken-languages"),
                 new Endpoint(HttpMethod.POST, "/account/worker/terms"),
+                new Endpoint(HttpMethod.GET, "/account/worker/refresh"),
+                new Endpoint(HttpMethod.POST, "/account/worker/refresh"),
                 new Endpoint(HttpMethod.GET, "/account/worker/directory/status"),
                 new Endpoint(HttpMethod.POST, "/account/worker/directory/lookup"),
                 new Endpoint(HttpMethod.PUT, "/account/worker/directory/rating"),

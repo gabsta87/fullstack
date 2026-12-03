@@ -16,6 +16,11 @@ import java.util.UUID;
 @Repository
 public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecificationExecutor<Worker> {
 
+    /** The worker, locked until the end of the transaction (counts that must not race, e.g. refreshes). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT w FROM Worker w WHERE w.id = :id")
+    Optional<Worker> findForUpdate(@Param("id") UUID id);
+
     @NonNull
     Optional<Worker> findById(@NonNull UUID id);
 
