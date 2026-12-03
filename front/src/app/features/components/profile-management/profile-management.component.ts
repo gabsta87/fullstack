@@ -1,4 +1,5 @@
-import {Component, OnInit, ChangeDetectionStrategy, HostListener} from '@angular/core';
+import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener} from '@angular/core';
+import {refreshDelay} from '../../utils/refresh-delay';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
 import {
@@ -71,7 +72,7 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./profile-management.component.scss']
 })
-export class ProfileManagementComponent implements OnInit {
+export class ProfileManagementComponent implements OnInit, OnDestroy {
 
   activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'subscription' = 'profile';
 
@@ -386,19 +387,37 @@ export class ProfileManagementComponent implements OnInit {
     return this.refreshStatus ? Math.max(0, this.refreshStatus.max - this.refreshStatus.used) : 0;
   }
 
-  /** Time (or day and time) when a refresh is possible again. */
-  refreshNextLabel(): string {
-    const next = this.refreshStatus?.nextAvailableAt;
-    if (!next) return '';
-    const date = new Date(next);
-    const sameDay = date.toDateString() === new Date().toDateString();
-    return new Intl.DateTimeFormat(siteLanguageTag(),
-      sameDay ? { timeStyle: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+  /** "Next move up possible in 3 h 20 min" (or "in 12 min"); kept current by a timer while refreshes are used up. */
+  refreshNextText(): string {
+    const delay = refreshDelay(this.refreshStatus?.nextAvailableAt);
+    if (!delay) return '';
+    return delay.hours > 0
+      ? this.languageService.msg('refresh_next_hours', { hours: delay.hours, minutes: delay.minutes })
+      : this.languageService.msg('refresh_next_minutes', { minutes: delay.minutes });
+  }
+
+  private refreshTimer?: ReturnType<typeof setInterval>;
+
+  /** While no refresh is left: redraw the delay every 30 s, and reload the status once it is over. */
+  private watchRefreshDelay(): void {
+    clearInterval(this.refreshTimer);
+    if (!this.refreshStatus?.nextAvailableAt) return;
+    this.refreshTimer = setInterval(() => {
+      if (!refreshDelay(this.refreshStatus?.nextAvailableAt)) {
+        clearInterval(this.refreshTimer);
+        void this.loadRefreshStatus();
+      }
+    }, 30_000);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.refreshTimer);
   }
 
   private async loadRefreshStatus(): Promise<void> {
     try {
       this.refreshStatus = await this.workerAccountService.getRefreshStatus();
+      this.watchRefreshDelay();
     } catch (err) {
       console.warn('Could not load the refresh status', err);
     }
@@ -411,6 +430,7 @@ export class ProfileManagementComponent implements OnInit {
     try {
       const { done, status } = await this.workerAccountService.refreshGallery();
       this.refreshStatus = status;
+      this.watchRefreshDelay();
       this.refreshMessage = done ? { key: 'refresh_done', ok: true } : { key: 'refresh_used', ok: false };
     } catch (err) {
       console.warn('Refresh failed', err);

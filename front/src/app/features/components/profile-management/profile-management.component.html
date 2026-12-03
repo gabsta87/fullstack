@@ -59,7 +59,7 @@
                 <ion-button color="primary" class="status-badge" size="small"
                   [disabled]="refreshing || refreshesLeft === 0"
                   [title]="refreshesLeft === 0
-                    ? languageService.msg('refresh_next', { time: refreshNextLabel() })
+                    ? refreshNextText()
                     : (t.profile_management?.refresh_hint ?? '')"
                   (click)="refreshGallery()">
                   <ion-icon name="arrow-up-circle-outline" slot="start"></ion-icon>
@@ -88,7 +88,7 @@
             @if (refreshMessage) {
               <p class="refresh-message" [class.error]="!refreshMessage.ok" role="status">{{ languageService.msg(refreshMessage.key) }}</p>
             } @else if (refreshStatus && refreshesLeft === 0) {
-              <p class="refresh-message">{{ languageService.msg('refresh_next', { time: refreshNextLabel() }) }}</p>
+              <p class="refresh-message">{{ refreshNextText() }}</p>
             }
           </div>
         </section>
