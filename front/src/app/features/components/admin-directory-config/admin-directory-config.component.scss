@@ -22,9 +22,28 @@ h2 {
   font-weight: 600;
 }
 
+// Framed like the inputs of the settings card: without it the address read as plain text
 input {
   width: 100%;
   box-sizing: border-box;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--ion-text-color);
+  background: var(--ion-background-color, #fff);
+  border: 1px solid var(--ion-color-step-300, #bbb);
+  border-radius: 8px;
+
+  &:focus {
+    outline: none;
+    border-color: var(--ion-color-primary);
+    box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.2);
+  }
+
+  &[readonly] {
+    color: var(--ion-color-medium);
+    background: transparent;
+    border-style: dashed;
+  }
 
   &.invalid {
     border-color: var(--ion-color-danger);
