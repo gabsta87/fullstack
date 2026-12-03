@@ -129,6 +129,21 @@ class AdminLockTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("The log names the kind of account: UPDATE_ADMIN_STATUS, UPDATE_WORKER_STATUS, UPDATE_VISITOR_STATUS")
+    void logActionPerKind() throws Exception {
+        Admin boss = createSuperAdmin("boss@venus.test");
+        Admin mod = createAdmin("mod@venus.test");
+        var worker = createWorker("w@venus.test");
+        var client = createClient("c@venus.test");
+        for (var target : List.of(mod.getId(), worker.getId(), client.getId())) {
+            mvc.perform(post("/admin/profiles/" + target + "/status").header("Authorization", bearer(boss))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"locked\":true}")).andExpect(status().isOk());
+        }
+        assertThat(jdbc.queryForList("SELECT action_type FROM admin_audit_logs ORDER BY id", String.class))
+                .containsExactly("UPDATE_ADMIN_STATUS", "UPDATE_WORKER_STATUS", "UPDATE_VISITOR_STATUS");
+    }
+
+    @Test
     @DisplayName("A locked client still logs in (the lock of a client means: email not verified yet)")
     void lockedClient() throws Exception {
         var client = createClient("alice@venus.test");

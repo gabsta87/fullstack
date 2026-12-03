@@ -151,6 +151,14 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du dix-huitième lot : `fix/batch-18`.
+
+- [x] front : admin-dashboard/équipe : le cadenas d'un admin verrouillé a le fond jaune, même code couleur que le bannissement — *cadenas fermé, contour jaune quand l'admin est actif, plein jaune quand il est verrouillé*
+- [x] serv : les logs montraient UPDATE_WORKER_STATUS quand un admin verrouillait ou bannissait un admin (ou un visiteur) — *action nommée selon le compte visé : UPDATE_ADMIN_STATUS, UPDATE_WORKER_STATUS, UPDATE_VISITOR_STATUS. Les entrées déjà écrites gardent l'ancien nom*
+- [x] front : admin-dashboard/signalements : remplacer le bouton par une ligne dépliable (comme les zones parentes) qui montre les textes des signalements de l'annonceur — *chevron + « 3 signalement(s) » : la ligne se déplie sur chaque signalement (date, auteur, texte, « Classer sans suite ») et les boutons Bannir / Verrouiller ; la fenêtre modale est retirée. Le bouton « Bannir » de cette fenêtre ne marchait pas (mauvais identifiant), corrigé au passage, avec une confirmation*
+- [x] front : une référence à un annonceur doit mener à son profil — *nom de l'annonceur cliquable dans les signalements (vue par annonceur) et dans la fenêtre de certification (la revue est libérée avant de partir). Déjà en place : tableau des utilisateurs, tous les signalements, logs, messages, icône de l'annuaire. Laissés sans lien : la ligne d'une demande de certification (un clic l'ouvre déjà) et l'auteur dans l'annuaire (un clic filtre ses notes)*
+- [x] front : en revenant d'un profil (bouton retour ou retour de la souris), l'admin ne revenait pas sur le bon onglet — *l'onglet ouvert est dans l'adresse (`/admin-dashboard?tab=reports`), remplacée sans ajouter d'entrée à l'historique ; à l'arrivée, un onglet que l'admin n'a pas le droit de voir est ignoré*
+
 Branche du dix-septième lot : `fix/batch-17`.
 
 - [x] front : admin-dashboard/team management : il ne faut pas pouvoir inviter un admin sans lui attribuer de droit (même blocage qu'une adresse invalide), avec en rouge ce qui invalide l'invitation — *bouton « Inviter » désactivé tant qu'aucun droit n'est coché (sauf super-admin) ; les droits passent en rouge avec « Choisissez au moins un droit. ». Le serveur refuse aussi (400) une invitation sans droit*

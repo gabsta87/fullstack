@@ -52,7 +52,7 @@ import { auditLogChoices, AuditLogFilter, EMPTY_AUDIT_LOG_FILTER, filterAuditLog
 import {Select} from "primeng/select";
 import {AdminWorkerReport, ReportRow} from "../../models/items.model";
 import {EMPTY_REPORT_FILTER, filterReports, flattenReports, ReportFilter, reportIdOfLog} from "../../utils/reports";
-import {Router} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {profileIssueKeys} from "../../utils/error-messages";
 import {HeaderComponent} from "../header/header.component";
@@ -60,6 +60,11 @@ import {AdminSupportComponent} from "../admin-support/admin-support.component";
 import {AdminDirectoryComponent} from "../admin-directory/admin-directory.component";
 import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
+
+type AdminTab = 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'team' | 'settings';
+const MODERATION_TABS: AdminTab[] = ['users', 'certifications', 'reports', 'messages', 'directory'];
+const SITE_TABS: AdminTab[] = ['services', 'zones'];
+const OPEN_TABS: AdminTab[] = ['logs', 'team', 'settings'];
 
 @Component({
     selector: 'app-admin-dashboard',
@@ -73,7 +78,30 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   /** Object URL of the private certification photo currently displayed (released on close). */
   private certificationObjectUrl: string | null = null;
 
-  currentTab: 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'team' | 'settings' = 'users';
+  private tab: AdminTab = 'users';
+
+  /**
+   * The open tab, kept in the address (?tab=reports): back from a profile (button or browser back) reopens it.
+   * The address is replaced, not pushed: switching tabs adds no history entry.
+   */
+  get currentTab(): AdminTab {
+    return this.tab;
+  }
+
+  set currentTab(tab: AdminTab) {
+    if (tab === this.tab) return;
+    this.tab = tab;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  /** A tab this admin may open (the backend checks the rights anyway). */
+  private mayOpen(tab: string | null): tab is AdminTab {
+    if (!tab) return false;
+    if (OPEN_TABS.includes(tab as AdminTab)) return true;
+    if (MODERATION_TABS.includes(tab as AdminTab)) return this.canModerate;
+    if (SITE_TABS.includes(tab as AdminTab)) return this.canEditSite;
+    return false;
+  }
 
   /** Daily moderation tabs (users, certifications, reports, messages, directory): the MODERATION right. */
   get canModerate(): boolean {
@@ -170,7 +198,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.expandedZones$.next(this.expandedZones);
   }
 
-  selectedReportWorker: AdminWorkerReport | null = null;
 
   // ── Reports: per profile (pending ones) or every report (dismissed included) ──
   reportsView: 'profiles' | 'all' = 'profiles';
@@ -226,7 +253,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     return !!log.targetId && ['WORKER', 'CLIENT', 'ADMIN', 'SUPER_ADMIN'].includes(log.targetType ?? '');
   }
   totalReportsCount$!: Observable<number>;
-  isReportsModalOpen = false;
 
   selectedWorkerDetails: WorkerPrivateProfile | null = null;
   isCertifModalOpen: boolean = false;
@@ -308,6 +334,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     private location: Location,
     private authService: AuthService,
     private router : Router,
+    private route: ActivatedRoute,
     protected languageService : LanguageManagerService
   ) {
     addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
@@ -344,7 +371,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Without moderation, the dashboard opens on what this admin may see
-    if (!this.canModerate) this.currentTab = this.canEditSite ? 'services' : 'team';
+    // The tab of the address first (back from a profile); otherwise the first one this admin may see
+    const wanted = this.route.snapshot.queryParamMap.get('tab');
+    if (this.mayOpen(wanted)) this.tab = wanted;
+    else if (!this.canModerate) this.currentTab = this.canEditSite ? 'services' : 'team';
     // Users come from the service's reactive stream
     this.users$ = this.adminService.users$;
     const reportedIds$ = this.adminService.reportsSummary$.pipe(
@@ -651,7 +681,15 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.adminComment = '';
   }
 
-  submitCertificationReview(approved: boolean) {
+  /** The advertiser's profile from the certification modal: the review is released first (another admin may take it). */
+  async openCertifiedProfile() {
+    const id = this.selectedWorkerDetails?.id;
+    if (!id) return;
+    await this.closeCertificationModal();
+    this.viewProfile({ id, role: UserRole.WORKER });
+  }
+
+    submitCertificationReview(approved: boolean) {
     const requestId = this.currentCertifRequestId || (this.selectedWorkerDetails as any)?.certificationRequestId;
 
     if (!requestId) {
@@ -693,15 +731,22 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.activePreviewUrl = this.previewImagesList[this.previewIndex];
   }
 
-  openReportsModal(workerReport: AdminWorkerReport) {
-    this.selectedReportWorker = workerReport;
-    this.isReportsModalOpen = true;
+  /** Reported advertisers whose reports are unfolded (reports tab, by profile). */
+  expandedReports = new Set<string>();
+
+  toggleReports(workerId: string) {
+    if (this.expandedReports.has(workerId)) this.expandedReports.delete(workerId); else this.expandedReports.add(workerId);
   }
 
-  closeReportsModal() {
-    this.selectedReportWorker = null;
-    this.isReportsModalOpen = false;
-    this.adminService.refreshReports(); // Refresh in case of a ban / lock
+  async banReportedWorker(item: AdminWorkerReport) {
+    if (!confirm(this.languageService.msg('admin_ban_confirm', { name: item.workerUsername || item.workerEmail }))) return;
+    await this.banUser({ id: item.workerId }, false);
+  }
+
+  async lockReportedWorker(item: AdminWorkerReport) {
+    await this.setLocked({ id: item.workerId }, true);
+    this.adminService.refreshReports();
+    this.adminService.refreshUsers();
   }
 
   async dismissReport(reportId: number) {

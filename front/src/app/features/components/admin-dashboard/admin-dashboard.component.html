@@ -312,7 +312,7 @@
         </ion-header>
         @if (selectedWorkerDetails) {
           <ion-content class="ion-padding">
-            <h3>{{ t.admin?.certif_tab?.advertiser_label }} {{ selectedWorkerDetails.username }}</h3>
+            <h3>{{ t.admin?.certif_tab?.advertiser_label }} <a class="clickable-username" (click)="openCertifiedProfile()">{{ selectedWorkerDetails.username }}</a></h3>
             <p><strong>{{ t.admin?.certif_tab?.expected_code_label }}</strong> <span class="expected-code-highlight">{{ selectedWorkerDetails.certificationRequest?.verificationCode }}</span></p>
             <hr class="modal-divider" />
             <!-- Certification photo -->
@@ -489,92 +489,71 @@
             </ng-template>
           </p-table>
         } @else {
-        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm" [tableStyle]="{'min-width': '50rem'}">
+        <!-- One row per reported advertiser; the chevron unfolds the texts of their reports -->
+        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm" dataKey="workerId" [tableStyle]="{'min-width': '30rem'}">
           <ng-template #header>
             <tr>
+              <th pSortableColumn="reportCount" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_count }}</span></th>
               <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
               <th>{{ t.common?.email }}</th>
-              <th pSortableColumn="reportCount" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_count }}</span></th>
-              <th class="ion-text-center">{{ t.common?.actions }}</th>
             </tr>
           </ng-template>
           <ng-template #body let-item>
             <tr>
-              <td><strong>{{ item.workerUsername }}</strong></td>
-              <td>{{ item.workerEmail }}</td>
               <td>
-                <p-tag [value]="item.reportCount + ' ' + (t.admin?.reports_tab?.col_count || 'signalement(s)')" severity="danger"></p-tag>
+                <button type="button" class="zone-toggle" (click)="toggleReports(item.workerId)"
+                        [attr.aria-expanded]="expandedReports.has(item.workerId)" [title]="t.admin?.reports_tab?.toggle_hint">
+                  <ion-icon [name]="expandedReports.has(item.workerId) ? 'chevron-down-outline' : 'chevron-forward-outline'"></ion-icon>
+                  <p-tag [value]="languageService.msg('admin_reports_count', { count: item.reportCount })" severity="danger"></p-tag>
+                </button>
               </td>
-              <td class="ion-text-center">
-                <ion-button size="small" color="primary" (click)="openReportsModal(item)">
-                  {{ t.admin?.reports_tab?.btn_view_requests }}
-                </ion-button>
+              <td>
+                <a class="clickable-username" (click)="viewProfile({ id: item.workerId, role: 'WORKER' })">{{ item.workerUsername || item.workerEmail }}</a>
               </td>
+              <td>{{ item.workerEmail }}</td>
             </tr>
+            @if (expandedReports.has(item.workerId)) {
+              <tr class="report-details-row">
+                <td colspan="3">
+                  <ul class="report-details">
+                    @for (rep of item.reports; track rep.reportId) {
+                      <li [class.dismissed-report-item]="rep.reportStatus === 'DISMISSED'">
+                        <div class="report-details-head">
+                          <span class="report-date-text">{{ rep.createdAt | date:adminDateTime }}</span>
+                          <span>{{ t.admin?.reports_tab?.author_label }} {{ rep.authorEmail }}</span>
+                          @if (rep.reportStatus === 'DISMISSED') {
+                            <span class="dismissed-badge-text">{{ t.admin?.reports_tab?.dismissed_suffix }}</span>
+                          } @else {
+                            <ion-button size="small" fill="outline" color="medium" (click)="dismissReport(rep.reportId)">
+                              {{ t.admin?.reports_tab?.btn_dismiss }}
+                            </ion-button>
+                          }
+                        </div>
+                        <p class="report-reason" [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</p>
+                      </li>
+                    }
+                  </ul>
+                  <div class="reports-modal-actions">
+                    <ion-button color="danger" size="small" (click)="banReportedWorker(item)">
+                      {{ t.admin?.reports_tab?.btn_ban_worker }}
+                    </ion-button>
+                    <ion-button color="warning" size="small" (click)="lockReportedWorker(item)">
+                      {{ t.admin?.reports_tab?.btn_lock_account }}
+                    </ion-button>
+                  </div>
+                </td>
+              </tr>
+            }
           </ng-template>
           <ng-template #emptymessage>
             <tr>
-              <td colspan="4" class="ion-text-center ion-padding">{{ t.admin?.reports_tab?.empty_reports }}</td>
+              <td colspan="3" class="ion-text-center ion-padding">{{ t.admin?.reports_tab?.empty_reports }}</td>
             </tr>
           </ng-template>
         </p-table>
         }
       </div>
     }
-    <!-- REPORTS MODAL -->
-    <ion-modal [isOpen]="isReportsModalOpen" (didDismiss)="closeReportsModal()">
-      <ng-template>
-        <ion-header>
-          <ion-toolbar color="primary">
-            <ion-title>{{ t.admin?.reports_tab?.modal_title }} {{ selectedReportWorker?.workerUsername }}</ion-title>
-            <ion-buttons slot="end">
-              <ion-button (click)="closeReportsModal()">{{ t.common?.close }}</ion-button>
-            </ion-buttons>
-          </ion-toolbar>
-        </ion-header>
-        @if (selectedReportWorker) {
-          <ion-content class="ion-padding">
-            <div class="reports-modal-actions">
-              <ion-button color="danger" size="small" (click)="banUser(selectedReportWorker.workerId, false)">
-                {{ t.admin?.reports_tab?.btn_ban_worker }}
-              </ion-button>
-              <ion-button color="warning" size="small" (click)="setLocked({ id: selectedReportWorker.workerId, locked: false }, true)">
-                {{ t.admin?.reports_tab?.btn_lock_account }}
-              </ion-button>
-            </div>
-            <h3>{{ t.admin?.reports_tab?.history_title }}</h3>
-            <ion-list lines="full">
-              @for (rep of selectedReportWorker.reports; track rep) {
-                <ion-item
-                  [class.dismissed-report-item]="rep.reportStatus === 'DISMISSED'">
-                  <ion-label>
-                    <p>
-                      <strong>{{ t.admin?.reports_tab?.author_label }}</strong> {{ rep.authorEmail }}
-                      @if (rep.reportStatus === 'DISMISSED') {
-                        <span class="dismissed-badge-text">
-                          {{ t.admin?.reports_tab?.dismissed_suffix }}
-                        </span>
-                      }
-                    </p>
-                    <p><strong>{{ t.admin?.reports_tab?.reason_label }}</strong> <span [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</span></p>
-                    <p><small class="report-date-text">{{ t.admin?.reports_tab?.date_label }} {{ rep.createdAt | date:adminDateTime }}</small></p>
-                  </ion-label>
-                  @if (rep.reportStatus === 'PENDING') {
-                    <ion-button
-                      slot="end"
-                      size="small"
-                      color="medium"
-                      (click)="dismissReport(rep.reportId)">
-                      {{ t.admin?.reports_tab?.btn_dismiss }}
-                    </ion-button>
-                  }
-                </ion-item>
-              }
-            </ion-list>
-          </ion-content>
-        }
-      </ng-template>
-    </ion-modal>
     <!-- TAB 4: SERVICES -->
     <!-- TAB: SUPPORT MESSAGES -->
     @if (currentTab === 'messages') {

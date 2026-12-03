@@ -149,7 +149,7 @@ public class AdminController {
         }
 
         VenusUser savedUser = userRepository.save(targetUser);
-        logAdminAction(admin, "UPDATE_WORKER_STATUS", targetUser, "Profile updated -> " + changes.toString().trim());
+        logAdminAction(admin, statusAction(targetUser), targetUser, "Status updated -> " + changes.toString().trim());
 
         // Live updates: the other admins refresh their table, the advertiser sees the change (or is logged out)
         sseStreamService.broadcastAdminEvent("USERS_UPDATED", savedUser.getId());
@@ -762,6 +762,12 @@ public class AdminController {
         if (!actor.hasRight(needed)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The " + needed + " right is required.");
         }
+    }
+
+    /** Log action of a ban / lock, named after the kind of account: UPDATE_ADMIN_STATUS, UPDATE_WORKER_STATUS… */
+    private static String statusAction(VenusUser target) {
+        String kind = target.isAdmin() ? "ADMIN" : target instanceof Worker ? "WORKER" : "VISITOR";
+        return "UPDATE_" + kind + "_STATUS";
     }
 
     /** Start of a text kept in the audit log (enough to understand the action, not a full copy). */
