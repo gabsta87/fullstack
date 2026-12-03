@@ -574,6 +574,9 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
   width: 14rem;
   padding: 4px 8px;
   font: inherit;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
 
   &.wide { width: min(36rem, 60vw); }
 }

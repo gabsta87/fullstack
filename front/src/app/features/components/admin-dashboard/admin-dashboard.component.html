@@ -618,7 +618,7 @@
               </td>
               <td class="nowrap-cell editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
                   (dblclick)="startEdit('service-name', service.id, service.name)"
-                  (keydown.enter)="isEditing('service-name', service.id) || startEdit('service-name', service.id, service.name)">
+                  (keydown.enter)="$event.target === $event.currentTarget && startEdit('service-name', service.id, service.name)">
                 @if (isEditing('service-name', service.id)) {
                   <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="serviceNameMax"
                          (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
@@ -628,7 +628,7 @@
               </td>
               <td class="service-desc editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
                   (dblclick)="startEdit('service-desc', service.id, service.description || '')"
-                  (keydown.enter)="isEditing('service-desc', service.id) || startEdit('service-desc', service.id, service.description || '')">
+                  (keydown.enter)="$event.target === $event.currentTarget && startEdit('service-desc', service.id, service.description || '')">
                 @if (isEditing('service-desc', service.id)) {
                   <input pInputText class="inline-edit wide" [(ngModel)]="editValue" [maxlength]="serviceDescMax"
                          (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
@@ -684,7 +684,7 @@
               </td>
               <td class="nowrap-cell editable-cell" [style.padding-left.px]="12 + (zone.level * 28)" [title]="t.admin?.inline_edit_hint"
                   (dblclick)="startEdit('zone', zone.id, zone.name)"
-                  (keydown.enter)="isEditing('zone', zone.id) || zone.level === 0 || startEdit('zone', zone.id, zone.name)"
+                  (keydown.enter)="$event.target === $event.currentTarget && zone.level !== 0 && startEdit('zone', zone.id, zone.name)"
                   [attr.tabindex]="zone.level === 0 ? null : 0">
                 @if (isEditing('zone', zone.id)) {
                   <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="zoneNameMax"
