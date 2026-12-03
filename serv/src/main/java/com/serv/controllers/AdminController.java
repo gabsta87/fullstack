@@ -697,6 +697,11 @@ public class AdminController {
             catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error", "Invalid email format.")); }
         }
 
+        // An admin needs at least one right (a super admin holds them all)
+        if (!req.asSuperAdmin() && req.rights() != null && req.rights().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Choose at least one right."));
+        }
+
         // Only a super admin creates another super admin
         if (req.asSuperAdmin() && !admin.isSuperAdmin()) {
             log.warn("SECURITY admin {} tried to invite a super admin", admin.getId());

@@ -10,7 +10,7 @@ import java.util.Set;
 /**
  * Invitation of a new admin.
  *
- * @param rights     rights of the new admin (null: AdminRight#defaults; empty: none, reading the dashboard only)
+ * @param rights     rights of the new admin (null: AdminRight#defaults; empty: refused, an admin needs at least one right)
  * @param superAdmin true: the new account is a super admin (every right; only a super admin may invite one)
  */
 public record AdminInvitation(@NotBlank @Size(max = InputLimits.EMAIL_MAX) String email,

@@ -107,6 +107,17 @@ class AdminRightsTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("An invitation without any right is refused (400), nothing is created")
+    void invitationNeedsARight() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        mvc.perform(post("/admin/invite").header("Authorization", bearer(staff))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("email", "empty@venus.test", "rights", List.of()))))
+                .andExpect(status().isBadRequest());
+        assertThat(userRepository.findByEmail("empty@venus.test")).isEmpty();
+    }
+
+    @Test
     @DisplayName("Only a super admin invites a super admin (every right, logged as SUPER_ADMIN)")
     void superAdminInvitation() throws Exception {
         Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
