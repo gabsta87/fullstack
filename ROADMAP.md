@@ -13,6 +13,11 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+- [ ] front : admin-dashboard/annuaire : il y a des lignes vides (cf /Users/principal/Downloads/annuaire.png) qui ne devrait pas s'afficher. soit elles ont du contenu, et on le met, soit elles n'ont rien, et ne devraient pas apparaître
+- [ ] front : laissons tomber le format américain. de toutes façons il était faux après modification. il aurait du avoir l'année en premier, puis le mois, et enfin le jour. 
+- [ ] front : profile-management/certification : bug : lors d'une demande de certification, on voit le champ pour déposer la photo de certification. On peut cliquer pour avoir le navigateur, mais le bug survient si j'essaye de glisser une photo dessus. Il se trouve que c'est la page en arrière plan qui va récupérer la photo. Donc soit on peut résoudre ce problème, tout en laissant la page dessous attraper toutes les photos, sauf quand la modale est ouverte, soit c'est pas possible, et du coup on n'affiche pas de zone de drop dans la modale, et on oblige à cliquer sur un bouton pour avoir le navigateur de fichiers.
+- [ ] front : admin-dashboard/team management : un super-admin doit pouvoir inviter un autre super-admin.
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord, puis celles déjà faites (barrées).
