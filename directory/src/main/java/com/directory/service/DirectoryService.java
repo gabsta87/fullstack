@@ -141,7 +141,7 @@ public class DirectoryService {
         }
         Page<Rating> result = ratingRepository.search(authorRef, entryId, hidden, PageRequest.of(page, size));
         return new PageResult<>(result.getContent().stream().map(ModerationRating::of).toList(),
-                result.getTotalElements(), page, size);
+                result.getTotalElements(), page, size, ratingRepository.averageScore(authorRef, entryId, hidden));
     }
 
     @Transactional

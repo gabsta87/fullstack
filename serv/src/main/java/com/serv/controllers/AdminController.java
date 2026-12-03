@@ -153,7 +153,8 @@ public class AdminController {
 
         // Live updates: the other admins refresh their table, the advertiser sees the change (or is logged out)
         sseStreamService.broadcastAdminEvent("USERS_UPDATED", savedUser.getId());
-        if (savedUser.isBanned()) {
+        if (savedUser.isBanned() || (savedUser.isAdmin() && savedUser.isLocked())) {
+            // A locked admin cannot use the site either (see VenusJwtAuthenticationConverter)
             sseStreamService.endSession(savedUser.getId());
         } else if (savedUser instanceof Worker worker) {
             sseStreamService.emitEvent(worker.getId(), "account-update", WorkerFullProfileDTO.from(worker));
@@ -697,6 +698,11 @@ public class AdminController {
             catch (IllegalArgumentException e) { return ResponseEntity.badRequest().body(Map.of("error", "Invalid email format.")); }
         }
 
+        // An admin needs at least one right (a super admin holds them all)
+        if (!req.asSuperAdmin() && req.rights() != null && req.rights().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Choose at least one right."));
+        }
+
         // Only a super admin creates another super admin
         if (req.asSuperAdmin() && !admin.isSuperAdmin()) {
             log.warn("SECURITY admin {} tried to invite a super admin", admin.getId());
@@ -713,6 +719,7 @@ public class AdminController {
         newAdmin.setEmail(email);
         newAdmin.setUsername(email.toString());
         newAdmin.setLocked(true); // Locked until the first password is set
+        newAdmin.setPendingActivation(true);
         newAdmin.setPassword("PENDING_ACTIVATION_" + UUID.randomUUID()); // Not a valid BCrypt hash: nobody can log in with it
         newAdmin.setRights(req.asSuperAdmin() ? EnumSet.allOf(AdminRight.class)
                 : req.rights() == null ? AdminRight.defaults() : req.rights());

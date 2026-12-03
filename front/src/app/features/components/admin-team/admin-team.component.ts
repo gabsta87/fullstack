@@ -4,7 +4,7 @@ import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {lockClosedOutline, lockOpenOutline, trashOutline} from 'ionicons/icons';
+import {banOutline, lockClosedOutline, lockOpenOutline, trashOutline} from 'ionicons/icons';
 import {InputTextModule} from 'primeng/inputtext';
 import {firstValueFrom, Subscription} from 'rxjs';
 import {AdminService} from '../../services/admin-service';
@@ -19,7 +19,8 @@ const EMAIL_MAX = 254;
 
 /**
  * The admin team (Administration tab): every admin sees it with the rights of each one. Staff managers
- * (STAFF right) invite admins with their rights, change rights, lock or delete admin accounts; nobody
+ * (STAFF right) invite admins with their rights, change rights, lock (temporary), ban (left the team) or delete
+ * admin accounts; nobody
  * changes a super admin nor their own rights. The backend checks all of it.
  */
 @Component({
@@ -51,7 +52,7 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
 
   constructor(private adminService: AdminService, private auth: AuthService,
               public languageService: LanguageManagerService) {
-    addIcons({lockClosedOutline, lockOpenOutline, trashOutline});
+    addIcons({banOutline, lockClosedOutline, lockOpenOutline, trashOutline});
   }
 
   get canManageStaff(): boolean {
@@ -69,6 +70,11 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   get inviteEmailValid(): boolean {
     const email = this.inviteEmail.trim();
     return email.length > 0 && email.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  /** An admin needs at least one right (a super admin holds them all); the server refuses otherwise. */
+  get inviteRightsValid(): boolean {
+    return this.inviteSuper || this.inviteRights.size > 0;
   }
 
   canEdit(admin: TeamAdmin): boolean {
@@ -124,6 +130,14 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
     await this.run(admin, () => firstValueFrom(this.adminService.updateWorkerStatus(admin.id, { locked })));
   }
 
+  /** Ban: the admin left (resigned, dismissed). Lifted only by this explicit action, never by a new password. */
+  async setBanned(admin: TeamAdmin, banned: boolean): Promise<void> {
+    if (!this.canManage(admin) || this.busyId) return;
+    const key = banned ? 'admin_team_ban_confirm' : 'admin_team_unban_confirm';
+    if (!confirm(this.languageService.msg(key, { email: admin.email }))) return;
+    await this.run(admin, () => firstValueFrom(this.adminService.updateWorkerStatus(admin.id, { banned })));
+  }
+
   async remove(admin: TeamAdmin): Promise<void> {
     if (!this.canManage(admin) || this.busyId) return;
     if (!confirm(this.languageService.msg('admin_team_delete_confirm', { email: admin.email }))) return;
@@ -136,7 +150,7 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   }
 
   async invite(): Promise<void> {
-    if (!this.canManageStaff || this.inviting || !this.inviteEmailValid) return;
+    if (!this.canManageStaff || this.inviting || !this.inviteEmailValid || !this.inviteRightsValid) return;
     this.inviting = true;
     this.inviteMessage = null;
     try {

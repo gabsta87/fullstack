@@ -13,6 +13,8 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+- [ ] S'assurer qu'il y a pas de faille lors de la suppression d'un compte admin par exemple, et de la re-création de ce compte en tant que client, pour être sûr qu'il ne lui reste pas des droits résiduels. 
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord, puis celles déjà faites (barrées).
@@ -148,6 +150,14 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du dix-septième lot : `fix/batch-17`.
+
+- [x] front : admin-dashboard/team management : il ne faut pas pouvoir inviter un admin sans lui attribuer de droit (même blocage qu'une adresse invalide), avec en rouge ce qui invalide l'invitation — *bouton « Inviter » désactivé tant qu'aucun droit n'est coché (sauf super-admin) ; les droits passent en rouge avec « Choisissez au moins un droit. ». Le serveur refuse aussi (400) une invitation sans droit*
+- [x] serv : le verrou d'un admin ne bloquait rien (il pouvait se connecter et agir), et « mot de passe oublié » levait n'importe quel verrou d'admin — *un admin verrouillé ou banni est refusé à la connexion (message « Ce compte est verrouillé » / « banni ») et à chaque requête (ses sessions sont coupées). Seule la création du premier mot de passe d'une invitation lève le verrou toute seule (marque `pending_activation` posée à l'invitation) ; un verrou posé par un gestionnaire du personnel n'est levé que par un gestionnaire. Les clients et annonceurs verrouillés (adresse pas encore vérifiée) se connectent comme avant. Invitations envoyées avant ce lot : sans la marque, le premier mot de passe ne les déverrouille pas, un gestionnaire doit les déverrouiller*
+- [x] front : admin-dashboard/équipe : bannir un admin (départ : démission, renvoi), levé seulement par un acte explicite d'un gestionnaire du personnel ou d'un super-admin ; verrou = mesure temporaire — *décision du propriétaire : verrou + bannissement + suppression. Bouton « bannir » (cercle barré, plein quand l'admin est banni, confirmation dans les deux sens), le cadenas disparaît pour un admin banni*
+- [x] front : admin-dashboard/équipe : nombre d'admins dans l'onglet ; boutons cadenas et poubelle sans texte — *texte dans l'infobulle et pour les lecteurs d'écran*
+- [x] front : admin-dashboard/annuaire : affichage en colonnes (note, auteur, numéro noté, date, contenu avec les tags, actions) ; cliquer un numéro montre toutes ses notes et sa moyenne, cliquer un auteur toutes ses notes ; icônes peu claires remplacées — *la moyenne porte sur toutes les notes du filtre (toutes les pages, calculée par l'annuaire). Restent : ouvrir le profil de l'auteur (nouvelle icône), masquer/réafficher, supprimer*
 
 Branche du seizième lot : `fix/batch-16`.
 

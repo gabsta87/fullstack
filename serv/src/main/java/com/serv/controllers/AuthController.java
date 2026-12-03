@@ -74,7 +74,16 @@ public class AuthController {
 
         if (user.isBanned()) {
             log.info("SECURITY login refused for banned account {}", user.getId());
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Your account has been banned."));
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Your account has been banned.", "reason", "BANNED"));
+        }
+
+        // A locked admin (invitation not activated, or locked by a staff manager) cannot log in.
+        // Clients and advertisers keep logging in while locked (e.g. email not verified yet).
+        if (user.isAdmin() && user.isLocked()) {
+            log.info("SECURITY login refused for locked admin {}", user.getId());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "Your account is locked.", "reason", "LOCKED"));
         }
 
         log.info("Login ok for account {} ({})", user.getId(), user.getRole());
@@ -224,9 +233,11 @@ public class AuthController {
         // Hashes the password and revokes every token issued before the reset.
         user.setPassword(newPassword);
 
-        // Admin invitations are activated by setting the first password.
-        if (user.isLocked() && user.isAdmin()) {
-            user.setLocked(false);
+        // An admin invitation is activated by setting the first password; a lock put by a staff manager stays.
+        if (user instanceof Admin admin && admin.isPendingActivation()) {
+            admin.setPendingActivation(false);
+            admin.setLocked(false);
+            log.info("SECURITY admin {} activated (first password set)", admin.getId());
         }
 
         userRepository.save(user);

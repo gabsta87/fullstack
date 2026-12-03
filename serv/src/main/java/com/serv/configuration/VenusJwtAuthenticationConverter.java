@@ -48,6 +48,11 @@ public class VenusJwtAuthenticationConverter implements Converter<Jwt, AbstractA
             throw new InvalidBearerTokenException("Account banned.");
         }
 
+        if (user.isAdmin() && user.isLocked()) {
+            log.info("SECURITY token of locked admin {} refused", user.getId());
+            throw new InvalidBearerTokenException("Account locked.");
+        }
+
         if (tokenVersionOf(jwt) != user.getTokenVersion()) {
             log.info("SECURITY revoked token of account {} refused", user.getId());
             throw new InvalidBearerTokenException("Token revoked.");

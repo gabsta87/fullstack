@@ -134,6 +134,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   services$!: Observable<Service[]>;
   zones$!: Observable<GeographicZoneWithParent[]>;
   auditLogs$!: Observable<AdminLog[]>;
+  teamSize$!: Observable<number | null>;
   displayedAuditLogs$!: Observable<AdminLog[]>;
   auditLogChoices$!: Observable<ReturnType<typeof auditLogChoices>>;
   auditLogFilter$ = new BehaviorSubject<AuditLogFilter>(EMPTY_AUDIT_LOG_FILTER);
@@ -353,6 +354,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.displayedUsers$ = combineLatest([this.users$, reportedIds$, this.userStatusFilter$, this.userDateFilter$]).pipe(
       map(([users, reportedIds, filter, dates]) => filterUsersByDate(filterUsersByStatus(users || [], filter, reportedIds), dates))
     );
+
+    // Team tab counter: loaded once here, then kept current by the team table's own loads
+    this.teamSize$ = this.adminService.teamSize$;
+    this.adminService.getAdmins().subscribe({ error: err => console.warn('Could not count the admin team', err) });
 
     // Newest first (sorted by the server); filtered by admin, action and target
     this.auditLogs$ = this.adminService.getAuditLogs();

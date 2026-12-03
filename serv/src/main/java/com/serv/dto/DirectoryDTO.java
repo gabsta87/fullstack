@@ -38,7 +38,8 @@ public final class DirectoryDTO {
                                    String comment, Instant createdAt, Instant updatedAt,
                                    boolean hidden, String hiddenReason, Instant hiddenAt) {}
 
-    public record Page<T>(List<T> items, long total, int page, int size) {}
+    /** average: mean score of every rating matching the filters (all pages), null when none. */
+    public record Page<T>(List<T> items, long total, int page, int size, Double average) {}
 
     /** A new rating (a number the author had not rated yet) or a change. */
     public record Saved(MyRating rating, boolean created) {}

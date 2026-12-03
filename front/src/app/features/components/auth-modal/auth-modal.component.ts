@@ -99,8 +99,10 @@ export class AuthModalComponent implements OnInit {
 
           if (err.status === 401) {
             this.errorMsg = this.languageService.msg('login_invalid');
-          } else if(err.status == 403){
-            this.errorMsg = this.languageService.msg('login_forbidden');
+          } else if (err.status === 403) {
+            const reason = err.error?.reason;
+            this.errorMsg = this.languageService.msg(
+              reason === 'LOCKED' ? 'login_locked' : reason === 'BANNED' ? 'login_banned' : 'login_forbidden');
           } else if (err.status === 429) {
             this.errorMsg = this.languageService.msg('login_too_many');
           } else {

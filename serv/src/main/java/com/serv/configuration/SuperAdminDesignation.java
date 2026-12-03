@@ -114,6 +114,7 @@ public class SuperAdminDesignation implements ApplicationRunner {
         boss.setEmail(address);
         boss.setUsername(address.getValue());
         boss.setLocked(true);
+        boss.setPendingActivation(true);
         boss.setPassword("PENDING_ACTIVATION_" + UUID.randomUUID()); // Not a valid BCrypt hash: nobody can log in with it
         userRepository.save(boss);
         log.info("SECURITY first super admin {} created (SUPER_ADMIN_EMAIL)", boss.getId());
