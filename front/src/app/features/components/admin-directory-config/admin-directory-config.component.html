@@ -1,6 +1,6 @@
 @if (languageService.currentLanguage$ | async; as t) {
   <h2>{{ t.admin?.directory?.config_title }}</h2>
-  <p class="dc-hint">{{ canEdit ? t.admin?.directory?.config_subtitle : t.admin?.directory?.config_super_admin_only }}</p>
+  <p class="dc-hint">{{ canEdit ? t.admin?.directory?.config_subtitle : t.admin?.directory?.[readOnlyReason] }}</p>
   @if (config) {
     <form class="dc-form" (ngSubmit)="save()">
       <label for="directory-url" class="dc-label">{{ t.admin?.directory?.config_url }}</label>

@@ -1,5 +1,6 @@
 package com.serv.controllers;
 
+import com.serv.common.AdminRight;
 import com.serv.common.CertificationStatus;
 import com.serv.common.ReportStatus;
 import com.serv.database.entities.*;
@@ -701,6 +702,7 @@ public class AdminController {
         newAdmin.setUsername(email.toString());
         newAdmin.setLocked(true); // Locked until the first password is set
         newAdmin.setPassword("PENDING_ACTIVATION_" + UUID.randomUUID()); // Not a valid BCrypt hash: nobody can log in with it
+        newAdmin.setRights(req.rights() == null ? AdminRight.defaults() : req.rights());
         adminRepository.save(newAdmin);
 
         // 3. Send the invitation (password reset flow in invitation mode)
@@ -708,7 +710,10 @@ public class AdminController {
         sseStreamService.broadcastAdminEvent("USERS_UPDATED", newAdmin.getId());
 
         // 4. Audit Log
-        logAdminAction(admin, "INVITE_ADMIN", Map.of("invited_email", email.toString(), "role_assigned", "ADMIN"), "Admin account pre-created; activation email sent (password reset flow).");
+        logAdminAction(admin, "INVITE_ADMIN", Map.of("invited_email", email.toString(), "role_assigned", "ADMIN",
+                        "rights", newAdmin.effectiveRights().stream().sorted().map(Enum::name).toList()),
+                "Admin account pre-created with rights " + newAdmin.effectiveRights().stream().sorted().toList()
+                        + "; activation email sent (password reset flow).");
 
         return ResponseEntity.ok(AdminDTO.from(newAdmin));
     }
@@ -724,15 +729,16 @@ public class AdminController {
     }
 
     /**
-     * An admin may act on clients and workers. Acting on another admin (ban, lock, delete)
-     * requires the super admin role, and nobody can act on a super admin.
+     * Acting on a client or a worker (ban, lock, delete) needs the MODERATION right; on another admin, the STAFF
+     * right. Nobody can act on a super admin.
      */
     private static void requireAuthorityOver(Admin actor, VenusUser target) {
         if (target.isSuperAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "A super admin cannot be modified.");
         }
-        if (target.isAdmin() && !actor.isSuperAdmin()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a super admin can modify an admin.");
+        AdminRight needed = target.isAdmin() ? AdminRight.STAFF : AdminRight.MODERATION;
+        if (!actor.hasRight(needed)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The " + needed + " right is required.");
         }
     }
 

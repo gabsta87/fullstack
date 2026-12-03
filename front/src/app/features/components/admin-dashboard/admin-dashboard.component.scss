@@ -311,14 +311,6 @@ ion-modal.image-preview-modal {
   margin: 0 auto;
 }
 
-.team-card {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem 1rem;
-}
-
 .settings-card {
   padding: 1rem 1.25rem;
   border: 1px solid var(--ion-color-step-150, #ddd);

@@ -1,0 +1,114 @@
+:host { display: block; }
+
+h2 { margin: 0 0 0.25rem; }
+h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.team-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+.team-legend {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+
+  strong { color: var(--ion-text-color); font-weight: 600; }
+}
+
+.team-table-wrap { overflow-x: auto; }
+
+.team-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th, td {
+    padding: 0.45rem 0.5rem;
+    border-bottom: 1px solid var(--ion-color-step-150, #ddd);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th { font-weight: 600; }
+  th.right-col { font-size: 0.8rem; line-height: 1.2; }
+  .right-col { text-align: center; }
+  tr.busy { opacity: 0.6; }
+
+  input[type='checkbox'] { width: 1.05rem; height: 1.05rem; cursor: pointer; }
+  input[type='checkbox']:disabled { cursor: default; }
+}
+
+.admin-name { font-weight: 600; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.admin-email { font-size: 0.8rem; color: var(--ion-color-medium); }
+
+.tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: var(--ion-color-step-150, #eee);
+  color: var(--ion-color-step-700, #555);
+
+  &.super { background: rgba(var(--ion-color-primary-rgb), 0.15); color: var(--ion-color-primary); }
+}
+
+.state {
+  white-space: nowrap;
+  .ok { color: var(--ion-color-success); }
+  .warn { color: var(--ion-color-warning-shade); }
+  .bad { color: var(--ion-color-danger); }
+}
+
+.actions { white-space: nowrap; text-align: right; }
+
+.team-status {
+  font-size: 0.9rem;
+  color: var(--ion-color-success);
+  &.error { color: var(--ion-color-danger); }
+}
+
+.team-invite {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ion-color-step-150, #ddd);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  input[type='email'] {
+    max-width: 24rem;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    color: var(--ion-text-color);
+    background: var(--ion-background-color, #fff);
+    border: 1px solid var(--ion-color-step-300, #bbb);
+    border-radius: 8px;
+
+    &:focus { outline: none; border-color: var(--ion-color-primary); box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.2); }
+    &.invalid { border-color: var(--ion-color-danger); }
+  }
+}
+
+.team-label { font-weight: 600; }
+
+.invite-rights {
+  border: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+
+  legend { padding: 0; margin-bottom: 0.3rem; }
+}
+
+.invite-right { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+
+.invite-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+}

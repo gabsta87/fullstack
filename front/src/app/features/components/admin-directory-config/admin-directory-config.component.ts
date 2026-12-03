@@ -9,12 +9,13 @@ import {LanguageManagerService} from '../../services/language-manager.service';
 import {AuthService} from '../../services/auth.service';
 import {DirectoryConfig} from '../../models/directory.model';
 import {pairingCodeValid, pairingErrorKey} from '../../utils/directory';
+import {AdminRight} from '../../models/roles';
 
 /** Mirror of InputLimits.DIRECTORY_URL_MAX (backend). */
 const URL_MAX = 255;
 
 /**
- * Address of the phone directory and pairing (Administration tab), for every admin. A new address drops the
+ * Address of the phone directory and pairing (Administration tab), for admins with the SITE right. A new address drops the
  * paired key, so the key never follows it; with DIRECTORY_API_KEY set it would, so only super admins change
  * the address then (the backend enforces it). Pairing: the directory writes a one-time code in its logs; with
  * it, Venus gives the directory a key of its own (never shown here).
@@ -43,8 +44,14 @@ export class AdminDirectoryConfigComponent implements OnInit {
   constructor(private directory: DirectoryService, private auth: AuthService,
               public languageService: LanguageManagerService) {}
 
+  /** The SITE right; with DIRECTORY_API_KEY set, super admins only (the fixed key would follow the address). */
   get canEdit(): boolean {
-    return this.auth.isAdmin && (!this.config?.keyFromEnvironment || this.auth.isSuperAdmin);
+    return this.auth.hasRight(AdminRight.SITE) && (!this.config?.keyFromEnvironment || this.auth.isSuperAdmin);
+  }
+
+  /** Why the address is read-only: no SITE right, or the key of DIRECTORY_API_KEY. */
+  get readOnlyReason(): string {
+    return this.auth.hasRight(AdminRight.SITE) ? 'config_super_admin_only' : 'config_site_only';
   }
 
   get changed(): boolean {

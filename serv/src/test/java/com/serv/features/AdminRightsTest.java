@@ -1,0 +1,197 @@
+package com.serv.features;
+
+import com.serv.common.AdminRight;
+import com.serv.database.entities.Admin;
+import com.serv.database.entities.Client;
+import com.serv.database.entities.SuperAdmin;
+import com.serv.database.entities.Worker;
+import com.serv.database.repositories.AdminRepository;
+import com.serv.support.IntegrationTest;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+import tools.jackson.databind.JsonNode;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/** Admin rights: moderation, staff, legal, site. Super admins hold them all. */
+class AdminRightsTest extends IntegrationTest {
+
+    @Autowired private AdminRepository adminRepository;
+
+    private ResultActions putRights(Admin actor, Admin target, String body) throws Exception {
+        return mvc.perform(put("/admin/admins/" + target.getId() + "/rights").header("Authorization", bearer(actor))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private ResultActions setStatus(Admin actor, Object targetId, String body) throws Exception {
+        return mvc.perform(post("/admin/profiles/" + targetId + "/status").header("Authorization", bearer(actor))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private int statusOf(org.springframework.test.web.servlet.RequestBuilder request) throws Exception {
+        return mvc.perform(request).andReturn().getResponse().getStatus();
+    }
+
+    @Test
+    @DisplayName("Moderation only: reads the dashboard and moderates, but no settings, legal texts, zones or staff")
+    void moderationOnly() throws Exception {
+        Admin moderator = createAdmin("mod@venus.test", AdminRight.MODERATION);
+        Worker worker = createWorker("w@venus.test");
+        String auth = bearer(moderator);
+
+        for (String path : List.of("/admin/logs", "/admin/settings", "/admin/admins", "/admin/regions-flat", "/admin/users")) {
+            assertThat(statusOf(get(path).header("Authorization", auth))).as(path).isEqualTo(200);
+        }
+        setStatus(moderator, worker.getId(), "{\"locked\":true}").andExpect(status().isOk());
+
+        assertThat(statusOf(put("/admin/settings").header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
+        assertThat(statusOf(post("/admin/legal").header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
+        assertThat(statusOf(post("/admin/region").header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
+        assertThat(statusOf(delete("/admin/services/1").header("Authorization", auth))).isEqualTo(403);
+        assertThat(statusOf(put("/admin/directory/config").header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
+        assertThat(statusOf(post("/admin/invite").header("Authorization", auth)
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("email", "x@venus.test"))))).isEqualTo(403);
+        Admin other = createAdmin("other@venus.test", AdminRight.MODERATION);
+        putRights(moderator, other, "{\"rights\":[\"SITE\"]}").andExpect(status().isForbidden());
+        setStatus(moderator, other.getId(), "{\"banned\":true}").andExpect(status().isForbidden());
+        assertThat(reload(other).isBanned()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Without any right: reading the dashboard only")
+    void noRight() throws Exception {
+        Admin reader = createAdmin("reader@venus.test");
+        reader.setRights(java.util.EnumSet.noneOf(AdminRight.class));
+        adminRepository.save(reader);
+        String auth = bearer(reader);
+        assertThat(statusOf(get("/admin/logs").header("Authorization", auth))).isEqualTo(200);
+        assertThat(statusOf(get("/admin/users").header("Authorization", auth))).isEqualTo(403);
+        assertThat(statusOf(get("/admin/certification-requests").header("Authorization", auth))).isEqualTo(403);
+        assertThat(statusOf(get("/admin/support/tickets").header("Authorization", auth))).isEqualTo(403);
+        assertThat(statusOf(get("/admin/directory/ratings").header("Authorization", auth))).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("Staff manager: invites with rights, changes the rights of admins and acts on their accounts; not on workers")
+    void staffManager() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        Worker worker = createWorker("w@venus.test");
+
+        JsonNode invited = json.readTree(mvc.perform(post("/admin/invite").header("Authorization", bearer(staff))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("email", "New@Venus.test", "rights", List.of("LEGAL", "SITE")))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(invited.get("rights").toString()).isEqualTo("[\"LEGAL\",\"SITE\"]");
+        Admin created = adminRepository.findByEmail(new com.serv.database.entities.Email("new@venus.test")).orElseThrow();
+        assertThat(created.effectiveRights()).containsExactlyInAnyOrder(AdminRight.LEGAL, AdminRight.SITE);
+
+        putRights(staff, created, "{\"rights\":[\"MODERATION\"]}").andExpect(status().isOk());
+        assertThat(reload(created).effectiveRights()).containsExactly(AdminRight.MODERATION);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'ADMIN_RIGHTS_UPDATED'",
+                Integer.class)).isEqualTo(1);
+        // Same rights again: nothing logged
+        putRights(staff, created, "{\"rights\":[\"MODERATION\"]}").andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'ADMIN_RIGHTS_UPDATED'",
+                Integer.class)).isEqualTo(1);
+
+        setStatus(staff, created.getId(), "{\"locked\":true}").andExpect(status().isOk());
+        setStatus(staff, worker.getId(), "{\"locked\":true}").andExpect(status().isForbidden());
+        assertThat(reload(worker).isLocked()).isFalse();
+    }
+
+    @Test
+    @DisplayName("Nobody changes a super admin's rights nor their own")
+    void protectedRights() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        SuperAdmin root = createSuperAdmin("root@venus.test");
+        putRights(staff, root, "{\"rights\":[]}").andExpect(status().isForbidden());
+        putRights(staff, staff, "{\"rights\":[\"STAFF\",\"SITE\",\"LEGAL\",\"MODERATION\"]}").andExpect(status().isForbidden());
+        assertThat(reload(staff).effectiveRights()).containsExactly(AdminRight.STAFF);
+        setStatus(staff, root.getId(), "{\"banned\":true}").andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"rights\":null}", "{\"rights\":[\"ROOT\"]}", "{\"rights\":\"SITE\"}",
+            "{\"rights\":[\"SITE\",\"LEGAL\",\"STAFF\",\"MODERATION\",\"OTHER\"]}", "not json"})
+    @DisplayName("Invalid rights: 400, nothing changes")
+    void invalidRights(String body) throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        Admin target = createAdmin("target@venus.test", AdminRight.MODERATION);
+        putRights(staff, target, body).andExpect(status().isBadRequest());
+        assertThat(reload(target).effectiveRights()).containsExactly(AdminRight.MODERATION);
+    }
+
+    @Test
+    @DisplayName("Unknown admin: 404; a client's or worker's id is not an admin")
+    void unknownTarget() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        Client client = createClient("c@venus.test");
+        mvc.perform(put("/admin/admins/" + client.getId() + "/rights").header("Authorization", bearer(staff))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rights\":[]}")).andExpect(status().isNotFound());
+        mvc.perform(put("/admin/admins/not-a-uuid/rights").header("Authorization", bearer(staff))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"rights\":[]}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("A removed right applies to the next request, with the same token")
+    void immediate() throws Exception {
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        Admin site = createAdmin("site@venus.test", AdminRight.SITE);
+        String token = bearer(site);
+        String body = toJson(Map.of("settings", Map.of()));
+        assertThat(statusOf(put("/admin/settings").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(body))).isNotEqualTo(403);
+        putRights(staff, site, "{\"rights\":[]}").andExpect(status().isOk());
+        assertThat(statusOf(put("/admin/settings").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(body))).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("Admins created before the rights (NULL): moderation only; the session tells the front its rights")
+    void legacyAdmins() throws Exception {
+        Admin legacy = createAdmin("legacy@venus.test");
+        jdbc.update("UPDATE admin SET rights = NULL");
+        legacy = reload(legacy);
+        assertThat(legacy.effectiveRights()).containsExactly(AdminRight.MODERATION);
+        JsonNode session = json.readTree(mvc.perform(get("/auth/session-check").header("Authorization", bearer(legacy)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(session.get("rights").toString()).isEqualTo("[\"MODERATION\"]");
+
+        JsonNode root = json.readTree(mvc.perform(get("/auth/session-check")
+                        .header("Authorization", bearer(createSuperAdmin("root@venus.test"))))
+                .andReturn().getResponse().getContentAsString());
+        assertThat(root.get("rights")).hasSize(4);
+        JsonNode client = json.readTree(mvc.perform(get("/auth/session-check")
+                        .header("Authorization", bearer(createClient("c@venus.test"))))
+                .andReturn().getResponse().getContentAsString());
+        assertThat(client.get("rights").isNull()).isTrue();
+    }
+
+    @Test
+    @DisplayName("The team list: every admin, super admins first, with their rights")
+    void teamList() throws Exception {
+        Admin moderator = createAdmin("mod@venus.test", AdminRight.MODERATION);
+        createSuperAdmin("root@venus.test");
+        JsonNode team = json.readTree(mvc.perform(get("/admin/admins").header("Authorization", bearer(moderator)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(team).hasSize(2);
+        assertThat(team.get(0).get("role").asString()).isEqualTo("SUPER_ADMIN");
+        assertThat(team.get(0).get("rights")).hasSize(4);
+        assertThat(team.get(1).get("rights").toString()).isEqualTo("[\"MODERATION\"]");
+        assertThat(team.toString()).doesNotContain("password");
+    }
+}

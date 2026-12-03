@@ -7,7 +7,8 @@ import { environment } from "../../../environments/environment";
 import { BaseUser } from '../models/user.model';
 import { ClientAccountService } from './client-account.service';
 import { WorkerAccountService } from './worker-account.service';
-import {UserRole} from "../models/roles";
+import {AdminRight, UserRole} from "../models/roles";
+import {hasAdminRight} from "../utils/admin-rights";
 import {LoginResponse} from "../models/common.model";
 
 @Injectable({ providedIn: 'root' })
@@ -174,6 +175,15 @@ export class AuthService {
   get isAuthenticated(): boolean { return this.isAuthenticatedSubject.value; }
   get isAdmin(): boolean { return this.currentAccount?.role === UserRole.ADMIN || this.currentAccount?.role === UserRole.SUPER_ADMIN; }
   get isSuperAdmin(): boolean { return this.currentAccount?.role === UserRole.SUPER_ADMIN; }
+  /** True if the signed-in admin holds this right (a super admin holds them all). Hides UI only: the backend checks. */
+  hasRight(right: AdminRight): boolean {
+    return hasAdminRight(this.currentAccount, right);
+  }
+  /** Reloads the account from the server (e.g. after another admin changed our rights). */
+  reloadAccount(): void {
+    this.sessionCache = null;
+    this.checkSession().subscribe();
+  }
   getUser(): BaseUser | null { return this.currentAccount; }
   setRedirectUrl(url: string) { this.redirectUrl = url; }
 }

@@ -2,6 +2,7 @@ package com.serv.support;
 
 import tools.jackson.databind.ObjectMapper;
 import com.serv.configuration.JwtProvider;
+import com.serv.common.AdminRight;
 import com.serv.database.entities.*;
 import com.serv.database.repositories.*;
 import com.serv.main.ServApplication;
@@ -162,8 +163,15 @@ public abstract class IntegrationTest {
         return workerRepository.save(reloaded);
     }
 
+    /** An admin holding every right (most tests are about something else); see the overload to restrict them. */
     protected Admin createAdmin(String email) {
-        return adminRepository.save(new Admin(email, new Email(email), PASSWORD));
+        return createAdmin(email, AdminRight.values());
+    }
+
+    protected Admin createAdmin(String email, AdminRight... rights) {
+        Admin admin = new Admin(email, new Email(email), PASSWORD);
+        admin.setRights(rights.length == 0 ? java.util.EnumSet.noneOf(AdminRight.class) : java.util.EnumSet.copyOf(java.util.List.of(rights)));
+        return adminRepository.save(admin);
     }
 
     protected SuperAdmin createSuperAdmin(String email) {

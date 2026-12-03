@@ -445,9 +445,36 @@
         "config_pair_again": "Pair again",
         "config_pair_again_hint": "Only after a reset of the directory (reset-pairing, see its README): a new code is then in its logs. A mere outage needs nothing, the current key will work again.",
         "config_pair": "Pair",
-        "config_renew_key": "Renew the key"
+        "config_renew_key": "Renew the key",
+        "config_site_only": "Only site managers change this address."
       },
-      "minors_label": "minors"
+      "minors_label": "minors",
+      "team": {
+        "subtitle_staff": "Each admin's rights. Tick or untick to change them (applied at once); a super admin holds every right.",
+        "subtitle_read": "Each admin's rights. Only staff managers change them and invite admins.",
+        "right_MODERATION": "Moderation",
+        "right_MODERATION_hint": "daily work: users, certifications, reports, messages, directory reviews",
+        "right_STAFF": "Staff management",
+        "right_STAFF_hint": "invite admins, change their rights, lock or delete their accounts (never a super admin)",
+        "right_LEGAL": "Legal management",
+        "right_LEGAL_hint": "publish new versions of the legal texts",
+        "right_SITE": "Site management",
+        "right_SITE_hint": "site settings, directory address, zones and services",
+        "col_admin": "Admin",
+        "col_state": "State",
+        "super_admin": "super admin",
+        "you": "you",
+        "active": "Active",
+        "locked": "Locked",
+        "banned": "Banned",
+        "lock": "Lock",
+        "unlock": "Unlock",
+        "delete": "Delete",
+        "invite_email": "Email of the new admin",
+        "invite_rights": "Rights",
+        "site_read_only": "Only site managers change these settings.",
+        "locked_hint": "Locked by an admin, or invitation not accepted yet"
+      }
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -598,7 +625,10 @@
       "admin_directory_pair_expired": "Code expired: a new one has just been written in the directory's logs.",
       "admin_directory_pair_conflict": "The directory is already paired (or its key comes from DIRECTORY_API_KEY). To start over, see directory/README.md.",
       "admin_directory_pair_too_many": "Too many attempts: wait 10 minutes.",
-      "admin_directory_pair_unreachable": "The directory does not answer at this address."
+      "admin_directory_pair_unreachable": "The directory does not answer at this address.",
+      "admin_rights_saved": "Rights saved.",
+      "admin_rights_forbidden": "You do not have the right to do this.",
+      "admin_team_delete_confirm": "Delete the admin account {email}? This cannot be undone."
     },
     "support": {
       "title": "Messages",
@@ -1118,9 +1148,36 @@
         "config_pair_again": "Appairer à nouveau",
         "config_pair_again_hint": "Seulement après une réinitialisation de l'annuaire (reset-pairing, voir son README) : un nouveau code est alors dans ses logs. Une simple coupure ne demande rien, la clé actuelle resservira.",
         "config_pair": "Appairer",
-        "config_renew_key": "Renouveler la clé"
+        "config_renew_key": "Renouveler la clé",
+        "config_site_only": "Seuls les gestionnaires du site changent cette adresse."
       },
-      "minors_label": "mineurs"
+      "minors_label": "mineurs",
+      "team": {
+        "subtitle_staff": "Les droits de chaque admin. Cochez ou décochez pour les changer (appliqué aussitôt) ; un super-admin a tous les droits.",
+        "subtitle_read": "Les droits de chaque admin. Seuls les gestionnaires du personnel les changent et invitent des admins.",
+        "right_MODERATION": "Modération",
+        "right_MODERATION_hint": "le quotidien : utilisateurs, certifications, signalements, messages, avis de l'annuaire",
+        "right_STAFF": "Gestion du personnel",
+        "right_STAFF_hint": "inviter des admins, changer leurs droits, verrouiller ou supprimer leurs comptes (jamais un super-admin)",
+        "right_LEGAL": "Gestion légale",
+        "right_LEGAL_hint": "publier de nouvelles versions des textes légaux",
+        "right_SITE": "Gestion du site",
+        "right_SITE_hint": "réglages du site, adresse de l'annuaire, zones et services",
+        "col_admin": "Admin",
+        "col_state": "État",
+        "super_admin": "super-admin",
+        "you": "vous",
+        "active": "Actif",
+        "locked": "Verrouillé",
+        "banned": "Banni",
+        "lock": "Verrouiller",
+        "unlock": "Déverrouiller",
+        "delete": "Supprimer",
+        "invite_email": "E-mail du nouvel admin",
+        "invite_rights": "Droits",
+        "site_read_only": "Seuls les gestionnaires du site modifient ces réglages.",
+        "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée"
+      }
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1271,7 +1328,10 @@
       "admin_directory_pair_expired": "Code expiré : un nouveau code vient d'être écrit dans les logs de l'annuaire.",
       "admin_directory_pair_conflict": "L'annuaire est déjà appairé (ou sa clé vient de DIRECTORY_API_KEY). Pour recommencer, voir directory/README.md.",
       "admin_directory_pair_too_many": "Trop de tentatives : attendez 10 minutes.",
-      "admin_directory_pair_unreachable": "L'annuaire ne répond pas à cette adresse."
+      "admin_directory_pair_unreachable": "L'annuaire ne répond pas à cette adresse.",
+      "admin_rights_saved": "Droits enregistrés.",
+      "admin_rights_forbidden": "Vous n'avez pas le droit de faire cela.",
+      "admin_team_delete_confirm": "Supprimer le compte admin {email} ? Cette action est définitive."
     },
     "support": {
       "title": "Messages",
@@ -1786,9 +1846,36 @@
         "config_pair_again": "Erneut koppeln",
         "config_pair_again_hint": "Nur nach einem Zurücksetzen des Verzeichnisses (reset-pairing, siehe README): Dann steht ein neuer Code in seinen Logs. Eine einfache Unterbrechung erfordert nichts, der aktuelle Schlüssel funktioniert wieder.",
         "config_pair": "Koppeln",
-        "config_renew_key": "Schlüssel erneuern"
+        "config_renew_key": "Schlüssel erneuern",
+        "config_site_only": "Nur Seitenverwalter ändern diese Adresse."
       },
-      "minors_label": "Minderjährige"
+      "minors_label": "Minderjährige",
+      "team": {
+        "subtitle_staff": "Die Rechte jedes Admins. Zum Ändern an- oder abhaken (sofort wirksam); ein Super-Admin hat alle Rechte.",
+        "subtitle_read": "Die Rechte jedes Admins. Nur Personalverwalter ändern sie und laden Admins ein.",
+        "right_MODERATION": "Moderation",
+        "right_MODERATION_hint": "das Tagesgeschäft: Nutzer, Zertifizierungen, Meldungen, Nachrichten, Verzeichnisbewertungen",
+        "right_STAFF": "Personalverwaltung",
+        "right_STAFF_hint": "Admins einladen, ihre Rechte ändern, ihre Konten sperren oder löschen (nie einen Super-Admin)",
+        "right_LEGAL": "Rechtliches",
+        "right_LEGAL_hint": "neue Versionen der Rechtstexte veröffentlichen",
+        "right_SITE": "Seitenverwaltung",
+        "right_SITE_hint": "Seiteneinstellungen, Verzeichnisadresse, Zonen und Leistungen",
+        "col_admin": "Admin",
+        "col_state": "Status",
+        "super_admin": "Super-Admin",
+        "you": "Sie",
+        "active": "Aktiv",
+        "locked": "Gesperrt",
+        "banned": "Gesperrt (Bann)",
+        "lock": "Sperren",
+        "unlock": "Entsperren",
+        "delete": "Löschen",
+        "invite_email": "E-Mail des neuen Admins",
+        "invite_rights": "Rechte",
+        "site_read_only": "Nur Seitenverwalter ändern diese Einstellungen.",
+        "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen"
+      }
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1939,7 +2026,10 @@
       "admin_directory_pair_expired": "Code abgelaufen: ein neuer wurde gerade in die Logs des Verzeichnisses geschrieben.",
       "admin_directory_pair_conflict": "Das Verzeichnis ist bereits gekoppelt (oder sein Schlüssel kommt aus DIRECTORY_API_KEY). Für einen Neustart siehe directory/README.md.",
       "admin_directory_pair_too_many": "Zu viele Versuche: warten Sie 10 Minuten.",
-      "admin_directory_pair_unreachable": "Das Verzeichnis antwortet unter dieser Adresse nicht."
+      "admin_directory_pair_unreachable": "Das Verzeichnis antwortet unter dieser Adresse nicht.",
+      "admin_rights_saved": "Rechte gespeichert.",
+      "admin_rights_forbidden": "Dazu fehlt Ihnen das Recht.",
+      "admin_team_delete_confirm": "Das Admin-Konto {email} löschen? Dies ist endgültig."
     },
     "support": {
       "title": "Nachrichten",
@@ -2454,9 +2544,36 @@
         "config_pair_again": "Vincular de nuevo",
         "config_pair_again_hint": "Solo después de reiniciar la vinculación del directorio (reset-pairing, ver su README): entonces hay un código nuevo en sus logs. Un simple corte no requiere nada, la clave actual volverá a servir.",
         "config_pair": "Vincular",
-        "config_renew_key": "Renovar la clave"
+        "config_renew_key": "Renovar la clave",
+        "config_site_only": "Solo los gestores del sitio cambian esta dirección."
       },
-      "minors_label": "menores"
+      "minors_label": "menores",
+      "team": {
+        "subtitle_staff": "Los derechos de cada administrador. Marque o desmarque para cambiarlos (se aplica al instante); un superadministrador tiene todos los derechos.",
+        "subtitle_read": "Los derechos de cada administrador. Solo los gestores de personal los cambian e invitan administradores.",
+        "right_MODERATION": "Moderación",
+        "right_MODERATION_hint": "el día a día: usuarios, certificaciones, denuncias, mensajes, opiniones del directorio",
+        "right_STAFF": "Gestión del personal",
+        "right_STAFF_hint": "invitar administradores, cambiar sus derechos, bloquear o eliminar sus cuentas (nunca un superadministrador)",
+        "right_LEGAL": "Gestión legal",
+        "right_LEGAL_hint": "publicar nuevas versiones de los textos legales",
+        "right_SITE": "Gestión del sitio",
+        "right_SITE_hint": "ajustes del sitio, dirección del directorio, zonas y servicios",
+        "col_admin": "Administrador",
+        "col_state": "Estado",
+        "super_admin": "superadministrador",
+        "you": "usted",
+        "active": "Activo",
+        "locked": "Bloqueado",
+        "banned": "Expulsado",
+        "lock": "Bloquear",
+        "unlock": "Desbloquear",
+        "delete": "Eliminar",
+        "invite_email": "Correo del nuevo administrador",
+        "invite_rights": "Derechos",
+        "site_read_only": "Solo los gestores del sitio cambian estos ajustes.",
+        "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada"
+      }
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -2607,7 +2724,10 @@
       "admin_directory_pair_expired": "Código caducado: se acaba de escribir uno nuevo en los logs del directorio.",
       "admin_directory_pair_conflict": "El directorio ya está vinculado (o su clave viene de DIRECTORY_API_KEY). Para empezar de nuevo, vea directory/README.md.",
       "admin_directory_pair_too_many": "Demasiados intentos: espere 10 minutos.",
-      "admin_directory_pair_unreachable": "El directorio no responde en esta dirección."
+      "admin_directory_pair_unreachable": "El directorio no responde en esta dirección.",
+      "admin_rights_saved": "Derechos guardados.",
+      "admin_rights_forbidden": "No tiene derecho a hacer esto.",
+      "admin_team_delete_confirm": "¿Eliminar la cuenta de administrador {email}? No se puede deshacer."
     },
     "support": {
       "title": "Mensajes",
@@ -3122,9 +3242,36 @@
         "config_pair_again": "Emparelhar de novo",
         "config_pair_again_hint": "Só após reiniciar o emparelhamento do diretório (reset-pairing, ver o README): há então um novo código nos seus logs. Uma simples interrupção não exige nada, a chave atual voltará a funcionar.",
         "config_pair": "Emparelhar",
-        "config_renew_key": "Renovar a chave"
+        "config_renew_key": "Renovar a chave",
+        "config_site_only": "Só os gestores do site alteram este endereço."
       },
-      "minors_label": "menores"
+      "minors_label": "menores",
+      "team": {
+        "subtitle_staff": "Os direitos de cada administrador. Marque ou desmarque para os alterar (aplicado de imediato); um super-administrador tem todos os direitos.",
+        "subtitle_read": "Os direitos de cada administrador. Só os gestores de pessoal os alteram e convidam administradores.",
+        "right_MODERATION": "Moderação",
+        "right_MODERATION_hint": "o dia a dia: utilizadores, certificações, denúncias, mensagens, avaliações do diretório",
+        "right_STAFF": "Gestão do pessoal",
+        "right_STAFF_hint": "convidar administradores, alterar os seus direitos, bloquear ou eliminar as suas contas (nunca um super-administrador)",
+        "right_LEGAL": "Gestão legal",
+        "right_LEGAL_hint": "publicar novas versões dos textos legais",
+        "right_SITE": "Gestão do site",
+        "right_SITE_hint": "definições do site, endereço do diretório, zonas e serviços",
+        "col_admin": "Administrador",
+        "col_state": "Estado",
+        "super_admin": "super-administrador",
+        "you": "você",
+        "active": "Ativo",
+        "locked": "Bloqueado",
+        "banned": "Banido",
+        "lock": "Bloquear",
+        "unlock": "Desbloquear",
+        "delete": "Eliminar",
+        "invite_email": "E-mail do novo administrador",
+        "invite_rights": "Direitos",
+        "site_read_only": "Só os gestores do site alteram estas definições.",
+        "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite"
+      }
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3275,7 +3422,10 @@
       "admin_directory_pair_expired": "Código expirado: acabou de ser escrito um novo nos logs do diretório.",
       "admin_directory_pair_conflict": "O diretório já está emparelhado (ou a sua chave vem de DIRECTORY_API_KEY). Para recomeçar, veja directory/README.md.",
       "admin_directory_pair_too_many": "Demasiadas tentativas: aguarde 10 minutos.",
-      "admin_directory_pair_unreachable": "O diretório não responde neste endereço."
+      "admin_directory_pair_unreachable": "O diretório não responde neste endereço.",
+      "admin_rights_saved": "Direitos guardados.",
+      "admin_rights_forbidden": "Não tem o direito de fazer isto.",
+      "admin_team_delete_confirm": "Eliminar a conta de administrador {email}? Esta ação é definitiva."
     },
     "support": {
       "title": "Mensagens",
@@ -3790,9 +3940,36 @@
         "config_pair_again": "Abbinare di nuovo",
         "config_pair_again_hint": "Solo dopo un reset dell'elenco (reset-pairing, vedi il README): nei suoi log c'è allora un nuovo codice. Una semplice interruzione non richiede nulla, la chiave attuale tornerà a funzionare.",
         "config_pair": "Abbina",
-        "config_renew_key": "Rinnova la chiave"
+        "config_renew_key": "Rinnova la chiave",
+        "config_site_only": "Solo i gestori del sito cambiano questo indirizzo."
       },
-      "minors_label": "minorenni"
+      "minors_label": "minorenni",
+      "team": {
+        "subtitle_staff": "I diritti di ogni admin. Spunta o togli la spunta per cambiarli (applicato subito); un super-admin ha tutti i diritti.",
+        "subtitle_read": "I diritti di ogni admin. Solo i gestori del personale li cambiano e invitano admin.",
+        "right_MODERATION": "Moderazione",
+        "right_MODERATION_hint": "il quotidiano: utenti, certificazioni, segnalazioni, messaggi, recensioni dell'elenco",
+        "right_STAFF": "Gestione del personale",
+        "right_STAFF_hint": "invitare admin, cambiarne i diritti, bloccare o eliminare i loro account (mai un super-admin)",
+        "right_LEGAL": "Gestione legale",
+        "right_LEGAL_hint": "pubblicare nuove versioni dei testi legali",
+        "right_SITE": "Gestione del sito",
+        "right_SITE_hint": "impostazioni del sito, indirizzo dell'elenco, zone e servizi",
+        "col_admin": "Admin",
+        "col_state": "Stato",
+        "super_admin": "super-admin",
+        "you": "lei",
+        "active": "Attivo",
+        "locked": "Bloccato",
+        "banned": "Bannato",
+        "lock": "Bloccare",
+        "unlock": "Sbloccare",
+        "delete": "Eliminare",
+        "invite_email": "E-mail del nuovo admin",
+        "invite_rights": "Diritti",
+        "site_read_only": "Solo i gestori del sito modificano queste impostazioni.",
+        "locked_hint": "Bloccato da un admin, o invito non ancora accettato"
+      }
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -3943,7 +4120,10 @@
       "admin_directory_pair_expired": "Codice scaduto: un nuovo codice è appena stato scritto nei log dell'elenco.",
       "admin_directory_pair_conflict": "L'elenco è già abbinato (o la sua chiave viene da DIRECTORY_API_KEY). Per ricominciare, vedi directory/README.md.",
       "admin_directory_pair_too_many": "Troppi tentativi: attendi 10 minuti.",
-      "admin_directory_pair_unreachable": "L'elenco non risponde a questo indirizzo."
+      "admin_directory_pair_unreachable": "L'elenco non risponde a questo indirizzo.",
+      "admin_rights_saved": "Diritti salvati.",
+      "admin_rights_forbidden": "Non hai il diritto di farlo.",
+      "admin_team_delete_confirm": "Eliminare l'account admin {email}? L'azione è definitiva."
     },
     "support": {
       "title": "Messaggi",
@@ -4458,9 +4638,36 @@
         "config_pair_again": "Сопрячь заново",
         "config_pair_again_hint": "Только после сброса сопряжения справочника (reset-pairing, см. README): тогда в его логах появится новый код. При простом обрыве связи ничего делать не нужно, текущий ключ снова заработает.",
         "config_pair": "Сопрячь",
-        "config_renew_key": "Обновить ключ"
+        "config_renew_key": "Обновить ключ",
+        "config_site_only": "Этот адрес меняют только менеджеры сайта."
       },
-      "minors_label": "несовершеннолетние"
+      "minors_label": "несовершеннолетние",
+      "team": {
+        "subtitle_staff": "Права каждого администратора. Отметьте или снимите отметку, чтобы изменить их (применяется сразу); у суперадминистратора есть все права.",
+        "subtitle_read": "Права каждого администратора. Изменять их и приглашать администраторов могут только менеджеры персонала.",
+        "right_MODERATION": "Модерация",
+        "right_MODERATION_hint": "повседневная работа: пользователи, сертификации, жалобы, сообщения, отзывы справочника",
+        "right_STAFF": "Управление персоналом",
+        "right_STAFF_hint": "приглашать администраторов, менять их права, блокировать или удалять их аккаунты (кроме суперадминистратора)",
+        "right_LEGAL": "Юридические тексты",
+        "right_LEGAL_hint": "публиковать новые версии юридических текстов",
+        "right_SITE": "Управление сайтом",
+        "right_SITE_hint": "настройки сайта, адрес справочника, зоны и услуги",
+        "col_admin": "Администратор",
+        "col_state": "Состояние",
+        "super_admin": "суперадминистратор",
+        "you": "вы",
+        "active": "Активен",
+        "locked": "Заблокирован",
+        "banned": "Забанен",
+        "lock": "Заблокировать",
+        "unlock": "Разблокировать",
+        "delete": "Удалить",
+        "invite_email": "E-mail нового администратора",
+        "invite_rights": "Права",
+        "site_read_only": "Эти настройки меняют только менеджеры сайта.",
+        "locked_hint": "Заблокирован администратором или приглашение ещё не принято"
+      }
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -4611,7 +4818,10 @@
       "admin_directory_pair_expired": "Код просрочен: новый код только что записан в логи справочника.",
       "admin_directory_pair_conflict": "Справочник уже сопряжён (или его ключ задан в DIRECTORY_API_KEY). Чтобы начать заново, см. directory/README.md.",
       "admin_directory_pair_too_many": "Слишком много попыток: подождите 10 минут.",
-      "admin_directory_pair_unreachable": "Справочник не отвечает по этому адресу."
+      "admin_directory_pair_unreachable": "Справочник не отвечает по этому адресу.",
+      "admin_rights_saved": "Права сохранены.",
+      "admin_rights_forbidden": "У вас нет права на это действие.",
+      "admin_team_delete_confirm": "Удалить аккаунт администратора {email}? Это необратимо."
     },
     "support": {
       "title": "Сообщения",
@@ -5126,9 +5336,36 @@
         "config_pair_again": "Сполучити знову",
         "config_pair_again_hint": "Лише після скидання сполучення довідника (reset-pairing, див. README): тоді в його логах з'явиться новий код. Простий обрив зв'язку нічого не вимагає, поточний ключ знову працюватиме.",
         "config_pair": "Сполучити",
-        "config_renew_key": "Оновити ключ"
+        "config_renew_key": "Оновити ключ",
+        "config_site_only": "Цю адресу змінюють лише менеджери сайту."
       },
-      "minors_label": "неповнолітні"
+      "minors_label": "неповнолітні",
+      "team": {
+        "subtitle_staff": "Права кожного адміністратора. Позначте або зніміть позначку, щоб змінити їх (застосовується одразу); суперадміністратор має всі права.",
+        "subtitle_read": "Права кожного адміністратора. Змінювати їх і запрошувати адміністраторів можуть лише менеджери персоналу.",
+        "right_MODERATION": "Модерація",
+        "right_MODERATION_hint": "щоденна робота: користувачі, сертифікації, скарги, повідомлення, відгуки довідника",
+        "right_STAFF": "Керування персоналом",
+        "right_STAFF_hint": "запрошувати адміністраторів, змінювати їхні права, блокувати чи видаляти їхні акаунти (крім суперадміністратора)",
+        "right_LEGAL": "Юридичні тексти",
+        "right_LEGAL_hint": "публікувати нові версії юридичних текстів",
+        "right_SITE": "Керування сайтом",
+        "right_SITE_hint": "налаштування сайту, адреса довідника, зони та послуги",
+        "col_admin": "Адміністратор",
+        "col_state": "Стан",
+        "super_admin": "суперадміністратор",
+        "you": "ви",
+        "active": "Активний",
+        "locked": "Заблоковано",
+        "banned": "Забанено",
+        "lock": "Заблокувати",
+        "unlock": "Розблокувати",
+        "delete": "Видалити",
+        "invite_email": "E-mail нового адміністратора",
+        "invite_rights": "Права",
+        "site_read_only": "Ці налаштування змінюють лише менеджери сайту.",
+        "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято"
+      }
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -5279,7 +5516,10 @@
       "admin_directory_pair_expired": "Код прострочено: новий код щойно записано в логи довідника.",
       "admin_directory_pair_conflict": "Довідник уже сполучено (або його ключ задано в DIRECTORY_API_KEY). Щоб почати знову, див. directory/README.md.",
       "admin_directory_pair_too_many": "Забагато спроб: зачекайте 10 хвилин.",
-      "admin_directory_pair_unreachable": "Довідник не відповідає за цією адресою."
+      "admin_directory_pair_unreachable": "Довідник не відповідає за цією адресою.",
+      "admin_rights_saved": "Права збережено.",
+      "admin_rights_forbidden": "У вас немає права на цю дію.",
+      "admin_team_delete_confirm": "Видалити акаунт адміністратора {email}? Це незворотно."
     },
     "support": {
       "title": "Повідомлення",
@@ -5794,9 +6034,36 @@
         "config_pair_again": "إعادة الربط",
         "config_pair_again_hint": "فقط بعد إعادة تعيين ربط الدليل (reset-pairing، راجع ملف README): يظهر حينها رمز جديد في سجلاته. الانقطاع البسيط لا يتطلب شيئًا، وسيعمل المفتاح الحالي من جديد.",
         "config_pair": "ربط",
-        "config_renew_key": "تجديد المفتاح"
+        "config_renew_key": "تجديد المفتاح",
+        "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع."
       },
-      "minors_label": "القاصرون"
+      "minors_label": "القاصرون",
+      "team": {
+        "subtitle_staff": "صلاحيات كل مشرف. حدّد أو ألغِ التحديد لتغييرها (تُطبّق فورًا)؛ المشرف الأعلى يملك كل الصلاحيات.",
+        "subtitle_read": "صلاحيات كل مشرف. لا يغيّرها ولا يدعو مشرفين إلا مديرو الطاقم.",
+        "right_MODERATION": "الإشراف",
+        "right_MODERATION_hint": "العمل اليومي: المستخدمون، الشهادات، البلاغات، الرسائل، تقييمات الدليل",
+        "right_STAFF": "إدارة الطاقم",
+        "right_STAFF_hint": "دعوة مشرفين وتغيير صلاحياتهم وقفل حساباتهم أو حذفها (ما عدا المشرف الأعلى)",
+        "right_LEGAL": "الإدارة القانونية",
+        "right_LEGAL_hint": "نشر إصدارات جديدة من النصوص القانونية",
+        "right_SITE": "إدارة الموقع",
+        "right_SITE_hint": "إعدادات الموقع، عنوان الدليل، المناطق والخدمات",
+        "col_admin": "المشرف",
+        "col_state": "الحالة",
+        "super_admin": "مشرف أعلى",
+        "you": "أنت",
+        "active": "نشط",
+        "locked": "مقفل",
+        "banned": "محظور",
+        "lock": "قفل",
+        "unlock": "إلغاء القفل",
+        "delete": "حذف",
+        "invite_email": "البريد الإلكتروني للمشرف الجديد",
+        "invite_rights": "الصلاحيات",
+        "site_read_only": "لا يغيّر هذه الإعدادات إلا مديرو الموقع.",
+        "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد"
+      }
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
@@ -5947,7 +6214,10 @@
       "admin_directory_pair_expired": "انتهت صلاحية الرمز: كُتب للتو رمز جديد في سجلات الدليل.",
       "admin_directory_pair_conflict": "الدليل مربوط مسبقًا (أو مفتاحه من DIRECTORY_API_KEY). للبدء من جديد، راجع directory/README.md.",
       "admin_directory_pair_too_many": "محاولات كثيرة جدًا: انتظر 10 دقائق.",
-      "admin_directory_pair_unreachable": "الدليل لا يستجيب على هذا العنوان."
+      "admin_directory_pair_unreachable": "الدليل لا يستجيب على هذا العنوان.",
+      "admin_rights_saved": "تم حفظ الصلاحيات.",
+      "admin_rights_forbidden": "ليست لديك صلاحية القيام بذلك.",
+      "admin_team_delete_confirm": "حذف حساب المشرف {email}؟ لا يمكن التراجع عن ذلك."
     },
     "support": {
       "title": "الرسائل",
