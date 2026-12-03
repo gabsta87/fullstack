@@ -65,7 +65,7 @@ public class SuperAdminDesignation implements ApplicationRunner {
             if (!admin.isSuperAdmin()) {
                 execute("INSERT INTO " + TableNames.SUPER_ADMINS + " (id) VALUES (:id)", chosen);
                 execute("UPDATE " + TableNames.USERS + " SET user_type = 'SUPER_ADMIN' WHERE id = :id", chosen);
-                log.warn("SECURITY admin {} promoted to super admin (SUPER_ADMIN_EMAIL)", chosen);
+                log.info("SECURITY admin {} promoted to super admin (SUPER_ADMIN_EMAIL)", chosen);
             }
         }
         demoteOthers(chosen);
@@ -87,7 +87,7 @@ public class SuperAdminDesignation implements ApplicationRunner {
             execute("UPDATE " + TableNames.USERS + " SET user_type = 'ADMIN' WHERE id = :id", id);
             entityManager.createNativeQuery("UPDATE " + TableNames.ADMINS + " SET rights = :rights WHERE id = :id")
                     .setParameter("rights", allRights).setParameter("id", id).executeUpdate();
-            log.warn("SECURITY super admin {} is no longer super admin (SUPER_ADMIN_EMAIL is another account)", id);
+            log.info("SECURITY super admin {} is no longer super admin (SUPER_ADMIN_EMAIL is another account)", id);
         }
     }
 
