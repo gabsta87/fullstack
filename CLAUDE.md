@@ -83,14 +83,17 @@ Chaque tâche y est marquée avec un type :
 3. Cocher la tâche dans `ROADMAP.md` (dans le dernier commit de la branche).
 4. S'arrêter avant le merge / push et résumer ce qui a été fait.
 5. Si la tâche cache une décision produit non tranchée, demander plutôt que deviner.
-6. Rubrique 1 de `ROADMAP.md` (petites corrections) : les éléments traités sont déplacés, cochés et complétés d'une
-   note *en italique* sur ce qui a été fait, sous un nouveau titre « Branche du n-ième lot : `fix/batch-NN` »,
-   où `NN` suit le dernier lot déjà mergé (ex. après `fix/batch-11`, le lot suivant est `fix/batch-12`).
-   Le nouveau lot se place au-dessus des précédents, et la branche porte le même nom.
+6. Rubrique 1 de `ROADMAP.md` (TODO, petites corrections) : les éléments traités sont déplacés dans la rubrique
+   « Historique des lots » (en fin de fichier), cochés et complétés d'une note *en italique* sur ce qui a été fait,
+   sous un nouveau titre « Branche du n-ième lot : `fix/batch-NN` », où `NN` suit le dernier lot déjà mergé
+   (ex. après `fix/batch-11`, le lot suivant est `fix/batch-12`). Le nouveau lot se place au-dessus des précédents,
+   et la branche porte le même nom.
 7. À chaque itération, la liste « TODO » en tête de la rubrique 1 de `ROADMAP.md` est vidée : chaque point est
    réglé dans le lot en cours (règle 6), ou, s'il est trop gros pour un commit isolé, rangé dans la bonne rubrique
    (fonctionnalité de la rubrique 2 avec sa branche, « à réfléchir », « plus tard »…) avec une note *en italique*
    expliquant pourquoi. Une partie peut être réglée dans le lot et le reste rangé ailleurs.
+8. Ordre de `ROADMAP.md` : le TODO tout en haut, puis ce qui reste à faire (fonctionnalités à faire avant celles
+   faites, points ouverts avant points cochés, « à réfléchir »), et l'historique (chantiers terminés, lots) à la fin.
 
 ## Tests (backend)
 
