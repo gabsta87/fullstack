@@ -689,3 +689,8 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
   .report-reason { white-space: pre-wrap; overflow-wrap: anywhere; width: 100%; }
   .dismissed-badge-text { margin-left: 6px; }
 }
+
+// Ban / lock icons of the users table, like the staff table
+.admin-icon-btn { margin: 0; }
+// White lines on the filled yellow padlock, like the white lines of the other filled icons (Ionic draws black)
+.admin-icon-btn.on { --ion-color-warning-contrast: #fff; }

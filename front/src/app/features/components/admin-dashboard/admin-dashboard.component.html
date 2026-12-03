@@ -161,28 +161,28 @@
               </td>
               <td class="nowrap-cell">{{ user.createdAt | date:adminDate }}</td>
               <td class="nowrap-cell" [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate | date:adminDate }}</td>
-              <!-- Banned column with explanatory tooltip -->
+              <!-- Banned / locked: the same icons as the staff table (filled while on), the column titles stay -->
               <td>
-                <ion-button size="small"
+                <ion-button size="small" color="danger" class="admin-icon-btn"
                   [fill]="user.banned ? 'solid' : 'outline'"
-                  [color]="user.banned ? 'danger' : 'medium'"
                   [disabled]="!canManage(user)"
                   (click)="banUser(user, user.banned)"
                   [title]="$safeNavigationMigration(t.admin?.users_tab?.tooltip_banned)"
-                  class="admin-action-btn">
-                  {{ user.banned ? t.common?.banned : t.admin?.users_tab?.btn_ban }}
+                  [attr.aria-label]="(user.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban) + ' — ' + (user.username || user.email)"
+                  [attr.aria-pressed]="user.banned">
+                  <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
                 </ion-button>
               </td>
-              <!-- Locked column with explanatory tooltip -->
               <td>
-                <ion-button size="small"
+                <ion-button size="small" color="warning" class="admin-icon-btn" [class.on]="user.locked"
                   [fill]="user.locked ? 'solid' : 'outline'"
-                  [color]="user.locked ? 'warning' : 'medium'"
                   [disabled]="!canManage(user)"
                   (click)="setLocked(user, !user.locked)"
                   [title]="$safeNavigationMigration(t.admin?.users_tab?.tooltip_locked)"
-                  class="admin-action-btn">
-                  {{ user.locked ? t.common?.locked : t.admin?.users_tab?.btn_lock }}
+                  [attr.aria-label]="(user.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock) + ' — ' + (user.username || user.email)"
+                  [attr.aria-pressed]="user.locked">
+                  <!-- Open padlock while active, closed (filled yellow) while locked -->
+                  <ion-icon slot="icon-only" [name]="user.locked ? 'lock-closed-outline' : 'lock-open-outline'"></ion-icon>
                 </ion-button>
               </td>
               <!-- Workers: their availability; admins: connected right now; clients: nothing -->
