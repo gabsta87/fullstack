@@ -612,15 +612,30 @@
           <ng-template #body let-service>
             <tr>
               <td class="actions-col nowrap-cell">
-                <ion-button size="small" fill="clear" color="medium" (click)="editServiceModal(service)" [title]="$safeNavigationMigration(t.common?.edit)">
-                  <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
-                </ion-button>
                 <ion-button size="small" fill="clear" color="danger" (click)="deleteService(service.id)" [title]="$safeNavigationMigration(t.common?.delete)">
                   <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
                 </ion-button>
               </td>
-              <td class="nowrap-cell"><span class="font-weight-500">{{ service.name }}</span></td>
-              <td class="service-desc">{{ service.description || '—' }}</td>
+              <td class="nowrap-cell editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('service-name', service.id, service.name)"
+                  (keydown.enter)="isEditing('service-name', service.id) || startEdit('service-name', service.id, service.name)">
+                @if (isEditing('service-name', service.id)) {
+                  <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="serviceNameMax"
+                         (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
+                } @else {
+                  <span class="font-weight-500">{{ service.name }}</span>
+                }
+              </td>
+              <td class="service-desc editable-cell" tabindex="0" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('service-desc', service.id, service.description || '')"
+                  (keydown.enter)="isEditing('service-desc', service.id) || startEdit('service-desc', service.id, service.description || '')">
+                @if (isEditing('service-desc', service.id)) {
+                  <input pInputText class="inline-edit wide" [(ngModel)]="editValue" [maxlength]="serviceDescMax"
+                         (keydown.enter)="saveEdit(service)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(service)" />
+                } @else {
+                  {{ service.description || '—' }}
+                }
+              </td>
             </tr>
           </ng-template>
           <ng-template #emptymessage>
@@ -658,9 +673,6 @@
           <ng-template #body let-zone>
             <tr [ngClass]="{'parent-zone-row': zone.level === 0}">
               <td class="actions-col nowrap-cell">
-                <ion-button size="small" fill="clear" color="medium" (click)="editZoneName(zone)" [title]="$safeNavigationMigration(t.common?.edit)">
-                  <ion-icon name="pencil-outline" slot="icon-only"></ion-icon>
-                </ion-button>
                 <ion-button size="small" fill="clear" color="danger" (click)="deleteZone(zone.id)" [title]="$safeNavigationMigration(t.common?.delete)">
                   <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
                 </ion-button>
@@ -670,8 +682,14 @@
                   </ion-button>
                 }
               </td>
-              <td class="nowrap-cell" [style.padding-left.px]="12 + (zone.level * 28)">
-                @if (zone.level === 0) {
+              <td class="nowrap-cell editable-cell" [style.padding-left.px]="12 + (zone.level * 28)" [title]="t.admin?.inline_edit_hint"
+                  (dblclick)="startEdit('zone', zone.id, zone.name)"
+                  (keydown.enter)="isEditing('zone', zone.id) || zone.level === 0 || startEdit('zone', zone.id, zone.name)"
+                  [attr.tabindex]="zone.level === 0 ? null : 0">
+                @if (isEditing('zone', zone.id)) {
+                  <input pInputText class="inline-edit" [(ngModel)]="editValue" [maxlength]="zoneNameMax"
+                         (keydown.enter)="saveEdit(zone)" (keydown.escape)="cancelEdit()" (blur)="saveEdit(zone)" />
+                } @else if (zone.level === 0) {
                   <button type="button" class="zone-toggle" (click)="toggleZone(zone.id)"
                           [attr.aria-expanded]="expandedZones.has(zone.id)" [disabled]="!zone.childCount">
                     <ion-icon [name]="expandedZones.has(zone.id) ? 'chevron-down-outline' : 'chevron-forward-outline'"

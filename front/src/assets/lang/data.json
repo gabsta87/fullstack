@@ -493,7 +493,8 @@
       },
       "date_field": "Date searched",
       "date_from": "From (included)",
-      "date_to": "To (included)"
+      "date_to": "To (included)",
+      "inline_edit_hint": "Double-click to edit (Enter saves, Escape cancels)"
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -521,8 +522,6 @@
       "admin_delete_user_confirm": "Only delete accounts when necessary (creation error); banning is preferred.\nDo you really want to delete the account of {name}?",
       "admin_service_name_prompt": "Name of the new service:",
       "admin_service_desc_prompt": "Description (optional):",
-      "admin_service_rename_prompt": "Service name:",
-      "admin_service_edit_desc_prompt": "Description:",
       "admin_service_name_empty": "The service name cannot be empty.",
       "admin_service_create_error": "Could not create the service.",
       "admin_service_update_error": "Could not update the service.",
@@ -530,7 +529,6 @@
       "admin_service_delete_error": "Could not delete the service.",
       "admin_zone_child_prompt": "Name of the new sub-region:",
       "admin_zone_parent_prompt": "Name of the new region:",
-      "admin_zone_rename_prompt": "Region name:",
       "admin_zone_create_error": "Could not create the region.",
       "admin_zone_update_error": "Could not update the region.",
       "admin_zone_delete_confirm": "Do you really want to delete this region?",
@@ -1227,7 +1225,8 @@
       },
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
-      "date_to": "Au (inclus)"
+      "date_to": "Au (inclus)",
+      "inline_edit_hint": "Double-cliquer pour modifier (Entrée enregistre, Échap annule)"
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1255,8 +1254,6 @@
       "admin_delete_user_confirm": "Ne supprimer les comptes qu'en cas de nécessité (erreur de création) ; privilégier le bannissement.\nVoulez-vous vraiment supprimer le compte de {name} ?",
       "admin_service_name_prompt": "Nom du nouveau service :",
       "admin_service_desc_prompt": "Description (optionnelle) :",
-      "admin_service_rename_prompt": "Nom du service :",
-      "admin_service_edit_desc_prompt": "Description :",
       "admin_service_name_empty": "Le nom du service ne peut pas être vide.",
       "admin_service_create_error": "Impossible de créer le service.",
       "admin_service_update_error": "Impossible de modifier le service.",
@@ -1264,7 +1261,6 @@
       "admin_service_delete_error": "Impossible de supprimer le service.",
       "admin_zone_child_prompt": "Nom de la nouvelle sous-région :",
       "admin_zone_parent_prompt": "Nom de la nouvelle région :",
-      "admin_zone_rename_prompt": "Nom de la région :",
       "admin_zone_create_error": "Impossible de créer la région.",
       "admin_zone_update_error": "Impossible de modifier la région.",
       "admin_zone_delete_confirm": "Voulez-vous vraiment supprimer cette région ?",
@@ -1956,7 +1952,8 @@
       },
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
-      "date_to": "Bis (einschließlich)"
+      "date_to": "Bis (einschließlich)",
+      "inline_edit_hint": "Doppelklicken zum Bearbeiten (Enter speichert, Esc bricht ab)"
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1984,8 +1981,6 @@
       "admin_delete_user_confirm": "Konten nur bei Bedarf löschen (Fehler bei der Erstellung); Sperren ist vorzuziehen.\nMöchten Sie das Konto von {name} wirklich löschen?",
       "admin_service_name_prompt": "Name des neuen Dienstes:",
       "admin_service_desc_prompt": "Beschreibung (optional):",
-      "admin_service_rename_prompt": "Name des Dienstes:",
-      "admin_service_edit_desc_prompt": "Beschreibung:",
       "admin_service_name_empty": "Der Name des Dienstes darf nicht leer sein.",
       "admin_service_create_error": "Der Dienst konnte nicht erstellt werden.",
       "admin_service_update_error": "Der Dienst konnte nicht geändert werden.",
@@ -1993,7 +1988,6 @@
       "admin_service_delete_error": "Der Dienst konnte nicht gelöscht werden.",
       "admin_zone_child_prompt": "Name der neuen Unterregion:",
       "admin_zone_parent_prompt": "Name der neuen Region:",
-      "admin_zone_rename_prompt": "Name der Region:",
       "admin_zone_create_error": "Die Region konnte nicht erstellt werden.",
       "admin_zone_update_error": "Die Region konnte nicht geändert werden.",
       "admin_zone_delete_confirm": "Möchten Sie diese Region wirklich löschen?",
@@ -2685,7 +2679,8 @@
       },
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
-      "date_to": "Hasta (incluido)"
+      "date_to": "Hasta (incluido)",
+      "inline_edit_hint": "Doble clic para editar (Intro guarda, Esc cancela)"
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -2713,8 +2708,6 @@
       "admin_delete_user_confirm": "Elimine cuentas solo si es necesario (error de creación); es preferible el bloqueo.\n¿Seguro que quiere eliminar la cuenta de {name}?",
       "admin_service_name_prompt": "Nombre del nuevo servicio:",
       "admin_service_desc_prompt": "Descripción (opcional):",
-      "admin_service_rename_prompt": "Nombre del servicio:",
-      "admin_service_edit_desc_prompt": "Descripción:",
       "admin_service_name_empty": "El nombre del servicio no puede estar vacío.",
       "admin_service_create_error": "No se pudo crear el servicio.",
       "admin_service_update_error": "No se pudo modificar el servicio.",
@@ -2722,7 +2715,6 @@
       "admin_service_delete_error": "No se pudo eliminar el servicio.",
       "admin_zone_child_prompt": "Nombre de la nueva subregión:",
       "admin_zone_parent_prompt": "Nombre de la nueva región:",
-      "admin_zone_rename_prompt": "Nombre de la región:",
       "admin_zone_create_error": "No se pudo crear la región.",
       "admin_zone_update_error": "No se pudo modificar la región.",
       "admin_zone_delete_confirm": "¿Seguro que quiere eliminar esta región?",
@@ -3414,7 +3406,8 @@
       },
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
-      "date_to": "Até (incluído)"
+      "date_to": "Até (incluído)",
+      "inline_edit_hint": "Duplo clique para editar (Enter guarda, Esc cancela)"
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3442,8 +3435,6 @@
       "admin_delete_user_confirm": "Elimine contas apenas quando necessário (erro de criação); é preferível o banimento.\nQuer mesmo eliminar a conta de {name}?",
       "admin_service_name_prompt": "Nome do novo serviço:",
       "admin_service_desc_prompt": "Descrição (opcional):",
-      "admin_service_rename_prompt": "Nome do serviço:",
-      "admin_service_edit_desc_prompt": "Descrição:",
       "admin_service_name_empty": "O nome do serviço não pode estar vazio.",
       "admin_service_create_error": "Não foi possível criar o serviço.",
       "admin_service_update_error": "Não foi possível alterar o serviço.",
@@ -3451,7 +3442,6 @@
       "admin_service_delete_error": "Não foi possível eliminar o serviço.",
       "admin_zone_child_prompt": "Nome da nova sub-região:",
       "admin_zone_parent_prompt": "Nome da nova região:",
-      "admin_zone_rename_prompt": "Nome da região:",
       "admin_zone_create_error": "Não foi possível criar a região.",
       "admin_zone_update_error": "Não foi possível alterar a região.",
       "admin_zone_delete_confirm": "Quer mesmo eliminar esta região?",
@@ -4143,7 +4133,8 @@
       },
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
-      "date_to": "Al (incluso)"
+      "date_to": "Al (incluso)",
+      "inline_edit_hint": "Doppio clic per modificare (Invio salva, Esc annulla)"
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -4171,8 +4162,6 @@
       "admin_delete_user_confirm": "Elimina gli account solo se necessario (errore di creazione); è preferibile il ban.\nVuoi davvero eliminare l'account di {name}?",
       "admin_service_name_prompt": "Nome del nuovo servizio:",
       "admin_service_desc_prompt": "Descrizione (facoltativa):",
-      "admin_service_rename_prompt": "Nome del servizio:",
-      "admin_service_edit_desc_prompt": "Descrizione:",
       "admin_service_name_empty": "Il nome del servizio non può essere vuoto.",
       "admin_service_create_error": "Impossibile creare il servizio.",
       "admin_service_update_error": "Impossibile modificare il servizio.",
@@ -4180,7 +4169,6 @@
       "admin_service_delete_error": "Impossibile eliminare il servizio.",
       "admin_zone_child_prompt": "Nome della nuova sottoregione:",
       "admin_zone_parent_prompt": "Nome della nuova regione:",
-      "admin_zone_rename_prompt": "Nome della regione:",
       "admin_zone_create_error": "Impossibile creare la regione.",
       "admin_zone_update_error": "Impossibile modificare la regione.",
       "admin_zone_delete_confirm": "Vuoi davvero eliminare questa regione?",
@@ -4872,7 +4860,8 @@
       },
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
-      "date_to": "По (включительно)"
+      "date_to": "По (включительно)",
+      "inline_edit_hint": "Дважды щёлкните для изменения (Enter — сохранить, Esc — отмена)"
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -4900,8 +4889,6 @@
       "admin_delete_user_confirm": "Удаляйте аккаунты только при необходимости (ошибка создания); предпочтительна блокировка.\nВы действительно хотите удалить аккаунт {name}?",
       "admin_service_name_prompt": "Название новой услуги:",
       "admin_service_desc_prompt": "Описание (необязательно):",
-      "admin_service_rename_prompt": "Название услуги:",
-      "admin_service_edit_desc_prompt": "Описание:",
       "admin_service_name_empty": "Название услуги не может быть пустым.",
       "admin_service_create_error": "Не удалось создать услугу.",
       "admin_service_update_error": "Не удалось изменить услугу.",
@@ -4909,7 +4896,6 @@
       "admin_service_delete_error": "Не удалось удалить услугу.",
       "admin_zone_child_prompt": "Название нового подрегиона:",
       "admin_zone_parent_prompt": "Название нового региона:",
-      "admin_zone_rename_prompt": "Название региона:",
       "admin_zone_create_error": "Не удалось создать регион.",
       "admin_zone_update_error": "Не удалось изменить регион.",
       "admin_zone_delete_confirm": "Вы действительно хотите удалить этот регион?",
@@ -5601,7 +5587,8 @@
       },
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
-      "date_to": "По (включно)"
+      "date_to": "По (включно)",
+      "inline_edit_hint": "Двічі клацніть, щоб змінити (Enter — зберегти, Esc — скасувати)"
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -5629,8 +5616,6 @@
       "admin_delete_user_confirm": "Видаляйте облікові записи лише за потреби (помилка створення); краще заблокувати.\nВи справді хочете видалити обліковий запис {name}?",
       "admin_service_name_prompt": "Назва нової послуги:",
       "admin_service_desc_prompt": "Опис (необов'язково):",
-      "admin_service_rename_prompt": "Назва послуги:",
-      "admin_service_edit_desc_prompt": "Опис:",
       "admin_service_name_empty": "Назва послуги не може бути порожньою.",
       "admin_service_create_error": "Не вдалося створити послугу.",
       "admin_service_update_error": "Не вдалося змінити послугу.",
@@ -5638,7 +5623,6 @@
       "admin_service_delete_error": "Не вдалося видалити послугу.",
       "admin_zone_child_prompt": "Назва нового підрегіону:",
       "admin_zone_parent_prompt": "Назва нового регіону:",
-      "admin_zone_rename_prompt": "Назва регіону:",
       "admin_zone_create_error": "Не вдалося створити регіон.",
       "admin_zone_update_error": "Не вдалося змінити регіон.",
       "admin_zone_delete_confirm": "Ви справді хочете видалити цей регіон?",
@@ -6330,7 +6314,8 @@
       },
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
-      "date_to": "إلى (ضمنًا)"
+      "date_to": "إلى (ضمنًا)",
+      "inline_edit_hint": "انقر نقرًا مزدوجًا للتعديل (Enter للحفظ، Esc للإلغاء)"
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
@@ -6358,8 +6343,6 @@
       "admin_delete_user_confirm": "لا تحذف الحسابات إلا عند الضرورة (خطأ في الإنشاء)؛ يُفضَّل الحظر.\nهل تريد حقًا حذف حساب {name}؟",
       "admin_service_name_prompt": "اسم الخدمة الجديدة:",
       "admin_service_desc_prompt": "الوصف (اختياري):",
-      "admin_service_rename_prompt": "اسم الخدمة:",
-      "admin_service_edit_desc_prompt": "الوصف:",
       "admin_service_name_empty": "لا يمكن أن يكون اسم الخدمة فارغًا.",
       "admin_service_create_error": "تعذر إنشاء الخدمة.",
       "admin_service_update_error": "تعذر تعديل الخدمة.",
@@ -6367,7 +6350,6 @@
       "admin_service_delete_error": "تعذر حذف الخدمة.",
       "admin_zone_child_prompt": "اسم المنطقة الفرعية الجديدة:",
       "admin_zone_parent_prompt": "اسم المنطقة الجديدة:",
-      "admin_zone_rename_prompt": "اسم المنطقة:",
       "admin_zone_create_error": "تعذر إنشاء المنطقة.",
       "admin_zone_update_error": "تعذر تعديل المنطقة.",
       "admin_zone_delete_confirm": "هل تريد حقًا حذف هذه المنطقة؟",

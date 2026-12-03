@@ -561,3 +561,19 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 
 // Action button at the end of a filter bar (Services, Zones: "Add")
 .filter-bar .bar-end { margin-left: auto; }
+
+// Inline editing of services and zones (double click or Enter)
+.editable-cell {
+  cursor: text;
+
+  &:hover { background: var(--accent-light); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+
+.inline-edit {
+  width: 14rem;
+  padding: 4px 8px;
+  font: inherit;
+
+  &.wide { width: min(36rem, 60vw); }
+}
