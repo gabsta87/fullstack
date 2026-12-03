@@ -106,6 +106,8 @@ export interface AdminUser {
   geographicZone: GeographicZoneWithParent | null;
   /** Why a worker profile is not public: USERNAME, PHONE, PHOTOS…, MINOR, BANNED, LOCKED, HIDDEN, EXPIRED. */
   profileIssues?: string[];
+  /** Registration (ISO instant). */
+  createdAt?: string;
 }
 
 // ==========================================
@@ -136,4 +138,6 @@ export interface TeamAdmin {
   rights: AdminRightName[];
   locked: boolean;
   banned: boolean;
+  /** Connected right now (admin stream open). */
+  online: boolean;
 }

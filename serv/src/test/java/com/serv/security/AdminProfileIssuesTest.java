@@ -33,7 +33,9 @@ class AdminProfileIssuesTest extends IntegrationTest {
         mvc.perform(get("/admin/users").header("Authorization", bearer(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath(issuesOf(worker)).value(contains(
-                        "USERNAME", "DESCRIPTION", "LOCATION", "PHONE", "BIRTHDATE", "SERVICES", "PHOTOS", "TERMS")));
+                        "USERNAME", "DESCRIPTION", "LOCATION", "PHONE", "BIRTHDATE", "SERVICES", "PHOTOS", "TERMS")))
+                // Registration date, searchable by date in the users table
+                .andExpect(jsonPath("$[?(@.id == '" + worker.getId() + "')].createdAt").isNotEmpty());
     }
 
     @Test

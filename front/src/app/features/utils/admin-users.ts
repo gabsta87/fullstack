@@ -1,4 +1,5 @@
 import { AdminUser } from '../models/user.model';
+import { DateRange, inDateRange } from './admin-dates';
 
 /** Statuses of the admin users table filter (besides the role filter). */
 export const USER_STATUS_FILTERS = [
@@ -42,4 +43,20 @@ export function matchesUserStatus(user: AdminUser, filter: UserStatusFilter, rep
 export function filterUsersByStatus(users: AdminUser[], filter: UserStatusFilter | null,
                                     reportedIds: ReadonlySet<string>): AdminUser[] {
   return filter ? users.filter(user => matchesUserStatus(user, filter, reportedIds)) : users;
+}
+
+/** Dates of the users table that can be searched by a range of days. */
+export const USER_DATE_FIELDS = ['createdAt', 'birthdate', 'certifiedAt'] as const;
+export type UserDateField = typeof USER_DATE_FIELDS[number];
+
+export interface UserDateFilter extends DateRange {
+  field: UserDateField;
+}
+
+export const EMPTY_USER_DATE_FILTER: UserDateFilter = { field: 'createdAt', from: null, to: null };
+
+/** The users whose chosen date falls in the range (all of them without a bound). */
+export function filterUsersByDate(users: AdminUser[], filter: UserDateFilter): AdminUser[] {
+  if (!filter.from && !filter.to) return users;
+  return users.filter(user => inDateRange(user[filter.field], filter));
 }

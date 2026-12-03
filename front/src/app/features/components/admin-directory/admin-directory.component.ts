@@ -5,7 +5,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {
-  callOutline, closeOutline, eyeOffOutline, eyeOutline, personOutline, refreshOutline, trashOutline
+  arrowForwardOutline, callOutline, closeOutline, eyeOffOutline, eyeOutline, openOutline, personOutline, refreshOutline, trashOutline
 } from 'ionicons/icons';
 import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
@@ -47,7 +47,7 @@ export class AdminDirectoryComponent implements OnInit {
   errorKey: string | null = null;
 
   constructor(private directory: DirectoryService, public languageService: LanguageManagerService) {
-    addIcons({callOutline, closeOutline, eyeOffOutline, eyeOutline, personOutline, refreshOutline, trashOutline});
+    addIcons({arrowForwardOutline, callOutline, closeOutline, eyeOffOutline, eyeOutline, openOutline, personOutline, refreshOutline, trashOutline});
   }
 
   ngOnInit(): void {

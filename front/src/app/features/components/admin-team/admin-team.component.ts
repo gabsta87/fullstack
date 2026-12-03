@@ -2,7 +2,9 @@ import {ChangeDetectionStrategy, Component, OnDestroy, OnInit} from '@angular/co
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
-import {IonButton} from '@ionic/angular';
+import {IonButton, IonIcon} from '@ionic/angular';
+import {addIcons} from 'ionicons';
+import {lockClosedOutline, lockOpenOutline, trashOutline} from 'ionicons/icons';
 import {InputTextModule} from 'primeng/inputtext';
 import {firstValueFrom, Subscription} from 'rxjs';
 import {AdminService} from '../../services/admin-service';
@@ -22,7 +24,7 @@ const EMAIL_MAX = 254;
  */
 @Component({
   selector: 'admin-team',
-  imports: [CommonModule, FormsModule, IonButton, InputTextModule],
+  imports: [CommonModule, FormsModule, IonButton, IonIcon, InputTextModule],
   templateUrl: './admin-team.component.html',
   styleUrls: ['./admin-team.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -46,7 +48,9 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
 
   constructor(private adminService: AdminService, private auth: AuthService,
-              public languageService: LanguageManagerService) {}
+              public languageService: LanguageManagerService) {
+    addIcons({lockClosedOutline, lockOpenOutline, trashOutline});
+  }
 
   get canManageStaff(): boolean {
     return this.auth.hasRight(AdminRight.STAFF);

@@ -112,12 +112,6 @@
   font-weight: bold;
 }
 
-.tab-header-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-}
 
 .width-140 { width: 140px; }
 .width-160 { width: 160px; }
@@ -309,6 +303,9 @@ ion-modal.image-preview-modal {
 .administration-tab {
   max-width: 52rem;
   margin: 0 auto;
+
+  // The team table has a column per right and per action: wider than the settings
+  &.team-tab { max-width: 72rem; }
 }
 
 .settings-card {
@@ -530,7 +527,6 @@ th.sort-header[aria-sort="ascending"] .sort-btn::after { content: '▲'; font-si
 th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-size: 0.7em; color: var(--ion-color-primary); }
 
 // ── Reports ──
-.reports-view-select { font-size: 1.3rem; font-weight: 600; min-width: 18rem; }
 .cell-sub { font-size: 0.78rem; color: var(--ion-color-medium); overflow-wrap: anywhere; }
 .report-reason { max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
 .dismissed-report-row td { color: var(--ion-color-medium); }
@@ -540,3 +536,28 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 .minor-birthdate { color: var(--ion-color-danger); font-weight: 700; }
 /* The segment button ignores pointer events on its label: the badge takes them back */
 .clickable-count { cursor: pointer; pointer-events: auto; }
+
+// Range of days (users and logs): optional date field, then from – to
+.date-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+
+  .date-field-select { min-width: 10rem; }
+}
+
+.date-input {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+// Action button at the end of a filter bar (Services, Zones: "Add")
+.filter-bar .bar-end { margin-left: auto; }

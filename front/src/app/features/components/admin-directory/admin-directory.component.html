@@ -11,9 +11,9 @@
     </div>
 
     <div class="ad-filters">
-      <div class="ad-segment" role="group">
+      <div class="state-filter" role="group">
         @for (f of hiddenFilters; track f) {
-          <button type="button" [class.on]="hiddenFilter === f" [attr.aria-pressed]="hiddenFilter === f" (click)="setHidden(f)">
+          <button type="button" [class.active]="hiddenFilter === f" [attr.aria-pressed]="hiddenFilter === f" (click)="setHidden(f)">
             {{ t.admin?.directory?.['filter_' + f] }}
           </button>
         }
@@ -51,21 +51,62 @@
       <ul class="ad-list">
         @for (r of items; track r.id) {
           <li [class.hidden]="r.hidden">
-            <div class="ad-row-head">
+            <!-- One line when it fits: score, who rated (author), which number (target), date, reasons, actions -->
+            <div class="ad-line">
               <span [class]="'ad-score ' + scoreTone(r.score)">{{ r.score }}/5</span>
+              <span class="ad-who" [title]="t.admin?.directory?.author_hint">
+                <span class="ad-label">{{ t.admin?.directory?.author_label }}</span>
+                @if (r.author; as a) {
+                  <strong>{{ a.username || a.email }}</strong>
+                  @if (a.username) { <span class="ad-muted">{{ a.email }}</span> }
+                  @if (a.banned) { <span class="ad-badge danger">{{ t.admin?.directory?.banned }}</span> }
+                  @if (a.locked) { <span class="ad-badge">{{ t.admin?.directory?.locked }}</span> }
+                } @else {
+                  <em>{{ t.admin?.directory?.deleted_account }}</em>
+                }
+              </span>
+              <ion-icon name="arrow-forward-outline" class="ad-arrow" aria-hidden="true"></ion-icon>
+              <span class="ad-target" [title]="t.admin?.directory?.target_hint">
+                <span class="ad-label">{{ t.admin?.directory?.target_label }}</span>
+                <strong>#{{ r.entryId }}</strong>
+              </span>
               <span class="ad-date">{{ formatDate(r.updatedAt) }}</span>
               @if (r.hidden) {
                 <span class="ad-badge">{{ t.admin?.directory?.hidden_badge }}</span>
               }
-            </div>
-
-            @if (r.categories.length) {
-              <div class="ad-chips">
-                @for (c of r.categories; track c) {
-                  <span class="ad-chip">{{ t.directory?.categories?.[c] }}</span>
+              @for (c of r.categories; track c) {
+                <span class="ad-chip">{{ t.directory?.categories?.[c] }}</span>
+              }
+              <div class="ad-actions">
+                @if (r.author; as a) {
+                  @if (author?.id !== a.id) {
+                    <ion-button size="small" fill="clear" (click)="byAuthor(a)" [title]="t.admin?.directory?.by_author" [attr.aria-label]="t.admin?.directory?.by_author">
+                      <ion-icon slot="icon-only" name="person-outline"></ion-icon>
+                    </ion-button>
+                  }
+                  <ion-button size="small" fill="clear" (click)="openAccount(a)" [title]="t.admin?.directory?.show_account" [attr.aria-label]="t.admin?.directory?.show_account">
+                    <ion-icon slot="icon-only" name="open-outline"></ion-icon>
+                  </ion-button>
                 }
+                @if (entryId !== r.entryId) {
+                  <ion-button size="small" fill="clear" (click)="byNumber(r.entryId)" [title]="t.admin?.directory?.by_number" [attr.aria-label]="t.admin?.directory?.by_number">
+                    <ion-icon slot="icon-only" name="call-outline"></ion-icon>
+                  </ion-button>
+                }
+                @if (r.hidden) {
+                  <ion-button size="small" fill="outline" (click)="unhide(r)" [disabled]="busy" [title]="t.admin?.directory?.unhide" [attr.aria-label]="t.admin?.directory?.unhide">
+                    <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+                  </ion-button>
+                } @else {
+                  <ion-button size="small" fill="outline" color="warning" (click)="hide(r)" [disabled]="busy" [title]="t.admin?.directory?.hide" [attr.aria-label]="t.admin?.directory?.hide">
+                    <ion-icon slot="icon-only" name="eye-off-outline"></ion-icon>
+                  </ion-button>
+                }
+                <ion-button size="small" fill="outline" color="danger" (click)="remove(r)" [disabled]="busy" [title]="t.common?.delete" [attr.aria-label]="t.common?.delete">
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
               </div>
-            }
+            </div>
             @if (r.comment) {
               <p class="ad-comment">{{ r.comment }}</p>
             }
@@ -74,42 +115,6 @@
                 {{ t.admin?.directory?.hidden_on }} {{ formatDate(r.hiddenAt) }}@if (r.hiddenReason) { · {{ r.hiddenReason }}}
               </p>
             }
-
-            <div class="ad-row-foot">
-              <div class="ad-author">
-                @if (r.author; as a) {
-                  <strong>{{ a.username || '—' }}</strong>
-                  <span>{{ a.email }}</span>
-                  @if (a.banned) { <span class="ad-badge danger">{{ t.admin?.directory?.banned }}</span> }
-                  @if (a.locked) { <span class="ad-badge">{{ t.admin?.directory?.locked }}</span> }
-                } @else {
-                  <em>{{ t.admin?.directory?.deleted_account }}</em>
-                }
-              </div>
-              <div class="ad-actions">
-                @if (r.author; as a) {
-                  @if (author?.id !== a.id) {
-                    <ion-button size="small" fill="clear" (click)="byAuthor(a)">{{ t.admin?.directory?.by_author }}</ion-button>
-                  }
-                  <ion-button size="small" fill="clear" (click)="openAccount(a)">{{ t.admin?.directory?.show_account }}</ion-button>
-                }
-                @if (entryId !== r.entryId) {
-                  <ion-button size="small" fill="clear" (click)="byNumber(r.entryId)">{{ t.admin?.directory?.by_number }}</ion-button>
-                }
-                @if (r.hidden) {
-                  <ion-button size="small" fill="outline" (click)="unhide(r)" [disabled]="busy">
-                    <ion-icon slot="start" name="eye-outline"></ion-icon>{{ t.admin?.directory?.unhide }}
-                  </ion-button>
-                } @else {
-                  <ion-button size="small" fill="outline" color="warning" (click)="hide(r)" [disabled]="busy">
-                    <ion-icon slot="start" name="eye-off-outline"></ion-icon>{{ t.admin?.directory?.hide }}
-                  </ion-button>
-                }
-                <ion-button size="small" fill="outline" color="danger" (click)="remove(r)" [disabled]="busy">
-                  <ion-icon slot="start" name="trash-outline"></ion-icon>{{ t.common?.delete }}
-                </ion-button>
-              </div>
-            </div>
           </li>
         }
       </ul>

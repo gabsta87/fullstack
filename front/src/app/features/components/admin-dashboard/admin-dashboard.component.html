@@ -39,8 +39,11 @@
         <ion-segment-button value="logs">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.logs }}</span><span class="tab-count">{{ (displayedAuditLogs$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
-        <ion-segment-button value="admins">
-          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.admins }}</span></ion-label>
+        <ion-segment-button value="team">
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.team }}</span></ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="settings">
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.settings }}</span></ion-label>
         </ion-segment-button>
       </ion-segment>
     </ion-toolbar>
@@ -77,7 +80,31 @@
             [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.status_filter_placeholder)"
             [showClear]="true">
           </p-select>
-          @if (usersSearch || selectedRole || userStatusFilter) {
+          <!-- Range of days on a chosen date of the accounts -->
+          <div class="date-range">
+            <p-select scrollHeight="60vh" class="date-field-select"
+              [options]="[
+                { label: t.admin?.users_tab?.col_registered, value: 'createdAt' },
+                { label: t.common?.birthdate, value: 'birthdate' },
+                { label: t.admin?.users_tab?.col_certif_date, value: 'certifiedAt' }]"
+              optionLabel="label" optionValue="value"
+              [ngModel]="userDateFilter.field" (ngModelChange)="setUserDateFilter({ field: $event })"
+              [attr.aria-label]="t.admin?.date_field"></p-select>
+            <input type="date" class="date-input" [value]="userDateFilter.from ?? ''"
+                   (change)="setUserDateFilter({ from: $any($event.target).value || null })"
+                   [title]="t.admin?.date_from" [attr.aria-label]="t.admin?.date_from" />
+            <span aria-hidden="true">–</span>
+            <input type="date" class="date-input" [value]="userDateFilter.to ?? ''"
+                   (change)="setUserDateFilter({ to: $any($event.target).value || null })"
+                   [title]="t.admin?.date_to" [attr.aria-label]="t.admin?.date_to" />
+          </div>
+          <div class="state-filter" role="group" [attr.aria-label]="t.admin?.date_style">
+            @for (style of dateStyles; track style) {
+              <button type="button" [class.active]="dateStyle === style" [attr.aria-pressed]="dateStyle === style" (click)="setDateStyle(style)"
+                      [title]="t.admin?.date_style">{{ style === 'eu' ? '31.12.2026' : '12/31/2026' }}</button>
+            }
+          </div>
+          @if (usersSearch || selectedRole || userStatusFilter || userDateFilter.from || userDateFilter.to) {
             <ion-button fill="clear" size="small" (click)="clearUserFilters(dt)">
               <ion-icon slot="start" name="close-circle-outline"></ion-icon>
               {{ t.common?.clear }}
@@ -101,6 +128,7 @@
               <th pSortableColumn="username" class="sort-header"><span class="sort-btn">{{ t.admin?.users_tab?.col_user }}</span></th>
               <th pSortableColumn="email" class="sort-header"><span class="sort-btn">{{ t.common?.email }}</span></th>
               <th pSortableColumn="role" class="sort-header"><span class="sort-btn">{{ t.common?.role }}</span></th>
+              <th pSortableColumn="createdAt" class="sort-header"><span class="sort-btn">{{ t.admin?.users_tab?.col_registered }}</span></th>
               <th pSortableColumn="birthdate" class="sort-header"><span class="sort-btn">{{ t.common?.birthdate }}</span></th>
               <th pSortableColumn="banned" class="sort-header"><span class="sort-btn">{{ t.common?.banned }}</span></th>
               <th pSortableColumn="locked" class="sort-header"><span class="sort-btn">{{ t.common?.locked }}</span></th>
@@ -137,7 +165,8 @@
               <td>
                 <p-tag [value]="user.role"></p-tag>
               </td>
-              <td [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate }}</td>
+              <td class="nowrap-cell">{{ user.createdAt | date:dateFmt }}</td>
+              <td class="nowrap-cell" [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate | date:dateFmt }}</td>
               <!-- Banned column with explanatory tooltip -->
               <td>
                 <ion-button size="small"
@@ -214,10 +243,10 @@
                 </div>
               </td>
               <td>
-                {{ (user.certifiedAt | date:'yyyy-MM-dd') || '' }}
+                {{ (user.certifiedAt | date:dateFmt) || '' }}
                 @if (user.certificationExpiresAt) {
                   <div class="cert-until" [class.cert-expired]="!user.certified">
-                    {{ languageService.msg('admin_cert_until', { date: (user.certificationExpiresAt | date:'yyyy-MM-dd') ?? '' }) }}
+                    {{ languageService.msg('admin_cert_until', { date: (user.certificationExpiresAt | date:dateFmt) ?? '' }) }}
                   </div>
                 }
               </td>
@@ -264,7 +293,7 @@
                         </span>
                       }
                     </h2>
-                    <p>{{ t.admin?.certif_tab?.requested_on }} {{ req.createdAt | date:'dd/MM/yyyy HH:mm' }} — {{ t.admin?.certif_tab?.code_required }} <code>{{ req.verificationCode }}</code></p>
+                    <p>{{ t.admin?.certif_tab?.requested_on }} {{ req.createdAt | date:dateTimeFmt }} — {{ t.admin?.certif_tab?.code_required }} <code>{{ req.verificationCode }}</code></p>
                   </ion-label>
                   <ion-badge [color]="req.underReview ? 'medium' : 'warning'" slot="end">
                     {{ req.underReview ? t.admin?.certif_tab?.badge_blocked : t.admin?.certif_tab?.badge_pending }}
@@ -322,7 +351,7 @@
               @let reviewed = selectedWorkerDetails.certificationRequest;
               <p><strong>{{ t.admin?.certif_tab?.status_label }}</strong> {{ reviewed?.status }}
                 @if (reviewed?.processedAt) {
-                  — {{ t.admin?.certif_tab?.processed_on }} {{ reviewed?.processedAt | date:'dd/MM/yyyy HH:mm' }}
+                  — {{ t.admin?.certif_tab?.processed_on }} {{ reviewed?.processedAt | date:dateTimeFmt }}
                 }
               </p>
               @if (reviewed?.comment && reviewed?.status !== 'CERTIFIED') {
@@ -399,11 +428,10 @@
       <div>
         <div class="reports-header-margin">
           <!-- The title chooses the view -->
-          <p-select scrollHeight="60vh" class="reports-view-select" [options]="[
-              { label: t.admin?.reports_tab?.view_profiles, value: 'profiles' },
-              { label: t.admin?.reports_tab?.view_all, value: 'all' }]"
-            optionLabel="label" optionValue="value" [(ngModel)]="reportsView"
-            [attr.aria-label]="t.admin?.reports_tab?.title"></p-select>
+          <div class="state-filter" role="group" [attr.aria-label]="t.admin?.reports_tab?.title">
+            <button type="button" [class.active]="reportsView === 'profiles'" [attr.aria-pressed]="reportsView === 'profiles'" (click)="reportsView = 'profiles'">{{ t.admin?.reports_tab?.view_profiles }}</button>
+            <button type="button" [class.active]="reportsView === 'all'" [attr.aria-pressed]="reportsView === 'all'" (click)="reportsView = 'all'">{{ t.admin?.reports_tab?.view_all }}</button>
+          </div>
           <p class="reports-subtitle">{{ reportsView === 'all' ? t.admin?.reports_tab?.subtitle_all : t.admin?.reports_tab?.subtitle }}</p>
         </div>
         @if (reportsView === 'all') {
@@ -416,14 +444,16 @@
                      [attr.aria-label]="t.admin?.reports_tab?.search_placeholder"
                      [placeholder]="t.admin?.reports_tab?.search_placeholder" />
             </div>
-            <p-select scrollHeight="60vh" class="filter-select" [options]="[
-                { label: t.admin?.reports_tab?.status_pending, value: 'PENDING' },
-                { label: t.admin?.reports_tab?.status_dismissed, value: 'DISMISSED' }]"
-              optionLabel="label" optionValue="value" [showClear]="true"
-              [ngModel]="reportFilter.status" (ngModelChange)="reportFilter = { ...reportFilter, status: $event ?? null }"
-              [placeholder]="t.admin?.reports_tab?.status_all"></p-select>
-            @if (reportFilter.text || reportFilter.status || reportFilter.reportId !== null) {
-              <ion-button fill="clear" size="small" (click)="reportFilter = { status: null, reportId: null, text: '' }">
+            <div class="state-filter" role="group">
+              @for (st of reportStatuses; track st) {
+                <button type="button" [class.active]="reportFilter.status === st" [attr.aria-pressed]="reportFilter.status === st"
+                        (click)="reportFilter = { ...reportFilter, status: st }">
+                  {{ st === 'PENDING' ? t.admin?.reports_tab?.status_pending : (st === 'DISMISSED' ? t.admin?.reports_tab?.status_dismissed : t.admin?.reports_tab?.status_all) }}
+                </button>
+              }
+            </div>
+            @if (reportFilter.text || reportFilter.reportId !== null) {
+              <ion-button fill="clear" size="small" (click)="reportFilter = { ...reportFilter, reportId: null, text: '' }">
                 <ion-icon slot="start" name="close-circle-outline"></ion-icon>
                 {{ reportFilter.reportId !== null ? ('#' + reportFilter.reportId + ' · ') : '' }}{{ t.common?.clear }}
               </ion-button>
@@ -443,7 +473,7 @@
             </ng-template>
             <ng-template #body let-r>
               <tr [class.dismissed-report-row]="r.reportStatus === 'DISMISSED'">
-                <td class="nowrap-cell">{{ r.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+                <td class="nowrap-cell">{{ r.createdAt | date:dateTimeFmt }}</td>
                 <td>
                   <a class="clickable-username" (click)="viewProfile({ id: r.workerId, role: 'WORKER' })">{{ r.workerUsername || r.workerEmail }}</a>
                   <div class="cell-sub">{{ r.workerEmail }}</div>
@@ -533,7 +563,7 @@
                       }
                     </p>
                     <p><strong>{{ t.admin?.reports_tab?.reason_label }}</strong> <span [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</span></p>
-                    <p><small class="report-date-text">{{ t.admin?.reports_tab?.date_label }} {{ rep.createdAt | date:'dd/MM/yyyy HH:mm' }}</small></p>
+                    <p><small class="report-date-text">{{ t.admin?.reports_tab?.date_label }} {{ rep.createdAt | date:dateTimeFmt }}</small></p>
                   </ion-label>
                   @if (rep.reportStatus === 'PENDING') {
                     <ion-button
@@ -563,14 +593,21 @@
 
     @if (currentTab === 'services') {
       <div>
-        <div class="tab-header-flex">
-          <h2>{{ t.admin?.services_tab?.title }}</h2>
-          <ion-button color="primary" size="small" (click)="openServiceModal()">
+        <div class="filter-bar ion-margin-bottom">
+          <div class="filter-search">
+            <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+            <input pInputText type="search" [value]="serviceSearch"
+                   (input)="setServiceSearch($any($event.target).value)"
+                   (keydown.escape)="setServiceSearch('')"
+                   [attr.aria-label]="t.admin?.services_tab?.search_placeholder"
+                   [placeholder]="t.admin?.services_tab?.search_placeholder" />
+          </div>
+          <ion-button class="bar-end" color="primary" size="small" (click)="openServiceModal()">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.services_tab?.btn_add }}
           </ion-button>
         </div>
-        <p-table [value]="(services$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
+        <p-table [value]="(displayedServices$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
           <ng-template #header>
             <tr>
               <th class="actions-col">{{ t.common?.actions }}</th>
@@ -603,9 +640,16 @@
     <!-- TAB 5: GEOGRAPHIC ZONES -->
     @if (currentTab === 'zones') {
       <div>
-        <div class="tab-header-flex">
-          <h2>{{ t.admin?.zones_tab?.title }}</h2>
-          <ion-button color="primary" size="small" (click)="openZoneModal(null)">
+        <div class="filter-bar ion-margin-bottom">
+          <div class="filter-search">
+            <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+            <input pInputText type="search" [value]="zoneSearch"
+                   (input)="setZoneSearch($any($event.target).value)"
+                   (keydown.escape)="setZoneSearch('')"
+                   [attr.aria-label]="t.admin?.zones_tab?.search_placeholder"
+                   [placeholder]="t.admin?.zones_tab?.search_placeholder" />
+          </div>
+          <ion-button class="bar-end" color="primary" size="small" (click)="openZoneModal(null)">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.zones_tab?.btn_add_parent }}
           </ion-button>
@@ -681,6 +725,7 @@
             [ngModel]="logFilter?.adminId"
             (ngModelChange)="setAuditLogFilter({ adminId: $event ?? null })"
             [placeholder]="t.admin?.logs_tab?.filter_admin"
+            [filter]="true" filterBy="name"
             [showClear]="true">
           </p-select>
           <p-select scrollHeight="60vh"
@@ -689,9 +734,26 @@
             [ngModel]="logFilter?.actionType"
             (ngModelChange)="setAuditLogFilter({ actionType: $event ?? null })"
             [placeholder]="t.admin?.logs_tab?.filter_action"
+            [filter]="true" [resetFilterOnHide]="true"
             [showClear]="true">
           </p-select>
-          @if (logFilter?.text || logFilter?.adminId || logFilter?.actionType) {
+          <!-- Range of days of the entries -->
+          <div class="date-range">
+            <input type="date" class="date-input" [value]="logFilter?.from ?? ''"
+                   (change)="setAuditLogFilter({ from: $any($event.target).value || null })"
+                   [title]="t.admin?.date_from" [attr.aria-label]="t.admin?.date_from" />
+            <span aria-hidden="true">–</span>
+            <input type="date" class="date-input" [value]="logFilter?.to ?? ''"
+                   (change)="setAuditLogFilter({ to: $any($event.target).value || null })"
+                   [title]="t.admin?.date_to" [attr.aria-label]="t.admin?.date_to" />
+          </div>
+          <div class="state-filter" role="group" [attr.aria-label]="t.admin?.date_style">
+            @for (style of dateStyles; track style) {
+              <button type="button" [class.active]="dateStyle === style" [attr.aria-pressed]="dateStyle === style" (click)="setDateStyle(style)"
+                      [title]="t.admin?.date_style">{{ style === 'eu' ? '31.12.2026' : '12/31/2026' }}</button>
+            }
+          </div>
+          @if (logFilter?.text || logFilter?.adminId || logFilter?.actionType || logFilter?.from || logFilter?.to) {
             <ion-button fill="clear" size="small" (click)="auditLogFilter$.next(emptyAuditLogFilter)">
               <ion-icon slot="start" name="close-circle-outline"></ion-icon>
               {{ t.common?.clear }}
@@ -711,7 +773,7 @@
           </ng-template>
           <ng-template #body let-log>
             <tr class="log-row">
-              <td class="log-col-date nowrap-cell">{{ log.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+              <td class="log-col-date nowrap-cell">{{ log.createdAt | date:dateTimeFmt }}</td>
               <td class="log-col-admin">{{ log.adminName }}</td>
               <td class="log-col-action">{{ log.actionType }}</td>
               <td class="log-col-target">
@@ -745,8 +807,16 @@
         </p-table>
       </div>
     }
-    <!-- TAB 7: ADMINISTRATION (settings, team) -->
-    @if (currentTab === 'admins') {
+    <!-- TAB: TEAM (admins, their rights, invitations) -->
+    @if (currentTab === 'team') {
+      <div class="administration-tab team-tab">
+        <section class="settings-card ion-margin-bottom">
+          <admin-team></admin-team>
+        </section>
+      </div>
+    }
+    <!-- TAB: SETTINGS (site variables, directory address) -->
+    @if (currentTab === 'settings') {
       <div class="administration-tab">
         @if (settings$ | async; as settings) {
           <section class="settings-card ion-margin-bottom">
@@ -793,9 +863,6 @@
         }
         <section class="settings-card ion-margin-bottom">
           <admin-directory-config></admin-directory-config>
-        </section>
-        <section class="settings-card ion-margin-bottom">
-          <admin-team></admin-team>
         </section>
       </div>
     }

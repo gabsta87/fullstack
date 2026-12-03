@@ -1,5 +1,6 @@
 import { AdminUser } from '../models/user.model';
 import {
+  EMPTY_USER_DATE_FILTER, filterUsersByDate,
   certificationNeedsAction, filterUsersByStatus, hasCertificationToOpen, isMinorUser, USER_STATUS_FILTERS
 } from './admin-users';
 import languageData from '../../../assets/lang/data.json';
@@ -64,5 +65,16 @@ describe('admin users filters', () => {
       expect(lang.admin?.users_tab?.status_filter_placeholder).withContext(code).toBeTruthy();
       expect(lang.admin?.users_tab?.open_certification).withContext(code).toBeTruthy();
     }
+  });
+
+  it('searches a range of days on the chosen date (registration by default)', () => {
+    const users = [
+      user('old', { createdAt: '2026-01-10T08:00:00Z', birthdate: '1990-03-01' }),
+      user('new', { createdAt: '2026-12-02T12:00:00Z', birthdate: '2000-07-15', certifiedAt: '2026-12-02T13:00:00' }),
+    ];
+    expect(filterUsersByDate(users, EMPTY_USER_DATE_FILTER).length).toBe(2);
+    expect(filterUsersByDate(users, { ...EMPTY_USER_DATE_FILTER, from: '2026-12-01' }).map(u => u.id)).toEqual(['new']);
+    expect(filterUsersByDate(users, { field: 'birthdate', from: null, to: '1995-12-31' }).map(u => u.id)).toEqual(['old']);
+    expect(filterUsersByDate(users, { field: 'certifiedAt', from: '2026-01-01', to: null }).map(u => u.id)).toEqual(['new']);
   });
 });

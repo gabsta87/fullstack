@@ -49,7 +49,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://venus-db:3306/${DB_NAME}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=30000&socketTimeout=60000&tcpKeepAlive=true
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      SPRING_PROFILES_ACTIVE: prod
+      # prod,staging: production settings with the test overrides (NAS staging, local stack). Production: prod only.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod,staging}
       # Staging: no email confirmation needed before using an account. Set to true for production.
       APP_REGISTRATION_EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-false}
       # Session length (ISO-8601 duration, e.g. P30D = 30 days)
@@ -65,7 +66,7 @@ services:
       APP_MAIL_SENDER: ${MAIL_SENDER:-no-reply@venustest.synology.me}
       # Address used in the links of the emails (the local stack uses http://localhost:8888)
       APP_FRONTEND_URL: ${FRONTEND_URL:-https://venustest.synology.me}
-      # Super admin: the admin account with this address (every right, manages the other admins)
+      # Super admin of the production (prod profile only; the staging always uses admin@test.com)
       SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
       # Phone directory (separate service): address and pairing in the dashboard; these keys are optional (manual setup).
       DIRECTORY_API_KEY: ${DIRECTORY_API_KEY:-}

@@ -715,10 +715,12 @@ public class AdminController {
         sseStreamService.broadcastAdminEvent("USERS_UPDATED", newAdmin.getId());
 
         // 4. Audit Log
-        logAdminAction(admin, "INVITE_ADMIN", Map.of("invited_email", email.toString(), "role_assigned", "ADMIN",
-                        "rights", newAdmin.effectiveRights().stream().sorted().map(Enum::name).toList()),
+        // Target: the new account itself, so the log shows the invited address and leads to it
+        logAdminAction(admin, "INVITE_ADMIN", newAdmin,
                 "Admin account pre-created with rights " + newAdmin.effectiveRights().stream().sorted().toList()
-                        + "; activation email sent (password reset flow).");
+                        + "; activation email sent (password reset flow).",
+                Map.of("invited_email", email.toString(), "role_assigned", "ADMIN",
+                        "rights", newAdmin.effectiveRights().stream().sorted().map(Enum::name).toList()));
 
         return ResponseEntity.ok(AdminDTO.from(newAdmin));
     }

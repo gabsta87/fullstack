@@ -242,9 +242,10 @@
         "services": "Services",
         "zones": "Zones",
         "logs": "Logs",
-        "admins": "Administration",
         "messages": "Messages",
-        "directory": "Directory"
+        "directory": "Directory",
+        "team": "Team",
+        "settings": "Settings"
       },
       "roles": {
         "all": "All roles",
@@ -275,7 +276,8 @@
           "CERT_PENDING": "Certification to review",
           "CERT_REJECTED": "Certification refused"
         },
-        "open_certification": "Open the certification"
+        "open_certification": "Open the certification",
+        "col_registered": "Registered"
       },
       "certif_tab": {
         "empty_certifs": "No pending certification requests 🎉",
@@ -340,14 +342,16 @@
         "btn_add": "Add a service",
         "col_name": "Service name",
         "col_desc": "Description",
-        "empty_services": "No services found."
+        "empty_services": "No services found.",
+        "search_placeholder": "Search a service…"
       },
       "zones_tab": {
         "title": "Geographic Zones",
         "btn_add_parent": "Add parent zone",
         "col_name": "Zone name",
         "tooltip_add_child": "Add sub-zone",
-        "empty_zones": "No zones found."
+        "empty_zones": "No zones found.",
+        "search_placeholder": "Search a region or a place…"
       },
       "admins_tab": {
         "title": "Admin Team Management",
@@ -446,7 +450,11 @@
         "config_pair_again_hint": "Only after a reset of the directory (reset-pairing, see its README): a new code is then in its logs. A mere outage needs nothing, the current key will work again.",
         "config_pair": "Pair",
         "config_renew_key": "Renew the key",
-        "config_site_only": "Only site managers change this address."
+        "config_site_only": "Only site managers change this address.",
+        "author_label": "Author",
+        "author_hint": "Advertiser who wrote the rating",
+        "target_label": "Rated number",
+        "target_hint": "Phone number the rating is about (only its fingerprint is stored: the number itself is never shown)"
       },
       "minors_label": "minors",
       "team": {
@@ -473,8 +481,15 @@
         "invite_email": "Email of the new admin",
         "invite_rights": "Rights",
         "site_read_only": "Only site managers change these settings.",
-        "locked_hint": "Locked by an admin, or invitation not accepted yet"
-      }
+        "locked_hint": "Locked by an admin, or invitation not accepted yet",
+        "col_online": "Connection",
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "date_style": "Date format",
+      "date_field": "Date searched",
+      "date_from": "From (included)",
+      "date_to": "To (included)"
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -953,9 +968,10 @@
         "services": "Services",
         "zones": "Zones",
         "logs": "Logs",
-        "admins": "Administration",
         "messages": "Messages",
-        "directory": "Annuaire"
+        "directory": "Annuaire",
+        "team": "Équipe",
+        "settings": "Réglages"
       },
       "roles": {
         "all": "Tous les rôles",
@@ -986,7 +1002,8 @@
           "CERT_PENDING": "Certification à traiter",
           "CERT_REJECTED": "Certification refusée"
         },
-        "open_certification": "Ouvrir la certification"
+        "open_certification": "Ouvrir la certification",
+        "col_registered": "Inscription"
       },
       "certif_tab": {
         "empty_certifs": "Aucune demande de certification en attente 🎉",
@@ -1051,14 +1068,16 @@
         "btn_add": "Ajouter un service",
         "col_name": "Nom du service",
         "col_desc": "Description",
-        "empty_services": "Aucun service trouvé."
+        "empty_services": "Aucun service trouvé.",
+        "search_placeholder": "Rechercher un service…"
       },
       "zones_tab": {
         "title": "Zones Géographiques",
         "btn_add_parent": "Ajouter une zone parente",
         "col_name": "Nom de la zone",
         "tooltip_add_child": "Ajouter une sous-zone",
-        "empty_zones": "Aucune zone trouvée."
+        "empty_zones": "Aucune zone trouvée.",
+        "search_placeholder": "Rechercher une région ou un lieu…"
       },
       "admins_tab": {
         "title": "Gestion de l'équipe d'administration",
@@ -1157,7 +1176,11 @@
         "config_pair_again_hint": "Seulement après une réinitialisation de l'annuaire (reset-pairing, voir son README) : un nouveau code est alors dans ses logs. Une simple coupure ne demande rien, la clé actuelle resservira.",
         "config_pair": "Appairer",
         "config_renew_key": "Renouveler la clé",
-        "config_site_only": "Seuls les gestionnaires du site changent cette adresse."
+        "config_site_only": "Seuls les gestionnaires du site changent cette adresse.",
+        "author_label": "Auteur",
+        "author_hint": "Annonceur qui a écrit l'avis",
+        "target_label": "Numéro noté",
+        "target_hint": "Numéro de téléphone visé par l'avis (seule son empreinte est gardée : le numéro lui-même n'est jamais affiché)"
       },
       "minors_label": "mineurs",
       "team": {
@@ -1184,8 +1207,15 @@
         "invite_email": "E-mail du nouvel admin",
         "invite_rights": "Droits",
         "site_read_only": "Seuls les gestionnaires du site modifient ces réglages.",
-        "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée"
-      }
+        "locked_hint": "Verrouillé par un admin, ou invitation pas encore acceptée",
+        "col_online": "Connexion",
+        "online": "En ligne",
+        "offline": "Hors ligne"
+      },
+      "date_style": "Format des dates",
+      "date_field": "Date recherchée",
+      "date_from": "Du (inclus)",
+      "date_to": "Au (inclus)"
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1659,9 +1689,10 @@
         "services": "Dienstleistungen",
         "zones": "Zonen",
         "logs": "Logs",
-        "admins": "Administration",
         "messages": "Nachrichten",
-        "directory": "Verzeichnis"
+        "directory": "Verzeichnis",
+        "team": "Team",
+        "settings": "Einstellungen"
       },
       "roles": {
         "all": "Alle Rollen",
@@ -1692,7 +1723,8 @@
           "CERT_PENDING": "Zu prüfende Zertifizierung",
           "CERT_REJECTED": "Zertifizierung abgelehnt"
         },
-        "open_certification": "Zertifizierung öffnen"
+        "open_certification": "Zertifizierung öffnen",
+        "col_registered": "Registriert"
       },
       "certif_tab": {
         "empty_certifs": "Keine ausstehenden Zertifizierungsanfragen 🎉",
@@ -1757,14 +1789,16 @@
         "btn_add": "Dienstleistung hinzufügen",
         "col_name": "Name der Dienstleistung",
         "col_desc": "Beschreibung",
-        "empty_services": "Keine Dienstleistungen gefunden."
+        "empty_services": "Keine Dienstleistungen gefunden.",
+        "search_placeholder": "Leistung suchen…"
       },
       "zones_tab": {
         "title": "Geografische Zonen",
         "btn_add_parent": "Übergeordnete Zone hinzufügen",
         "col_name": "Name der Zone",
         "tooltip_add_child": "Unterzone hinzufügen",
-        "empty_zones": "Keine Zonen gefunden."
+        "empty_zones": "Keine Zonen gefunden.",
+        "search_placeholder": "Region oder Ort suchen…"
       },
       "admins_tab": {
         "title": "Verwaltung des Admin-Teams",
@@ -1863,7 +1897,11 @@
         "config_pair_again_hint": "Nur nach einem Zurücksetzen des Verzeichnisses (reset-pairing, siehe README): Dann steht ein neuer Code in seinen Logs. Eine einfache Unterbrechung erfordert nichts, der aktuelle Schlüssel funktioniert wieder.",
         "config_pair": "Koppeln",
         "config_renew_key": "Schlüssel erneuern",
-        "config_site_only": "Nur Seitenverwalter ändern diese Adresse."
+        "config_site_only": "Nur Seitenverwalter ändern diese Adresse.",
+        "author_label": "Verfasser",
+        "author_hint": "Inserent, der die Bewertung geschrieben hat",
+        "target_label": "Bewertete Nummer",
+        "target_hint": "Telefonnummer, um die es in der Bewertung geht (nur ihr Fingerabdruck wird gespeichert: die Nummer selbst wird nie angezeigt)"
       },
       "minors_label": "Minderjährige",
       "team": {
@@ -1890,8 +1928,15 @@
         "invite_email": "E-Mail des neuen Admins",
         "invite_rights": "Rechte",
         "site_read_only": "Nur Seitenverwalter ändern diese Einstellungen.",
-        "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen"
-      }
+        "locked_hint": "Von einem Admin gesperrt oder Einladung noch nicht angenommen",
+        "col_online": "Verbindung",
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "date_style": "Datumsformat",
+      "date_field": "Gesuchtes Datum",
+      "date_from": "Vom (einschließlich)",
+      "date_to": "Bis (einschließlich)"
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -2365,9 +2410,10 @@
         "services": "Servicios",
         "zones": "Zonas",
         "logs": "Logs",
-        "admins": "Administración",
         "messages": "Mensajes",
-        "directory": "Directorio"
+        "directory": "Directorio",
+        "team": "Equipo",
+        "settings": "Ajustes"
       },
       "roles": {
         "all": "Todos los roles",
@@ -2398,7 +2444,8 @@
           "CERT_PENDING": "Certificación por revisar",
           "CERT_REJECTED": "Certificación rechazada"
         },
-        "open_certification": "Abrir la certificación"
+        "open_certification": "Abrir la certificación",
+        "col_registered": "Registro"
       },
       "certif_tab": {
         "empty_certifs": "No hay solicitudes de certificación pendientes 🎉",
@@ -2463,14 +2510,16 @@
         "btn_add": "Añadir un servicio",
         "col_name": "Nombre del servicio",
         "col_desc": "Descripción",
-        "empty_services": "No se encontraron servicios."
+        "empty_services": "No se encontraron servicios.",
+        "search_placeholder": "Buscar un servicio…"
       },
       "zones_tab": {
         "title": "Zonas geográficas",
         "btn_add_parent": "Añadir zona principal",
         "col_name": "Nombre de la zona",
         "tooltip_add_child": "Añadir subzona",
-        "empty_zones": "No se encontraron zonas."
+        "empty_zones": "No se encontraron zonas.",
+        "search_placeholder": "Buscar una región o un lugar…"
       },
       "admins_tab": {
         "title": "Gestión del equipo de administración",
@@ -2569,7 +2618,11 @@
         "config_pair_again_hint": "Solo después de reiniciar la vinculación del directorio (reset-pairing, ver su README): entonces hay un código nuevo en sus logs. Un simple corte no requiere nada, la clave actual volverá a servir.",
         "config_pair": "Vincular",
         "config_renew_key": "Renovar la clave",
-        "config_site_only": "Solo los gestores del sitio cambian esta dirección."
+        "config_site_only": "Solo los gestores del sitio cambian esta dirección.",
+        "author_label": "Autor",
+        "author_hint": "Anunciante que escribió la valoración",
+        "target_label": "Número valorado",
+        "target_hint": "Número de teléfono al que se refiere la valoración (solo se guarda su huella: el número nunca se muestra)"
       },
       "minors_label": "menores",
       "team": {
@@ -2596,8 +2649,15 @@
         "invite_email": "Correo del nuevo administrador",
         "invite_rights": "Derechos",
         "site_read_only": "Solo los gestores del sitio cambian estos ajustes.",
-        "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada"
-      }
+        "locked_hint": "Bloqueado por un administrador, o invitación aún no aceptada",
+        "col_online": "Conexión",
+        "online": "En línea",
+        "offline": "Desconectado"
+      },
+      "date_style": "Formato de fecha",
+      "date_field": "Fecha buscada",
+      "date_from": "Desde (incluido)",
+      "date_to": "Hasta (incluido)"
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -3071,9 +3131,10 @@
         "services": "Serviços",
         "zones": "Zonas",
         "logs": "Logs",
-        "admins": "Administração",
         "messages": "Mensagens",
-        "directory": "Diretório"
+        "directory": "Diretório",
+        "team": "Equipa",
+        "settings": "Definições"
       },
       "roles": {
         "all": "Todas as funções",
@@ -3104,7 +3165,8 @@
           "CERT_PENDING": "Certificação a rever",
           "CERT_REJECTED": "Certificação recusada"
         },
-        "open_certification": "Abrir a certificação"
+        "open_certification": "Abrir a certificação",
+        "col_registered": "Registo"
       },
       "certif_tab": {
         "empty_certifs": "Sem pedidos de certificação pendentes 🎉",
@@ -3169,14 +3231,16 @@
         "btn_add": "Adicionar serviço",
         "col_name": "Nome do serviço",
         "col_desc": "Descrição",
-        "empty_services": "Nenhum serviço encontrado."
+        "empty_services": "Nenhum serviço encontrado.",
+        "search_placeholder": "Pesquisar um serviço…"
       },
       "zones_tab": {
         "title": "Zonas geográficas",
         "btn_add_parent": "Adicionar zona principal",
         "col_name": "Nome da zona",
         "tooltip_add_child": "Adicionar subzona",
-        "empty_zones": "Nenhuma zona encontrada."
+        "empty_zones": "Nenhuma zona encontrada.",
+        "search_placeholder": "Pesquisar uma região ou um local…"
       },
       "admins_tab": {
         "title": "Gestão da equipa de administração",
@@ -3275,7 +3339,11 @@
         "config_pair_again_hint": "Só após reiniciar o emparelhamento do diretório (reset-pairing, ver o README): há então um novo código nos seus logs. Uma simples interrupção não exige nada, a chave atual voltará a funcionar.",
         "config_pair": "Emparelhar",
         "config_renew_key": "Renovar a chave",
-        "config_site_only": "Só os gestores do site alteram este endereço."
+        "config_site_only": "Só os gestores do site alteram este endereço.",
+        "author_label": "Autor",
+        "author_hint": "Anunciante que escreveu a avaliação",
+        "target_label": "Número avaliado",
+        "target_hint": "Número de telefone a que se refere a avaliação (só se guarda a sua impressão: o número nunca é mostrado)"
       },
       "minors_label": "menores",
       "team": {
@@ -3302,8 +3370,15 @@
         "invite_email": "E-mail do novo administrador",
         "invite_rights": "Direitos",
         "site_read_only": "Só os gestores do site alteram estas definições.",
-        "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite"
-      }
+        "locked_hint": "Bloqueado por um administrador, ou convite ainda não aceite",
+        "col_online": "Ligação",
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "date_style": "Formato da data",
+      "date_field": "Data pesquisada",
+      "date_from": "De (incluído)",
+      "date_to": "Até (incluído)"
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3777,9 +3852,10 @@
         "services": "Servizi",
         "zones": "Zone",
         "logs": "Log",
-        "admins": "Amministrazione",
         "messages": "Messaggi",
-        "directory": "Elenco"
+        "directory": "Elenco",
+        "team": "Team",
+        "settings": "Impostazioni"
       },
       "roles": {
         "all": "Tutti i ruoli",
@@ -3810,7 +3886,8 @@
           "CERT_PENDING": "Certificazione da esaminare",
           "CERT_REJECTED": "Certificazione rifiutata"
         },
-        "open_certification": "Apri la certificazione"
+        "open_certification": "Apri la certificazione",
+        "col_registered": "Iscrizione"
       },
       "certif_tab": {
         "empty_certifs": "Nessuna richiesta di certificazione in attesa 🎉",
@@ -3875,14 +3952,16 @@
         "btn_add": "Aggiungi un servizio",
         "col_name": "Nome del servizio",
         "col_desc": "Descrizione",
-        "empty_services": "Nessun servizio trovato."
+        "empty_services": "Nessun servizio trovato.",
+        "search_placeholder": "Cerca un servizio…"
       },
       "zones_tab": {
         "title": "Zone geografiche",
         "btn_add_parent": "Aggiungi zona principale",
         "col_name": "Nome della zona",
         "tooltip_add_child": "Aggiungi sottozona",
-        "empty_zones": "Nessuna zona trovata."
+        "empty_zones": "Nessuna zona trovata.",
+        "search_placeholder": "Cerca una regione o un luogo…"
       },
       "admins_tab": {
         "title": "Gestione del team di amministrazione",
@@ -3981,7 +4060,11 @@
         "config_pair_again_hint": "Solo dopo un reset dell'elenco (reset-pairing, vedi il README): nei suoi log c'è allora un nuovo codice. Una semplice interruzione non richiede nulla, la chiave attuale tornerà a funzionare.",
         "config_pair": "Abbina",
         "config_renew_key": "Rinnova la chiave",
-        "config_site_only": "Solo i gestori del sito cambiano questo indirizzo."
+        "config_site_only": "Solo i gestori del sito cambiano questo indirizzo.",
+        "author_label": "Autore",
+        "author_hint": "Inserzionista che ha scritto la valutazione",
+        "target_label": "Numero valutato",
+        "target_hint": "Numero di telefono a cui si riferisce la valutazione (se ne conserva solo l'impronta: il numero non viene mai mostrato)"
       },
       "minors_label": "minorenni",
       "team": {
@@ -4008,8 +4091,15 @@
         "invite_email": "E-mail del nuovo admin",
         "invite_rights": "Diritti",
         "site_read_only": "Solo i gestori del sito modificano queste impostazioni.",
-        "locked_hint": "Bloccato da un admin, o invito non ancora accettato"
-      }
+        "locked_hint": "Bloccato da un admin, o invito non ancora accettato",
+        "col_online": "Connessione",
+        "online": "Online",
+        "offline": "Offline"
+      },
+      "date_style": "Formato della data",
+      "date_field": "Data cercata",
+      "date_from": "Dal (incluso)",
+      "date_to": "Al (incluso)"
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -4483,9 +4573,10 @@
         "services": "Услуги",
         "zones": "Зоны",
         "logs": "Журнал",
-        "admins": "Администрирование",
         "messages": "Сообщения",
-        "directory": "Справочник"
+        "directory": "Справочник",
+        "team": "Команда",
+        "settings": "Настройки"
       },
       "roles": {
         "all": "Все роли",
@@ -4516,7 +4607,8 @@
           "CERT_PENDING": "Сертификация на проверке",
           "CERT_REJECTED": "Сертификация отклонена"
         },
-        "open_certification": "Открыть сертификацию"
+        "open_certification": "Открыть сертификацию",
+        "col_registered": "Регистрация"
       },
       "certif_tab": {
         "empty_certifs": "Нет ожидающих запросов на сертификацию 🎉",
@@ -4581,14 +4673,16 @@
         "btn_add": "Добавить услугу",
         "col_name": "Название услуги",
         "col_desc": "Описание",
-        "empty_services": "Услуги не найдены."
+        "empty_services": "Услуги не найдены.",
+        "search_placeholder": "Найти услугу…"
       },
       "zones_tab": {
         "title": "Географические зоны",
         "btn_add_parent": "Добавить родительскую зону",
         "col_name": "Название зоны",
         "tooltip_add_child": "Добавить подзону",
-        "empty_zones": "Зоны не найдены."
+        "empty_zones": "Зоны не найдены.",
+        "search_placeholder": "Найти регион или место…"
       },
       "admins_tab": {
         "title": "Управление командой администраторов",
@@ -4687,7 +4781,11 @@
         "config_pair_again_hint": "Только после сброса сопряжения справочника (reset-pairing, см. README): тогда в его логах появится новый код. При простом обрыве связи ничего делать не нужно, текущий ключ снова заработает.",
         "config_pair": "Сопрячь",
         "config_renew_key": "Обновить ключ",
-        "config_site_only": "Этот адрес меняют только менеджеры сайта."
+        "config_site_only": "Этот адрес меняют только менеджеры сайта.",
+        "author_label": "Автор",
+        "author_hint": "Рекламодатель, написавший отзыв",
+        "target_label": "Оценённый номер",
+        "target_hint": "Номер телефона, к которому относится отзыв (хранится только его отпечаток: сам номер никогда не показывается)"
       },
       "minors_label": "несовершеннолетние",
       "team": {
@@ -4714,8 +4812,15 @@
         "invite_email": "E-mail нового администратора",
         "invite_rights": "Права",
         "site_read_only": "Эти настройки меняют только менеджеры сайта.",
-        "locked_hint": "Заблокирован администратором или приглашение ещё не принято"
-      }
+        "locked_hint": "Заблокирован администратором или приглашение ещё не принято",
+        "col_online": "Подключение",
+        "online": "В сети",
+        "offline": "Не в сети"
+      },
+      "date_style": "Формат даты",
+      "date_field": "Искомая дата",
+      "date_from": "С (включительно)",
+      "date_to": "По (включительно)"
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -5189,9 +5294,10 @@
         "services": "Послуги",
         "zones": "Зони",
         "logs": "Журнал",
-        "admins": "Адміністрування",
         "messages": "Повідомлення",
-        "directory": "Довідник"
+        "directory": "Довідник",
+        "team": "Команда",
+        "settings": "Налаштування"
       },
       "roles": {
         "all": "Усі ролі",
@@ -5222,7 +5328,8 @@
           "CERT_PENDING": "Сертифікація на перевірці",
           "CERT_REJECTED": "Сертифікацію відхилено"
         },
-        "open_certification": "Відкрити сертифікацію"
+        "open_certification": "Відкрити сертифікацію",
+        "col_registered": "Реєстрація"
       },
       "certif_tab": {
         "empty_certifs": "Немає очікуваних запитів на сертифікацію 🎉",
@@ -5287,14 +5394,16 @@
         "btn_add": "Додати послугу",
         "col_name": "Назва послуги",
         "col_desc": "Опис",
-        "empty_services": "Послуг не знайдено."
+        "empty_services": "Послуг не знайдено.",
+        "search_placeholder": "Знайти послугу…"
       },
       "zones_tab": {
         "title": "Географічні зони",
         "btn_add_parent": "Додати батьківську зону",
         "col_name": "Назва зони",
         "tooltip_add_child": "Додати підзону",
-        "empty_zones": "Зон не знайдено."
+        "empty_zones": "Зон не знайдено.",
+        "search_placeholder": "Знайти регіон або місце…"
       },
       "admins_tab": {
         "title": "Управління командою адміністраторів",
@@ -5393,7 +5502,11 @@
         "config_pair_again_hint": "Лише після скидання сполучення довідника (reset-pairing, див. README): тоді в його логах з'явиться новий код. Простий обрив зв'язку нічого не вимагає, поточний ключ знову працюватиме.",
         "config_pair": "Сполучити",
         "config_renew_key": "Оновити ключ",
-        "config_site_only": "Цю адресу змінюють лише менеджери сайту."
+        "config_site_only": "Цю адресу змінюють лише менеджери сайту.",
+        "author_label": "Автор",
+        "author_hint": "Рекламодавець, який написав відгук",
+        "target_label": "Оцінений номер",
+        "target_hint": "Номер телефону, якого стосується відгук (зберігається лише його відбиток: сам номер ніколи не показується)"
       },
       "minors_label": "неповнолітні",
       "team": {
@@ -5420,8 +5533,15 @@
         "invite_email": "E-mail нового адміністратора",
         "invite_rights": "Права",
         "site_read_only": "Ці налаштування змінюють лише менеджери сайту.",
-        "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято"
-      }
+        "locked_hint": "Заблоковано адміністратором або запрошення ще не прийнято",
+        "col_online": "Підключення",
+        "online": "У мережі",
+        "offline": "Не в мережі"
+      },
+      "date_style": "Формат дати",
+      "date_field": "Шукана дата",
+      "date_from": "З (включно)",
+      "date_to": "По (включно)"
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -5895,9 +6015,10 @@
         "services": "الخدمات",
         "zones": "المناطق",
         "logs": "السجلات",
-        "admins": "الإدارة",
         "messages": "الرسائل",
-        "directory": "الدليل"
+        "directory": "الدليل",
+        "team": "الفريق",
+        "settings": "الإعدادات"
       },
       "roles": {
         "all": "جميع الأدوار",
@@ -5928,7 +6049,8 @@
           "CERT_PENDING": "توثيق بانتظار المراجعة",
           "CERT_REJECTED": "توثيق مرفوض"
         },
-        "open_certification": "فتح التوثيق"
+        "open_certification": "فتح التوثيق",
+        "col_registered": "التسجيل"
       },
       "certif_tab": {
         "empty_certifs": "لا توجد طلبات اعتماد معلقة 🎉",
@@ -5993,14 +6115,16 @@
         "btn_add": "إضافة خدمة",
         "col_name": "اسم الخدمة",
         "col_desc": "الوصف",
-        "empty_services": "لم يتم العثور على أي خدمات."
+        "empty_services": "لم يتم العثور على أي خدمات.",
+        "search_placeholder": "ابحث عن خدمة…"
       },
       "zones_tab": {
         "title": "المناطق الجغرافية",
         "btn_add_parent": "إضافة منطقة أم",
         "col_name": "اسم المنطقة",
         "tooltip_add_child": "إضافة منطقة فرعية",
-        "empty_zones": "لم يتم العثور على أي مناطق."
+        "empty_zones": "لم يتم العثور على أي مناطق.",
+        "search_placeholder": "ابحث عن منطقة أو مكان…"
       },
       "admins_tab": {
         "title": "إدارة فريق الإدارة",
@@ -6099,7 +6223,11 @@
         "config_pair_again_hint": "فقط بعد إعادة تعيين ربط الدليل (reset-pairing، راجع ملف README): يظهر حينها رمز جديد في سجلاته. الانقطاع البسيط لا يتطلب شيئًا، وسيعمل المفتاح الحالي من جديد.",
         "config_pair": "ربط",
         "config_renew_key": "تجديد المفتاح",
-        "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع."
+        "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع.",
+        "author_label": "الكاتب",
+        "author_hint": "المعلن الذي كتب التقييم",
+        "target_label": "الرقم المُقيَّم",
+        "target_hint": "رقم الهاتف الذي يخص التقييم (لا تُحفظ إلا بصمته: لا يُعرض الرقم نفسه أبدًا)"
       },
       "minors_label": "القاصرون",
       "team": {
@@ -6126,8 +6254,15 @@
         "invite_email": "البريد الإلكتروني للمشرف الجديد",
         "invite_rights": "الصلاحيات",
         "site_read_only": "لا يغيّر هذه الإعدادات إلا مديرو الموقع.",
-        "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد"
-      }
+        "locked_hint": "مقفل من قِبل مشرف، أو لم تُقبل الدعوة بعد",
+        "col_online": "الاتصال",
+        "online": "متصل",
+        "offline": "غير متصل"
+      },
+      "date_style": "تنسيق التاريخ",
+      "date_field": "التاريخ المبحوث عنه",
+      "date_from": "من (ضمنًا)",
+      "date_to": "إلى (ضمنًا)"
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",

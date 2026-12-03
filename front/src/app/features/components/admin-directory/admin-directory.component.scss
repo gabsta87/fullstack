@@ -27,32 +27,6 @@
   gap: 8px;
 }
 
-.ad-segment {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-
-  button {
-    font: inherit;
-    font-size: 0.85rem;
-    padding: 6px 12px;
-    border: none;
-    background: var(--surface);
-    color: var(--text-mid);
-    cursor: pointer;
-
-    & + button {
-      border-left: 1px solid var(--border);
-    }
-
-    &.on {
-      background: var(--accent);
-      color: #fff;
-    }
-  }
-}
-
 .ad-filter-chip {
   display: inline-flex;
   align-items: center;
@@ -107,8 +81,8 @@
   li {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 14px;
+    gap: 6px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface);
@@ -120,11 +94,39 @@
   }
 }
 
-.ad-row-head {
+// Score, author → number, date, reasons and actions on one line (wraps on narrow screens)
+.ad-line {
   display: flex;
-  align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ad-who,
+.ad-target {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+.ad-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.ad-muted {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ad-arrow {
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
 .ad-date {
@@ -157,12 +159,6 @@
   }
 }
 
-.ad-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .ad-chip {
   font-size: 0.75rem;
   padding: 2px 8px;
@@ -185,34 +181,11 @@
   font-style: italic;
 }
 
-.ad-row-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-soft);
-}
-
-.ad-author {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  min-width: 0;
-
-  span {
-    color: var(--text-muted);
-    overflow-wrap: anywhere;
-  }
-}
-
 .ad-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  margin-left: auto;
 
   ion-button {
     margin: 0;

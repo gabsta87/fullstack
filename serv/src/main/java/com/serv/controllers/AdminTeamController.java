@@ -43,7 +43,7 @@ public class AdminTeamController {
     public List<AdminDTO> list() {
         return adminRepository.findAll().stream()
                 .sorted(Comparator.comparing((Admin a) -> !a.isSuperAdmin()).thenComparing(a -> a.getEmail().getValue()))
-                .map(AdminDTO::from)
+                .map(a -> AdminDTO.from(a, sse.isAdminOnline(a.getId())))
                 .toList();
     }
 
@@ -71,6 +71,6 @@ public class AdminTeamController {
                     Map.of("changes", Map.of("RIGHTS", change)));
             sse.broadcastAdminEvent(ADMINS_UPDATED_EVENT, target.getId());
         }
-        return AdminDTO.from(target);
+        return AdminDTO.from(target, sse.isAdminOnline(target.getId()));
     }
 }

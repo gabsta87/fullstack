@@ -98,6 +98,19 @@ class AdminRightsTest extends IntegrationTest {
         assertThat(invited.get("rights").toString()).isEqualTo("[\"LEGAL\",\"SITE\"]");
         Admin created = adminRepository.findByEmail(new com.serv.database.entities.Email("new@venus.test")).orElseThrow();
         assertThat(created.effectiveRights()).containsExactlyInAnyOrder(AdminRight.LEGAL, AdminRight.SITE);
+        // The log names the invited account (its address is shown as the target)
+        JsonNode logs = json.readTree(mvc.perform(get("/admin/logs").header("Authorization", bearer(createAdmin("mod@venus.test"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode invite = null;
+        for (JsonNode l : logs) if ("INVITE_ADMIN".equals(l.get("actionType").asString())) invite = l;
+        assertThat(invite).isNotNull();
+        assertThat(invite.get("targetId").asString()).isEqualTo(created.getId().toString());
+        assertThat(invite.get("targetEmail").asString()).isEqualTo("new@venus.test");
+        // The team table tells who is connected (nobody has the admin stream open here)
+        JsonNode team = json.readTree(mvc.perform(get("/admin/admins").header("Authorization", bearer(staff)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(team.get(0).has("online")).isTrue();
+        assertThat(team.get(0).get("online").asBoolean()).isFalse();
 
         putRights(staff, created, "{\"rights\":[\"MODERATION\"]}").andExpect(status().isOk());
         assertThat(reload(created).effectiveRights()).containsExactly(AdminRight.MODERATION);
