@@ -13,6 +13,13 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+- [ ] front/admin-dashboard/userlist : On remplace les boutons de texte Bannir et Verrouiller par les mêmes icones que sur le tableau de gestion du personnel. On laisse le titre de la colonne
+- [ ] front/admin-account : On peut supprimer le titre "mon compte". Les messages, je me demande si c'est pas plus simple d'avoir un chat avec chaque admin. Trié par dernier message reçu le plus haut. Du coup on peut supprimer le titre "message entre admins" ainsi que l'explication. on met directement la colonne avec les admins avec qui on échange (style whatsapp). La page admin-account peut prendre toute la largeur. Par contre le bloc qui contient les éléments du compte comme adresse email et mots de passe doit être centré.
+- un admin doit définir un pseudo, sinon son email va apparaitre dans les discussions avec les workers/clients. Il doit donc pouvoir le mettre dans son onglet compte. et s'il n'en a pas, il doit être verrouillé tant qu'il ne le définit pas (même mécanisme que pour les workers au profil incomplet)
+- Je pense que la toolbar du compte admin serait plus jolie si les onglets se répartissent sur toute la largeur de la tool bar (2 onglets prennent une moitié chacun). Et cela sur toutes les toolbar semblables (déjà le cas sur worker account il me semble)
+- dans l'onglet équipe des admins, quand on clique sur envoyer un message à un autre admin, ça nous envoie bien sur l'onglet messages, et ça doit sélectionner le compte choisi pour pouvoir écrire directement.
+- si un admin est verrouillé, il ne peut plus se connecter si je me souviens bien de ce qu'on avait convenu. donc il ne peut plus lire ses messages. Il faut donc pouvoir lui envoyer un email en cliquant sur l'email de la première colonne. On doit voir également les pseudos des admins. Sinon il faudrait qu'un admin verrouillé puisse se connecter, mais uniquement lire les messages des autres admins, et leur répondre. 
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord, puis celles déjà faites (barrées).
