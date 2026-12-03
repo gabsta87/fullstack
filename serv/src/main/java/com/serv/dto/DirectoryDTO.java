@@ -72,12 +72,13 @@ public final class DirectoryDTO {
      * Directory settings for the dashboard (never the keys).
      * @param keysConfigured     a server key and an authors' key are available (environment or pairing)
      * @param reachable          the directory answered its health check; null when no address is set
+     * @param keyAccepted        the directory answers with our key (true), refuses it (false: pair again), unknown (null)
      * @param keyFromEnvironment DIRECTORY_API_KEY is set: no pairing, no renewal from the dashboard
      * @param pairedAt           when Venus paired with this address (null: not paired)
      * @param keyChangedAt       when the current key was drawn: the pairing or the last renewal (null: not paired)
      * @param httpAllowed        DIRECTORY_ALLOW_HTTP: a local test stack may use an http address
      */
-    public record Config(String url, boolean keysConfigured, Boolean reachable, boolean keyFromEnvironment,
+    public record Config(String url, boolean keysConfigured, Boolean reachable, Boolean keyAccepted, boolean keyFromEnvironment,
                          java.time.LocalDateTime pairedAt, java.time.LocalDateTime keyChangedAt,
                          boolean httpAllowed) {}
 }

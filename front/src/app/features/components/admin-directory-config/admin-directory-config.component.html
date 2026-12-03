@@ -16,6 +16,11 @@
             {{ config.reachable ? t.admin?.directory?.config_reachable : t.admin?.directory?.config_unreachable }}
           </span>
         }
+        @if (config.keyAccepted !== null) {
+          <span [class.bad]="!config.keyAccepted">
+            {{ config.keyAccepted ? t.admin?.directory?.config_key_accepted : t.admin?.directory?.config_key_refused }}
+          </span>
+        }
         @if (config.keyFromEnvironment) {
           <span>{{ t.admin?.directory?.config_key_from_env }}</span>
         } @else if (config.pairedAt) {
@@ -37,15 +42,10 @@
           } @else if (message) {
             <span class="dc-status" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</span>
           }
-          @if (config.pairedAt && !config.keyFromEnvironment && !changed) {
-            @if (pairMessage && !repairing) {
+          <!-- Renewing needs a directory that accepts the current key -->
+          @if (config.pairedAt && !config.keyFromEnvironment && !changed && config.keyAccepted) {
+            @if (pairMessage && !showPairing) {
               <span class="dc-status" [class.error]="!pairMessage.ok">{{ languageService.msg(pairMessage.key) }}</span>
-            }
-            @if (!repairing) {
-              <ion-button type="button" size="small" fill="clear" [disabled]="saving"
-                          (click)="repairing = true; pairMessage = null">
-                {{ t.admin?.directory?.config_pair_again }}
-              </ion-button>
             }
             <ion-button type="button" size="small" fill="outline" [disabled]="saving" (click)="renewKey()">
               {{ t.admin?.directory?.config_renew_key }}
@@ -59,7 +59,7 @@
           <div class="dc-pairing">
             <label for="directory-code" class="dc-label">{{ t.admin?.directory?.config_pairing_code }}</label>
             <p class="dc-hint">{{ t.admin?.directory?.config_pairing_hint }}</p>
-            @if (repairing) {
+            @if (config.pairedAt && !changed) {
               <p class="dc-hint">{{ t.admin?.directory?.config_pair_again_hint }}</p>
             }
             <div class="dc-pair-row">

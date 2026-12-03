@@ -153,6 +153,23 @@ public class DirectoryClient {
         }
     }
 
+    /**
+     * Does the directory accept our key? A one-line moderation read: true (accepted), false (refused: the
+     * directory was reset or paired with another server), null (no key, or no answer). Never throws.
+     */
+    public Boolean keyAccepted(String baseUrl) {
+        String apiKey = keys.apiKey();
+        if (apiKey.length() < DirectoryKeys.KEY_MIN_LENGTH) return null;
+        try {
+            int status = exchange("GET", baseUrl + "/api/v1/moderation/ratings?page=0&size=1", null, apiKey).status();
+            if (status >= 200 && status < 300) return true;
+            if (status == 401 || status == 403) return false;
+            return null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     // ── HTTP ─────────────────────────────────────────────────────────────────
 
     private record Reply(int status, String body) {}

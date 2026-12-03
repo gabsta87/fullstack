@@ -13,7 +13,8 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-- [ ] S'assurer qu'il y a pas de faille lors de la suppression d'un compte admin par exemple, et de la re-création de ce compte en tant que client, pour être sûr qu'il ne lui reste pas des droits résiduels. 
+- [ ] S'assurer qu'il y a pas de faille lors de la suppression d'un compte admin par exemple, et de la re-création de ce compte en tant que client, pour être sûr qu'il ne lui reste pas des droits résiduels.
+- 
 
 ## 2. Fonctionnalités (une branche chacune)
 

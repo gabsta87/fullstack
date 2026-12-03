@@ -456,8 +456,7 @@
         "config_url_change_unpairs": "Changing the address removes the key: the new address will have to be paired.",
         "config_pairing_code": "Pairing code",
         "config_pairing_hint": "When it starts unpaired, the directory writes a one-time code in its logs (docker logs directory), valid for 1 hour. With an expired code, the next attempt makes a new one appear there: no restart needed.",
-        "config_pair_again": "Pair again",
-        "config_pair_again_hint": "Only after a reset of the directory (reset-pairing, see its README): a new code is then in its logs. A mere outage needs nothing, the current key will work again.",
+        "config_pair_again_hint": "The directory was reset (reset-pairing, see its README) or paired with another server: a new code is in its logs.",
         "config_pair": "Pair",
         "config_renew_key": "Renew the key",
         "config_site_only": "Only site managers change this address.",
@@ -469,7 +468,9 @@
         "col_date": "Date",
         "col_content": "Rating",
         "col_actions": "Actions",
-        "open_profile": "Open the author's profile"
+        "open_profile": "Open the author's profile",
+        "config_key_accepted": "Key accepted by the directory",
+        "config_key_refused": "The directory refuses the key: pair again"
       },
       "minors_label": "minors",
       "team": {
@@ -1218,8 +1219,7 @@
         "config_url_change_unpairs": "Changer l'adresse retire la clé : il faudra appairer la nouvelle adresse.",
         "config_pairing_code": "Code d'appairage",
         "config_pairing_hint": "Tant qu'il n'est pas appairé, l'annuaire écrit au démarrage un code à usage unique dans ses logs (docker logs directory), valable 1 heure. Avec un code expiré, la tentative suivante en fait apparaître un nouveau : pas besoin de redémarrer.",
-        "config_pair_again": "Appairer à nouveau",
-        "config_pair_again_hint": "Seulement après une réinitialisation de l'annuaire (reset-pairing, voir son README) : un nouveau code est alors dans ses logs. Une simple coupure ne demande rien, la clé actuelle resservira.",
+        "config_pair_again_hint": "L'annuaire a été réinitialisé (reset-pairing, voir son README) ou appairé avec un autre serveur : un nouveau code est dans ses logs.",
         "config_pair": "Appairer",
         "config_renew_key": "Renouveler la clé",
         "config_site_only": "Seuls les gestionnaires du site changent cette adresse.",
@@ -1231,7 +1231,9 @@
         "col_date": "Date",
         "col_content": "Contenu",
         "col_actions": "Actions",
-        "open_profile": "Ouvrir le profil de l'auteur"
+        "open_profile": "Ouvrir le profil de l'auteur",
+        "config_key_accepted": "Clé acceptée par l'annuaire",
+        "config_key_refused": "L'annuaire refuse la clé : appairer à nouveau"
       },
       "minors_label": "mineurs",
       "team": {
@@ -1975,8 +1977,7 @@
         "config_url_change_unpairs": "Eine neue Adresse entfernt den Schlüssel: die neue Adresse muss gekoppelt werden.",
         "config_pairing_code": "Kopplungscode",
         "config_pairing_hint": "Solange es nicht gekoppelt ist, schreibt das Verzeichnis beim Start einen Einmalcode in seine Logs (docker logs directory), 1 Stunde gültig. Mit einem abgelaufenen Code erscheint beim nächsten Versuch ein neuer: kein Neustart nötig.",
-        "config_pair_again": "Erneut koppeln",
-        "config_pair_again_hint": "Nur nach einem Zurücksetzen des Verzeichnisses (reset-pairing, siehe README): Dann steht ein neuer Code in seinen Logs. Eine einfache Unterbrechung erfordert nichts, der aktuelle Schlüssel funktioniert wieder.",
+        "config_pair_again_hint": "Das Verzeichnis wurde zurückgesetzt (reset-pairing, siehe README) oder mit einem anderen Server gekoppelt: ein neuer Code steht in seinen Logs.",
         "config_pair": "Koppeln",
         "config_renew_key": "Schlüssel erneuern",
         "config_site_only": "Nur Seitenverwalter ändern diese Adresse.",
@@ -1988,7 +1989,9 @@
         "col_date": "Datum",
         "col_content": "Inhalt",
         "col_actions": "Aktionen",
-        "open_profile": "Profil des Autors öffnen"
+        "open_profile": "Profil des Autors öffnen",
+        "config_key_accepted": "Schlüssel vom Verzeichnis akzeptiert",
+        "config_key_refused": "Das Verzeichnis lehnt den Schlüssel ab: neu koppeln"
       },
       "minors_label": "Minderjährige",
       "team": {
@@ -2732,8 +2735,7 @@
         "config_url_change_unpairs": "Cambiar la dirección elimina la clave: habrá que vincular la nueva dirección.",
         "config_pairing_code": "Código de vinculación",
         "config_pairing_hint": "Mientras no esté vinculado, el directorio escribe al arrancar un código de un solo uso en sus logs (docker logs directory), válido 1 hora. Con un código caducado, el siguiente intento hace aparecer uno nuevo: no hace falta reiniciar.",
-        "config_pair_again": "Vincular de nuevo",
-        "config_pair_again_hint": "Solo después de reiniciar la vinculación del directorio (reset-pairing, ver su README): entonces hay un código nuevo en sus logs. Un simple corte no requiere nada, la clave actual volverá a servir.",
+        "config_pair_again_hint": "El directorio se reinició (reset-pairing, ver su README) o se emparejó con otro servidor: hay un código nuevo en sus logs.",
         "config_pair": "Vincular",
         "config_renew_key": "Renovar la clave",
         "config_site_only": "Solo los gestores del sitio cambian esta dirección.",
@@ -2745,7 +2747,9 @@
         "col_date": "Fecha",
         "col_content": "Contenido",
         "col_actions": "Acciones",
-        "open_profile": "Abrir el perfil del autor"
+        "open_profile": "Abrir el perfil del autor",
+        "config_key_accepted": "Clave aceptada por el directorio",
+        "config_key_refused": "El directorio rechaza la clave: volver a emparejar"
       },
       "minors_label": "menores",
       "team": {
@@ -3489,8 +3493,7 @@
         "config_url_change_unpairs": "Mudar o endereço remove a chave: o novo endereço terá de ser emparelhado.",
         "config_pairing_code": "Código de emparelhamento",
         "config_pairing_hint": "Enquanto não estiver emparelhado, o diretório escreve ao arrancar um código de uso único nos seus logs (docker logs directory), válido 1 hora. Com um código expirado, a tentativa seguinte faz aparecer um novo: não é preciso reiniciar.",
-        "config_pair_again": "Emparelhar de novo",
-        "config_pair_again_hint": "Só após reiniciar o emparelhamento do diretório (reset-pairing, ver o README): há então um novo código nos seus logs. Uma simples interrupção não exige nada, a chave atual voltará a funcionar.",
+        "config_pair_again_hint": "O diretório foi reiniciado (reset-pairing, ver o README) ou emparelhado com outro servidor: há um novo código nos seus logs.",
         "config_pair": "Emparelhar",
         "config_renew_key": "Renovar a chave",
         "config_site_only": "Só os gestores do site alteram este endereço.",
@@ -3502,7 +3505,9 @@
         "col_date": "Data",
         "col_content": "Conteúdo",
         "col_actions": "Ações",
-        "open_profile": "Abrir o perfil do autor"
+        "open_profile": "Abrir o perfil do autor",
+        "config_key_accepted": "Chave aceite pelo diretório",
+        "config_key_refused": "O diretório recusa a chave: emparelhar de novo"
       },
       "minors_label": "menores",
       "team": {
@@ -4246,8 +4251,7 @@
         "config_url_change_unpairs": "Cambiare l'indirizzo rimuove la chiave: il nuovo indirizzo dovrà essere abbinato.",
         "config_pairing_code": "Codice di abbinamento",
         "config_pairing_hint": "Finché non è abbinato, l'elenco scrive all'avvio un codice monouso nei suoi log (docker logs directory), valido 1 ora. Con un codice scaduto, il tentativo successivo ne fa comparire uno nuovo: nessun riavvio necessario.",
-        "config_pair_again": "Abbinare di nuovo",
-        "config_pair_again_hint": "Solo dopo un reset dell'elenco (reset-pairing, vedi il README): nei suoi log c'è allora un nuovo codice. Una semplice interruzione non richiede nulla, la chiave attuale tornerà a funzionare.",
+        "config_pair_again_hint": "L'elenco è stato reimpostato (reset-pairing, vedi README) o associato a un altro server: un nuovo codice è nei suoi log.",
         "config_pair": "Abbina",
         "config_renew_key": "Rinnova la chiave",
         "config_site_only": "Solo i gestori del sito cambiano questo indirizzo.",
@@ -4259,7 +4263,9 @@
         "col_date": "Data",
         "col_content": "Contenuto",
         "col_actions": "Azioni",
-        "open_profile": "Apri il profilo dell'autore"
+        "open_profile": "Apri il profilo dell'autore",
+        "config_key_accepted": "Chiave accettata dall'elenco",
+        "config_key_refused": "L'elenco rifiuta la chiave: riassociare"
       },
       "minors_label": "minorenni",
       "team": {
@@ -5003,8 +5009,7 @@
         "config_url_change_unpairs": "Смена адреса удаляет ключ: новый адрес нужно будет сопрячь.",
         "config_pairing_code": "Код сопряжения",
         "config_pairing_hint": "Пока сопряжения нет, справочник при запуске пишет одноразовый код в свои логи (docker logs directory), действующий 1 час. С просроченным кодом следующая попытка выводит там новый: перезапуск не нужен.",
-        "config_pair_again": "Сопрячь заново",
-        "config_pair_again_hint": "Только после сброса сопряжения справочника (reset-pairing, см. README): тогда в его логах появится новый код. При простом обрыве связи ничего делать не нужно, текущий ключ снова заработает.",
+        "config_pair_again_hint": "Справочник был сброшен (reset-pairing, см. README) или сопряжён с другим сервером: новый код в его журнале.",
         "config_pair": "Сопрячь",
         "config_renew_key": "Обновить ключ",
         "config_site_only": "Этот адрес меняют только менеджеры сайта.",
@@ -5016,7 +5021,9 @@
         "col_date": "Дата",
         "col_content": "Содержание",
         "col_actions": "Действия",
-        "open_profile": "Открыть профиль автора"
+        "open_profile": "Открыть профиль автора",
+        "config_key_accepted": "Ключ принят справочником",
+        "config_key_refused": "Справочник отклоняет ключ: выполните сопряжение заново"
       },
       "minors_label": "несовершеннолетние",
       "team": {
@@ -5760,8 +5767,7 @@
         "config_url_change_unpairs": "Зміна адреси видаляє ключ: нову адресу доведеться сполучити.",
         "config_pairing_code": "Код сполучення",
         "config_pairing_hint": "Поки сполучення немає, довідник під час запуску пише одноразовий код у свої логи (docker logs directory), дійсний 1 годину. З простроченим кодом наступна спроба виводить там новий: перезапуск не потрібен.",
-        "config_pair_again": "Сполучити знову",
-        "config_pair_again_hint": "Лише після скидання сполучення довідника (reset-pairing, див. README): тоді в його логах з'явиться новий код. Простий обрив зв'язку нічого не вимагає, поточний ключ знову працюватиме.",
+        "config_pair_again_hint": "Довідник було скинуто (reset-pairing, див. README) або сполучено з іншим сервером: новий код у його журналі.",
         "config_pair": "Сполучити",
         "config_renew_key": "Оновити ключ",
         "config_site_only": "Цю адресу змінюють лише менеджери сайту.",
@@ -5773,7 +5779,9 @@
         "col_date": "Дата",
         "col_content": "Зміст",
         "col_actions": "Дії",
-        "open_profile": "Відкрити профіль автора"
+        "open_profile": "Відкрити профіль автора",
+        "config_key_accepted": "Ключ прийнято довідником",
+        "config_key_refused": "Довідник відхиляє ключ: виконайте сполучення знову"
       },
       "minors_label": "неповнолітні",
       "team": {
@@ -6517,8 +6525,7 @@
         "config_url_change_unpairs": "تغيير العنوان يحذف المفتاح: يجب ربط العنوان الجديد.",
         "config_pairing_code": "رمز الربط",
         "config_pairing_hint": "ما دام غير مربوط، يكتب الدليل عند تشغيله رمزًا لمرة واحدة في سجلاته (docker logs directory)، صالحًا لمدة ساعة. مع رمز منتهي الصلاحية، تُظهر المحاولة التالية رمزًا جديدًا هناك: لا حاجة لإعادة التشغيل.",
-        "config_pair_again": "إعادة الربط",
-        "config_pair_again_hint": "فقط بعد إعادة تعيين ربط الدليل (reset-pairing، راجع ملف README): يظهر حينها رمز جديد في سجلاته. الانقطاع البسيط لا يتطلب شيئًا، وسيعمل المفتاح الحالي من جديد.",
+        "config_pair_again_hint": "أُعيد ضبط الدليل (reset-pairing، راجع README) أو اقترن بخادم آخر: يوجد رمز جديد في سجلاته.",
         "config_pair": "ربط",
         "config_renew_key": "تجديد المفتاح",
         "config_site_only": "لا يغيّر هذا العنوان إلا مديرو الموقع.",
@@ -6530,7 +6537,9 @@
         "col_date": "التاريخ",
         "col_content": "المحتوى",
         "col_actions": "الإجراءات",
-        "open_profile": "فتح ملف الكاتب"
+        "open_profile": "فتح ملف الكاتب",
+        "config_key_accepted": "المفتاح مقبول لدى الدليل",
+        "config_key_refused": "الدليل يرفض المفتاح: أعد الاقتران"
       },
       "minors_label": "القاصرون",
       "team": {

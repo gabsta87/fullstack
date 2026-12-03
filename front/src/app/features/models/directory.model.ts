@@ -83,6 +83,8 @@ export interface DirectoryConfig {
   url: string | null;
   keysConfigured: boolean;
   reachable: boolean | null;
+  /** The directory accepts our key (true), refuses it (false: it was reset, pair again), unknown (null). */
+  keyAccepted: boolean | null;
   /** DIRECTORY_API_KEY is set on the server: no pairing, no renewal. */
   keyFromEnvironment: boolean;
   /** When Venus paired with this address (null: not paired). */

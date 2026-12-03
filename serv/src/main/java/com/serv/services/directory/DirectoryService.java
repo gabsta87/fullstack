@@ -187,7 +187,9 @@ public class DirectoryService {
         LocalDateTime pairedAt = keys.apiKeyFromEnvironment() ? null : stored.map(DirectoryConfig::getPairedAt).orElse(null);
         // Rows paired before keyChangedAt existed: pairedAt was moved forward by each renewal
         LocalDateTime keyChangedAt = pairedAt == null ? null : stored.map(DirectoryConfig::getKeyChangedAt).orElse(pairedAt);
-        return new Config(url, client.hasKey() && hasAuthorKey(), url == null ? null : client.isHealthy(url),
+        Boolean reachable = url == null ? null : client.isHealthy(url);
+        Boolean keyAccepted = Boolean.TRUE.equals(reachable) ? client.keyAccepted(url) : null;
+        return new Config(url, client.hasKey() && hasAuthorKey(), reachable, keyAccepted,
                 keys.apiKeyFromEnvironment(), pairedAt, keyChangedAt, allowHttp);
     }
 
