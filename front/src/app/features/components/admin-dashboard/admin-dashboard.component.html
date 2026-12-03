@@ -56,7 +56,7 @@
               [attr.aria-label]="t.admin?.users_tab?.search_placeholder"
               [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.search_placeholder)" />
           </div>
-          <p-select
+          <p-select scrollHeight="60vh"
             class="filter-select"
             [options]="roleOptions"
             [(ngModel)]="selectedRole"
@@ -64,7 +64,7 @@
             [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.filter_role_placeholder)"
             [showClear]="true">
           </p-select>
-          <p-select
+          <p-select scrollHeight="60vh"
             class="filter-select"
             [options]="userStatusOptions"
             [ngModel]="userStatusFilter"
@@ -394,7 +394,7 @@
       <div>
         <div class="reports-header-margin">
           <!-- The title chooses the view -->
-          <p-select class="reports-view-select" [options]="[
+          <p-select scrollHeight="60vh" class="reports-view-select" [options]="[
               { label: t.admin?.reports_tab?.view_profiles, value: 'profiles' },
               { label: t.admin?.reports_tab?.view_all, value: 'all' }]"
             optionLabel="label" optionValue="value" [(ngModel)]="reportsView"
@@ -411,7 +411,7 @@
                      [attr.aria-label]="t.admin?.reports_tab?.search_placeholder"
                      [placeholder]="t.admin?.reports_tab?.search_placeholder" />
             </div>
-            <p-select class="filter-select" [options]="[
+            <p-select scrollHeight="60vh" class="filter-select" [options]="[
                 { label: t.admin?.reports_tab?.status_pending, value: 'PENDING' },
                 { label: t.admin?.reports_tab?.status_dismissed, value: 'DISMISSED' }]"
               optionLabel="label" optionValue="value" [showClear]="true"
@@ -668,7 +668,7 @@
               [attr.aria-label]="t.admin?.logs_tab?.search_placeholder"
               [placeholder]="t.admin?.logs_tab?.search_placeholder" />
           </div>
-          <p-select
+          <p-select scrollHeight="60vh"
             class="filter-select"
             [options]="choices?.admins ?? []"
             optionLabel="name"
@@ -678,7 +678,7 @@
             [placeholder]="t.admin?.logs_tab?.filter_admin"
             [showClear]="true">
           </p-select>
-          <p-select
+          <p-select scrollHeight="60vh"
             class="filter-select"
             [options]="choices?.actions ?? []"
             [ngModel]="logFilter?.actionType"
