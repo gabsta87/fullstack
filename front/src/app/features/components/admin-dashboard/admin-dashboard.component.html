@@ -742,7 +742,7 @@
     }
     <!-- TAB 7: ADMINISTRATION (settings, team) -->
     @if (currentTab === 'admins') {
-      <div>
+      <div class="administration-tab">
         @if (settings$ | async; as settings) {
           <section class="settings-card ion-margin-bottom">
             <h2>{{ t.admin?.settings?.title }}</h2>
@@ -784,7 +784,7 @@
         <section class="settings-card ion-margin-bottom">
           <admin-directory-config></admin-directory-config>
         </section>
-        <div class="tab-header-flex ion-margin-bottom">
+        <section class="settings-card team-card ion-margin-bottom">
           <div>
             <h2>{{ t.admin?.admins_tab?.title }}</h2>
             <p class="admin-subtitle-text">
@@ -795,7 +795,7 @@
             <ion-icon slot="start" name="person-add-outline"></ion-icon>
             {{ t.admin?.admins_tab?.btn_invite }}
           </ion-button>
-        </div>
+        </section>
       </div>
     }
   </ion-content>

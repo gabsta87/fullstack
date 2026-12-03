@@ -14,9 +14,10 @@ import {pairingCodeValid, pairingErrorKey} from '../../utils/directory';
 const URL_MAX = 255;
 
 /**
- * Address of the phone directory and pairing (Administration tab). Every admin sees them and whether the
- * directory answers; only super admins change them (the backend enforces it). Pairing: the directory writes a
- * one-time code in its logs; with it, Venus gives the directory a key of its own (never shown here).
+ * Address of the phone directory and pairing (Administration tab), for every admin. A new address drops the
+ * paired key, so the key never follows it; with DIRECTORY_API_KEY set it would, so only super admins change
+ * the address then (the backend enforces it). Pairing: the directory writes a one-time code in its logs; with
+ * it, Venus gives the directory a key of its own (never shown here).
  */
 @Component({
   selector: 'admin-directory-config',
@@ -41,7 +42,7 @@ export class AdminDirectoryConfigComponent implements OnInit {
               public languageService: LanguageManagerService) {}
 
   get canEdit(): boolean {
-    return this.auth.isSuperAdmin;
+    return this.auth.isAdmin && (!this.config?.keyFromEnvironment || this.auth.isSuperAdmin);
   }
 
   get changed(): boolean {

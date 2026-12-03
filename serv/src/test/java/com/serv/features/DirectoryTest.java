@@ -343,8 +343,8 @@ class DirectoryTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Only a super admin can change the directory's address; it is logged")
-    void addressForSuperAdminsOnly() throws Exception {
+    @DisplayName("With DIRECTORY_API_KEY set, only a super admin can change the directory's address; it is logged")
+    void addressFixedForAdminsWithEnvironmentKey() throws Exception {
         Admin admin = createAdmin("admin@venus.test");
         SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
         String body = toJson(Map.of("url", "https://Other.Example.org:8443/dir/"));

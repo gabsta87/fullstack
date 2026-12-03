@@ -2,7 +2,6 @@ package com.serv.features;
 
 import com.serv.database.entities.Admin;
 import com.serv.database.entities.DirectoryConfig;
-import com.serv.database.entities.SuperAdmin;
 import com.serv.database.repositories.DirectoryConfigRepository;
 import com.serv.services.directory.DirectoryKeys;
 import com.serv.support.IntegrationTest;
@@ -29,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Without DIRECTORY_API_KEY / DIRECTORY_AUTHOR_KEY: a super admin pairs Venus with the directory's one-time code. */
+/** Without DIRECTORY_API_KEY / DIRECTORY_AUTHOR_KEY: an admin pairs Venus with the directory's one-time code. */
 @TestPropertySource(properties = {"app.directory.api-key=", "app.directory.author-key="})
 class DirectoryPairingTest extends IntegrationTest {
 
@@ -39,15 +38,15 @@ class DirectoryPairingTest extends IntegrationTest {
     @Autowired private DirectoryConfigRepository configRepository;
     @Autowired private DirectoryKeys keys;
 
-    private SuperAdmin superAdmin;
+    private Admin admin;
 
     @BeforeEach
     void setUp() {
-        superAdmin = createSuperAdmin("super@venus.test");
+        admin = createAdmin("admin@venus.test");
     }
 
     private ResultActions pair(String url, String code) throws Exception {
-        return mvc.perform(post("/admin/directory/pair").header("Authorization", bearer(superAdmin))
+        return mvc.perform(post("/admin/directory/pair").header("Authorization", bearer(admin))
                 .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", url, "code", code))));
     }
 
@@ -115,21 +114,11 @@ class DirectoryPairingTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Only super admins pair")
-    void superAdminsOnly() throws Exception {
-        Admin admin = createAdmin("admin@venus.test");
-        mvc.perform(post("/admin/directory/pair").header("Authorization", bearer(admin))
-                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", URL, "code", CODE))))
-                .andExpect(status().isForbidden());
-        verify(directoryClient, never()).pair(any(), any(), any());
-    }
-
-    @Test
     @DisplayName("A new address drops the key (never sent elsewhere); the authors' key is kept")
     void newAddressDropsKey() throws Exception {
         pairedKey();
         String authorKey = keys.authorKey();
-        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(superAdmin))
+        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(admin))
                 .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", "https://other.example.org"))))
                 .andExpect(status().isOk());
         assertThat(keys.hasApiKey()).isFalse();
@@ -144,19 +133,19 @@ class DirectoryPairingTest extends IntegrationTest {
     @Test
     @DisplayName("Renewing the key: the directory gets the new one, Venus keeps it; without pairing: 409")
     void renewKey() throws Exception {
-        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(superAdmin))).andExpect(status().isConflict());
+        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(admin))).andExpect(status().isConflict());
         verify(directoryClient, never()).changeKey(any(), any());
 
         String first = pairedKey();
         ArgumentCaptor<String> renewed = ArgumentCaptor.forClass(String.class);
-        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(superAdmin))).andExpect(status().isOk());
+        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(admin))).andExpect(status().isOk());
         verify(directoryClient).changeKey(eq(URL), renewed.capture());
         assertThat(renewed.getValue()).isNotEqualTo(first).matches("[A-Za-z0-9_-]{43}");
         assertThat(keys.apiKey()).isEqualTo(renewed.getValue());
 
         // Refused by the directory: the current key stays
         doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "down")).when(directoryClient).changeKey(any(), any());
-        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(superAdmin)))
+        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(admin)))
                 .andExpect(status().isServiceUnavailable());
         assertThat(keys.apiKey()).isEqualTo(renewed.getValue());
     }
