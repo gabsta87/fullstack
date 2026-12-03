@@ -4,6 +4,7 @@ import com.directory.config.DirectoryProperties;
 import com.directory.model.Partner;
 import com.directory.repository.PartnerRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
@@ -49,14 +50,18 @@ public class PairingService {
     private final Clock clock = Clock.systemUTC();
     private final SecureRandom random = new SecureRandom();
     private final RateLimiter attempts;
+    /** True in the one-shot {@code reset-pairing} command: no code is announced (that process exits at once). */
+    private final boolean resetCommand;
 
     /** SHA-256 of the paired key (null: not paired). Read on every request, hence cached. */
     private volatile byte[] partnerKeyHash;
     private String code;
     private Instant codeExpiresAt;
 
-    public PairingService(PartnerRepository partners, DirectoryProperties properties) {
+    public PairingService(PartnerRepository partners, DirectoryProperties properties,
+                          @Value("${directory.reset-command:false}") boolean resetCommand) {
         this.partners = partners;
+        this.resetCommand = resetCommand;
         String key = properties.apiKey() == null ? "" : properties.apiKey().trim();
         this.environmentKey = key.isEmpty() ? null : key.getBytes(StandardCharsets.UTF_8);
         this.codeLifetime = Duration.ofMinutes(properties.pairingCodeMinutes());
@@ -67,6 +72,7 @@ public class PairingService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void announce() {
+        if (resetCommand) return;
         if (environmentKey != null) {
             log.info("PAIRING key given by DIRECTORY_API_KEY: no pairing");
         } else if (partnerKeyHash != null) {
@@ -136,6 +142,21 @@ public class PairingService {
         partners.save(partner);
         partnerKeyHash = hash;
         log.info("PAIRING key renewed by Venus");
+    }
+
+    /**
+     * Forgets the paired Venus (command {@code reset-pairing}, e.g. after Venus lost its database): its key is
+     * refused from now on. The running service must be restarted, it then writes a new pairing code.
+     *
+     * @return true if a pairing was removed
+     */
+    @Transactional
+    public synchronized boolean reset() {
+        boolean paired = partners.existsById(Partner.SINGLE_ROW_ID);
+        partners.deleteById(Partner.SINGLE_ROW_ID);
+        partnerKeyHash = null;
+        log.warn("SECURITY pairing reset{}", paired ? ": the paired Venus is forgotten" : " (nothing was paired)");
+        return paired;
     }
 
     /** The code is meant to be read in the logs: they are the only place it appears. */
