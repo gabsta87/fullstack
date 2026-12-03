@@ -55,6 +55,61 @@ class MediaStorageServiceTest {
         assertThat(Files.list(workerDir().resolve("thumbs/main"))).hasSize(1);
     }
 
+    /** Distance between two RGB colors (JPEG changes them slightly). */
+    private static int distance(int a, int b) {
+        return Math.abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)) + Math.abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF))
+                + Math.abs((a & 0xFF) - (b & 0xFF));
+    }
+
+    /** Largest color change from the corner in the central area of the image (where the logo is). */
+    private static int centerChange(java.awt.image.BufferedImage image) {
+        int corner = image.getRGB(2, 2), max = 0;
+        for (int x = image.getWidth() * 35 / 100; x < image.getWidth() * 65 / 100; x += 3) {
+            for (int y = image.getHeight() * 35 / 100; y < image.getHeight() * 65 / 100; y += 3) {
+                max = Math.max(max, distance(image.getRGB(x, y), corner));
+            }
+        }
+        return max;
+    }
+
+    private static java.awt.image.BufferedImage read(Path file) throws IOException {
+        return javax.imageio.ImageIO.read(file.toFile());
+    }
+
+    @Test
+    @DisplayName("Public photo and thumbnail carry the faint logo in the center; the edges are left as they were")
+    void savePhoto_watermarked() throws IOException {
+        service.savePhoto(new MockMultipartFile("f", "a.jpg", "image/jpeg", TestImages.jpeg(1200, 900)), worker);
+        for (String dir : new String[]{"originals", "thumbs/main"}) {
+            try (var files = Files.list(workerDir().resolve(dir))) {
+                var image = read(files.findFirst().orElseThrow());
+                assertThat(distance(image.getRGB(2, 2), 0xC83C5A)).as(dir + " corner").isLessThan(30);
+                assertThat(centerChange(image)).as(dir + " center").isGreaterThan(40);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("A large photo is stored at 2048 px at most (longest side), a small one keeps its size")
+    void savePhoto_downscaled() throws IOException {
+        service.savePhoto(new MockMultipartFile("f", "big.png", "image/png", TestImages.png(3000, 2000)), worker);
+        try (var files = Files.list(workerDir().resolve("originals"))) {
+            var image = read(files.findFirst().orElseThrow());
+            assertThat(image.getWidth()).isEqualTo(MediaStorageService.MAX_PHOTO_SIDE);
+            assertThat(image.getHeight()).isEqualTo(1365);
+        }
+    }
+
+    @Test
+    @DisplayName("Certification photos are private: never marked with the logo")
+    void certificationPhoto_notWatermarked() throws IOException {
+        service.saveCertificationPhoto(new MockMultipartFile("f", "c.jpg", "image/jpeg", TestImages.jpeg(1200, 900)), worker);
+        try (var files = Files.walk(tempDir.resolve("private"))) {
+            var image = read(files.filter(Files::isRegularFile).findFirst().orElseThrow());
+            assertThat(centerChange(image)).isLessThan(15);
+        }
+    }
+
     @Test
     @DisplayName("savePhoto rejects non-image content types")
     void savePhoto_wrongType() {

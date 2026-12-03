@@ -58,16 +58,19 @@ export class WorkerTermsService {
     if (this.pending) await this.show();
   }
 
-  /** Shows the terms (once at a time); resolves when the modal is closed. */
-  async show(): Promise<void> {
+  /**
+   * Shows the terms (once at a time); resolves when the modal is closed.
+   * readOnly: the advertiser re-reads the terms already accepted (a close button only).
+   */
+  async show(readOnly = false): Promise<void> {
     if (this.open) return;
     this.open = true;
     try {
       const text = await firstValueFrom(this.load());
       const modal = await this.modalCtrl.create({
         component: WorkerTermsComponent,
-        componentProps: { text },
-        backdropDismiss: false,
+        componentProps: { text, readOnly },
+        backdropDismiss: readOnly,
         cssClass: 'adult-notice-modal',
       });
       await modal.present();

@@ -24,8 +24,10 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Without DIRECTORY_API_KEY / DIRECTORY_AUTHOR_KEY: an admin pairs Venus with the directory's one-time code. */
@@ -83,6 +85,22 @@ class DirectoryPairingTest extends IntegrationTest {
                 Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT details FROM admin_audit_logs WHERE action_type = 'DIRECTORY_PAIRED'",
                 String.class)).doesNotContain(key.getValue());
+    }
+
+    @Test
+    @DisplayName("The configuration tells whether the directory accepts the key (asked only when it answers)")
+    void keyAcceptedInConfig() throws Exception {
+        pairedKey();
+        when(directoryClient.isHealthy(URL)).thenReturn(true);
+        when(directoryClient.keyAccepted(URL)).thenReturn(true);
+        mvc.perform(get("/admin/directory/config").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.keyAccepted").value(true));
+        when(directoryClient.keyAccepted(URL)).thenReturn(false);
+        mvc.perform(get("/admin/directory/config").header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.keyAccepted").value(false));
+        when(directoryClient.isHealthy(URL)).thenReturn(false);
+        mvc.perform(get("/admin/directory/config").header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.reachable").value(false)).andExpect(jsonPath("$.keyAccepted").isEmpty());
     }
 
     @Test

@@ -13,7 +13,8 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-- [ ] S'assurer qu'il y a pas de faille lors de la suppression d'un compte admin par exemple, et de la re-création de ce compte en tant que client, pour être sûr qu'il ne lui reste pas des droits résiduels. 
+- [ ] S'assurer qu'il y a pas de faille lors de la suppression d'un compte admin par exemple, et de la re-création de ce compte en tant que client, pour être sûr qu'il ne lui reste pas des droits résiduels.
+- 
 
 ## 2. Fonctionnalités (une branche chacune)
 
@@ -150,6 +151,14 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du vingtième lot : `fix/batch-20`.
+
+- [x] front : admin-dashboard/annuaire : retirer le titre « Annuaire téléphonique » et préciser que chaque action d'un admin sur ces entrées est inscrite dans les logs — *le sous-titre reste seul en tête, avec la phrase sur les logs*
+- [x] serv, front : réglages de l'annuaire (cf. annuaire.png, annuaire2.png) : message d'erreur alors que l'annuaire est disponible, et « Appairer à nouveau » redemandait un code — *les réglages disent maintenant si l'annuaire accepte notre clé (une requête authentifiée) ; aucune erreur tant que l'adresse n'a pas changé ; le code d'appairage n'est demandé que si l'annuaire refuse la clé ou si l'adresse change ; le bouton « Appairer à nouveau » est retiré, « Renouveler la clé » reste quand la clé est acceptée*
+- [x] serv : compresser les photos des annonceurs trop lourdes, voire réduire leur taille — *pas de seuil en Mo : toutes les photos étaient déjà ré-encodées en JPEG ; les photos publiques sont maintenant limitées à 2048 px de côté (largement assez pour un écran, même en plein écran) en qualité 0,82, ce qui ramène une photo de téléphone (4 à 8 Mo) autour de 300 à 600 Ko. Les photos de certification gardent 2560 px / 0,88 pour la vérification*
+- [x] serv : logo du site en transparence sur les photos contre la copie — *logo centré, opacité 22 %, 45 % du petit côté, sur la photo et sur sa vignette ; jamais sur les photos de certification (privées). Les photos déjà en ligne ne sont pas marquées (seulement les nouveaux envois) ; les vidéos non plus (il faudrait une incrustation ffmpeg)*
+- [x] serv, front : prévenir les annonceurs dans le contrat, et leur permettre de le relire depuis leur profil — *clause 4 du contrat complétée dans les 9 langues (redimensionnement et filigrane). Le texte de base ne s'applique qu'à une base neuve : sur le staging, un admin avec le droit Juridique doit publier la nouvelle version, ce qui masque les profils jusqu'à ce que les annonceurs l'acceptent. Bouton « Consulter le contrat » sous l'en-tête du profil, une fois le contrat accepté (lecture seule, bouton Fermer)*
 
 Branche du dix-neuvième lot : `fix/batch-19`.
 
