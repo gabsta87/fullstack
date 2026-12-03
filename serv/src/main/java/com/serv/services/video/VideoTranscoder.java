@@ -13,7 +13,8 @@ public interface VideoTranscoder {
 
     /**
      * Re-encodes to a web-friendly MP4 (H.264 + AAC, longest side at most {@code maxSide}, start of file
-     * ready for streaming) and drops every metadata (phones record the GPS position).
+     * ready for streaming) and drops every metadata (phones record the GPS position). The site logo is drawn
+     * faint and centered on the picture, as on the photos.
      */
     void transcode(Path input, Path output, int maxSide) throws IOException;
 

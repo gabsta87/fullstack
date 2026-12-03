@@ -13,16 +13,17 @@ import java.io.UncheckedIOException;
 /**
  * The site logo, faint and centered, drawn on the public photos of the advertisers: a copied photo shows where it
  * comes from (sites that copy whole galleries), while the photo stays easy to see. Announced in the advertisers'
- * terms (WORKER_TERMS, photos). Certification photos are private: never marked.
+ * terms (WORKER_TERMS, photos). Certification photos are private: never marked. Videos get the same logo when
+ * they are re-encoded (FfmpegVideoTranscoder).
  */
 public final class PhotoWatermark {
 
     /** Logo with a transparent background (resources/watermark). */
-    static final String LOGO = "/watermark/venus-logo.png";
+    public static final String LOGO = "/watermark/venus-logo.png";
     /** Opacity of the logo: visible on a copy, light enough not to hide the photo. */
-    static final float OPACITY = 0.22f;
+    public static final float OPACITY = 0.22f;
     /** Size of the logo: this share of the shorter side of the photo. */
-    static final double SIZE = 0.45;
+    public static final double SIZE = 0.45;
 
     private PhotoWatermark() {
     }
