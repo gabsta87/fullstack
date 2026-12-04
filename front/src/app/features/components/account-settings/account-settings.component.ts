@@ -62,8 +62,13 @@ export class AccountSettingsComponent implements OnInit {
     return this.username.trim() !== (this.initialUsername ?? '').trim();
   }
 
-  /** Server rules: 50 characters at most, not another account's name (409). Empty gives a new pseudonym. */
-  async saveUsername(t: any) {
+  /**
+   * Saved by itself when the field is left (no button). Server rules: 50 characters at most, not another account's
+   * name (409); empty gives a visitor a new pseudonym, an admin needs one. value: the field's own value (ionChange
+   * comes before the debounced model update).
+   */
+  async saveUsername(t: any, value?: string | null) {
+    if (value != null) this.username = value;
     if (this.usernameSaving || !this.usernameChanged) return;
     this.usernameSaving = true;
     this.usernameMessage = null;
