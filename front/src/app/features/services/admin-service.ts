@@ -249,9 +249,11 @@ export class AdminService {
   // ── Support messages ──────────────────────────────────────────────────────
 
   /** Inbox, oldest conversation first. {@code q}: user name, email or id, ticket number (#12), subject. */
-  getSupportTickets(status: TicketFilter, q: string): Observable<AdminSupportTicket[]> {
+  /** admin: only the conversations where this admin wrote ('' = all). */
+  getSupportTickets(status: TicketFilter, q: string, admin = ''): Observable<AdminSupportTicket[]> {
     let params = new HttpParams().set('status', status);
     if (q.trim()) params = params.set('q', q.trim());
+    if (admin) params = params.set('admin', admin);
     return this.http.get<AdminSupportTicket[]>(`${this.apiUrl}/support/tickets`, {params});
   }
 

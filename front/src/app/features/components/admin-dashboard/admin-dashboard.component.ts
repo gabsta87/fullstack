@@ -29,7 +29,7 @@ import { addIcons } from "ionicons";
 import {
   addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, trashOutline, personAddOutline,
   shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline
 } from "ionicons/icons";
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
 import { startWith, switchMap, tap } from "rxjs/operators";
@@ -50,6 +50,7 @@ import { canManageAccount } from "../../utils/admin-rights";
 import { AdminTeamComponent } from "../admin-team/admin-team.component";
 import { auditLogChoices, AuditLogFilter, EMPTY_AUDIT_LOG_FILTER, filterAuditLogs } from "../../utils/audit-log-filter";
 import {Select} from "primeng/select";
+import {loadUserColumns, saveUserColumns, USER_COLUMNS, UserColumn} from "../../utils/user-columns";
 import {AdminWorkerReport, ReportRow} from "../../models/items.model";
 import {EMPTY_REPORT_FILTER, filterReports, flattenReports, ReportFilter, reportIdOfLog} from "../../utils/reports";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -153,6 +154,29 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.currentTab = 'users';
   }
 
+  /** Columns shown in the users table (the admin's choice, kept in this browser). */
+  userColumns: UserColumn[] = loadUserColumns();
+
+  get userColumnOptions() {
+    const labels = this.languageService.currentLanguage$.value;
+    const name: Record<UserColumn, string | undefined> = {
+      email: labels?.common?.email, role: labels?.common?.role, createdAt: labels?.admin?.users_tab?.col_registered,
+      birthdate: labels?.common?.birthdate, banned: labels?.common?.banned, locked: labels?.common?.locked,
+      status: labels?.common?.status, certification: labels?.admin?.users_tab?.col_certification,
+      certifiedAt: labels?.admin?.users_tab?.col_certif_date, actions: labels?.common?.actions,
+    };
+    return USER_COLUMNS.map(value => ({ label: name[value] ?? value, value }));
+  }
+
+  toggleUserColumn(column: UserColumn): void {
+    this.userColumns = saveUserColumns(this.col(column)
+      ? this.userColumns.filter(c => c !== column) : [...this.userColumns, column]);
+  }
+
+  col(column: UserColumn): boolean {
+    return this.userColumns.includes(column);
+  }
+
   get userStatusOptions() {
     const labels = this.languageService.currentLanguage$.value?.admin?.users_tab?.status_filter;
     return USER_STATUS_FILTERS.map(value => ({ label: labels?.[value] ?? value, value }));
@@ -236,11 +260,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (log.targetType === UserRole.WORKER) {
       this.viewProfile({ id: log.targetId, role: UserRole.WORKER });
     } else {
-      this.showUserInTable(log.targetEmail || log.targetId);
+      this.showUserInTable(log.targetEmail || log.targetLabel || '');
     }
   }
 
-  /** The users table, searched on this account (email or id). */
+  /** The users table, searched on this account (email, or name). */
   showUserInTable(query: string) {
     this.usersSearch = query;
     this.selectedRole = null;
@@ -339,7 +363,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   ) {
     addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
       personAddOutline, shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline
     });
   }
 

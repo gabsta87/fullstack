@@ -19,7 +19,7 @@ export function filterAuditLogs(logs: AdminLog[], filter: AuditLogFilter): Admin
     (!filter.adminId || log.adminId === filter.adminId) &&
     (!filter.actionType || log.actionType === filter.actionType) &&
     inDateRange(log.createdAt, filter) &&
-    (!text || [log.targetLabel, log.targetId, log.targetSnapshot, log.details]
+    (!text || [log.targetLabel, log.targetEmail, log.targetSnapshot, log.details]
       .some(value => value?.toLowerCase().includes(text))));
 }
 

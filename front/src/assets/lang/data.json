@@ -259,7 +259,7 @@
         "worker": "Advertiser"
       },
       "users_tab": {
-        "search_placeholder": "Search by name, email, description, id",
+        "search_placeholder": "Search by name, email, description",
         "filter_role_placeholder": "Filter by Status",
         "col_user": "User",
         "col_certification": "Certification",
@@ -284,7 +284,8 @@
         "open_certification": "Open the certification",
         "col_registered": "Registered",
         "btn_unban": "Lift the ban",
-        "btn_unlock": "Unlock"
+        "btn_unlock": "Unlock",
+        "columns": "Columns"
       },
       "certif_tab": {
         "empty_certifs": "No pending certification requests 🎉",
@@ -327,7 +328,7 @@
         "view_profiles": "Reported profiles",
         "view_all": "All reports",
         "subtitle_all": "Every report, pending or dismissed, newest first.",
-        "search_placeholder": "Profile, author, reason, #id…",
+        "search_placeholder": "Profile, author, reason…",
         "status_pending": "Pending",
         "status_dismissed": "Dismissed",
         "status_all": "All statuses",
@@ -340,7 +341,7 @@
       "logs_tab": {
         "moderator_label": "Moderator",
         "action_label": "Action",
-        "search_placeholder": "Target, id, details…",
+        "search_placeholder": "Target, email, details…",
         "filter_admin": "All admins",
         "filter_action": "All actions",
         "target_label": "Target ",
@@ -401,7 +402,7 @@
         "filter_pending": "To handle",
         "filter_handled": "Handled",
         "filter_all": "All",
-        "search_placeholder": "Search: name, email, id, request number, subject",
+        "search_placeholder": "Search: name, email, subject",
         "empty": "No message matches.",
         "empty_pending": "No message to handle.",
         "col_last_message": "Last message",
@@ -424,7 +425,9 @@
         "status_answered": "Answered",
         "status_closed": "Handled without reply",
         "user_side": "User",
-        "pending_title": "To handle"
+        "pending_title": "To handle",
+        "filter_admin": "Conversations where this admin wrote",
+        "filter_admin_all": "All admins"
       },
       "directory": {
         "title": "Phone directory",
@@ -1052,7 +1055,7 @@
         "worker": "Annonceur"
       },
       "users_tab": {
-        "search_placeholder": "Rechercher par nom, email, description, id",
+        "search_placeholder": "Rechercher par nom, email, description",
         "filter_role_placeholder": "Filtrer par Statut",
         "col_user": "Utilisateur",
         "col_certification": "Certification",
@@ -1077,7 +1080,8 @@
         "open_certification": "Ouvrir la certification",
         "col_registered": "Inscription",
         "btn_unban": "Lever le bannissement",
-        "btn_unlock": "Déverrouiller"
+        "btn_unlock": "Déverrouiller",
+        "columns": "Colonnes"
       },
       "certif_tab": {
         "empty_certifs": "Aucune demande de certification en attente 🎉",
@@ -1120,7 +1124,7 @@
         "view_profiles": "Annonceurs signalés",
         "view_all": "Tous les signalements",
         "subtitle_all": "Tous les signalements, en cours ou classés, du plus récent au plus ancien.",
-        "search_placeholder": "Annonceur, auteur, motif, n°…",
+        "search_placeholder": "Annonceur, auteur, motif…",
         "status_pending": "En cours",
         "status_dismissed": "Classé",
         "status_all": "Tous les statuts",
@@ -1133,7 +1137,7 @@
       "logs_tab": {
         "moderator_label": "Modérateur ",
         "action_label": "Action ",
-        "search_placeholder": "Cible, id, détails…",
+        "search_placeholder": "Cible, e-mail, détails…",
         "filter_admin": "Tous les admins",
         "filter_action": "Toutes les actions",
         "target_label": "Cible ",
@@ -1194,7 +1198,7 @@
         "filter_pending": "À traiter",
         "filter_handled": "Traités",
         "filter_all": "Tous",
-        "search_placeholder": "Rechercher : nom, e-mail, id, n° de demande, sujet",
+        "search_placeholder": "Rechercher : nom, e-mail, sujet",
         "empty": "Aucun message ne correspond.",
         "empty_pending": "Aucun message à traiter.",
         "col_last_message": "Dernier message",
@@ -1217,7 +1221,9 @@
         "status_answered": "Répondu",
         "status_closed": "Traité sans réponse",
         "user_side": "Utilisateur",
-        "pending_title": "À traiter"
+        "pending_title": "À traiter",
+        "filter_admin": "Discussions où cet admin a écrit",
+        "filter_admin_all": "Tous les admins"
       },
       "directory": {
         "title": "Annuaire téléphonique",
@@ -1840,7 +1846,7 @@
         "worker": "Inserent"
       },
       "users_tab": {
-        "search_placeholder": "Suche nach Name, E-Mail, Beschreibung, ID",
+        "search_placeholder": "Suche nach Name, E-Mail, Beschreibung",
         "filter_role_placeholder": "Nach Status filtern",
         "col_user": "Benutzer",
         "col_certification": "Zertifizierung",
@@ -1865,7 +1871,8 @@
         "open_certification": "Zertifizierung öffnen",
         "col_registered": "Registriert",
         "btn_unban": "Sperre aufheben",
-        "btn_unlock": "Entsperren"
+        "btn_unlock": "Entsperren",
+        "columns": "Spalten"
       },
       "certif_tab": {
         "empty_certifs": "Keine ausstehenden Zertifizierungsanfragen 🎉",
@@ -1908,7 +1915,7 @@
         "view_profiles": "Gemeldete Profile",
         "view_all": "Alle Meldungen",
         "subtitle_all": "Alle Meldungen, offen oder abgelegt, die neuesten zuerst.",
-        "search_placeholder": "Profil, Verfasser, Grund, Nr.…",
+        "search_placeholder": "Profil, Verfasser, Grund…",
         "status_pending": "Offen",
         "status_dismissed": "Abgelegt",
         "status_all": "Alle Status",
@@ -1921,7 +1928,7 @@
       "logs_tab": {
         "moderator_label": "Moderator",
         "action_label": "Aktion",
-        "search_placeholder": "Ziel, ID, Details…",
+        "search_placeholder": "Ziel, E-Mail, Details…",
         "filter_admin": "Alle Admins",
         "filter_action": "Alle Aktionen",
         "target_label": "Ziel ",
@@ -1982,7 +1989,7 @@
         "filter_pending": "Zu bearbeiten",
         "filter_handled": "Erledigt",
         "filter_all": "Alle",
-        "search_placeholder": "Suchen: Name, E-Mail, ID, Anfragenummer, Betreff",
+        "search_placeholder": "Suchen: Name, E-Mail, Betreff",
         "empty": "Keine passende Nachricht.",
         "empty_pending": "Keine Nachricht zu bearbeiten.",
         "col_last_message": "Letzte Nachricht",
@@ -2005,7 +2012,9 @@
         "status_answered": "Beantwortet",
         "status_closed": "Ohne Antwort erledigt",
         "user_side": "Benutzer",
-        "pending_title": "Zu bearbeiten"
+        "pending_title": "Zu bearbeiten",
+        "filter_admin": "Unterhaltungen, in denen dieser Admin schrieb",
+        "filter_admin_all": "Alle Admins"
       },
       "directory": {
         "title": "Telefonverzeichnis",
@@ -2628,7 +2637,7 @@
         "worker": "Anunciante"
       },
       "users_tab": {
-        "search_placeholder": "Buscar por nombre, correo, descripción, id",
+        "search_placeholder": "Buscar por nombre, correo, descripción",
         "filter_role_placeholder": "Filtrar por estado",
         "col_user": "Usuario",
         "col_certification": "Certificación",
@@ -2653,7 +2662,8 @@
         "open_certification": "Abrir la certificación",
         "col_registered": "Registro",
         "btn_unban": "Levantar la expulsión",
-        "btn_unlock": "Desbloquear"
+        "btn_unlock": "Desbloquear",
+        "columns": "Columnas"
       },
       "certif_tab": {
         "empty_certifs": "No hay solicitudes de certificación pendientes 🎉",
@@ -2696,7 +2706,7 @@
         "view_profiles": "Perfiles denunciados",
         "view_all": "Todas las denuncias",
         "subtitle_all": "Todas las denuncias, pendientes o archivadas, de la más reciente a la más antigua.",
-        "search_placeholder": "Perfil, autor, motivo, n.º…",
+        "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendiente",
         "status_dismissed": "Archivada",
         "status_all": "Todos los estados",
@@ -2709,7 +2719,7 @@
       "logs_tab": {
         "moderator_label": "Moderador",
         "action_label": "Acción",
-        "search_placeholder": "Objetivo, id, detalles…",
+        "search_placeholder": "Objetivo, correo, detalles…",
         "filter_admin": "Todos los admins",
         "filter_action": "Todas las acciones",
         "target_label": "Objetivo ",
@@ -2770,7 +2780,7 @@
         "filter_pending": "Por atender",
         "filter_handled": "Atendidos",
         "filter_all": "Todos",
-        "search_placeholder": "Buscar: nombre, correo, id, n.º de solicitud, asunto",
+        "search_placeholder": "Buscar: nombre, correo, asunto",
         "empty": "Ningún mensaje coincide.",
         "empty_pending": "Ningún mensaje por atender.",
         "col_last_message": "Último mensaje",
@@ -2793,7 +2803,9 @@
         "status_answered": "Respondido",
         "status_closed": "Atendido sin respuesta",
         "user_side": "Usuario",
-        "pending_title": "Por atender"
+        "pending_title": "Por atender",
+        "filter_admin": "Conversaciones donde escribió este admin",
+        "filter_admin_all": "Todos los admins"
       },
       "directory": {
         "title": "Directorio telefónico",
@@ -3416,7 +3428,7 @@
         "worker": "Anunciante"
       },
       "users_tab": {
-        "search_placeholder": "Pesquisar por nome, e-mail, descrição, id",
+        "search_placeholder": "Pesquisar por nome, e-mail, descrição",
         "filter_role_placeholder": "Filtrar por estado",
         "col_user": "Utilizador",
         "col_certification": "Certificação",
@@ -3441,7 +3453,8 @@
         "open_certification": "Abrir a certificação",
         "col_registered": "Registo",
         "btn_unban": "Levantar o banimento",
-        "btn_unlock": "Desbloquear"
+        "btn_unlock": "Desbloquear",
+        "columns": "Colunas"
       },
       "certif_tab": {
         "empty_certifs": "Sem pedidos de certificação pendentes 🎉",
@@ -3484,7 +3497,7 @@
         "view_profiles": "Perfis denunciados",
         "view_all": "Todas as denúncias",
         "subtitle_all": "Todas as denúncias, pendentes ou arquivadas, da mais recente para a mais antiga.",
-        "search_placeholder": "Perfil, autor, motivo, n.º…",
+        "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendente",
         "status_dismissed": "Arquivada",
         "status_all": "Todos os estados",
@@ -3497,7 +3510,7 @@
       "logs_tab": {
         "moderator_label": "Moderador",
         "action_label": "Ação",
-        "search_placeholder": "Alvo, id, detalhes…",
+        "search_placeholder": "Alvo, e-mail, detalhes…",
         "filter_admin": "Todos os admins",
         "filter_action": "Todas as ações",
         "target_label": "Alvo ",
@@ -3558,7 +3571,7 @@
         "filter_pending": "A tratar",
         "filter_handled": "Tratados",
         "filter_all": "Todos",
-        "search_placeholder": "Pesquisar: nome, e-mail, id, n.º do pedido, assunto",
+        "search_placeholder": "Pesquisar: nome, e-mail, assunto",
         "empty": "Nenhuma mensagem corresponde.",
         "empty_pending": "Nenhuma mensagem a tratar.",
         "col_last_message": "Última mensagem",
@@ -3581,7 +3594,9 @@
         "status_answered": "Respondido",
         "status_closed": "Tratado sem resposta",
         "user_side": "Utilizador",
-        "pending_title": "A tratar"
+        "pending_title": "A tratar",
+        "filter_admin": "Conversas em que este admin escreveu",
+        "filter_admin_all": "Todos os admins"
       },
       "directory": {
         "title": "Diretório telefónico",
@@ -4204,7 +4219,7 @@
         "worker": "Inserzionista"
       },
       "users_tab": {
-        "search_placeholder": "Cerca per nome, e-mail, descrizione, id",
+        "search_placeholder": "Cerca per nome, e-mail, descrizione",
         "filter_role_placeholder": "Filtra per stato",
         "col_user": "Utente",
         "col_certification": "Certificazione",
@@ -4229,7 +4244,8 @@
         "open_certification": "Apri la certificazione",
         "col_registered": "Iscrizione",
         "btn_unban": "Revoca il bando",
-        "btn_unlock": "Sblocca"
+        "btn_unlock": "Sblocca",
+        "columns": "Colonne"
       },
       "certif_tab": {
         "empty_certifs": "Nessuna richiesta di certificazione in attesa 🎉",
@@ -4272,7 +4288,7 @@
         "view_profiles": "Profili segnalati",
         "view_all": "Tutte le segnalazioni",
         "subtitle_all": "Tutte le segnalazioni, in corso o archiviate, dalla più recente.",
-        "search_placeholder": "Profilo, autore, motivo, n.…",
+        "search_placeholder": "Profilo, autore, motivo…",
         "status_pending": "In corso",
         "status_dismissed": "Archiviata",
         "status_all": "Tutti gli stati",
@@ -4285,7 +4301,7 @@
       "logs_tab": {
         "moderator_label": "Moderatore",
         "action_label": "Azione",
-        "search_placeholder": "Obiettivo, id, dettagli…",
+        "search_placeholder": "Destinatario, e-mail, dettagli…",
         "filter_admin": "Tutti gli admin",
         "filter_action": "Tutte le azioni",
         "target_label": "Obiettivo ",
@@ -4346,7 +4362,7 @@
         "filter_pending": "Da gestire",
         "filter_handled": "Gestiti",
         "filter_all": "Tutti",
-        "search_placeholder": "Cerca: nome, e-mail, id, n. richiesta, oggetto",
+        "search_placeholder": "Cerca: nome, e-mail, oggetto",
         "empty": "Nessun messaggio corrisponde.",
         "empty_pending": "Nessun messaggio da gestire.",
         "col_last_message": "Ultimo messaggio",
@@ -4369,7 +4385,9 @@
         "status_answered": "Risposto",
         "status_closed": "Gestito senza risposta",
         "user_side": "Utente",
-        "pending_title": "Da gestire"
+        "pending_title": "Da gestire",
+        "filter_admin": "Conversazioni in cui ha scritto questo admin",
+        "filter_admin_all": "Tutti gli admin"
       },
       "directory": {
         "title": "Elenco telefonico",
@@ -4992,7 +5010,7 @@
         "worker": "Рекламодатель"
       },
       "users_tab": {
-        "search_placeholder": "Поиск по имени, email, описанию, ID",
+        "search_placeholder": "Поиск по имени, эл. почте, описанию",
         "filter_role_placeholder": "Фильтр по статусу",
         "col_user": "Пользователь",
         "col_certification": "Сертификация",
@@ -5017,7 +5035,8 @@
         "open_certification": "Открыть сертификацию",
         "col_registered": "Регистрация",
         "btn_unban": "Снять бан",
-        "btn_unlock": "Разблокировать"
+        "btn_unlock": "Разблокировать",
+        "columns": "Столбцы"
       },
       "certif_tab": {
         "empty_certifs": "Нет ожидающих запросов на сертификацию 🎉",
@@ -5060,7 +5079,7 @@
         "view_profiles": "Профили с жалобами",
         "view_all": "Все жалобы",
         "subtitle_all": "Все жалобы, открытые и закрытые, сначала новые.",
-        "search_placeholder": "Профиль, автор, причина, №…",
+        "search_placeholder": "Профиль, автор, причина…",
         "status_pending": "Открыта",
         "status_dismissed": "Закрыта",
         "status_all": "Все статусы",
@@ -5073,7 +5092,7 @@
       "logs_tab": {
         "moderator_label": "Модератор",
         "action_label": "Действие",
-        "search_placeholder": "Объект, id, детали…",
+        "search_placeholder": "Цель, эл. почта, детали…",
         "filter_admin": "Все админы",
         "filter_action": "Все действия",
         "target_label": "Объект ",
@@ -5134,7 +5153,7 @@
         "filter_pending": "К обработке",
         "filter_handled": "Обработанные",
         "filter_all": "Все",
-        "search_placeholder": "Поиск: имя, e-mail, id, номер запроса, тема",
+        "search_placeholder": "Поиск: имя, эл. почта, тема",
         "empty": "Нет подходящих сообщений.",
         "empty_pending": "Нет сообщений к обработке.",
         "col_last_message": "Последнее сообщение",
@@ -5157,7 +5176,9 @@
         "status_answered": "Отвечено",
         "status_closed": "Обработано без ответа",
         "user_side": "Пользователь",
-        "pending_title": "К обработке"
+        "pending_title": "К обработке",
+        "filter_admin": "Переписки, где писал этот админ",
+        "filter_admin_all": "Все админы"
       },
       "directory": {
         "title": "Телефонный справочник",
@@ -5780,7 +5801,7 @@
         "worker": "Рекламодавець"
       },
       "users_tab": {
-        "search_placeholder": "Пошук за ім'ям, email, описом, ID",
+        "search_placeholder": "Пошук за ім'ям, ел. поштою, описом",
         "filter_role_placeholder": "Фільтр за статусом",
         "col_user": "Користувач",
         "col_certification": "Сертифікація",
@@ -5805,7 +5826,8 @@
         "open_certification": "Відкрити сертифікацію",
         "col_registered": "Реєстрація",
         "btn_unban": "Зняти бан",
-        "btn_unlock": "Розблокувати"
+        "btn_unlock": "Розблокувати",
+        "columns": "Стовпці"
       },
       "certif_tab": {
         "empty_certifs": "Немає очікуваних запитів на сертифікацію 🎉",
@@ -5848,7 +5870,7 @@
         "view_profiles": "Профілі зі скаргами",
         "view_all": "Усі скарги",
         "subtitle_all": "Усі скарги, відкриті й закриті, спочатку нові.",
-        "search_placeholder": "Профіль, автор, причина, №…",
+        "search_placeholder": "Профіль, автор, причина…",
         "status_pending": "Відкрита",
         "status_dismissed": "Закрита",
         "status_all": "Усі статуси",
@@ -5861,7 +5883,7 @@
       "logs_tab": {
         "moderator_label": "Модератор",
         "action_label": "Дія",
-        "search_placeholder": "Об'єкт, id, деталі…",
+        "search_placeholder": "Ціль, ел. пошта, деталі…",
         "filter_admin": "Усі адміни",
         "filter_action": "Усі дії",
         "target_label": "Об'єкт ",
@@ -5922,7 +5944,7 @@
         "filter_pending": "До опрацювання",
         "filter_handled": "Опрацьовані",
         "filter_all": "Усі",
-        "search_placeholder": "Пошук: ім'я, e-mail, id, номер запиту, тема",
+        "search_placeholder": "Пошук: ім'я, ел. пошта, тема",
         "empty": "Немає відповідних повідомлень.",
         "empty_pending": "Немає повідомлень до опрацювання.",
         "col_last_message": "Останнє повідомлення",
@@ -5945,7 +5967,9 @@
         "status_answered": "Відповіли",
         "status_closed": "Опрацьовано без відповіді",
         "user_side": "Користувач",
-        "pending_title": "До опрацювання"
+        "pending_title": "До опрацювання",
+        "filter_admin": "Листування, де писав цей адмін",
+        "filter_admin_all": "Усі адміни"
       },
       "directory": {
         "title": "Телефонний довідник",
@@ -6568,7 +6592,7 @@
         "worker": "المعلن"
       },
       "users_tab": {
-        "search_placeholder": "البحث حسب الاسم, البريد الإلكتروني, الوصف, المعرّف",
+        "search_placeholder": "ابحث بالاسم أو البريد أو الوصف",
         "filter_role_placeholder": "التصفية حسب الحالة",
         "col_user": "المستخدم",
         "col_certification": "الشهادة",
@@ -6593,7 +6617,8 @@
         "open_certification": "فتح التوثيق",
         "col_registered": "التسجيل",
         "btn_unban": "رفع الحظر",
-        "btn_unlock": "إلغاء القفل"
+        "btn_unlock": "إلغاء القفل",
+        "columns": "الأعمدة"
       },
       "certif_tab": {
         "empty_certifs": "لا توجد طلبات اعتماد معلقة 🎉",
@@ -6636,7 +6661,7 @@
         "view_profiles": "الملفات المُبلَّغ عنها",
         "view_all": "كل البلاغات",
         "subtitle_all": "كل البلاغات، المفتوحة والمؤرشفة، من الأحدث إلى الأقدم.",
-        "search_placeholder": "الملف، الكاتب، السبب، الرقم…",
+        "search_placeholder": "الملف، الكاتب، السبب…",
         "status_pending": "قيد المعالجة",
         "status_dismissed": "مؤرشف",
         "status_all": "كل الحالات",
@@ -6649,7 +6674,7 @@
       "logs_tab": {
         "moderator_label": "المشرف",
         "action_label": "الإجراء",
-        "search_placeholder": "الهدف، المعرّف، التفاصيل…",
+        "search_placeholder": "الهدف، البريد، التفاصيل…",
         "filter_admin": "كل المشرفين",
         "filter_action": "كل الإجراءات",
         "target_label": "الهدف ",
@@ -6710,7 +6735,7 @@
         "filter_pending": "للمعالجة",
         "filter_handled": "تمت معالجتها",
         "filter_all": "الكل",
-        "search_placeholder": "بحث: الاسم، البريد، المعرّف، رقم الطلب، الموضوع",
+        "search_placeholder": "ابحث: الاسم، البريد، الموضوع",
         "empty": "لا توجد رسالة مطابقة.",
         "empty_pending": "لا توجد رسائل للمعالجة.",
         "col_last_message": "آخر رسالة",
@@ -6733,7 +6758,9 @@
         "status_answered": "تم الرد",
         "status_closed": "عولج دون رد",
         "user_side": "المستخدم",
-        "pending_title": "للمعالجة"
+        "pending_title": "للمعالجة",
+        "filter_admin": "المحادثات التي كتب فيها هذا المشرف",
+        "filter_admin_all": "كل المشرفين"
       },
       "directory": {
         "title": "دليل الهاتف",
