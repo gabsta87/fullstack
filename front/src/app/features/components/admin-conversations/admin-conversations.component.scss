@@ -34,3 +34,28 @@
   border-radius: 50%;
   background: var(--ion-color-danger, #eb445a);
 }
+
+// The pseudonym first, the address smaller under it
+.chat-row .row-email,
+.chat-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  .chat-email { text-decoration: none; &:hover { text-decoration: underline; } }
+}
+
+.no-pseudonym {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-muted);
+}

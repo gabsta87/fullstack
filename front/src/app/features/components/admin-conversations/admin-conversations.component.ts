@@ -22,6 +22,8 @@ interface Chat {
   /** The other admin; null once their account is deleted (read-only). */
   otherId: string | null;
   name: string;
+  /** Their address, shown smaller under the name (null once deleted). */
+  email: string | null;
   /** The shared thread; null before the first message. */
   conversationId: number | null;
   otherDeleted: boolean;
@@ -32,7 +34,8 @@ interface Chat {
 /**
  * Messages tab of the admin account page, like a chat app: on the left the admins one talks with (latest message
  * first), on the right the thread with the selected one. Two admins share one thread (only they read it).
- * "New chat" picks any other admin. ?to=<admin id> opens the chat with that admin (Team tab's message button).
+ * "New chat" picks any other admin. ?to=<admin id> opens the chat with that admin (Team tab's message button),
+ * otherwise the latest chat is open on wide screens.
  */
 @Component({
   selector: 'app-admin-conversations',
@@ -82,6 +85,10 @@ export class AdminConversationsComponent implements OnInit {
         this.conversations = list;
         this.admins = admins.filter(a => a.id !== me && !a.banned);
         if (this.recipientId) this.chatWith(this.recipientId);
+        // Wide screens: the latest chat opens by itself (on phones the list comes first)
+        if (!this.current && this.chats.length && window.matchMedia('(min-width: 768px)').matches) {
+          this.open(this.chats[0]);
+        }
       },
       error: err => {
         console.error('Could not load the admin conversations', err);
@@ -99,7 +106,7 @@ export class AdminConversationsComponent implements OnInit {
   /** The left column: one line per admin, the latest message first. */
   get chats(): Chat[] {
     const lines: Chat[] = (this.conversations ?? []).map(c => ({
-      otherId: c.otherId, name: c.otherName, conversationId: c.id, otherDeleted: c.otherDeleted,
+      otherId: c.otherId, name: c.otherName, email: c.otherEmail, conversationId: c.id, otherDeleted: c.otherDeleted,
       unread: c.unread, lastMessageAt: c.lastMessageAt,
     }));
     // A chat opened from "new chat" or the Team tab, before its first message: on top
@@ -131,7 +138,7 @@ export class AdminConversationsComponent implements OnInit {
     }
     const admin = this.admins.find(a => a.id === adminId);
     if (!admin) return;
-    this.open({otherId: admin.id, name: adminName(admin), conversationId: null, otherDeleted: false,
+    this.open({otherId: admin.id, name: adminName(admin), email: admin.email, conversationId: null, otherDeleted: false,
       unread: false, lastMessageAt: null});
   }
 
@@ -192,6 +199,11 @@ export class AdminConversationsComponent implements OnInit {
   }
 
   readonly adminName = adminName;
+
+  /** False for an admin who has not chosen a pseudonym yet: "no pseudonym yet" stands for the name. */
+  hasPseudonym(chat: Chat): boolean {
+    return isPseudonym(chat.name) || !chat.email;
+  }
 
   private reloadCurrent(): void {
     const id = this.current?.conversationId;

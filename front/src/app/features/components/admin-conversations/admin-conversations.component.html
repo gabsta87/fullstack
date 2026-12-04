@@ -25,11 +25,12 @@
               <button type="button" class="ticket-row chat-row" [class.active]="isOpen(c)"
                       [class.unread]="c.unread" (click)="open(c)">
                 <span class="row-top">
-                  <span class="row-subject">{{ c.name }}@if (c.otherDeleted) { <span class="deleted"> · {{ t.admin_messages?.deleted }}</span>}</span>
+                  <span class="row-subject">@if (hasPseudonym(c)) { {{ c.name }} } @else { <span class="no-pseudonym">{{ t.admin?.team?.no_pseudonym }}</span> }@if (c.otherDeleted) { <span class="deleted"> · {{ t.admin_messages?.deleted }}</span>}</span>
                   @if (c.unread) {
                     <span class="unread-dot" [attr.aria-label]="t.admin_messages?.new_message"></span>
                   }
                 </span>
+                @if (c.email) { <span class="row-email">{{ c.email }}</span> }
                 @if (c.lastMessageAt) {
                   <span class="row-date">{{ c.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
                 }
@@ -46,7 +47,12 @@
           <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
         </button>
         <header class="conversation-head">
-          <h2>{{ current.name }}</h2>
+          <div class="chat-title">
+            <h2>@if (hasPseudonym(current)) { {{ current.name }} } @else { <span class="no-pseudonym">{{ t.admin?.team?.no_pseudonym }}</span> }</h2>
+            @if (current.email) {
+              <a class="chat-email" [href]="'mailto:' + current.email" [title]="languageService.msg('send_email')">{{ current.email }}</a>
+            }
+          </div>
         </header>
 
         <div class="thread" #thread>

@@ -14,7 +14,10 @@ export interface AdminConversation {
   subject: string;
   /** The other admin; null once their account is deleted (the conversation is read-only then). */
   otherId: string | null;
+  /** Their pseudonym (their address while they have none yet). */
   otherName: string;
+  /** Their address, shown smaller; null once their account is deleted. */
+  otherEmail: string | null;
   otherDeleted: boolean;
   unread: boolean;
   createdAt: string;

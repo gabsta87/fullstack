@@ -7,6 +7,8 @@
   margin: 0 auto;
   padding: 8px 0 20px;
   align-items: start;
+
+  &.full-width { max-width: none; }
 }
 
 .ticket-list,

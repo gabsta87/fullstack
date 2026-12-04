@@ -1,6 +1,6 @@
 <!-- The Messages tab of the account page (visitors and advertisers): the page around it scrolls -->
 @if (languageService.currentLanguage$ | async; as t) {
-    <div class="support-page" [class.has-detail]="selected || composing">
+    <div class="support-page" [class.has-detail]="selected || composing" [class.full-width]="fullWidth">
 
       <!-- ── Conversations list ─────────────────────────────────────────── -->
       <aside class="ticket-list">
