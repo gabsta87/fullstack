@@ -43,7 +43,7 @@ public class AdminConversation {
     @ToString.Exclude
     private Admin recipient;
 
-    /** Names the participants had, shown once their account is deleted. */
+    /** Names the participants had, shown once their account is deleted (until then, read from the account). */
     @Column(name = "starter_name")
     private String starterName;
 
@@ -93,7 +93,10 @@ public class AdminConversation {
         return isStarter(adminId) ? recipient : starter;
     }
 
+    /** The other participant's current name, or the one they had once deleted. */
     public String otherNameThan(UUID adminId) {
+        Admin other = otherThan(adminId);
+        if (other != null) return nameOf(other);
         return isStarter(adminId) ? recipientName : starterName;
     }
 
@@ -116,9 +119,8 @@ public class AdminConversation {
         return message;
     }
 
-    /** Username, else address (only admins see it). */
+    /** Pseudonym, else address for an admin who has not chosen one yet (only admins see it). */
     public static String nameOf(Admin admin) {
-        return admin.getUsername() != null && !admin.getUsername().isBlank()
-                ? admin.getUsername() : admin.getEmail().getValue();
+        return admin.hasPseudonym() ? admin.getUsername() : admin.getEmail().getValue();
     }
 }

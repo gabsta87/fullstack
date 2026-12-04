@@ -124,12 +124,17 @@ public class AdminConversationService {
         }
     }
 
-    /** An admin's account is deleted: the other admin keeps the history (names kept), read-only. */
+    /**
+     * An admin's account is deleted: the other admin keeps the history, read-only, signed with the name the
+     * deleted admin had at that moment (while the account exists, names are read from it).
+     */
     @Transactional
-    public void detach(UUID adminId) {
-        conversations.clearMessageAuthor(adminId);
-        conversations.clearStarter(adminId);
-        conversations.clearRecipient(adminId);
+    public void detach(Admin admin) {
+        UUID adminId = admin.getId();
+        String name = AdminConversation.nameOf(admin);
+        conversations.clearMessageAuthor(adminId, name);
+        conversations.clearStarter(adminId, name);
+        conversations.clearRecipient(adminId, name);
         conversations.deleteAll(conversations.findOrphans());
     }
 

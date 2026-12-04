@@ -16,6 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -151,6 +152,29 @@ class AdminConversationTest extends IntegrationTest {
         assertThat(list.get(0).get("otherId").asString()).isEqualTo(b.getId().toString()); // latest message first
         assertThat(list.get(1).get("otherId").asString()).isEqualTo(c.getId().toString());
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_conversations", Long.class)).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Names follow the pseudonym an admin has now, with their address apart; a deleted admin keeps the last one")
+    void namesAreCurrent() throws Exception {
+        Admin a = createAdmin("a@venus.test");
+        Admin b = createAdmin("b@venus.test");
+        Admin staff = createAdmin("staff@venus.test", AdminRight.STAFF);
+        long id = startOk(a, b);
+        mvc.perform(patch("/account/data").header("Authorization", bearer(a)).contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(Map.of("username", "Aurore")))).andExpect(status().isOk());
+
+        mvc.perform(get(BASE).header("Authorization", bearer(b)))
+                .andExpect(jsonPath("$[0].otherName").value("Aurore"))
+                .andExpect(jsonPath("$[0].otherEmail").value("a@venus.test"));
+        mvc.perform(get(BASE + "/" + id).header("Authorization", bearer(b)))
+                .andExpect(jsonPath("$.messages[0].authorName").value("Aurore"));
+
+        mvc.perform(delete("/admin/users/" + a.getId()).header("Authorization", bearer(staff))).andExpect(status().isOk());
+        mvc.perform(get(BASE + "/" + id).header("Authorization", bearer(b)))
+                .andExpect(jsonPath("$.otherName").value("Aurore"))
+                .andExpect(jsonPath("$.otherEmail").doesNotExist())
+                .andExpect(jsonPath("$.messages[0].authorName").value("Aurore"));
     }
 
     @Test

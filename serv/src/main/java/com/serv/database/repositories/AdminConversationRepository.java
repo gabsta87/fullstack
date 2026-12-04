@@ -29,16 +29,16 @@ public interface AdminConversationRepository extends JpaRepository<AdminConversa
 
     /** An admin's account is deleted: their conversations stay for the other admin, without the link. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE AdminConversation c SET c.starter = null WHERE c.starter.id = :adminId")
-    void clearStarter(@Param("adminId") UUID adminId);
+    @Query("UPDATE AdminConversation c SET c.starter = null, c.starterName = :name WHERE c.starter.id = :adminId")
+    void clearStarter(@Param("adminId") UUID adminId, @Param("name") String name);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE AdminConversation c SET c.recipient = null WHERE c.recipient.id = :adminId")
-    void clearRecipient(@Param("adminId") UUID adminId);
+    @Query("UPDATE AdminConversation c SET c.recipient = null, c.recipientName = :name WHERE c.recipient.id = :adminId")
+    void clearRecipient(@Param("adminId") UUID adminId, @Param("name") String name);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE AdminConversationMessage m SET m.author = null WHERE m.author.id = :adminId")
-    void clearMessageAuthor(@Param("adminId") UUID adminId);
+    @Query("UPDATE AdminConversationMessage m SET m.author = null, m.authorName = :name WHERE m.author.id = :adminId")
+    void clearMessageAuthor(@Param("adminId") UUID adminId, @Param("name") String name);
 
     /** Conversations nobody can read any more (both admins deleted). */
     @Query("SELECT c FROM AdminConversation c WHERE c.starter IS NULL AND c.recipient IS NULL")
