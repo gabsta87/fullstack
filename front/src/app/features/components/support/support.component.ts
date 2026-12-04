@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, Input, OnInit, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -24,6 +24,9 @@ import {canSend, supportErrorKey, ticketStatusKey} from '../../utils/support';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SupportComponent implements OnInit {
+
+  /** Takes the whole width of the page (advertiser's profile page), instead of a centered column. */
+  @Input() fullWidth = false;
 
   @ViewChild('thread') thread?: ElementRef<HTMLElement>;
 

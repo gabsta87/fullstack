@@ -1,6 +1,6 @@
 <!-- The Messages tab of the account page (visitors and advertisers): the page around it scrolls -->
 @if (languageService.currentLanguage$ | async; as t) {
-    <div class="support-page" [class.has-detail]="selected || composing">
+    <div class="support-page" [class.has-detail]="selected || composing" [class.full-width]="fullWidth">
 
       <!-- ── Conversations list ─────────────────────────────────────────── -->
       <aside class="ticket-list">
@@ -84,7 +84,9 @@
           <div class="thread" #thread>
             @for (m of selected.messages ?? []; track m.id) {
               <div class="bubble" [class.mine]="!m.fromSupport" [class.support]="m.fromSupport">
-                <span class="bubble-author">{{ m.fromSupport ? t.support?.team : t.support?.you }}</span>
+                <span class="bubble-author">{{ m.fromSupport
+                  ? (m.supportName ? languageService.msg('support_signature', { name: m.supportName }) : t.support?.team)
+                  : t.support?.you }}</span>
                 <p class="bubble-text">{{ m.content }}</p>
                 <span class="bubble-date">{{ m.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
               </div>

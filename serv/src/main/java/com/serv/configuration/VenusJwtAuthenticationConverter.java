@@ -36,6 +36,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class VenusJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
+    /** Given to an admin without a pseudonym: the admin area stays closed to them (AdminPseudonymFilter). */
+    public static final String PSEUDONYM_MISSING = "ADMIN_PSEUDONYM_MISSING";
+
     private final UserRepository userRepository;
 
     @Override
@@ -93,6 +96,9 @@ public class VenusJwtAuthenticationConverter implements Converter<Jwt, AbstractA
         }
         if (user instanceof Admin admin) {
             admin.effectiveRights().forEach(right -> authorities.add(new SimpleGrantedAuthority(right.authority())));
+            if (!admin.hasPseudonym()) {
+                authorities.add(new SimpleGrantedAuthority(PSEUDONYM_MISSING));
+            }
         }
         return authorities;
     }

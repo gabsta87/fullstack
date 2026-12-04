@@ -23,7 +23,7 @@ export class AdminConversationService {
 
   constructor(private http: HttpClient, private authService: AuthService) {
     this.authService.isAuthenticated$.subscribe(isAuth => {
-      if (isAuth && this.authService.isAdmin) this.refreshUnreadCount();
+      if (isAuth && this.authService.isActiveAdmin) this.refreshUnreadCount();
       else this.unreadSubject.next(0);
     });
     this.authService.adminConversationUpdates$.subscribe(id => {

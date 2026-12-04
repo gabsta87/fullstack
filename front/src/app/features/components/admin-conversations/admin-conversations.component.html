@@ -1,37 +1,39 @@
-<!-- Messages tab of the admin account page: private conversations between two admins -->
+<!-- Messages tab of the admin account page: one chat per admin, like a chat app -->
 @if (languageService.currentLanguage$ | async; as t) {
-  <div class="support-page" [class.has-detail]="selected || composing">
+  <div class="support-page admin-chat" [class.has-detail]="current">
 
     <aside class="ticket-list">
-      <div class="list-head">
-        <h1>{{ t.admin_messages?.title }}</h1>
-        <ion-button size="small" class="new-btn" (click)="startNew()" [disabled]="!admins.length">
-          <ion-icon slot="start" name="add-outline"></ion-icon>
-          {{ t.admin_messages?.new }}
-        </ion-button>
-      </div>
-      <p class="intro">{{ t.admin_messages?.subtitle }}</p>
+      <!-- Start a chat with an admin one has not talked with yet -->
+      @if (newChatAdmins.length) {
+        <select class="new-chat" name="newWith" [(ngModel)]="newWith" (ngModelChange)="pickNew($event)"
+                [attr.aria-label]="t.admin_messages?.new_chat">
+          <option value="" disabled>{{ t.admin_messages?.new_chat }}</option>
+          @for (a of newChatAdmins; track a.id) {
+            <option [value]="a.id">{{ adminName(a) }}</option>
+          }
+        </select>
+      }
 
       @if (conversations === null) {
         <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
-      } @else if (conversations.length === 0) {
+      } @else if (chats.length === 0) {
         <p class="empty">{{ t.admin_messages?.empty }}</p>
       } @else {
         <ul>
-          @for (c of conversations; track c.id) {
+          @for (c of chats; track c.conversationId ?? c.otherId) {
             <li>
-              <button type="button" class="ticket-row" [class.active]="selected?.id === c.id"
-                      [class.unread]="c.unread" (click)="open(c.id)">
+              <button type="button" class="ticket-row chat-row" [class.active]="isOpen(c)"
+                      [class.unread]="c.unread" (click)="open(c)">
                 <span class="row-top">
-                  <span class="row-subject">{{ c.subject }}</span>
+                  <span class="row-subject">@if (hasPseudonym(c)) { {{ c.name }} } @else { <span class="no-pseudonym">{{ t.admin?.team?.no_pseudonym }}</span> }@if (c.otherDeleted) { <span class="deleted"> · {{ t.admin_messages?.deleted }}</span>}</span>
                   @if (c.unread) {
-                    <span class="unread-pill">{{ t.admin_messages?.new_message }}</span>
+                    <span class="unread-dot" [attr.aria-label]="t.admin_messages?.new_message"></span>
                   }
                 </span>
-                <span class="row-bottom">
-                  <span class="row-with">{{ c.otherName }}@if (c.otherDeleted) { · {{ t.admin_messages?.deleted }}}</span>
+                @if (c.email) { <span class="row-email">{{ c.email }}</span> }
+                @if (c.lastMessageAt) {
                   <span class="row-date">{{ c.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
-                </span>
+                }
               </button>
             </li>
           }
@@ -40,73 +42,46 @@
     </aside>
 
     <section class="ticket-detail">
-      @if (composing) {
-        <button type="button" class="back-link" (click)="backToList()">
-          <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
-        </button>
-        <form class="new-form" (ngSubmit)="sendNew()">
-          <h2>{{ t.admin_messages?.new }}</h2>
-          <label for="admin-msg-to">{{ t.admin_messages?.to }}</label>
-          <select id="admin-msg-to" name="to" [(ngModel)]="to" required>
-            <option value="" disabled>{{ t.admin_messages?.to_placeholder }}</option>
-            @for (a of admins; track a.id) {
-              <option [value]="a.id">{{ adminLabel(a) }}</option>
-            }
-          </select>
-
-          <label for="admin-msg-subject">{{ t.support?.subject }}</label>
-          <input id="admin-msg-subject" name="subject" type="text" [(ngModel)]="subject"
-                 [maxlength]="limits.SUPPORT_SUBJECT_MAX" required>
-          <span class="counter">{{ subject.length }} / {{ limits.SUPPORT_SUBJECT_MAX }}</span>
-
-          <label for="admin-msg-message">{{ t.support?.message }}</label>
-          <textarea id="admin-msg-message" name="message" rows="8" [(ngModel)]="message"
-                    [maxlength]="limits.SUPPORT_MESSAGE_MAX" required></textarea>
-          <span class="counter">{{ message.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
-
-          @if (errorKey) {
-            <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
-          }
-          <div class="form-actions">
-            <ion-button type="submit" [disabled]="sending || !canStart">
-              @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
-              <ion-icon slot="start" name="send-outline"></ion-icon>
-              {{ t.support?.send }}
-            </ion-button>
-          </div>
-        </form>
-      } @else if (selected) {
+      @if (current) {
         <button type="button" class="back-link" (click)="backToList()">
           <ion-icon name="chevron-back-outline"></ion-icon>{{ t.support?.back }}
         </button>
         <header class="conversation-head">
-          <h2>{{ selected.subject }}</h2>
-          <span class="with">{{ languageService.msg('admin_conversation_with', { name: selected.otherName }) }}</span>
+          <div class="chat-title">
+            <h2>@if (hasPseudonym(current)) { {{ current.name }} } @else { <span class="no-pseudonym">{{ t.admin?.team?.no_pseudonym }}</span> }</h2>
+            @if (current.email) {
+              <a class="chat-email" [href]="'mailto:' + current.email" [title]="languageService.msg('send_email')">{{ current.email }}</a>
+            }
+          </div>
         </header>
 
         <div class="thread" #thread>
-          @for (m of selected.messages ?? []; track m.id) {
+          @for (m of detail?.messages ?? []; track m.id) {
             <div class="bubble" [class.mine]="m.mine" [class.support]="!m.mine">
               <span class="bubble-author">{{ m.mine ? t.support?.you : m.authorName }}</span>
               <p class="bubble-text">{{ m.content }}</p>
               <span class="bubble-date">{{ m.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
             </div>
+          } @empty {
+            @if (current.conversationId === null) {
+              <p class="empty">{{ languageService.msg('admin_chat_first', { name: current.name }) }}</p>
+            }
           }
         </div>
 
-        @if (selected.otherDeleted) {
+        @if (current.otherDeleted) {
           <p class="closed-hint">{{ t.admin_messages?.deleted_hint }}</p>
         } @else {
-          <form class="reply-form" (ngSubmit)="sendReply()">
-            <textarea name="reply" rows="3" [(ngModel)]="reply" [maxlength]="limits.SUPPORT_MESSAGE_MAX"
+          <form class="reply-form" (ngSubmit)="send()">
+            <textarea name="message" rows="3" [(ngModel)]="message" [maxlength]="limits.SUPPORT_MESSAGE_MAX"
                       [placeholder]="t.support?.reply_placeholder" [attr.aria-label]="t.support?.message"
-                      (keydown)="onReplyKeydown($event)"></textarea>
+                      (keydown)="onKeydown($event)"></textarea>
             @if (errorKey) {
               <p class="error" role="alert">{{ t.support?.[errorKey] }}</p>
             }
             <div class="form-actions">
-              <span class="counter">{{ reply.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
-              <ion-button type="submit" [disabled]="sending || !canSend(reply, limits.SUPPORT_MESSAGE_MAX)">
+              <span class="counter">{{ message.length }} / {{ limits.SUPPORT_MESSAGE_MAX }}</span>
+              <ion-button type="submit" [disabled]="sending || !canSend(message, limits.SUPPORT_MESSAGE_MAX)">
                 @if (sending) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
                 <ion-icon slot="start" name="send-outline"></ion-icon>
                 {{ t.support?.send }}

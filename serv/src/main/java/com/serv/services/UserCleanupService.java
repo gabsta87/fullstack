@@ -78,7 +78,7 @@ public class UserCleanupService {
             adminAuditLogRepository.detachAdmin(user.getId(), user.getId().toString(), AdminAuditLogDTO.displayName(user));
             certificationRequestRepository.releaseReviewsOf(user.getId());
             legalTextRepository.clearAuthor(user.getId());
-            adminConversationService.detach(user.getId());
+            adminConversationService.detach((Admin) user);
         }
         adminAuditLogRepository.nullifyUserTarget(user.getId());
         passwordResetTokenRepository.deleteAllByUserId(user.getId());

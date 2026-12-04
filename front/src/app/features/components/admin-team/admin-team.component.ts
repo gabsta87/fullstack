@@ -2,6 +2,7 @@ import {ChangeDetectionStrategy, Component, OnDestroy, OnInit} from '@angular/co
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
+import {isPseudonym} from '../../utils/pseudonym';
 import {IonButton, IonIcon} from '@ionic/angular';
 import {RouterLink} from '@angular/router';
 import {addIcons} from 'ionicons';
@@ -57,6 +58,11 @@ export class AdminTeamComponent implements OnInit, OnDestroy {
   }
 
   /** A private message to another admin (any admin may write, whatever their rights); never to oneself or a banned admin. */
+  /** Same rule as the server: an invited admin keeps their address as name until they choose a pseudonym. */
+  hasPseudonym(a: TeamAdmin): boolean {
+    return isPseudonym(a.username);
+  }
+
   canWriteTo(a: TeamAdmin): boolean {
     return a.id !== this.auth.getUser()?.id && !a.banned;
   }

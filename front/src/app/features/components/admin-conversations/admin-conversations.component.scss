@@ -1,21 +1,13 @@
-// Layout and bubbles come from the visitors' messages (support.component.scss)
-.row-with {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+// Layout and bubbles come from the visitors' messages (support.component.scss); here the whole width of the page
+.admin-chat {
+  max-width: none;
 }
 
-.conversation-head .with {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-// Same look as the form's text fields
-.new-form select {
+// "New chat": same look as the form's text fields, at the top of the column
+.new-chat {
   width: 100%;
   box-sizing: border-box;
+  margin-bottom: 12px;
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -23,6 +15,47 @@
   font: inherit;
   font-size: 0.95rem;
   color: var(--text);
+  cursor: pointer;
 
   &:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+}
+
+.chat-row .deleted {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+// A chat with an unread message: a dot, like a chat app
+.unread-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ion-color-danger, #eb445a);
+}
+
+// The pseudonym first, the address smaller under it
+.chat-row .row-email,
+.chat-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  .chat-email { text-decoration: none; &:hover { text-decoration: underline; } }
+}
+
+.no-pseudonym {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-muted);
 }

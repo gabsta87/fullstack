@@ -7,7 +7,7 @@ import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
 import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
-import {AdminRight, UserRole} from "../models/roles";
+import {AdminRight} from "../models/roles";
 import {AdminWorkerReport} from "../models/items.model";
 import {AdminSupportTicket, AdminSupportTicketDetail, NO_PENDING, PendingCounts, TicketFilter} from "../models/support.model";
 
@@ -109,8 +109,8 @@ export class AdminService {
     this.pendingCountsBurst$.pipe(auditTime(1000)).subscribe(() => this.refreshPendingCounts());
     // (Re)open the stream on every admin login, close it on logout
     this.authService.isAuthenticated$.subscribe(isAuth => {
-      const role = this.authService.getUser()?.role;
-      if (isAuth && (role === UserRole.ADMIN || role === UserRole.SUPER_ADMIN)) {
+      // An admin without a pseudonym reaches only their account: nothing to open yet
+      if (isAuth && this.authService.isActiveAdmin) {
         this.initAdminSseListener();
         this.refreshPendingCounts();
       } else if (!isAuth) {
@@ -249,9 +249,11 @@ export class AdminService {
   // ── Support messages ──────────────────────────────────────────────────────
 
   /** Inbox, oldest conversation first. {@code q}: user name, email or id, ticket number (#12), subject. */
-  getSupportTickets(status: TicketFilter, q: string): Observable<AdminSupportTicket[]> {
+  /** admin: only the conversations where this admin wrote ('' = all). */
+  getSupportTickets(status: TicketFilter, q: string, admin = ''): Observable<AdminSupportTicket[]> {
     let params = new HttpParams().set('status', status);
     if (q.trim()) params = params.set('q', q.trim());
+    if (admin) params = params.set('admin', admin);
     return this.http.get<AdminSupportTicket[]>(`${this.apiUrl}/support/tickets`, {params});
   }
 

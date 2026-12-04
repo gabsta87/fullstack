@@ -21,6 +21,8 @@ import java.util.UUID;
 /**
  * Private conversations between two admins: only the two of them can read or answer (any other id gives 404),
  * they never reach the shared support inbox. The audit log records that a conversation started, never its content.
+ * Like a chat app, two admins share one thread: writing to an admin adds to it, and a new one starts only when it
+ * is full (the full one is then left out of the list).
  */
 @Slf4j
 @Service
@@ -39,7 +41,10 @@ public class AdminConversationService {
 
     @Transactional(readOnly = true)
     public List<AdminConversationDTO> mine(Admin admin) {
+        // Latest first: one thread per admin (an admin whose account was deleted: each conversation apart)
+        java.util.Set<Object> seen = new java.util.HashSet<>();
         return conversations.findMine(admin.getId()).stream()
+                .filter(c -> seen.add(c.otherThan(admin.getId()) != null ? c.otherThan(admin.getId()).getId() : c.getId()))
                 .map(c -> AdminConversationDTO.summary(c, admin.getId())).toList();
     }
 
@@ -65,8 +70,24 @@ public class AdminConversationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This admin is banned");
         }
         requireRateLimit(admin);
-        AdminConversation conversation = new AdminConversation(admin, recipient, request.subject().trim());
-        conversation.add(admin, request.message().trim());
+        String message = request.message().trim();
+        AdminConversation current = conversations.findBetween(admin.getId(), recipient.getId()).stream()
+                .findFirst().orElse(null);
+        if (current != null && current.getMessages().size() < InputLimits.SUPPORT_MESSAGES_PER_TICKET_MAX) {
+            current.add(admin, message);
+            current.markReadBy(admin.getId());
+            conversations.save(current);
+            notifyBoth(current);
+            return AdminConversationDTO.detail(current, admin.getId());
+        }
+        if (current != null) {
+            // Full: left out of the list from now on, so nothing stays unread in it
+            current.markReadBy(admin.getId());
+            current.markReadBy(recipient.getId());
+        }
+        String subject = request.subject() == null ? "" : request.subject().trim();
+        AdminConversation conversation = new AdminConversation(admin, recipient, subject);
+        conversation.add(admin, message);
         conversations.save(conversation);
         // Who wrote to whom, never what (the conversation is private)
         adminAuditService.log(admin, "ADMIN_CONVERSATION_START", recipient,
@@ -103,12 +124,17 @@ public class AdminConversationService {
         }
     }
 
-    /** An admin's account is deleted: the other admin keeps the history (names kept), read-only. */
+    /**
+     * An admin's account is deleted: the other admin keeps the history, read-only, signed with the name the
+     * deleted admin had at that moment (while the account exists, names are read from it).
+     */
     @Transactional
-    public void detach(UUID adminId) {
-        conversations.clearMessageAuthor(adminId);
-        conversations.clearStarter(adminId);
-        conversations.clearRecipient(adminId);
+    public void detach(Admin admin) {
+        UUID adminId = admin.getId();
+        String name = AdminConversation.nameOf(admin);
+        conversations.clearMessageAuthor(adminId, name);
+        conversations.clearStarter(adminId, name);
+        conversations.clearRecipient(adminId, name);
         conversations.deleteAll(conversations.findOrphans());
     }
 

@@ -30,12 +30,13 @@
           @for (a of admins; track a.id) {
             <tr [class.busy]="busyId === a.id">
               <td>
+                <!-- The pseudonym, then the address: an email reaches an admin who cannot sign in (locked) -->
                 <div class="admin-name">
-                  {{ a.username || a.email }}
+                  @if (hasPseudonym(a)) { {{ a.username }} } @else { <span class="no-pseudonym">{{ t.admin?.team?.no_pseudonym }}</span> }
                   @if (a.role === superAdminRole) { <span class="tag super">{{ t.admin?.team?.super_admin }}</span> }
                   @if (a.id === myId) { <span class="tag">{{ t.admin?.team?.you }}</span> }
                 </div>
-                @if (a.username && a.email !== a.username) { <div class="admin-email">{{ a.email }}</div> }
+                <a class="admin-email" [href]="'mailto:' + a.email" [title]="languageService.msg('send_email')">{{ a.email }}</a>
               </td>
               @for (r of rights; track r) {
                 <td class="right-col">

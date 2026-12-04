@@ -259,7 +259,7 @@
         "worker": "Advertiser"
       },
       "users_tab": {
-        "search_placeholder": "Search by name, email, description, id",
+        "search_placeholder": "Search by name, email, description",
         "filter_role_placeholder": "Filter by Status",
         "col_user": "User",
         "col_certification": "Certification",
@@ -284,7 +284,8 @@
         "open_certification": "Open the certification",
         "col_registered": "Registered",
         "btn_unban": "Lift the ban",
-        "btn_unlock": "Unlock"
+        "btn_unlock": "Unlock",
+        "columns": "Columns"
       },
       "certif_tab": {
         "empty_certifs": "No pending certification requests 🎉",
@@ -327,7 +328,7 @@
         "view_profiles": "Reported profiles",
         "view_all": "All reports",
         "subtitle_all": "Every report, pending or dismissed, newest first.",
-        "search_placeholder": "Profile, author, reason, #id…",
+        "search_placeholder": "Profile, author, reason…",
         "status_pending": "Pending",
         "status_dismissed": "Dismissed",
         "status_all": "All statuses",
@@ -340,7 +341,7 @@
       "logs_tab": {
         "moderator_label": "Moderator",
         "action_label": "Action",
-        "search_placeholder": "Target, id, details…",
+        "search_placeholder": "Target, email, details…",
         "filter_admin": "All admins",
         "filter_action": "All actions",
         "target_label": "Target ",
@@ -401,7 +402,7 @@
         "filter_pending": "To handle",
         "filter_handled": "Handled",
         "filter_all": "All",
-        "search_placeholder": "Search: name, email, id, request number, subject",
+        "search_placeholder": "Search: name, email, subject",
         "empty": "No message matches.",
         "empty_pending": "No message to handle.",
         "col_last_message": "Last message",
@@ -424,7 +425,9 @@
         "status_answered": "Answered",
         "status_closed": "Handled without reply",
         "user_side": "User",
-        "pending_title": "To handle"
+        "pending_title": "To handle",
+        "filter_admin": "Conversations where this admin wrote",
+        "filter_admin_all": "All admins"
       },
       "directory": {
         "title": "Phone directory",
@@ -515,7 +518,8 @@
         "ban_hint": "Ban: the admin left the team (resigned, dismissed). Only lifted by an explicit action",
         "unban_hint": "Lift the ban (rehired): the admin can log in again",
         "banned_hint": "Left the team: cannot log in until the ban is lifted",
-        "message": "Send a private message"
+        "message": "Send a private message",
+        "no_pseudonym": "no pseudonym yet"
       },
       "date_field": "Date searched",
       "date_from": "From (included)",
@@ -699,10 +703,11 @@
       "terms_accepted_intro": "You have accepted this version of the terms.",
       "admin_message_send": "Send a message to this account",
       "admin_message_subject_account": "Message from the Venus team",
-      "admin_conversation_with": "With {name}",
       "terms_intro_deadline": "A new version of these terms was published. Your profile stays visible until {date}: accept it by then, or it will be hidden until you do.",
       "terms_deadline_notice": "New terms of use: your profile stays visible until {date}. Accept them by then so it is not hidden.",
-      "terms_badge": "Terms"
+      "terms_badge": "Terms",
+      "admin_chat_first": "No message with {name} yet: write the first one below.",
+      "support_signature": "{name} · Venus team"
     },
     "support": {
       "title": "Messages",
@@ -776,16 +781,18 @@
       }
     },
     "admin_messages": {
-      "title": "Messages between admins",
-      "subtitle": "Private: only you and the other admin read a conversation. It never appears in the shared support inbox.",
-      "new": "New message",
-      "empty": "No conversation with another admin yet.",
+      "empty": "No chat with another admin yet: choose one above.",
       "new_message": "New",
       "deleted": "account deleted",
-      "deleted_hint": "This admin's account was deleted: the conversation stays readable, but no reply is possible.",
-      "to": "To",
-      "to_placeholder": "Choose an admin",
-      "select_hint": "Choose a conversation, or write to another admin."
+      "deleted_hint": "This admin's account was deleted: the chat stays readable, but you can no longer write in it.",
+      "select_hint": "Choose an admin on the left. Only the two of you read your chat; it never reaches the shared support inbox.",
+      "new_chat": "New chat…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Choose a pseudonym",
+      "pseudonym_required_text": "Your messages to visitors and advertisers are signed with it, never with your address. The admin area opens once it is saved.",
+      "pseudonym_hint": "Signs your messages to visitors and advertisers, and shows to the other admins. Not an email address.",
+      "pseudonym_invalid": "Invalid pseudonym: not empty, no email address, 50 characters at most."
     }
   },
   "fr": {
@@ -1048,7 +1055,7 @@
         "worker": "Annonceur"
       },
       "users_tab": {
-        "search_placeholder": "Rechercher par nom, email, description, id",
+        "search_placeholder": "Rechercher par nom, email, description",
         "filter_role_placeholder": "Filtrer par Statut",
         "col_user": "Utilisateur",
         "col_certification": "Certification",
@@ -1073,7 +1080,8 @@
         "open_certification": "Ouvrir la certification",
         "col_registered": "Inscription",
         "btn_unban": "Lever le bannissement",
-        "btn_unlock": "Déverrouiller"
+        "btn_unlock": "Déverrouiller",
+        "columns": "Colonnes"
       },
       "certif_tab": {
         "empty_certifs": "Aucune demande de certification en attente 🎉",
@@ -1116,7 +1124,7 @@
         "view_profiles": "Annonceurs signalés",
         "view_all": "Tous les signalements",
         "subtitle_all": "Tous les signalements, en cours ou classés, du plus récent au plus ancien.",
-        "search_placeholder": "Annonceur, auteur, motif, n°…",
+        "search_placeholder": "Annonceur, auteur, motif…",
         "status_pending": "En cours",
         "status_dismissed": "Classé",
         "status_all": "Tous les statuts",
@@ -1129,7 +1137,7 @@
       "logs_tab": {
         "moderator_label": "Modérateur ",
         "action_label": "Action ",
-        "search_placeholder": "Cible, id, détails…",
+        "search_placeholder": "Cible, e-mail, détails…",
         "filter_admin": "Tous les admins",
         "filter_action": "Toutes les actions",
         "target_label": "Cible ",
@@ -1190,7 +1198,7 @@
         "filter_pending": "À traiter",
         "filter_handled": "Traités",
         "filter_all": "Tous",
-        "search_placeholder": "Rechercher : nom, e-mail, id, n° de demande, sujet",
+        "search_placeholder": "Rechercher : nom, e-mail, sujet",
         "empty": "Aucun message ne correspond.",
         "empty_pending": "Aucun message à traiter.",
         "col_last_message": "Dernier message",
@@ -1213,7 +1221,9 @@
         "status_answered": "Répondu",
         "status_closed": "Traité sans réponse",
         "user_side": "Utilisateur",
-        "pending_title": "À traiter"
+        "pending_title": "À traiter",
+        "filter_admin": "Discussions où cet admin a écrit",
+        "filter_admin_all": "Tous les admins"
       },
       "directory": {
         "title": "Annuaire téléphonique",
@@ -1304,7 +1314,8 @@
         "ban_hint": "Bannir : l'admin a quitté l'équipe (démission, renvoi). Levé seulement par une action explicite",
         "unban_hint": "Lever le bannissement (réembauche) : l'admin peut de nouveau se connecter",
         "banned_hint": "A quitté l'équipe : ne peut plus se connecter tant que le bannissement n'est pas levé",
-        "message": "Envoyer un message privé"
+        "message": "Envoyer un message privé",
+        "no_pseudonym": "pas encore de pseudo"
       },
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
@@ -1488,10 +1499,11 @@
       "terms_accepted_intro": "Vous avez accepté cette version du contrat.",
       "admin_message_send": "Envoyer un message à ce compte",
       "admin_message_subject_account": "Message de l'équipe Venus",
-      "admin_conversation_with": "Avec {name}",
       "terms_intro_deadline": "Une nouvelle version de ce contrat a été publiée. Votre profil reste visible jusqu'au {date} : acceptez-la d'ici là, sinon il sera masqué jusqu'à votre acceptation.",
       "terms_deadline_notice": "Nouveau contrat d'utilisation : votre profil reste visible jusqu'au {date}. Acceptez-le d'ici là pour qu'il ne soit pas masqué.",
-      "terms_badge": "Contrat"
+      "terms_badge": "Contrat",
+      "admin_chat_first": "Aucun message avec {name} pour l'instant : écrivez le premier ci-dessous.",
+      "support_signature": "{name} · Équipe Venus"
     },
     "support": {
       "title": "Messages",
@@ -1565,16 +1577,18 @@
       }
     },
     "admin_messages": {
-      "title": "Messages entre admins",
-      "subtitle": "Privé : seuls vous et l'autre admin lisez une conversation. Elle n'apparaît jamais dans la file de support partagée.",
-      "new": "Nouveau message",
-      "empty": "Aucune conversation avec un autre admin pour l'instant.",
+      "empty": "Aucune discussion avec un autre admin pour l'instant : choisissez-en un ci-dessus.",
       "new_message": "Nouveau",
       "deleted": "compte supprimé",
-      "deleted_hint": "Le compte de cet admin a été supprimé : la conversation reste lisible, mais on ne peut plus y répondre.",
-      "to": "Destinataire",
-      "to_placeholder": "Choisir un admin",
-      "select_hint": "Choisissez une conversation, ou écrivez à un autre admin."
+      "deleted_hint": "Le compte de cet admin a été supprimé : la discussion reste lisible, mais on ne peut plus y écrire.",
+      "select_hint": "Choisissez un admin à gauche. Seuls vous deux lisez votre discussion ; elle n'apparaît jamais dans la file de support partagée.",
+      "new_chat": "Nouvelle discussion…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Choisissez un pseudo",
+      "pseudonym_required_text": "Il signe vos messages aux visiteurs et aux annonceurs, à la place de votre adresse. L'espace admin s'ouvre dès qu'il est enregistré.",
+      "pseudonym_hint": "Il signe vos messages aux visiteurs et aux annonceurs, et s'affiche auprès des autres admins. Pas d'adresse e-mail.",
+      "pseudonym_invalid": "Pseudo invalide : pas vide, pas d'adresse e-mail, 50 caractères au maximum."
     }
   },
   "de": {
@@ -1832,7 +1846,7 @@
         "worker": "Inserent"
       },
       "users_tab": {
-        "search_placeholder": "Suche nach Name, E-Mail, Beschreibung, ID",
+        "search_placeholder": "Suche nach Name, E-Mail, Beschreibung",
         "filter_role_placeholder": "Nach Status filtern",
         "col_user": "Benutzer",
         "col_certification": "Zertifizierung",
@@ -1857,7 +1871,8 @@
         "open_certification": "Zertifizierung öffnen",
         "col_registered": "Registriert",
         "btn_unban": "Sperre aufheben",
-        "btn_unlock": "Entsperren"
+        "btn_unlock": "Entsperren",
+        "columns": "Spalten"
       },
       "certif_tab": {
         "empty_certifs": "Keine ausstehenden Zertifizierungsanfragen 🎉",
@@ -1900,7 +1915,7 @@
         "view_profiles": "Gemeldete Profile",
         "view_all": "Alle Meldungen",
         "subtitle_all": "Alle Meldungen, offen oder abgelegt, die neuesten zuerst.",
-        "search_placeholder": "Profil, Verfasser, Grund, Nr.…",
+        "search_placeholder": "Profil, Verfasser, Grund…",
         "status_pending": "Offen",
         "status_dismissed": "Abgelegt",
         "status_all": "Alle Status",
@@ -1913,7 +1928,7 @@
       "logs_tab": {
         "moderator_label": "Moderator",
         "action_label": "Aktion",
-        "search_placeholder": "Ziel, ID, Details…",
+        "search_placeholder": "Ziel, E-Mail, Details…",
         "filter_admin": "Alle Admins",
         "filter_action": "Alle Aktionen",
         "target_label": "Ziel ",
@@ -1974,7 +1989,7 @@
         "filter_pending": "Zu bearbeiten",
         "filter_handled": "Erledigt",
         "filter_all": "Alle",
-        "search_placeholder": "Suchen: Name, E-Mail, ID, Anfragenummer, Betreff",
+        "search_placeholder": "Suchen: Name, E-Mail, Betreff",
         "empty": "Keine passende Nachricht.",
         "empty_pending": "Keine Nachricht zu bearbeiten.",
         "col_last_message": "Letzte Nachricht",
@@ -1997,7 +2012,9 @@
         "status_answered": "Beantwortet",
         "status_closed": "Ohne Antwort erledigt",
         "user_side": "Benutzer",
-        "pending_title": "Zu bearbeiten"
+        "pending_title": "Zu bearbeiten",
+        "filter_admin": "Unterhaltungen, in denen dieser Admin schrieb",
+        "filter_admin_all": "Alle Admins"
       },
       "directory": {
         "title": "Telefonverzeichnis",
@@ -2088,7 +2105,8 @@
         "ban_hint": "Sperren: der Admin hat das Team verlassen (Kündigung, Entlassung). Nur ausdrücklich aufhebbar",
         "unban_hint": "Sperre aufheben (wieder eingestellt): der Admin kann sich wieder anmelden",
         "banned_hint": "Hat das Team verlassen: keine Anmeldung, bis die Sperre aufgehoben ist",
-        "message": "Private Nachricht senden"
+        "message": "Private Nachricht senden",
+        "no_pseudonym": "noch kein Pseudonym"
       },
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
@@ -2272,10 +2290,11 @@
       "terms_accepted_intro": "Sie haben diese Fassung der Bedingungen akzeptiert.",
       "admin_message_send": "Diesem Konto eine Nachricht senden",
       "admin_message_subject_account": "Nachricht vom Venus-Team",
-      "admin_conversation_with": "Mit {name}",
       "terms_intro_deadline": "Eine neue Fassung dieser Bedingungen wurde veröffentlicht. Ihr Profil bleibt bis zum {date} sichtbar: Akzeptieren Sie sie bis dahin, sonst wird es ausgeblendet, bis Sie zustimmen.",
       "terms_deadline_notice": "Neue Nutzungsbedingungen: Ihr Profil bleibt bis zum {date} sichtbar. Akzeptieren Sie sie bis dahin, damit es nicht ausgeblendet wird.",
-      "terms_badge": "Vertrag"
+      "terms_badge": "Vertrag",
+      "admin_chat_first": "Noch keine Nachricht mit {name}: Schreiben Sie unten die erste.",
+      "support_signature": "{name} · Venus-Team"
     },
     "support": {
       "title": "Nachrichten",
@@ -2349,16 +2368,18 @@
       }
     },
     "admin_messages": {
-      "title": "Nachrichten zwischen Admins",
-      "subtitle": "Privat: Nur Sie und der andere Admin lesen eine Unterhaltung. Sie erscheint nie im gemeinsamen Support-Posteingang.",
-      "new": "Neue Nachricht",
-      "empty": "Noch keine Unterhaltung mit einem anderen Admin.",
+      "empty": "Noch kein Chat mit einem anderen Admin: wählen Sie oben einen aus.",
       "new_message": "Neu",
       "deleted": "Konto gelöscht",
-      "deleted_hint": "Das Konto dieses Admins wurde gelöscht: Die Unterhaltung bleibt lesbar, aber Antworten sind nicht mehr möglich.",
-      "to": "An",
-      "to_placeholder": "Admin auswählen",
-      "select_hint": "Wählen Sie eine Unterhaltung oder schreiben Sie einem anderen Admin."
+      "deleted_hint": "Das Konto dieses Admins wurde gelöscht: Der Chat bleibt lesbar, aber Sie können nicht mehr schreiben.",
+      "select_hint": "Wählen Sie links einen Admin. Nur Sie beide lesen Ihren Chat; er erscheint nie im gemeinsamen Support-Posteingang.",
+      "new_chat": "Neuer Chat…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Wählen Sie ein Pseudonym",
+      "pseudonym_required_text": "Es unterschreibt Ihre Nachrichten an Besucher und Inserenten, nie Ihre Adresse. Der Admin-Bereich öffnet sich, sobald es gespeichert ist.",
+      "pseudonym_hint": "Unterschreibt Ihre Nachrichten an Besucher und Inserenten und wird den anderen Admins angezeigt. Keine E-Mail-Adresse.",
+      "pseudonym_invalid": "Ungültiges Pseudonym: nicht leer, keine E-Mail-Adresse, höchstens 50 Zeichen."
     }
   },
   "es": {
@@ -2616,7 +2637,7 @@
         "worker": "Anunciante"
       },
       "users_tab": {
-        "search_placeholder": "Buscar por nombre, correo, descripción, id",
+        "search_placeholder": "Buscar por nombre, correo, descripción",
         "filter_role_placeholder": "Filtrar por estado",
         "col_user": "Usuario",
         "col_certification": "Certificación",
@@ -2641,7 +2662,8 @@
         "open_certification": "Abrir la certificación",
         "col_registered": "Registro",
         "btn_unban": "Levantar la expulsión",
-        "btn_unlock": "Desbloquear"
+        "btn_unlock": "Desbloquear",
+        "columns": "Columnas"
       },
       "certif_tab": {
         "empty_certifs": "No hay solicitudes de certificación pendientes 🎉",
@@ -2684,7 +2706,7 @@
         "view_profiles": "Perfiles denunciados",
         "view_all": "Todas las denuncias",
         "subtitle_all": "Todas las denuncias, pendientes o archivadas, de la más reciente a la más antigua.",
-        "search_placeholder": "Perfil, autor, motivo, n.º…",
+        "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendiente",
         "status_dismissed": "Archivada",
         "status_all": "Todos los estados",
@@ -2697,7 +2719,7 @@
       "logs_tab": {
         "moderator_label": "Moderador",
         "action_label": "Acción",
-        "search_placeholder": "Objetivo, id, detalles…",
+        "search_placeholder": "Objetivo, correo, detalles…",
         "filter_admin": "Todos los admins",
         "filter_action": "Todas las acciones",
         "target_label": "Objetivo ",
@@ -2758,7 +2780,7 @@
         "filter_pending": "Por atender",
         "filter_handled": "Atendidos",
         "filter_all": "Todos",
-        "search_placeholder": "Buscar: nombre, correo, id, n.º de solicitud, asunto",
+        "search_placeholder": "Buscar: nombre, correo, asunto",
         "empty": "Ningún mensaje coincide.",
         "empty_pending": "Ningún mensaje por atender.",
         "col_last_message": "Último mensaje",
@@ -2781,7 +2803,9 @@
         "status_answered": "Respondido",
         "status_closed": "Atendido sin respuesta",
         "user_side": "Usuario",
-        "pending_title": "Por atender"
+        "pending_title": "Por atender",
+        "filter_admin": "Conversaciones donde escribió este admin",
+        "filter_admin_all": "Todos los admins"
       },
       "directory": {
         "title": "Directorio telefónico",
@@ -2872,7 +2896,8 @@
         "ban_hint": "Expulsar: el admin dejó el equipo (dimisión, despido). Solo se levanta con una acción explícita",
         "unban_hint": "Levantar la expulsión (recontratado): el admin puede volver a iniciar sesión",
         "banned_hint": "Dejó el equipo: no puede iniciar sesión hasta que se levante la expulsión",
-        "message": "Enviar un mensaje privado"
+        "message": "Enviar un mensaje privado",
+        "no_pseudonym": "aún sin seudónimo"
       },
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
@@ -3056,10 +3081,11 @@
       "terms_accepted_intro": "Has aceptado esta versión del contrato.",
       "admin_message_send": "Enviar un mensaje a esta cuenta",
       "admin_message_subject_account": "Mensaje del equipo de Venus",
-      "admin_conversation_with": "Con {name}",
       "terms_intro_deadline": "Se ha publicado una nueva versión de este contrato. Tu perfil sigue visible hasta el {date}: acéptala antes de esa fecha o se ocultará hasta que la aceptes.",
       "terms_deadline_notice": "Nuevo contrato de uso: tu perfil sigue visible hasta el {date}. Acéptalo antes para que no se oculte.",
-      "terms_badge": "Contrato"
+      "terms_badge": "Contrato",
+      "admin_chat_first": "Aún no hay mensajes con {name}: escriba el primero abajo.",
+      "support_signature": "{name} · Equipo de Venus"
     },
     "support": {
       "title": "Mensajes",
@@ -3133,16 +3159,18 @@
       }
     },
     "admin_messages": {
-      "title": "Mensajes entre admins",
-      "subtitle": "Privado: solo tú y el otro admin leéis una conversación. Nunca aparece en la bandeja de soporte compartida.",
-      "new": "Nuevo mensaje",
-      "empty": "Aún no hay conversaciones con otro admin.",
+      "empty": "Aún no hay chats con otro admin: elija uno arriba.",
       "new_message": "Nuevo",
       "deleted": "cuenta eliminada",
-      "deleted_hint": "La cuenta de este admin se eliminó: la conversación sigue legible, pero ya no se puede responder.",
-      "to": "Para",
-      "to_placeholder": "Elegir un admin",
-      "select_hint": "Elige una conversación o escribe a otro admin."
+      "deleted_hint": "La cuenta de este admin fue eliminada: el chat sigue legible, pero ya no se puede escribir.",
+      "select_hint": "Elija un admin a la izquierda. Solo ustedes dos leen su chat; nunca aparece en la bandeja de soporte compartida.",
+      "new_chat": "Nuevo chat…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Elija un seudónimo",
+      "pseudonym_required_text": "Firma sus mensajes a visitantes y anunciantes, nunca su dirección. El área de admin se abre en cuanto se guarda.",
+      "pseudonym_hint": "Firma sus mensajes a visitantes y anunciantes y se muestra a los demás admins. No una dirección de correo.",
+      "pseudonym_invalid": "Seudónimo no válido: no vacío, sin dirección de correo, 50 caracteres como máximo."
     }
   },
   "pt": {
@@ -3400,7 +3428,7 @@
         "worker": "Anunciante"
       },
       "users_tab": {
-        "search_placeholder": "Pesquisar por nome, e-mail, descrição, id",
+        "search_placeholder": "Pesquisar por nome, e-mail, descrição",
         "filter_role_placeholder": "Filtrar por estado",
         "col_user": "Utilizador",
         "col_certification": "Certificação",
@@ -3425,7 +3453,8 @@
         "open_certification": "Abrir a certificação",
         "col_registered": "Registo",
         "btn_unban": "Levantar o banimento",
-        "btn_unlock": "Desbloquear"
+        "btn_unlock": "Desbloquear",
+        "columns": "Colunas"
       },
       "certif_tab": {
         "empty_certifs": "Sem pedidos de certificação pendentes 🎉",
@@ -3468,7 +3497,7 @@
         "view_profiles": "Perfis denunciados",
         "view_all": "Todas as denúncias",
         "subtitle_all": "Todas as denúncias, pendentes ou arquivadas, da mais recente para a mais antiga.",
-        "search_placeholder": "Perfil, autor, motivo, n.º…",
+        "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendente",
         "status_dismissed": "Arquivada",
         "status_all": "Todos os estados",
@@ -3481,7 +3510,7 @@
       "logs_tab": {
         "moderator_label": "Moderador",
         "action_label": "Ação",
-        "search_placeholder": "Alvo, id, detalhes…",
+        "search_placeholder": "Alvo, e-mail, detalhes…",
         "filter_admin": "Todos os admins",
         "filter_action": "Todas as ações",
         "target_label": "Alvo ",
@@ -3542,7 +3571,7 @@
         "filter_pending": "A tratar",
         "filter_handled": "Tratados",
         "filter_all": "Todos",
-        "search_placeholder": "Pesquisar: nome, e-mail, id, n.º do pedido, assunto",
+        "search_placeholder": "Pesquisar: nome, e-mail, assunto",
         "empty": "Nenhuma mensagem corresponde.",
         "empty_pending": "Nenhuma mensagem a tratar.",
         "col_last_message": "Última mensagem",
@@ -3565,7 +3594,9 @@
         "status_answered": "Respondido",
         "status_closed": "Tratado sem resposta",
         "user_side": "Utilizador",
-        "pending_title": "A tratar"
+        "pending_title": "A tratar",
+        "filter_admin": "Conversas em que este admin escreveu",
+        "filter_admin_all": "Todos os admins"
       },
       "directory": {
         "title": "Diretório telefónico",
@@ -3656,7 +3687,8 @@
         "ban_hint": "Banir: o admin deixou a equipa (demissão, despedimento). Só levantado por uma ação explícita",
         "unban_hint": "Levantar o banimento (recontratado): o admin pode voltar a iniciar sessão",
         "banned_hint": "Deixou a equipa: não pode iniciar sessão até o banimento ser levantado",
-        "message": "Enviar uma mensagem privada"
+        "message": "Enviar uma mensagem privada",
+        "no_pseudonym": "ainda sem pseudónimo"
       },
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
@@ -3840,10 +3872,11 @@
       "terms_accepted_intro": "Aceitou esta versão do contrato.",
       "admin_message_send": "Enviar uma mensagem a esta conta",
       "admin_message_subject_account": "Mensagem da equipa Venus",
-      "admin_conversation_with": "Com {name}",
       "terms_intro_deadline": "Foi publicada uma nova versão deste contrato. O seu perfil continua visível até {date}: aceite-a até lá, caso contrário ficará oculto até a aceitar.",
       "terms_deadline_notice": "Novo contrato de utilização: o seu perfil continua visível até {date}. Aceite-o até lá para que não fique oculto.",
-      "terms_badge": "Contrato"
+      "terms_badge": "Contrato",
+      "admin_chat_first": "Ainda não há mensagens com {name}: escreva a primeira abaixo.",
+      "support_signature": "{name} · Equipa Venus"
     },
     "support": {
       "title": "Mensagens",
@@ -3917,16 +3950,18 @@
       }
     },
     "admin_messages": {
-      "title": "Mensagens entre admins",
-      "subtitle": "Privado: só você e o outro admin leem uma conversa. Nunca aparece na caixa de suporte partilhada.",
-      "new": "Nova mensagem",
-      "empty": "Ainda não há conversas com outro admin.",
+      "empty": "Ainda não há conversas com outro admin: escolha um acima.",
       "new_message": "Novo",
       "deleted": "conta eliminada",
-      "deleted_hint": "A conta deste admin foi eliminada: a conversa continua legível, mas já não é possível responder.",
-      "to": "Para",
-      "to_placeholder": "Escolher um admin",
-      "select_hint": "Escolha uma conversa ou escreva a outro admin."
+      "deleted_hint": "A conta deste admin foi eliminada: a conversa continua legível, mas já não é possível escrever.",
+      "select_hint": "Escolha um admin à esquerda. Só vocês dois leem a conversa; ela nunca aparece na caixa de suporte partilhada.",
+      "new_chat": "Nova conversa…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Escolha um pseudónimo",
+      "pseudonym_required_text": "Assina as suas mensagens a visitantes e anunciantes, nunca o seu endereço. A área de admin abre assim que for guardado.",
+      "pseudonym_hint": "Assina as suas mensagens a visitantes e anunciantes e aparece aos outros admins. Não um endereço de e-mail.",
+      "pseudonym_invalid": "Pseudónimo inválido: não vazio, sem endereço de e-mail, 50 caracteres no máximo."
     }
   },
   "it": {
@@ -4184,7 +4219,7 @@
         "worker": "Inserzionista"
       },
       "users_tab": {
-        "search_placeholder": "Cerca per nome, e-mail, descrizione, id",
+        "search_placeholder": "Cerca per nome, e-mail, descrizione",
         "filter_role_placeholder": "Filtra per stato",
         "col_user": "Utente",
         "col_certification": "Certificazione",
@@ -4209,7 +4244,8 @@
         "open_certification": "Apri la certificazione",
         "col_registered": "Iscrizione",
         "btn_unban": "Revoca il bando",
-        "btn_unlock": "Sblocca"
+        "btn_unlock": "Sblocca",
+        "columns": "Colonne"
       },
       "certif_tab": {
         "empty_certifs": "Nessuna richiesta di certificazione in attesa 🎉",
@@ -4252,7 +4288,7 @@
         "view_profiles": "Profili segnalati",
         "view_all": "Tutte le segnalazioni",
         "subtitle_all": "Tutte le segnalazioni, in corso o archiviate, dalla più recente.",
-        "search_placeholder": "Profilo, autore, motivo, n.…",
+        "search_placeholder": "Profilo, autore, motivo…",
         "status_pending": "In corso",
         "status_dismissed": "Archiviata",
         "status_all": "Tutti gli stati",
@@ -4265,7 +4301,7 @@
       "logs_tab": {
         "moderator_label": "Moderatore",
         "action_label": "Azione",
-        "search_placeholder": "Obiettivo, id, dettagli…",
+        "search_placeholder": "Destinatario, e-mail, dettagli…",
         "filter_admin": "Tutti gli admin",
         "filter_action": "Tutte le azioni",
         "target_label": "Obiettivo ",
@@ -4326,7 +4362,7 @@
         "filter_pending": "Da gestire",
         "filter_handled": "Gestiti",
         "filter_all": "Tutti",
-        "search_placeholder": "Cerca: nome, e-mail, id, n. richiesta, oggetto",
+        "search_placeholder": "Cerca: nome, e-mail, oggetto",
         "empty": "Nessun messaggio corrisponde.",
         "empty_pending": "Nessun messaggio da gestire.",
         "col_last_message": "Ultimo messaggio",
@@ -4349,7 +4385,9 @@
         "status_answered": "Risposto",
         "status_closed": "Gestito senza risposta",
         "user_side": "Utente",
-        "pending_title": "Da gestire"
+        "pending_title": "Da gestire",
+        "filter_admin": "Conversazioni in cui ha scritto questo admin",
+        "filter_admin_all": "Tutti gli admin"
       },
       "directory": {
         "title": "Elenco telefonico",
@@ -4440,7 +4478,8 @@
         "ban_hint": "Bandisci: l'admin ha lasciato il team (dimissioni, licenziamento). Revocato solo con un'azione esplicita",
         "unban_hint": "Revoca il bando (riassunto): l'admin può di nuovo accedere",
         "banned_hint": "Ha lasciato il team: non può accedere finché il bando non è revocato",
-        "message": "Invia un messaggio privato"
+        "message": "Invia un messaggio privato",
+        "no_pseudonym": "ancora senza pseudonimo"
       },
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
@@ -4624,10 +4663,11 @@
       "terms_accepted_intro": "Hai accettato questa versione del contratto.",
       "admin_message_send": "Invia un messaggio a questo account",
       "admin_message_subject_account": "Messaggio dal team Venus",
-      "admin_conversation_with": "Con {name}",
       "terms_intro_deadline": "È stata pubblicata una nuova versione di questo contratto. Il tuo profilo resta visibile fino al {date}: accettala entro allora, altrimenti sarà nascosto finché non la accetti.",
       "terms_deadline_notice": "Nuovo contratto d'uso: il tuo profilo resta visibile fino al {date}. Accettalo entro allora perché non venga nascosto.",
-      "terms_badge": "Contratto"
+      "terms_badge": "Contratto",
+      "admin_chat_first": "Nessun messaggio con {name} per ora: scrivi il primo qui sotto.",
+      "support_signature": "{name} · Team Venus"
     },
     "support": {
       "title": "Messaggi",
@@ -4701,16 +4741,18 @@
       }
     },
     "admin_messages": {
-      "title": "Messaggi tra admin",
-      "subtitle": "Privato: solo tu e l'altro admin leggete una conversazione. Non compare mai nella casella di supporto condivisa.",
-      "new": "Nuovo messaggio",
-      "empty": "Ancora nessuna conversazione con un altro admin.",
+      "empty": "Nessuna chat con un altro admin per ora: scegline uno qui sopra.",
       "new_message": "Nuovo",
       "deleted": "account eliminato",
-      "deleted_hint": "L'account di questo admin è stato eliminato: la conversazione resta leggibile, ma non si può più rispondere.",
-      "to": "A",
-      "to_placeholder": "Scegli un admin",
-      "select_hint": "Scegli una conversazione o scrivi a un altro admin."
+      "deleted_hint": "L'account di questo admin è stato eliminato: la chat resta leggibile, ma non si può più scrivere.",
+      "select_hint": "Scegli un admin a sinistra. Solo voi due leggete la chat; non appare mai nella coda di supporto condivisa.",
+      "new_chat": "Nuova chat…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Scegli uno pseudonimo",
+      "pseudonym_required_text": "Firma i tuoi messaggi a visitatori e inserzionisti, mai il tuo indirizzo. L'area admin si apre appena è salvato.",
+      "pseudonym_hint": "Firma i tuoi messaggi a visitatori e inserzionisti e appare agli altri admin. Non un indirizzo e-mail.",
+      "pseudonym_invalid": "Pseudonimo non valido: non vuoto, niente indirizzo e-mail, 50 caratteri al massimo."
     }
   },
   "ru": {
@@ -4968,7 +5010,7 @@
         "worker": "Рекламодатель"
       },
       "users_tab": {
-        "search_placeholder": "Поиск по имени, email, описанию, ID",
+        "search_placeholder": "Поиск по имени, эл. почте, описанию",
         "filter_role_placeholder": "Фильтр по статусу",
         "col_user": "Пользователь",
         "col_certification": "Сертификация",
@@ -4993,7 +5035,8 @@
         "open_certification": "Открыть сертификацию",
         "col_registered": "Регистрация",
         "btn_unban": "Снять бан",
-        "btn_unlock": "Разблокировать"
+        "btn_unlock": "Разблокировать",
+        "columns": "Столбцы"
       },
       "certif_tab": {
         "empty_certifs": "Нет ожидающих запросов на сертификацию 🎉",
@@ -5036,7 +5079,7 @@
         "view_profiles": "Профили с жалобами",
         "view_all": "Все жалобы",
         "subtitle_all": "Все жалобы, открытые и закрытые, сначала новые.",
-        "search_placeholder": "Профиль, автор, причина, №…",
+        "search_placeholder": "Профиль, автор, причина…",
         "status_pending": "Открыта",
         "status_dismissed": "Закрыта",
         "status_all": "Все статусы",
@@ -5049,7 +5092,7 @@
       "logs_tab": {
         "moderator_label": "Модератор",
         "action_label": "Действие",
-        "search_placeholder": "Объект, id, детали…",
+        "search_placeholder": "Цель, эл. почта, детали…",
         "filter_admin": "Все админы",
         "filter_action": "Все действия",
         "target_label": "Объект ",
@@ -5110,7 +5153,7 @@
         "filter_pending": "К обработке",
         "filter_handled": "Обработанные",
         "filter_all": "Все",
-        "search_placeholder": "Поиск: имя, e-mail, id, номер запроса, тема",
+        "search_placeholder": "Поиск: имя, эл. почта, тема",
         "empty": "Нет подходящих сообщений.",
         "empty_pending": "Нет сообщений к обработке.",
         "col_last_message": "Последнее сообщение",
@@ -5133,7 +5176,9 @@
         "status_answered": "Отвечено",
         "status_closed": "Обработано без ответа",
         "user_side": "Пользователь",
-        "pending_title": "К обработке"
+        "pending_title": "К обработке",
+        "filter_admin": "Переписки, где писал этот админ",
+        "filter_admin_all": "Все админы"
       },
       "directory": {
         "title": "Телефонный справочник",
@@ -5224,7 +5269,8 @@
         "ban_hint": "Бан: админ покинул команду (уволился, уволен). Снимается только явным действием",
         "unban_hint": "Снять бан (снова принят): админ снова может войти",
         "banned_hint": "Покинул команду: не может войти, пока бан не снят",
-        "message": "Отправить личное сообщение"
+        "message": "Отправить личное сообщение",
+        "no_pseudonym": "псевдоним ещё не выбран"
       },
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
@@ -5408,10 +5454,11 @@
       "terms_accepted_intro": "Вы приняли эту версию договора.",
       "admin_message_send": "Отправить сообщение этому аккаунту",
       "admin_message_subject_account": "Сообщение от команды Venus",
-      "admin_conversation_with": "С {name}",
       "terms_intro_deadline": "Опубликована новая версия договора. Ваш профиль остаётся видимым до {date}: примите её до этой даты, иначе он будет скрыт до принятия.",
       "terms_deadline_notice": "Новый договор: ваш профиль остаётся видимым до {date}. Примите его до этой даты, чтобы профиль не скрыли.",
-      "terms_badge": "Договор"
+      "terms_badge": "Договор",
+      "admin_chat_first": "Сообщений с {name} пока нет: напишите первое ниже.",
+      "support_signature": "{name} · Команда Venus"
     },
     "support": {
       "title": "Сообщения",
@@ -5485,16 +5532,18 @@
       }
     },
     "admin_messages": {
-      "title": "Сообщения между админами",
-      "subtitle": "Лично: переписку читаете только вы и другой админ. Она никогда не попадает в общую очередь поддержки.",
-      "new": "Новое сообщение",
-      "empty": "Пока нет переписки с другими админами.",
+      "empty": "Пока нет чатов с другими админами: выберите одного выше.",
       "new_message": "Новое",
       "deleted": "аккаунт удалён",
-      "deleted_hint": "Аккаунт этого админа удалён: переписку можно читать, но ответить уже нельзя.",
-      "to": "Кому",
-      "to_placeholder": "Выберите админа",
-      "select_hint": "Выберите переписку или напишите другому админу."
+      "deleted_hint": "Аккаунт этого админа удалён: чат можно читать, но писать больше нельзя.",
+      "select_hint": "Выберите админа слева. Ваш чат читаете только вы двое; он никогда не попадает в общую очередь поддержки.",
+      "new_chat": "Новый чат…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Выберите псевдоним",
+      "pseudonym_required_text": "Им подписываются ваши сообщения посетителям и рекламодателям, а не вашим адресом. Раздел админа откроется после сохранения.",
+      "pseudonym_hint": "Подписывает ваши сообщения посетителям и рекламодателям и виден другим админам. Не адрес эл. почты.",
+      "pseudonym_invalid": "Недопустимый псевдоним: не пустой, без адреса эл. почты, не более 50 символов."
     }
   },
   "ua": {
@@ -5752,7 +5801,7 @@
         "worker": "Рекламодавець"
       },
       "users_tab": {
-        "search_placeholder": "Пошук за ім'ям, email, описом, ID",
+        "search_placeholder": "Пошук за ім'ям, ел. поштою, описом",
         "filter_role_placeholder": "Фільтр за статусом",
         "col_user": "Користувач",
         "col_certification": "Сертифікація",
@@ -5777,7 +5826,8 @@
         "open_certification": "Відкрити сертифікацію",
         "col_registered": "Реєстрація",
         "btn_unban": "Зняти бан",
-        "btn_unlock": "Розблокувати"
+        "btn_unlock": "Розблокувати",
+        "columns": "Стовпці"
       },
       "certif_tab": {
         "empty_certifs": "Немає очікуваних запитів на сертифікацію 🎉",
@@ -5820,7 +5870,7 @@
         "view_profiles": "Профілі зі скаргами",
         "view_all": "Усі скарги",
         "subtitle_all": "Усі скарги, відкриті й закриті, спочатку нові.",
-        "search_placeholder": "Профіль, автор, причина, №…",
+        "search_placeholder": "Профіль, автор, причина…",
         "status_pending": "Відкрита",
         "status_dismissed": "Закрита",
         "status_all": "Усі статуси",
@@ -5833,7 +5883,7 @@
       "logs_tab": {
         "moderator_label": "Модератор",
         "action_label": "Дія",
-        "search_placeholder": "Об'єкт, id, деталі…",
+        "search_placeholder": "Ціль, ел. пошта, деталі…",
         "filter_admin": "Усі адміни",
         "filter_action": "Усі дії",
         "target_label": "Об'єкт ",
@@ -5894,7 +5944,7 @@
         "filter_pending": "До опрацювання",
         "filter_handled": "Опрацьовані",
         "filter_all": "Усі",
-        "search_placeholder": "Пошук: ім'я, e-mail, id, номер запиту, тема",
+        "search_placeholder": "Пошук: ім'я, ел. пошта, тема",
         "empty": "Немає відповідних повідомлень.",
         "empty_pending": "Немає повідомлень до опрацювання.",
         "col_last_message": "Останнє повідомлення",
@@ -5917,7 +5967,9 @@
         "status_answered": "Відповіли",
         "status_closed": "Опрацьовано без відповіді",
         "user_side": "Користувач",
-        "pending_title": "До опрацювання"
+        "pending_title": "До опрацювання",
+        "filter_admin": "Листування, де писав цей адмін",
+        "filter_admin_all": "Усі адміни"
       },
       "directory": {
         "title": "Телефонний довідник",
@@ -6008,7 +6060,8 @@
         "ban_hint": "Бан: адмін залишив команду (звільнився, звільнений). Знімається лише явною дією",
         "unban_hint": "Зняти бан (знову прийнятий): адмін знову може увійти",
         "banned_hint": "Залишив команду: не може увійти, доки бан не знято",
-        "message": "Надіслати особисте повідомлення"
+        "message": "Надіслати особисте повідомлення",
+        "no_pseudonym": "псевдонім ще не обрано"
       },
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
@@ -6192,10 +6245,11 @@
       "terms_accepted_intro": "Ви прийняли цю версію договору.",
       "admin_message_send": "Надіслати повідомлення цьому акаунту",
       "admin_message_subject_account": "Повідомлення від команди Venus",
-      "admin_conversation_with": "З {name}",
       "terms_intro_deadline": "Опубліковано нову версію договору. Ваш профіль залишається видимим до {date}: прийміть її до цієї дати, інакше його буде приховано до прийняття.",
       "terms_deadline_notice": "Новий договір: ваш профіль залишається видимим до {date}. Прийміть його до цієї дати, щоб профіль не приховали.",
-      "terms_badge": "Договір"
+      "terms_badge": "Договір",
+      "admin_chat_first": "Повідомлень з {name} поки немає: напишіть перше нижче.",
+      "support_signature": "{name} · Команда Venus"
     },
     "support": {
       "title": "Повідомлення",
@@ -6269,16 +6323,18 @@
       }
     },
     "admin_messages": {
-      "title": "Повідомлення між адмінами",
-      "subtitle": "Приватно: розмову читаєте лише ви та інший адмін. Вона ніколи не з'являється у спільній черзі підтримки.",
-      "new": "Нове повідомлення",
-      "empty": "Поки немає розмов з іншими адмінами.",
+      "empty": "Поки немає чатів з іншими адмінами: оберіть одного вище.",
       "new_message": "Нове",
       "deleted": "акаунт видалено",
-      "deleted_hint": "Акаунт цього адміна видалено: розмову можна читати, але відповісти вже не можна.",
-      "to": "Кому",
-      "to_placeholder": "Оберіть адміна",
-      "select_hint": "Оберіть розмову або напишіть іншому адміну."
+      "deleted_hint": "Обліковий запис цього адміна видалено: чат можна читати, але писати більше не можна.",
+      "select_hint": "Оберіть адміна ліворуч. Ваш чат читаєте лише ви двоє; він ніколи не потрапляє до спільної черги підтримки.",
+      "new_chat": "Новий чат…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "Оберіть псевдонім",
+      "pseudonym_required_text": "Ним підписуються ваші повідомлення відвідувачам і рекламодавцям, а не вашою адресою. Розділ адміна відкриється після збереження.",
+      "pseudonym_hint": "Підписує ваші повідомлення відвідувачам і рекламодавцям і видний іншим адмінам. Не адреса ел. пошти.",
+      "pseudonym_invalid": "Недійсний псевдонім: не порожній, без адреси ел. пошти, не більше 50 символів."
     }
   },
   "ar": {
@@ -6536,7 +6592,7 @@
         "worker": "المعلن"
       },
       "users_tab": {
-        "search_placeholder": "البحث حسب الاسم, البريد الإلكتروني, الوصف, المعرّف",
+        "search_placeholder": "ابحث بالاسم أو البريد أو الوصف",
         "filter_role_placeholder": "التصفية حسب الحالة",
         "col_user": "المستخدم",
         "col_certification": "الشهادة",
@@ -6561,7 +6617,8 @@
         "open_certification": "فتح التوثيق",
         "col_registered": "التسجيل",
         "btn_unban": "رفع الحظر",
-        "btn_unlock": "إلغاء القفل"
+        "btn_unlock": "إلغاء القفل",
+        "columns": "الأعمدة"
       },
       "certif_tab": {
         "empty_certifs": "لا توجد طلبات اعتماد معلقة 🎉",
@@ -6604,7 +6661,7 @@
         "view_profiles": "الملفات المُبلَّغ عنها",
         "view_all": "كل البلاغات",
         "subtitle_all": "كل البلاغات، المفتوحة والمؤرشفة، من الأحدث إلى الأقدم.",
-        "search_placeholder": "الملف، الكاتب، السبب، الرقم…",
+        "search_placeholder": "الملف، الكاتب، السبب…",
         "status_pending": "قيد المعالجة",
         "status_dismissed": "مؤرشف",
         "status_all": "كل الحالات",
@@ -6617,7 +6674,7 @@
       "logs_tab": {
         "moderator_label": "المشرف",
         "action_label": "الإجراء",
-        "search_placeholder": "الهدف، المعرّف، التفاصيل…",
+        "search_placeholder": "الهدف، البريد، التفاصيل…",
         "filter_admin": "كل المشرفين",
         "filter_action": "كل الإجراءات",
         "target_label": "الهدف ",
@@ -6678,7 +6735,7 @@
         "filter_pending": "للمعالجة",
         "filter_handled": "تمت معالجتها",
         "filter_all": "الكل",
-        "search_placeholder": "بحث: الاسم، البريد، المعرّف، رقم الطلب، الموضوع",
+        "search_placeholder": "ابحث: الاسم، البريد، الموضوع",
         "empty": "لا توجد رسالة مطابقة.",
         "empty_pending": "لا توجد رسائل للمعالجة.",
         "col_last_message": "آخر رسالة",
@@ -6701,7 +6758,9 @@
         "status_answered": "تم الرد",
         "status_closed": "عولج دون رد",
         "user_side": "المستخدم",
-        "pending_title": "للمعالجة"
+        "pending_title": "للمعالجة",
+        "filter_admin": "المحادثات التي كتب فيها هذا المشرف",
+        "filter_admin_all": "كل المشرفين"
       },
       "directory": {
         "title": "دليل الهاتف",
@@ -6792,7 +6851,8 @@
         "ban_hint": "حظر: غادر المشرف الفريق (استقالة، فصل). لا يُرفع إلا بإجراء صريح",
         "unban_hint": "رفع الحظر (إعادة التوظيف): يستطيع المشرف تسجيل الدخول مجددًا",
         "banned_hint": "غادر الفريق: لا يستطيع تسجيل الدخول حتى يُرفع الحظر",
-        "message": "إرسال رسالة خاصة"
+        "message": "إرسال رسالة خاصة",
+        "no_pseudonym": "لا يوجد اسم مستعار بعد"
       },
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
@@ -6976,10 +7036,11 @@
       "terms_accepted_intro": "لقد قبلت هذه النسخة من العقد.",
       "admin_message_send": "إرسال رسالة إلى هذا الحساب",
       "admin_message_subject_account": "رسالة من فريق Venus",
-      "admin_conversation_with": "مع {name}",
       "terms_intro_deadline": "نُشرت نسخة جديدة من هذا العقد. يبقى ملفك ظاهرًا حتى {date}: اقبلها قبل ذلك، وإلا سيُخفى حتى تقبلها.",
       "terms_deadline_notice": "عقد استخدام جديد: يبقى ملفك ظاهرًا حتى {date}. اقبله قبل ذلك حتى لا يُخفى.",
-      "terms_badge": "العقد"
+      "terms_badge": "العقد",
+      "admin_chat_first": "لا توجد رسائل مع {name} بعد: اكتب الأولى أدناه.",
+      "support_signature": "{name} · فريق Venus"
     },
     "support": {
       "title": "الرسائل",
@@ -7053,16 +7114,18 @@
       }
     },
     "admin_messages": {
-      "title": "رسائل بين المشرفين",
-      "subtitle": "خاص: لا يقرأ المحادثة إلا أنت والمشرف الآخر. لا تظهر أبدًا في صندوق الدعم المشترك.",
-      "new": "رسالة جديدة",
-      "empty": "لا توجد محادثات مع مشرف آخر بعد.",
+      "empty": "لا توجد محادثات مع مشرف آخر بعد: اختر واحدًا أعلاه.",
       "new_message": "جديد",
       "deleted": "تم حذف الحساب",
-      "deleted_hint": "تم حذف حساب هذا المشرف: تبقى المحادثة مقروءة، لكن لا يمكن الرد عليها.",
-      "to": "إلى",
-      "to_placeholder": "اختر مشرفًا",
-      "select_hint": "اختر محادثة أو اكتب إلى مشرف آخر."
+      "deleted_hint": "حُذف حساب هذا المشرف: تبقى المحادثة مقروءة، لكن لا يمكن الكتابة فيها بعد الآن.",
+      "select_hint": "اختر مشرفًا على اليسار. لا يقرأ المحادثة سواكما؛ ولا تظهر أبدًا في صندوق الدعم المشترك.",
+      "new_chat": "محادثة جديدة…"
+    },
+    "admin_account": {
+      "pseudonym_required_title": "اختر اسمًا مستعارًا",
+      "pseudonym_required_text": "يُوقَّع به على رسائلك إلى الزوار والمعلنين بدلًا من عنوانك. تُفتح منطقة الإدارة فور حفظه.",
+      "pseudonym_hint": "يوقّع رسائلك إلى الزوار والمعلنين ويظهر للمشرفين الآخرين. ليس عنوان بريد إلكتروني.",
+      "pseudonym_invalid": "اسم مستعار غير صالح: غير فارغ، وبلا عنوان بريد إلكتروني، و50 حرفًا كحد أقصى."
     }
   }
 }

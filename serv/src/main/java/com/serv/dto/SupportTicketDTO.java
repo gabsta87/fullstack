@@ -1,15 +1,18 @@
 package com.serv.dto;
 
 import com.serv.common.TicketStatus;
+import com.serv.database.entities.Admin;
 import com.serv.database.entities.SupportMessage;
+import com.serv.database.entities.VenusUser;
+import org.hibernate.Hibernate;
 import com.serv.database.entities.SupportTicket;
 
 import java.time.Instant;
 import java.util.List;
 
 /**
- * A support ticket as its author sees it. Replies are signed "support":
- * users never see which admin answered (admins do, see {@link AdminSupportTicketDTO}).
+ * A support ticket as its author sees it. Replies are signed "support" and the pseudonym of the admin who
+ * wrote them (never their address: an admin needs a pseudonym to reach the admin area, see Admin#hasPseudonym).
  */
 public record SupportTicketDTO(
         Long id,
@@ -22,9 +25,15 @@ public record SupportTicketDTO(
         List<Message> messages
 ) {
 
-    public record Message(Long id, boolean fromSupport, String content, Instant createdAt) {
+    /** supportName: pseudonym of the admin who wrote a reply; null for the user's own messages, or once that admin is deleted. */
+    public record Message(Long id, boolean fromSupport, String supportName, String content, Instant createdAt) {
         static Message from(SupportMessage m) {
-            return new Message(m.getId(), m.isFromAdmin(), m.getContent(), m.getCreatedAt());
+            return new Message(m.getId(), m.isFromAdmin(), m.isFromAdmin() ? supportName(m.getAuthor()) : null,
+                    m.getContent(), m.getCreatedAt());
+        }
+
+        private static String supportName(VenusUser author) {
+            return Hibernate.unproxy(author) instanceof Admin admin && admin.hasPseudonym() ? admin.getUsername() : null;
         }
     }
 

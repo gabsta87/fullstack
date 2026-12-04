@@ -18,6 +18,10 @@ public interface SupportMessageRepository extends JpaRepository<SupportMessage, 
 
     long countByTicketId(Long ticketId);
 
+    /** Tickets where this admin wrote at least one message (inbox filter "written by"). */
+    @Query("select distinct m.ticket.id from SupportMessage m where m.fromAdmin = true and m.author.id = :adminId")
+    List<Long> findTicketIdsWrittenBy(@Param("adminId") UUID adminId);
+
     /** Deleting an admin keeps their replies ({@code fromAdmin} stays true), without the link to their account. */
     @Modifying
     @Query("update SupportMessage m set m.author = null where m.author.id = :adminId")

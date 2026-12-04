@@ -40,6 +40,8 @@ ion-modal.worker-terms-modal {
     border-radius: var(--radius-md);
     padding: 4px;
     width: 100%;
+    // Equal shares of the whole bar (Ionic's grid caps each column at 360px and centers them)
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   ion-segment-button {
@@ -52,6 +54,7 @@ ion-modal.worker-terms-modal {
     --padding-end: 6px;
     flex: 1 1 0;
     min-width: 0;
+    max-width: none;
     min-height: 40px;
     border-radius: var(--radius-sm);
     font-family: 'Outfit', sans-serif;

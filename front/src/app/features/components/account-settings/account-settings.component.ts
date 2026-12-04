@@ -23,8 +23,14 @@ import {AccountService} from "../../services/account-service";
 })
 export class AccountSettingsComponent implements OnInit {
   @Input() initialEmail: string = '';
-  /** Visitors only: the name that signs their reviews (no password needed to change it). */
+  /** Visitors and admins: the name that signs their reviews or messages (no password needed to change it). */
   @Input() initialUsername: string | null = null;
+  /** Replaces the visitors' hint under the name (admins: their pseudonym signs their messages). */
+  @Input() usernameHint: string | null = null;
+  /** Replaces the message of a refused name (admins: never an address, never empty). */
+  @Input() usernameInvalid: string | null = null;
+  /** The new name, once the server accepted it. */
+  @Output() usernameSaved = new EventEmitter<string>();
 
   username = '';
   usernameSaving = false;
@@ -56,8 +62,13 @@ export class AccountSettingsComponent implements OnInit {
     return this.username.trim() !== (this.initialUsername ?? '').trim();
   }
 
-  /** Server rules: 50 characters at most, not another account's name (409). Empty gives a new pseudonym. */
-  async saveUsername(t: any) {
+  /**
+   * Saved by itself when the field is left (no button). Server rules: 50 characters at most, not another account's
+   * name (409); empty gives a visitor a new pseudonym, an admin needs one. value: the field's own value (ionChange
+   * comes before the debounced model update).
+   */
+  async saveUsername(t: any, value?: string | null) {
+    if (value != null) this.username = value;
     if (this.usernameSaving || !this.usernameChanged) return;
     this.usernameSaving = true;
     this.usernameMessage = null;
@@ -66,10 +77,11 @@ export class AccountSettingsComponent implements OnInit {
       this.initialUsername = updated?.username ?? this.username.trim();
       this.username = this.initialUsername ?? '';
       this.usernameMessage = { ok: true, text: t.account_settings?.username_saved };
+      this.usernameSaved.emit(this.username);
     } catch (err: any) {
       this.usernameMessage = { ok: false, text: err?.status === 409
         ? t.account_settings?.username_taken
-        : (err?.status === 400 ? t.account_settings?.username_invalid : (t.common?.error || 'Error')) };
+        : (err?.status === 400 ? (this.usernameInvalid || t.account_settings?.username_invalid) : (t.common?.error || 'Error')) };
     } finally {
       this.usernameSaving = false;
     }

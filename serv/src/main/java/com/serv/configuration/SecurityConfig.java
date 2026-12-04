@@ -25,6 +25,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -73,6 +74,9 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, e) ->
                                 writeError(response, HttpServletResponse.SC_FORBIDDEN, "Access denied."))
                 )
+
+                // An admin without a pseudonym reaches only their own account (where they choose one)
+                .addFilterAfter(new AdminPseudonymFilter(), BearerTokenAuthenticationFilter.class)
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -183,7 +187,7 @@ public class SecurityConfig {
         return path.equals("/account/stream") || path.equals("/admin/stream");
     }
 
-    private static void writeError(HttpServletResponse response, int status, String message) throws IOException {
+    static void writeError(HttpServletResponse response, int status, String message) throws IOException {
         if (response.isCommitted()) return;
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");

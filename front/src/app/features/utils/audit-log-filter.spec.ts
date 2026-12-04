@@ -7,8 +7,8 @@ const log = (over: Partial<AdminLog>): AdminLog => ({
 
 describe('audit log filter', () => {
   const logs = [
-    log({ id: 1, adminId: 'a1', adminName: 'Alice', actionType: 'UPDATE_WORKER_STATUS', targetLabel: 'Luna', targetId: 'w-1' }),
-    log({ id: 2, adminId: 'a2', adminName: 'Bob', actionType: 'COMMENT_DELETED', targetSnapshot: '{"workerId":"w-1"}' }),
+    log({ id: 1, adminId: 'a1', adminName: 'Alice', actionType: 'UPDATE_WORKER_STATUS', targetLabel: 'Luna', targetId: 'w-1', targetEmail: 'luna@venus.test' }),
+    log({ id: 2, adminId: 'a2', adminName: 'Bob', actionType: 'COMMENT_DELETED', targetSnapshot: '{"workerEmail":"luna@venus.test"}' }),
     log({ id: 3, adminId: 'a2', adminName: 'Bob', actionType: 'CREATE_SERVICE', targetLabel: 'Massage' }),
   ];
 
@@ -21,9 +21,10 @@ describe('audit log filter', () => {
     expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, actionType: 'CREATE_SERVICE' }).map(l => l.id)).toEqual([3]);
   });
 
-  it('finds every action on one target, including deleted items (snapshot)', () => {
-    expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'W-1' }).map(l => l.id)).toEqual([1, 2]);
-    expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'luna' }).map(l => l.id)).toEqual([1]);
+  it('finds every action on one target by email, including deleted items (snapshot); never by id', () => {
+    expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'LUNA@venus' }).map(l => l.id)).toEqual([1, 2]);
+    expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'w-1' }).map(l => l.id)).toEqual([]);
+    expect(filterAuditLogs(logs, { ...EMPTY_AUDIT_LOG_FILTER, text: 'massage' }).map(l => l.id)).toEqual([3]);
   });
 
   it('keeps the entries of a range of days', () => {

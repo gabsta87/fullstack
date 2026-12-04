@@ -11,6 +11,20 @@
 
 // .state-filter: shared, see styles.scss
 
+// "Written by": same height and look as the search field
+.admin-filter {
+  height: 40px;
+  max-width: 16rem;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
 .search {
   position: relative;
   flex: 1 1 18rem;
@@ -179,7 +193,6 @@
   font-size: 0.85rem;
 
   ion-icon { color: var(--text-muted); }
-  .id { font-family: monospace; font-size: 0.75rem; }
 }
 
 .muted { color: var(--text-muted); }

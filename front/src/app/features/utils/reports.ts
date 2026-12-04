@@ -24,7 +24,7 @@ export function filterReports(rows: ReportRow[], f: ReportFilter): ReportRow[] {
   return rows.filter(r =>
     (f.reportId === null || r.reportId === f.reportId)
     && (f.status === null || r.reportStatus === f.status)
-    && (!text || [r.workerUsername, r.workerEmail, r.authorEmail, r.reason, String(r.reportId)]
+    && (!text || [r.workerUsername, r.workerEmail, r.authorEmail, r.reason]
           .some(v => (v ?? '').toLowerCase().includes(text))));
 }
 

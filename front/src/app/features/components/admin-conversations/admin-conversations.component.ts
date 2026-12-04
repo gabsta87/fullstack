@@ -5,7 +5,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {addOutline, chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
+import {chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
+import {forkJoin} from 'rxjs';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {AdminConversationService} from '../../services/admin-conversation.service';
 import {AdminService} from '../../services/admin-service';
@@ -14,10 +15,27 @@ import {AdminConversation} from '../../models/admin-conversation.model';
 import {TeamAdmin} from '../../models/user.model';
 import {InputLimits} from '../../utils/input-limits';
 import {canSend, supportErrorKey} from '../../utils/support';
+import {isPseudonym} from '../../utils/pseudonym';
+
+/** One line of the left column: an admin one talks with (or is about to). */
+interface Chat {
+  /** The other admin; null once their account is deleted (read-only). */
+  otherId: string | null;
+  name: string;
+  /** Their address, shown smaller under the name (null once deleted). */
+  email: string | null;
+  /** The shared thread; null before the first message. */
+  conversationId: number | null;
+  otherDeleted: boolean;
+  unread: boolean;
+  lastMessageAt: string | null;
+}
 
 /**
- * Messages tab of the admin account page: private conversations with another admin (only the two of them read
- * them). Same layout as the visitors' messages: list and open conversation side by side on wide screens.
+ * Messages tab of the admin account page, like a chat app: on the left the admins one talks with (latest message
+ * first), on the right the thread with the selected one. Two admins share one thread (only they read it).
+ * "New chat" picks any other admin. ?to=<admin id> opens the chat with that admin (Team tab's message button),
+ * otherwise the latest chat is open on wide screens.
  */
 @Component({
   selector: 'app-admin-conversations',
@@ -28,7 +46,7 @@ import {canSend, supportErrorKey} from '../../utils/support';
 })
 export class AdminConversationsComponent implements OnInit {
 
-  /** Opens the form addressed to this admin (Team tab's message button). */
+  /** Opens the chat with this admin (Team tab's message button). */
   @Input() recipientId: string | null = null;
 
   @ViewChild('thread') thread?: ElementRef<HTMLElement>;
@@ -37,15 +55,16 @@ export class AdminConversationsComponent implements OnInit {
   readonly canSend = canSend;
 
   conversations: AdminConversation[] | null = null;
-  selected: AdminConversation | null = null;
-  composing = false;
-  /** Admins one can write to: every other admin not banned. */
+  /** Every other admin not banned: one can start a chat with them. */
   admins: TeamAdmin[] = [];
 
-  to = '';
-  subject = '';
+  /** The open chat, and its messages once loaded (null before the first message). */
+  current: Chat | null = null;
+  detail: AdminConversation | null = null;
+
+  /** Value of the "new chat" select (reset after each choice). */
+  newWith = '';
   message = '';
-  reply = '';
   sending = false;
   /** Key of the "support" translation section, shown under the form that failed. */
   errorKey: string | null = null;
@@ -56,112 +75,112 @@ export class AdminConversationsComponent implements OnInit {
               private conversationService: AdminConversationService,
               private adminService: AdminService,
               private authService: AuthService) {
-    addIcons({addOutline, chatbubblesOutline, chevronBackOutline, sendOutline});
+    addIcons({chatbubblesOutline, chevronBackOutline, sendOutline});
   }
 
   ngOnInit(): void {
-    this.load();
     const me = this.authService.getUser()?.id;
-    this.adminService.getAdmins().subscribe({
-      next: admins => {
+    forkJoin({list: this.conversationService.mine(), admins: this.adminService.getAdmins()}).subscribe({
+      next: ({list, admins}) => {
+        this.conversations = list;
         this.admins = admins.filter(a => a.id !== me && !a.banned);
-        if (this.recipientId && this.admins.some(a => a.id === this.recipientId)) {
-          this.startNew();
-          this.to = this.recipientId;
+        if (this.recipientId) this.chatWith(this.recipientId);
+        // Wide screens: the latest chat opens by itself (on phones the list comes first)
+        if (!this.current && this.chats.length && window.matchMedia('(min-width: 768px)').matches) {
+          this.open(this.chats[0]);
         }
       },
-      error: err => console.warn('Could not load the admins', err),
+      error: err => {
+        console.error('Could not load the admin conversations', err);
+        this.conversations = this.conversations ?? [];
+      },
     });
     this.conversationService.changed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id => {
       this.load();
-      if (this.selected?.id === id) this.open(id);
+      if (this.current?.conversationId === id || (this.current && this.current.conversationId === null)) {
+        this.reloadCurrent();
+      }
     });
+  }
+
+  /** The left column: one line per admin, the latest message first. */
+  get chats(): Chat[] {
+    const lines: Chat[] = (this.conversations ?? []).map(c => ({
+      otherId: c.otherId, name: c.otherName, email: c.otherEmail, conversationId: c.id, otherDeleted: c.otherDeleted,
+      unread: c.unread, lastMessageAt: c.lastMessageAt,
+    }));
+    // A chat opened from "new chat" or the Team tab, before its first message: on top
+    if (this.current && this.current.conversationId === null && !lines.some(l => l.otherId === this.current!.otherId)) {
+      lines.unshift(this.current);
+    }
+    return lines;
+  }
+
+  /** Admins one has no chat with yet (the "new chat" select). */
+  get newChatAdmins(): TeamAdmin[] {
+    const talking = new Set((this.conversations ?? []).map(c => c.otherId));
+    return this.admins.filter(a => !talking.has(a.id));
   }
 
   load(): void {
     this.conversationService.mine().subscribe({
       next: list => this.conversations = list,
-      error: err => {
-        console.error('Could not load the admin conversations', err);
-        this.conversations = [];
-      },
+      error: err => console.warn('Could not reload the admin conversations', err),
     });
   }
 
-  startNew(): void {
-    this.selected = null;
-    this.composing = true;
-    this.errorKey = null;
+  /** Opens the chat with this admin: their thread if there is one, otherwise an empty chat. */
+  chatWith(adminId: string): void {
+    const existing = (this.conversations ?? []).find(c => c.otherId === adminId);
+    if (existing) {
+      this.open(this.chats.find(l => l.conversationId === existing.id)!);
+      return;
+    }
+    const admin = this.admins.find(a => a.id === adminId);
+    if (!admin) return;
+    this.open({otherId: admin.id, name: adminName(admin), email: admin.email, conversationId: null, otherDeleted: false,
+      unread: false, lastMessageAt: null});
   }
 
-  open(id: number): void {
-    this.composing = false;
+  /** "New chat" select: opens it and resets the select. */
+  pickNew(adminId: string): void {
+    if (adminId) this.chatWith(adminId);
+    setTimeout(() => this.newWith = '');
+  }
+
+  open(chat: Chat): void {
+    this.current = chat;
+    this.detail = null;
     this.errorKey = null;
-    this.conversationService.one(id).subscribe({
-      next: c => {
-        this.selected = c;
-        this.scrollToEnd();
-        if (c.unread) {
-          this.conversationService.markRead(id).subscribe({
-            next: () => this.markReadLocally(id),
-            error: err => console.warn('Could not mark the conversation as read', err),
-          });
-        }
-      },
-      error: err => console.error('Could not open the conversation', err),
-    });
+    this.reloadCurrent();
   }
 
   backToList(): void {
-    this.selected = null;
-    this.composing = false;
+    this.current = null;
+    this.detail = null;
     this.errorKey = null;
   }
 
-  get canStart(): boolean {
-    return !!this.to && canSend(this.subject, InputLimits.SUPPORT_SUBJECT_MAX)
-      && canSend(this.message, InputLimits.SUPPORT_MESSAGE_MAX);
+  isOpen(chat: Chat): boolean {
+    return !!this.current && (chat.conversationId !== null
+      ? this.current.conversationId === chat.conversationId
+      : this.current.otherId === chat.otherId);
   }
 
-  /** Name and address; the address alone when the name is the address (or missing). */
-  adminLabel(a: TeamAdmin): string {
-    return a.username && a.username !== a.email ? `${a.username} (${a.email})` : a.email;
-  }
-
-  sendNew(): void {
-    if (this.sending || !this.canStart) return;
+  /** Writes to the open chat: the server adds to the shared thread (or starts it). */
+  send(): void {
+    const chat = this.current;
+    if (!chat?.otherId || chat.otherDeleted || this.sending || !canSend(this.message, InputLimits.SUPPORT_MESSAGE_MAX)) return;
     this.sending = true;
     this.errorKey = null;
-    this.conversationService.start(this.to, this.subject.trim(), this.message.trim()).subscribe({
+    this.conversationService.start(chat.otherId, '', this.message.trim()).subscribe({
       next: c => {
         this.sending = false;
-        this.to = '';
-        this.subject = '';
         this.message = '';
-        this.composing = false;
-        this.selected = c;
-        this.conversations = [{...c, messages: null}, ...(this.conversations ?? [])];
-        this.scrollToEnd();
-      },
-      error: (err: HttpErrorResponse) => {
-        this.sending = false;
-        this.errorKey = supportErrorKey(err.status, 'reply');
-      },
-    });
-  }
-
-  sendReply(): void {
-    const c = this.selected;
-    if (!c || c.otherDeleted || this.sending || !canSend(this.reply, InputLimits.SUPPORT_MESSAGE_MAX)) return;
-    this.sending = true;
-    this.errorKey = null;
-    this.conversationService.reply(c.id, this.reply.trim()).subscribe({
-      next: updated => {
-        this.sending = false;
-        this.reply = '';
-        this.selected = updated;
-        this.conversations = [{...updated, messages: null},
-          ...(this.conversations ?? []).filter(x => x.id !== updated.id)];
+        this.detail = c;
+        this.current = {...chat, conversationId: c.id, unread: false, lastMessageAt: c.lastMessageAt};
+        this.conversations = [{...c, messages: null},
+          ...(this.conversations ?? []).filter(x => x.otherId !== c.otherId)];
         this.scrollToEnd();
       },
       error: (err: HttpErrorResponse) => {
@@ -172,15 +191,47 @@ export class AdminConversationsComponent implements OnInit {
   }
 
   /** Ctrl/Cmd + Enter sends, Enter alone makes a new line. */
-  onReplyKeydown(event: KeyboardEvent): void {
+  onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
-      this.sendReply();
+      this.send();
     }
   }
 
+  readonly adminName = adminName;
+
+  /** False for an admin who has not chosen a pseudonym yet: "no pseudonym yet" stands for the name. */
+  hasPseudonym(chat: Chat): boolean {
+    return isPseudonym(chat.name) || !chat.email;
+  }
+
+  private reloadCurrent(): void {
+    const id = this.current?.conversationId;
+    if (id == null) {
+      // An empty chat: its thread may have been started by the other admin meanwhile
+      const started = (this.conversations ?? []).find(c => c.otherId === this.current?.otherId);
+      if (started && this.current) this.current = {...this.current, conversationId: started.id};
+      else return;
+    }
+    const conversationId = this.current!.conversationId!;
+    this.conversationService.one(conversationId).subscribe({
+      next: c => {
+        if (this.current?.conversationId !== conversationId) return;
+        this.detail = c;
+        this.scrollToEnd();
+        if (c.unread) {
+          this.conversationService.markRead(conversationId).subscribe({
+            next: () => this.markReadLocally(conversationId),
+            error: err => console.warn('Could not mark the conversation as read', err),
+          });
+        }
+      },
+      error: err => console.error('Could not open the conversation', err),
+    });
+  }
+
   private markReadLocally(id: number): void {
-    if (this.selected?.id === id) this.selected = {...this.selected, unread: false};
+    if (this.detail?.id === id) this.detail = {...this.detail, unread: false};
     this.conversations = (this.conversations ?? []).map(c => c.id === id ? {...c, unread: false} : c);
   }
 
@@ -190,4 +241,9 @@ export class AdminConversationsComponent implements OnInit {
       if (el) el.scrollTop = el.scrollHeight;
     });
   }
+}
+
+/** The pseudonym; the address only for an admin who has not chosen one yet. */
+function adminName(a: TeamAdmin): string {
+  return isPseudonym(a.username) ? a.username : a.email;
 }

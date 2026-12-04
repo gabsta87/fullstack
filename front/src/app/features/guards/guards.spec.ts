@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, isObservable, of, throwError, BehaviorSubject } from 'rxjs';
 import { authGuard } from './auth.guard';
 import { adminOnlyGuard } from './admin-only.guard';
+import { adminActiveGuard } from './admin-active.guard';
 import { workerOnlyGuard } from './worker-only.guard';
 import { accountRedirectGuard } from './account-redirect-guard';
 import { AuthService } from '../services/auth.service';
@@ -68,6 +69,18 @@ describe('Route guards', () => {
     it('blocks on a network error', async () => {
       authService.checkSession.and.returnValue(throwError(() => new Error('offline')));
       expect(urlOf(await run(authGuard))).toBe('/');
+    });
+  });
+
+  describe('adminActiveGuard', () => {
+    it('lets admins with a pseudonym through', async () => {
+      (authService as any).isActiveAdmin = true;
+      expect(await run(adminActiveGuard)).toBeTrue();
+    });
+
+    it('sends an admin without a pseudonym to their account', async () => {
+      (authService as any).isActiveAdmin = false;
+      expect(urlOf(await run(adminActiveGuard))).toBe('/admin-account?tab=account');
     });
   });
 

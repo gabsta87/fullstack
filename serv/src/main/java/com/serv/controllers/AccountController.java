@@ -89,10 +89,18 @@ public class AccountController {
             if (newUsername.codePoints().anyMatch(Character::isISOControl)) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Invalid username."));
             }
-            if (user instanceof Client && !newUsername.equalsIgnoreCase(user.getUsername())
+            // An admin signs their messages with it: never an address, never another account's name
+            if (user instanceof Admin && !Admin.isPseudonym(newUsername)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "A pseudonym cannot be an email address."));
+            }
+            if ((user instanceof Client || user instanceof Admin) && !newUsername.equalsIgnoreCase(user.getUsername())
                     && userRepository.existsByUsernameIgnoreCaseAndIdNot(newUsername, user.getId())) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Username already taken."));
             }
+        }
+
+        if (user instanceof Admin && newUsername != null && newUsername.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "An admin needs a pseudonym."));
         }
 
         // All checks passed: apply the changes.

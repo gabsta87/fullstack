@@ -17,6 +17,8 @@ import {AdminSupportTicket, AdminSupportTicketDetail, TicketFilter} from '../../
 import {UserRole} from '../../models/roles';
 import {InputLimits} from '../../utils/input-limits';
 import {canSend, supportErrorKey, ticketStatusKey} from '../../utils/support';
+import {isPseudonym} from '../../utils/pseudonym';
+import {TeamAdmin} from '../../models/user.model';
 
 /**
  * Admin inbox of the support messages: conversations sorted by last message (oldest first),
@@ -43,6 +45,10 @@ export class AdminSupportComponent implements OnInit {
 
   filter: TicketFilter = 'PENDING';
   search = '';
+  /** Only the conversations where this admin wrote ('' = every conversation). */
+  adminFilter = '';
+  /** Every admin, for the filter above. */
+  admins: TeamAdmin[] = [];
   tickets: AdminSupportTicket[] | null = null;
   detail: AdminSupportTicketDetail | null = null;
   reply = '';
@@ -60,6 +66,10 @@ export class AdminSupportComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.adminService.getAdmins().subscribe({
+      next: admins => this.admins = [...admins].sort((a, b) => adminName(a).localeCompare(adminName(b))),
+      error: err => console.warn('Could not load the admins', err),
+    });
     this.search$.pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.load());
     // A user wrote, or another admin replied / closed / reopened
@@ -70,7 +80,7 @@ export class AdminSupportComponent implements OnInit {
   }
 
   load(): void {
-    this.adminService.getSupportTickets(this.filter, this.search).subscribe({
+    this.adminService.getSupportTickets(this.filter, this.search, this.adminFilter).subscribe({
       next: tickets => this.tickets = tickets,
       error: err => {
         console.error('Could not load the support inbox', err);
@@ -86,6 +96,14 @@ export class AdminSupportComponent implements OnInit {
     this.load();
   }
 
+  setAdminFilter(adminId: string): void {
+    this.adminFilter = adminId;
+    this.tickets = null;
+    this.load();
+  }
+
+  readonly adminName = adminName;
+
   onSearch(value: string): void {
     this.search = value;
     this.search$.next(value);
@@ -95,11 +113,13 @@ export class AdminSupportComponent implements OnInit {
     this.onSearch('');
   }
 
-  /** All the tickets of one user, whatever their state. */
-  showUserTickets(userId: string): void {
+  /** All the tickets of one user, whatever their state: searched by their address (or name). */
+  showUserTickets(user: { email: string | null; username: string | null }): void {
+    const key = user.email || user.username || '';
     this.filter = 'ALL';
-    this.search = userId;
-    this.search$.next(userId);
+    this.adminFilter = '';
+    this.search = key;
+    this.search$.next(key);
     this.load();
   }
 
@@ -179,4 +199,9 @@ export class AdminSupportComponent implements OnInit {
       if (el) el.scrollTop = el.scrollHeight;
     });
   }
+}
+
+/** The pseudonym; the address only for an admin who has not chosen one yet. */
+function adminName(a: TeamAdmin): string {
+  return isPseudonym(a.username) ? a.username : a.email;
 }

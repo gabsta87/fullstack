@@ -2,10 +2,19 @@
 @if (languageService.currentLanguage$ | async; as t) {
   <ion-content class="ion-padding content-with-bottom-spacing">
     <div class="admin-account">
-      <h1>{{ t.header?.account }}</h1>
+      <!-- No pseudonym yet: only this page is open (the server refuses the admin area until then) -->
+      @if (locked) {
+        <div class="pseudonym-banner" role="alert">
+          <ion-icon name="warning-outline"></ion-icon>
+          <div>
+            <h3>{{ t.admin_account?.pseudonym_required_title }}</h3>
+            <p>{{ t.admin_account?.pseudonym_required_text }}</p>
+          </div>
+        </div>
+      }
       <ion-toolbar class="venus-tabs">
         <ion-segment [(ngModel)]="activeTab" mode="md">
-          <ion-segment-button value="messages">
+          <ion-segment-button value="messages" [disabled]="locked">
             <ion-label>{{ t.account?.tabs?.messages }}@if (unread$ | async; as unread) { <span class="tab-badge">{{ unread }}</span>}</ion-label>
           </ion-segment-button>
           <ion-segment-button value="account">
@@ -14,12 +23,15 @@
         </ion-segment>
       </ion-toolbar>
 
-      @if (activeTab === 'messages') {
+      @if (activeTab === 'messages' && !locked) {
         <app-admin-conversations [recipientId]="recipientId"></app-admin-conversations>
       } @else {
-        <ion-card class="ion-no-margin">
+        <ion-card class="account-card ion-no-margin">
           <ion-card-content>
-            <account-settings [initialEmail]="email"></account-settings>
+            <account-settings [initialEmail]="email" [initialUsername]="pseudonym"
+                              [usernameHint]="t.admin_account?.pseudonym_hint"
+                              [usernameInvalid]="t.admin_account?.pseudonym_invalid"
+                              (usernameSaved)="pseudonymSaved()"></account-settings>
           </ion-card-content>
         </ion-card>
       }

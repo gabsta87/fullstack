@@ -8,6 +8,14 @@
         </button>
       }
     </div>
+    <!-- Only the conversations where this admin wrote -->
+    <select class="admin-filter" [ngModel]="adminFilter" (ngModelChange)="setAdminFilter($event)"
+            [attr.aria-label]="t.admin?.support?.filter_admin">
+      <option value="">{{ t.admin?.support?.filter_admin_all }}</option>
+      @for (a of admins; track a.id) {
+        <option [value]="a.id">{{ adminName(a) }}</option>
+      }
+    </select>
     <div class="search">
       <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
       <input type="search" [value]="search" (input)="onSearch($any($event.target).value)"
@@ -39,7 +47,7 @@
               </span>
               <span class="row-date" [title]="t.admin?.support?.col_last_message">{{ ticket.lastMessageAt | date:'dd.MM.yyyy HH:mm' }}</span>
             </span>
-            <span class="row-subject">#{{ ticket.id }} · {{ ticket.subject }}</span>
+            <span class="row-subject">{{ ticket.subject }}</span>
             <span class="row-line meta">
               <span [class]="'status status-' + ticket.status.toLowerCase()">{{ t.admin?.support?.[statusKey(ticket.status)] }}</span>
               <span>{{ ticket.messageCount }} {{ t.admin?.support?.messages_count }}</span>
@@ -60,7 +68,7 @@
       @if (detail; as d) {
         <header class="conv-head">
           <div class="conv-title">
-            <h3>#{{ d.ticket.id }} · {{ d.ticket.subject }}</h3>
+            <h3>{{ d.ticket.subject }}</h3>
             <span [class]="'status status-' + d.ticket.status.toLowerCase()">{{ t.admin?.support?.[statusKey(d.ticket.status)] }}</span>
           </div>
           <div class="conv-user">
@@ -70,7 +78,6 @@
             @if (d.ticket.user.email) { <span class="muted">{{ d.ticket.user.email }}</span> }
             @if (d.ticket.user.banned) { <span class="flag">{{ t.common?.banned }}</span> }
             @if (d.ticket.user.locked) { <span class="flag">{{ t.common?.locked }}</span> }
-            <span class="muted id">{{ d.ticket.user.id }}</span>
           </div>
         </header>
 
@@ -126,11 +133,11 @@
           <div class="others">
             <div class="others-head">
               <h4>{{ t.admin?.support?.other_tickets }} ({{ d.otherTickets.length }})</h4>
-              <button type="button" class="link" (click)="showUserTickets(d.ticket.user.id)">{{ t.admin?.support?.show_user_tickets }}</button>
+              <button type="button" class="link" (click)="showUserTickets(d.ticket.user)">{{ t.admin?.support?.show_user_tickets }}</button>
             </div>
             @for (o of d.otherTickets; track o.id) {
               <button type="button" class="other-row" (click)="open(o.id)">
-                <span class="row-subject">#{{ o.id }} · {{ o.subject }}</span>
+                <span class="row-subject">{{ o.subject }}</span>
                 <span [class]="'status status-' + o.status.toLowerCase()">{{ t.admin?.support?.[statusKey(o.status)] }}</span>
                 <span class="row-date">{{ o.lastMessageAt | date:'dd.MM.yyyy' }}</span>
               </button>

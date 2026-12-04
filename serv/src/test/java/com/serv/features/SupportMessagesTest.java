@@ -121,12 +121,14 @@ class SupportMessagesTest extends IntegrationTest {
         mvc.perform(get("/admin/pending-counts").header("Authorization", bearer(admin)))
                 .andExpect(jsonPath("$.messages").value(0));
 
-        // The user sees an unread reply from "support", never which admin wrote it
+        // The user sees an unread reply signed "support" and the admin's pseudonym, never their address or id
         assertThat(getJson(client, "/account/support/unread-count").get("count").asLong()).isEqualTo(1);
         String userView = mvc.perform(get("/account/support/tickets/" + ticketId).header("Authorization", bearer(client)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.messages[1].fromSupport").value(true))
                 .andExpect(jsonPath("$.messages[1].content").value("Here is the answer."))
+                .andExpect(jsonPath("$.messages[1].supportName").value(admin.getUsername()))
+                .andExpect(jsonPath("$.messages[0].supportName").value(org.hamcrest.Matchers.nullValue()))
                 .andReturn().getResponse().getContentAsString();
         assertThat(userView).doesNotContain("moderator@venus.test").doesNotContain(admin.getId().toString());
 
@@ -437,5 +439,26 @@ class SupportMessagesTest extends IntegrationTest {
         // The limit is per account: another user is not affected
         Client other = createClient("other@venus.test");
         openTicket(other, "Unaffected");
+    }
+
+    @Test
+    @DisplayName("Inbox filter: the conversations where a given admin wrote; a bad id gives 400")
+    void inboxWrittenBy() throws Exception {
+        Admin anna = createAdmin("anna@venus.test");
+        Admin boris = createAdmin("boris@venus.test");
+        Client client = createClient("visitor@venus.test");
+        long first = openTicket(client, "First");
+        long second = openTicket(client, "Second");
+        long third = openTicket(client, "Third");
+        adminReplies(anna, first, "Anna here").andExpect(status().isOk());
+        adminReplies(boris, second, "Boris here").andExpect(status().isOk());
+        adminReplies(anna, second, "Anna too").andExpect(status().isOk());
+
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + anna.getId()))).containsExactlyInAnyOrder(first, second);
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + boris.getId()))).containsExactly(second);
+        assertThat(ids(inbox(anna, "?status=ALL"))).containsExactlyInAnyOrder(first, second, third);
+        assertThat(ids(inbox(anna, "?status=ALL&admin=" + java.util.UUID.randomUUID()))).isEmpty();
+        mvc.perform(get("/admin/support/tickets?admin=not-an-id").header("Authorization", bearer(anna)))
+                .andExpect(status().isBadRequest());
     }
 }

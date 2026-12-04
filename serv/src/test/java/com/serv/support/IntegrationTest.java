@@ -173,13 +173,18 @@ public abstract class IntegrationTest {
     }
 
     protected Admin createAdmin(String email, AdminRight... rights) {
-        Admin admin = new Admin(email, new Email(email), PASSWORD);
+        Admin admin = new Admin(pseudonymOf(email), new Email(email), PASSWORD);
         admin.setRights(rights.length == 0 ? java.util.EnumSet.noneOf(AdminRight.class) : java.util.EnumSet.copyOf(java.util.List.of(rights)));
         return adminRepository.save(admin);
     }
 
     protected SuperAdmin createSuperAdmin(String email) {
-        return userRepository.save(new SuperAdmin(email, new Email(email), PASSWORD));
+        return userRepository.save(new SuperAdmin(pseudonymOf(email), new Email(email), PASSWORD));
+    }
+
+    /** Admins need a pseudonym (never their address) to reach the admin area: the part before the @. */
+    protected static String pseudonymOf(String email) {
+        return email.substring(0, email.indexOf('@'));
     }
 
     protected String bearer(VenusUser user) {
