@@ -79,7 +79,9 @@ export interface PendingCounts {
   minors: number;
   /** Comments flagged by advertisers (Reports tab). */
   comments: number;
+  /** Age verifications waiting for an admin (Certifications tab, with the photo ones). */
+  ageCertifications: number;
   total: number;
 }
 
-export const NO_PENDING: PendingCounts = {messages: 0, certifications: 0, reports: 0, minors: 0, comments: 0, total: 0};
+export const NO_PENDING: PendingCounts = {messages: 0, certifications: 0, reports: 0, minors: 0, comments: 0, ageCertifications: 0, total: 0};

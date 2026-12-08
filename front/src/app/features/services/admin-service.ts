@@ -5,7 +5,7 @@ import {auditTime, shareReplay, startWith, switchMap, tap} from 'rxjs/operators'
 import {environment} from "../../../environments/environment";
 import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
-import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/common.model";
+import {AdminLog, AdminSetting, AgeVerificationRequest, CertificationRequest, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
 import {AdminRight} from "../models/roles";
 import {AdminWorkerReport, FlaggedComment} from "../models/items.model";
@@ -19,6 +19,8 @@ export class AdminService {
 
   /** Certification photos are private API resources (see backend AdminController). */
   static readonly PRIVATE_PHOTO_PREFIX = '/admin/certification-photos/';
+  /** Age verification images (identity document, selfie): private too, deleted once decided. */
+  static readonly AGE_DOCUMENT_PREFIX = '/admin/age-documents/';
 
   /**
    * Returns a displayable URL for a certification photo. Private photos are downloaded with the
@@ -26,7 +28,9 @@ export class AdminService {
    */
   async loadCertificationPhoto(url: string | null | undefined): Promise<string> {
     if (!url) return '';
-    if (!url.startsWith(AdminService.PRIVATE_PHOTO_PREFIX)) return url; // legacy public URL
+    if (!url.startsWith(AdminService.PRIVATE_PHOTO_PREFIX) && !url.startsWith(AdminService.AGE_DOCUMENT_PREFIX)) {
+      return url; // legacy public URL
+    }
     const blob = await firstValueFrom(this.http.get(`${environment.apiBase}${url}`, { responseType: 'blob' }));
     return URL.createObjectURL(blob);
   }
@@ -89,6 +93,36 @@ export class AdminService {
     switchMap(() => this.http.get<CertificationRequest[]>(`${this.apiUrl}/certification-requests`)),
     shareReplay(1)
   );
+
+  private ageRefresh$ = new BehaviorSubject<void>(undefined);
+  /** Age verifications waiting for an admin, oldest first (Certifications tab, with the photo ones). */
+  public pendingAgeVerifications$: Observable<AgeVerificationRequest[]> = this.ageRefresh$.pipe(
+    switchMap(() => this.http.get<AgeVerificationRequest[]>(`${this.apiUrl}/age-verifications`)),
+    shareReplay(1)
+  );
+
+  refreshAgeVerifications() {
+    this.ageRefresh$.next();
+  }
+
+  lockAgeVerification(id: number): Promise<AgeVerificationRequest> {
+    return firstValueFrom(this.http.post<AgeVerificationRequest>(`${this.apiUrl}/age-verifications/${id}/lock`, {}));
+  }
+
+  unlockAgeVerification(id: number): Promise<AgeVerificationRequest> {
+    return firstValueFrom(this.http.post<AgeVerificationRequest>(`${this.apiUrl}/age-verifications/${id}/unlock`, {}));
+  }
+
+  /** approved: the birthdate read on the document (yyyy-MM-dd); refused: the reason shown to the advertiser. */
+  async decideAgeVerification(id: number, decision: { approved: boolean; documentBirthdate?: string; comment?: string }) {
+    await firstValueFrom(this.http.post(`${this.apiUrl}/age-verifications/${id}/decision`, decision));
+    this.refreshAgeVerifications();
+    this.refreshPendingCounts();
+  }
+
+  async revokeAgeCertification(workerId: string, reason: string) {
+    await firstValueFrom(this.http.post(`${this.apiUrl}/age-verifications/revoke`, { workerId, reason }));
+  }
 
   public services$: Observable<Service[]> = this.servicesRefresh$.pipe(
     switchMap(() => this.http.get<Service[]>(`${environment.apiBase}/common/services`)),
@@ -174,6 +208,13 @@ export class AdminService {
     // Settings changed by another admin
     this.adminEventSource.addEventListener('SETTINGS_UPDATED', () => {
       this.zone.run(() => this.settingsRefresh$.next());
+    });
+
+    this.adminEventSource.addEventListener('AGE_CERTIFICATION_UPDATED', () => {
+      this.zone.run(() => {
+        this.refreshAgeVerifications();
+        this.refreshPendingCounts();
+      });
     });
 
     this.adminEventSource.addEventListener('COMMENT_UPDATED', () => {

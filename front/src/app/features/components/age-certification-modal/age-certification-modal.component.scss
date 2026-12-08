@@ -1,0 +1,48 @@
+.intro { margin: 0 0 14px; color: var(--text-secondary, #555); }
+
+.state {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; margin: 0 0 14px; font-weight: 600;
+  ion-icon { font-size: 1.2rem; flex-shrink: 0; }
+  &.ok { background: var(--green-bg, #eef6f1); color: var(--green, #3a7d5a); }
+  &.wait { background: var(--accent-light, #f6efe8); color: var(--accent, #8a6a52); }
+}
+
+.refusal {
+  display: flex; gap: 10px; padding: 10px 12px; margin: 0 0 14px;
+  border-radius: 10px; border-left: 4px solid var(--ion-color-danger);
+  background: rgba(var(--ion-color-danger-rgb), 0.08);
+  ion-icon { color: var(--ion-color-danger); font-size: 1.3rem; flex-shrink: 0; }
+  p { margin: 4px 0 0; }
+}
+
+.slots {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.slot {
+  border: 1px solid var(--border-color, #e5ddd5); border-radius: 12px; padding: 12px;
+  &.drag-over { border-color: var(--accent, #8a6a52); background: var(--accent-light, #f6efe8); }
+  h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 1rem; }
+}
+
+.rules { margin: 0 0 10px; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary, #555); li { margin: 2px 0; } }
+
+.drop-zone {
+  width: 100%; height: 170px; border: 2px dashed var(--ion-color-medium-tint, #b9ada1); border-radius: 10px;
+  background: transparent; cursor: pointer; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  color: var(--text-secondary, #777); font: inherit;
+  ion-icon { font-size: 2rem; }
+  img { width: 100%; height: 100%; object-fit: contain; }
+  &:hover, &:focus-visible { border-color: var(--accent, #8a6a52); }
+}
+
+.privacy {
+  display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 6px;
+  font-size: 0.85rem; color: var(--text-secondary, #555);
+  ion-icon { flex-shrink: 0; margin-top: 2px; }
+}
+
+.error { color: var(--ion-color-danger); font-size: 0.85rem; margin: 6px 0 0; }

@@ -43,7 +43,7 @@ import {
   banOutline,
   lockClosedOutline,
   lockOpenOutline,
-  shieldCheckmark
+  shieldCheckmark, closeCircleOutline
 } from 'ionicons/icons';
 import {Comment, PhotoItem, VideoItem} from '../../models/items.model';
 import {WorkerPublicFullProfile} from "../../models/user.model";
@@ -118,7 +118,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
       bodyOutline, timeOutline, womanOutline, personOutline,
-      alertCircleOutline, arrowUpCircleOutline, flag, flagOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
+      alertCircleOutline, arrowUpCircleOutline, flag, flagOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline
     });
   }
 
@@ -440,6 +440,24 @@ export class ProfileComponent implements OnInit, OnDestroy {
       await this.reloadProfile();
     } catch (err) {
       console.error('Status change failed', err);
+      this.adminError = this.languageService.msg('admin_action_error');
+    } finally {
+      this.adminBusy = false;
+    }
+  }
+
+  /** Withdraws a certified age (a mistake, a forged document found later): the advertiser may send a new request. */
+  async adminRevokeAge() {
+    if (!this.worker || this.adminBusy) return;
+    const reason = prompt(this.languageService.msg('age_cert_revoke_reason', { name: this.worker.username }))?.trim();
+    if (!reason) return;
+    this.adminBusy = true;
+    this.adminError = null;
+    try {
+      await this.adminService.revokeAgeCertification(this.worker.id, reason);
+      await this.reloadProfile();
+    } catch (err) {
+      console.error('Age certification revocation failed', err);
       this.adminError = this.languageService.msg('admin_action_error');
     } finally {
       this.adminBusy = false;

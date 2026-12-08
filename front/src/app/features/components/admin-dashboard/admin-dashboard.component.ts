@@ -29,7 +29,8 @@ import { addIcons } from "ionicons";
 import {
   addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, trashOutline, personAddOutline,
   shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline,
+      idCardOutline, cameraOutline
 } from "ionicons/icons";
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
 import { startWith, switchMap, tap } from "rxjs/operators";
@@ -40,7 +41,7 @@ import {
 import {searchServices, searchZones} from "../../utils/admin-lists";
 import {ADMIN_DATE, ADMIN_DATE_TIME} from "../../utils/admin-dates";
 import {InputLimits} from "../../utils/input-limits";
-import { AdminLog, AdminSetting, CertificationRequest, Service } from "../../models/common.model";
+import { AdminLog, AdminSetting, AgeVerificationRequest, CertificationRequest, Service } from "../../models/common.model";
 import { changedSettings, settingsError } from "../../utils/settings-form";
 import { GeographicZoneWithParent } from "../../models/filter.model";
 import { WorkerPrivateProfile, AdminUser } from "../../models/user.model";
@@ -62,6 +63,9 @@ import {AdminSupportComponent} from "../admin-support/admin-support.component";
 import {AdminDirectoryComponent} from "../admin-directory/admin-directory.component";
 import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
+import {CertificationFilter, CertificationRow, certificationRows} from "../../utils/certification-rows";
+import {AgeReviewModalComponent} from "../age-review-modal/age-review-modal.component";
+import {ModalController} from "@ionic/angular";
 
 type AdminTab = 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'legal' | 'logs' | 'team' | 'settings';
 const MODERATION_TABS: AdminTab[] = ['users', 'certifications', 'reports', 'messages', 'directory'];
@@ -184,6 +188,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     return USER_STATUS_FILTERS.map(value => ({ label: labels?.[value] ?? value, value }));
   }
   pendingCertificationRequests$!: Observable<CertificationRequest[]>;
+  /** Photo and age requests together (Certifications tab), filtered by kind. */
+  certificationRows$!: Observable<CertificationRow[]>;
+  /** Pending count of each kind, for the filter buttons and the tab. */
+  certificationKindCounts$!: Observable<{ photo: number; age: number }>;
+  private certificationFilter$ = new BehaviorSubject<CertificationFilter>('all');
+  get certificationFilter(): CertificationFilter { return this.certificationFilter$.value; }
+  set certificationFilter(value: CertificationFilter) { this.certificationFilter$.next(value || 'all'); }
   reportsSummary$!: Observable<AdminWorkerReport[]>;
   services$!: Observable<Service[]>;
   zones$!: Observable<GeographicZoneWithParent[]>;
@@ -365,11 +376,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private router : Router,
     private route: ActivatedRoute,
+    private modalController: ModalController,
     protected languageService : LanguageManagerService
   ) {
     addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
       personAddOutline, shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
-      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline
+      chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline,
+      idCardOutline, cameraOutline
     });
   }
 
@@ -429,6 +442,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       map(requests => (requests || []).sort((a: any, b: any) =>
         new Date(a.processedAt || 0).getTime() - new Date(b.processedAt || 0).getTime()
       )));
+    const ageRequests$ = this.adminService.pendingAgeVerifications$;
+    this.certificationRows$ = combineLatest([this.pendingCertificationRequests$, ageRequests$, this.certificationFilter$]).pipe(
+      map(([photo, age, filter]) => certificationRows(photo || [], age || [], filter))
+    );
+    this.certificationKindCounts$ = combineLatest([this.pendingCertificationRequests$, ageRequests$]).pipe(
+      map(([photo, age]) => ({ photo: (photo || []).length, age: (age || []).length }))
+    );
 
     this.services$ = this.adminService.services$;
     this.settings$ = this.adminService.settings$.pipe(
@@ -616,6 +636,33 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       } catch (err: any) {
         alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_in_use' : 'admin_zone_delete_error'));
       }
+    }
+  }
+
+  openCertificationRow(row: CertificationRow) {
+    if (row.kind === 'photo') this.openCertificationModal(row.request);
+    else this.openAgeReview(row.request);
+  }
+
+  /** Age verification: locked for this admin while the review is open (released when closed without a decision). */
+  async openAgeReview(request: AgeVerificationRequest) {
+    const tokenData = this.authService.getDecodedToken();
+    const currentAdminId = tokenData?.id || tokenData?.userId;
+    if (request.underReview && request.lockedByAdminId && request.lockedByAdminId !== currentAdminId) {
+      alert(this.languageService.msg('admin_request_locked'));
+      return;
+    }
+    try {
+      const locked = await this.adminService.lockAgeVerification(request.id);
+      const modal = await this.modalController.create({
+        component: AgeReviewModalComponent,
+        componentProps: { request: locked },
+        cssClass: 'age-review-modal'
+      });
+      await modal.present();
+    } catch (err) {
+      console.error('Could not open the age verification', err);
+      alert(this.languageService.msg('admin_request_locked'));
     }
   }
 

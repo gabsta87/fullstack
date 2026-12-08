@@ -759,3 +759,13 @@
 
   &:hover { background: rgba(var(--ion-color-danger-rgb), 0.1); }
 }
+
+// Age checked by an admin on an identity document: same green shield as the certification, next to the age
+.age-certified {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 4px;
+  color: var(--green, #3a7d5a);
+  cursor: help;
+  ion-icon { font-size: 1.05rem; }
+}

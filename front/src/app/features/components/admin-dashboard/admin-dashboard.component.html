@@ -14,7 +14,7 @@
         </ion-segment-button>
         <!-- Certifications, reports and messages: one count per tab (items waiting for an admin), red when > 0 -->
         <ion-segment-button value="certifications">
-          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.certifications }}</span><span class="tab-count" [class.pending]="pending?.certifications">{{ (pendingCertificationRequests$ | async)?.length || 0 }}</span></ion-label>
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.certifications }}</span><span class="tab-count" [class.pending]="pending?.certifications || pending?.ageCertifications">{{ ((certificationKindCounts$ | async)?.photo || 0) + ((certificationKindCounts$ | async)?.age || 0) }}</span></ion-label>
         </ion-segment-button>
         <!-- Reports: active reports, red when some wait for an admin -->
         <ion-segment-button value="reports">
@@ -296,33 +296,56 @@
     <!-- TAB 2: PENDING CERTIFICATIONS -->
     @if (currentTab === 'certifications') {
       <div>
-        @if (pendingCertificationRequests$ | async; as requests) {
-          @if (requests.length === 0) {
+        <!-- Photo and age requests in one list; the kind column tells them apart at a glance -->
+        @let kinds = certificationKindCounts$ | async;
+        <div class="cert-filter" role="group" [attr.aria-label]="languageService.msg('admin_cert_filter')">
+          @for (f of ['all', 'photo', 'age']; track f) {
+            <button type="button" class="cert-filter-btn" [class.active]="certificationFilter === f" [attr.aria-pressed]="certificationFilter === f"
+                    (click)="certificationFilter = $any(f)">
+              @if (f !== 'all') { <span class="kind-dot" [class]="'kind-dot kind-' + f"></span> }
+              {{ languageService.msg('admin_cert_filter_' + f) }}
+              <span class="cert-filter-count">{{ f === 'all' ? (kinds?.photo ?? 0) + (kinds?.age ?? 0) : (f === 'photo' ? kinds?.photo : kinds?.age) ?? 0 }}</span>
+            </button>
+          }
+        </div>
+        @if (certificationRows$ | async; as rows) {
+          @if (rows.length === 0) {
             <div class="ion-text-center ion-padding">
               <p>{{ t.admin?.certif_tab?.empty_certifs }}</p>
             </div>
           }
-          @if (requests.length > 0) {
+          @if (rows.length > 0) {
             <ion-list lines="full">
-              @for (req of requests; track req.id) {
+              @for (row of rows; track row.kind + row.id) {
                 <ion-item
-                  [button]="!req.underReview"
-                  (click)="!req.underReview && openCertificationModal(req)"
-                  [class.under-review-item]="req.underReview"
+                  [button]="!row.underReview"
+                  (click)="!row.underReview && openCertificationRow(row)"
+                  [class.under-review-item]="row.underReview"
                   class="certif-item-row">
+                  <span slot="start" class="kind-pill" [class]="'kind-pill kind-' + row.kind">
+                    <ion-icon [name]="row.kind === 'age' ? 'id-card-outline' : 'camera-outline'" aria-hidden="true"></ion-icon>
+                    {{ languageService.msg('admin_cert_kind_' + row.kind) }}
+                  </span>
                   <ion-label>
                     <h2>
-                      <strong>{{ req.workerUsername }}</strong>
-                      @if (req.underReview) {
+                      <strong>{{ row.username }}</strong>
+                      @if (row.underReview) {
                         <span class="under-review-badge-text">
                           {{ t.admin?.certif_tab?.under_review_suffix }}
                         </span>
                       }
                     </h2>
-                    <p>{{ t.admin?.certif_tab?.requested_on }} {{ req.createdAt | date:adminDateTime }} — {{ t.admin?.certif_tab?.code_required }} <code>{{ req.verificationCode }}</code></p>
+                    <p>
+                      {{ t.admin?.certif_tab?.requested_on }} {{ row.createdAt | date:adminDateTime }}
+                      @if (row.kind === 'photo') {
+                        — {{ t.admin?.certif_tab?.code_required }} <code>{{ row.request.verificationCode }}</code>
+                      } @else {
+                        — {{ languageService.msg('admin_cert_age_line') }}
+                      }
+                    </p>
                   </ion-label>
-                  <ion-badge [color]="req.underReview ? 'medium' : 'warning'" slot="end">
-                    {{ req.underReview ? t.admin?.certif_tab?.badge_blocked : t.admin?.certif_tab?.badge_pending }}
+                  <ion-badge [color]="row.underReview ? 'medium' : 'warning'" slot="end">
+                    {{ row.underReview ? t.admin?.certif_tab?.badge_blocked : t.admin?.certif_tab?.badge_pending }}
                   </ion-badge>
                 </ion-item>
               }

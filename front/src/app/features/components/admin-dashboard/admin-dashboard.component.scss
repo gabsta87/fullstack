@@ -777,3 +777,27 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
     }
   }
 }
+
+// ── Certifications tab: photo and age requests ──
+.cert-filter {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px;
+}
+.cert-filter-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font: inherit; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-color, #d8cfc6); background: transparent; color: inherit;
+  &.active { border-color: var(--accent, #8a6a52); background: var(--accent-light, #f6efe8); font-weight: 600; }
+}
+.cert-filter-count { opacity: 0.7; }
+// Two clearly different colors: photo (site brown) and age (violet)
+.kind-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  &.kind-photo { background: #b07a4f; }
+  &.kind-age { background: #7b4fd6; }
+}
+.kind-pill {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 78px; justify-content: center;
+  padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #fff;
+  &.kind-photo { background: #b07a4f; }
+  &.kind-age { background: #7b4fd6; }
+}

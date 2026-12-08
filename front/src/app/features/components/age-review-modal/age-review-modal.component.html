@@ -1,0 +1,113 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>{{ languageService.msg('age_review_title', { name: request.workerUsername }) }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="close()">{{ t.common?.close }}</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <p class="hint">{{ languageService.msg('age_review_hint') }}</p>
+
+    <!-- Document and selfie side by side, each with its reading tools -->
+    <div class="viewers">
+      @for (s of slots; track s) {
+        <section class="viewer">
+          <h3>{{ languageService.msg(s === 'document' ? 'age_cert_document' : 'age_cert_selfie') }}</h3>
+          <div class="frame">
+            @if (s === 'document' ? documentSrc : selfieSrc; as src) {
+              <img [src]="src" [ngStyle]="styleOf(s)" alt="" />
+            }
+          </div>
+          <div class="tools">
+            <ion-button size="small" fill="clear" (click)="zoom(s, -0.5)" [attr.aria-label]="languageService.msg('age_review_zoom_out')">−</ion-button>
+            <span class="zoom">{{ adjust[s].zoom | number:'1.1-1' }}×</span>
+            <ion-button size="small" fill="clear" (click)="zoom(s, 0.5)" [attr.aria-label]="languageService.msg('age_review_zoom_in')">+</ion-button>
+            <ion-button size="small" fill="clear" (click)="rotate(s)" [title]="languageService.msg('age_review_rotate')">
+              <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <label [title]="languageService.msg('age_review_brightness')">
+              <ion-icon name="sunny-outline" aria-hidden="true"></ion-icon>
+              <input type="range" min="40" max="220" step="10" [(ngModel)]="adjust[s].brightness"
+                     [attr.aria-label]="languageService.msg('age_review_brightness')" />
+            </label>
+            <label [title]="languageService.msg('age_review_contrast')">
+              <ion-icon name="contrast-outline" aria-hidden="true"></ion-icon>
+              <input type="range" min="40" max="250" step="10" [(ngModel)]="adjust[s].contrast"
+                     [attr.aria-label]="languageService.msg('age_review_contrast')" />
+            </label>
+            <ion-button size="small" fill="clear" color="medium" (click)="reset(s)">{{ languageService.msg('age_review_reset') }}</ion-button>
+          </div>
+        </section>
+      }
+      <!-- Public photos of the profile, to compare the face with the selfie -->
+      <section class="viewer profile-photos">
+        <h3>{{ languageService.msg('age_review_profile_photos') }}</h3>
+        @if (request.profilePhotoUrls.length) {
+          <div class="frame">
+            <img [src]="request.profilePhotoUrls[photoIndex]" alt="" />
+          </div>
+          <div class="thumbs">
+            @for (url of request.profilePhotoUrls; track url; let i = $index) {
+              <button type="button" [class.active]="i === photoIndex" (click)="photoIndex = i"><img [src]="url" alt="" /></button>
+            }
+          </div>
+        } @else {
+          <p class="muted">{{ t.admin?.certif_tab?.no_other_photos }}</p>
+        }
+      </section>
+    </div>
+
+    <!-- Decision -->
+    <div class="decision">
+      <div class="birthdate">
+        <p>
+          {{ languageService.msg('age_review_declared') }}
+          <strong>{{ (request.declaredBirthdate | date:'dd.MM.yyyy') || '—' }}</strong>
+          @if (declaredAge !== null) { ({{ declaredAge }} {{ t.common?.years }}) }
+        </p>
+        <label>
+          {{ languageService.msg('age_review_read') }}
+          <input type="date" [(ngModel)]="documentBirthdate" [max]="today" />
+        </label>
+        @let c = check;
+        @switch (c.state) {
+          @case ('minor') {
+            <p class="check danger"><ion-icon name="alert-circle-outline"></ion-icon>{{ languageService.msg('age_review_minor', { age: c.age ?? '' }) }}</p>
+          }
+          @case ('invalid') {
+            <p class="check danger"><ion-icon name="alert-circle-outline"></ion-icon>{{ languageService.msg('age_review_invalid') }}</p>
+          }
+          @case ('different') {
+            <p class="check warning"><ion-icon name="warning-outline"></ion-icon>{{ languageService.msg('age_review_different', { age: c.age ?? '' }) }}</p>
+          }
+          @case ('same') {
+            <p class="check ok"><ion-icon name="checkmark-circle-outline"></ion-icon>{{ languageService.msg('age_review_same', { age: c.age ?? '' }) }}</p>
+          }
+        }
+        <ion-button color="success" [disabled]="busy || !c.canApprove" (click)="approve()">
+          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+          {{ languageService.msg('age_review_approve') }}
+        </ion-button>
+      </div>
+      <div class="refusal">
+        <div class="chips">
+          @for (key of quickReasons; track key) {
+            <button type="button" class="chip" (click)="addReason(key)">{{ languageService.msg(key) }}</button>
+          }
+        </div>
+        <textarea [(ngModel)]="reason" rows="3" maxlength="1000"
+                  [placeholder]="languageService.msg('age_review_reason_placeholder')"></textarea>
+        <ion-button color="danger" fill="outline" [disabled]="busy || !reason.trim()" (click)="refuse()">
+          <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+          {{ languageService.msg('age_review_refuse') }}
+        </ion-button>
+      </div>
+    </div>
+    @if (errorKey) {
+      <p class="error" role="alert">{{ languageService.msg(errorKey) }}</p>
+    }
+    <p class="muted small">{{ languageService.msg('age_review_deleted_after') }}</p>
+  </ion-content>
+}
