@@ -345,7 +345,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
 
   // ── Age certification ────────────────────────────────────────────────────
 
-  /** Button next to the certification one: certified (green), waiting, refused (red dot) or not asked yet. */
+  /** Button next to the certification one, same colors as it: certified (green), waiting (grey), refused (red dot), not asked yet. */
   ageBadge(me: WorkerPrivateProfile): { color: string; icon: string; text: string; hint: string; alert: boolean } {
     if (me.ageCertified) {
       return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false};
@@ -356,12 +356,12 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
     switch (me.ageVerification?.status) {
       case 'PENDING_APPROVAL':
-        return {color: 'warning', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false};
+        return {color: 'medium', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false};
       case 'REJECTED':
       case 'NOT_CERTIFIED':
         return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true};
       default:
-        return {color: 'medium', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false};
+        return {color: 'tertiary', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false};
     }
   }
 
