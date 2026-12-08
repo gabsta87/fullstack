@@ -30,7 +30,7 @@ import {
   addOutline, chevronBackOutline, chevronForwardOutline, closeOutline, trashOutline, personAddOutline,
   shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
       chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline,
-      idCardOutline, cameraOutline
+      idCardOutline, cameraOutline, checkmarkOutline
 } from "ionicons/icons";
 import {BehaviorSubject, combineLatest, firstValueFrom, map, Observable, Subject} from "rxjs";
 import { startWith, switchMap, tap } from "rxjs/operators";
@@ -63,7 +63,10 @@ import {AdminSupportComponent} from "../admin-support/admin-support.component";
 import {AdminDirectoryComponent} from "../admin-directory/admin-directory.component";
 import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
-import {CertificationFilter, CertificationRow, certificationRows} from "../../utils/certification-rows";
+import {CertificationFilter, CertificationRow, certificationRows, rowImages} from "../../utils/certification-rows";
+import {ImageViewerComponent} from "../image-viewer/image-viewer.component";
+import {PrivateThumbComponent} from "../private-thumb/private-thumb.component";
+import {birthdateCheck} from "../../utils/age-review";
 import {AgeReviewModalComponent} from "../age-review-modal/age-review-modal.component";
 import {ModalController} from "@ionic/angular";
 
@@ -75,7 +78,7 @@ const OPEN_TABS: AdminTab[] = ['legal', 'logs', 'team', 'settings'];
 
 @Component({
     selector: 'app-admin-dashboard',
-    imports: [CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
+    imports: [ImageViewerComponent, PrivateThumbComponent, CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
         HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent, AdminLegalComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -382,7 +385,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     addIcons({ addOutline, trashOutline, chevronBackOutline, chevronForwardOutline, closeOutline,
       personAddOutline, shieldCheckmarkOutline, lockClosedOutline, lockOpenOutline, closeCircleOutline, alertCircleOutline, searchOutline,
       chevronDownOutline, personCircleOutline, mailOutline, banOutline, checkmarkDoneOutline, optionsOutline, flag, eyeOutline,
-      idCardOutline, cameraOutline
+      idCardOutline, cameraOutline, checkmarkOutline
     });
   }
 
@@ -636,6 +639,72 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       } catch (err: any) {
         alert(this.languageService.msg(err?.status === 409 ? 'admin_zone_in_use' : 'admin_zone_delete_error'));
       }
+    }
+  }
+
+  // ── Certifications handled from the row ──
+  readonly rowImages = rowImages;
+  rowBusy = false;
+  viewerUrls: string[] | null = null;
+  viewerIndex = 0;
+  viewerCaptions: string[] = [];
+
+  rowCaption(row: CertificationRow, i: number): string {
+    if (row.kind === 'photo') return this.languageService.msg('certification_photo');
+    return this.languageService.msg(i === 0 ? 'age_cert_document' : i === 1 ? 'age_cert_selfie' : 'age_review_profile_photos');
+  }
+
+  openRowImages(row: CertificationRow, index: number) {
+    const urls = rowImages(row);
+    this.viewerCaptions = urls.map((_, i) => `${row.username} · ${this.rowCaption(row, i)}`);
+    this.viewerIndex = index;
+    this.viewerUrls = urls;
+  }
+
+  private readonly today = new Date().toISOString().slice(0, 10);
+
+  declaredIsMinor(declared: string): boolean {
+    return birthdateCheck(declared, declared, this.today).state === 'minor';
+  }
+
+  /** Age: accepted from the row only with a declared adult birthdate (otherwise the modal, to type the right one). */
+  canAcceptRow(row: CertificationRow): boolean {
+    if (row.kind === 'photo') return true;
+    const declared = row.request.declaredBirthdate;
+    return !!declared && birthdateCheck(declared, declared, this.today).canApprove;
+  }
+
+  async acceptRow(row: CertificationRow) {
+    if (this.rowBusy || !this.canAcceptRow(row)) return;
+    const question = row.kind === 'age'
+      ? this.languageService.msg('admin_cert_accept_age_confirm', { name: row.username, date: (row.request.declaredBirthdate ?? '').split('-').reverse().join('.') })
+      : this.languageService.msg('admin_cert_accept_photo_confirm', { name: row.username, code: row.request.verificationCode ?? '' });
+    if (!confirm(question)) return;
+    await this.decideRow(row, true, '');
+  }
+
+  async refuseRow(row: CertificationRow) {
+    if (this.rowBusy) return;
+    const reason = prompt(this.languageService.msg('admin_cert_refuse_reason', { name: row.username }))?.trim();
+    if (!reason) return;
+    await this.decideRow(row, false, reason);
+  }
+
+  private async decideRow(row: CertificationRow, approved: boolean, reason: string) {
+    this.rowBusy = true;
+    try {
+      if (row.kind === 'age') {
+        await this.adminService.decideAgeVerification(row.id, approved
+          ? { approved: true, documentBirthdate: row.request.declaredBirthdate ?? undefined }
+          : { approved: false, comment: reason });
+      } else {
+        await firstValueFrom(this.adminService.verifyCertification(row.id, approved, reason));
+      }
+    } catch (err) {
+      console.error('Could not decide the certification', err);
+      alert(this.languageService.msg((err as { status?: number })?.status === 409 ? 'admin_request_locked' : 'admin_action_error'));
+    } finally {
+      this.rowBusy = false;
     }
   }
 

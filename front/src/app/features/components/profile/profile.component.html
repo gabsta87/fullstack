@@ -215,6 +215,10 @@
                 {{ t.worker_profile?.reviews }}
                 <span class="count">{{ worker.comments.length || 0 }}</span>
               </h3>
+              <!-- The advertiser on their own page: how to flag a comment -->
+              @if (isOwner && worker.comments.length) {
+                <p class="owner-hint"><ion-icon name="flag-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('comment_flag_owner_hint') }}</p>
+              }
               @if (isClient) {
                 <div class="review-form">
                   <ion-textarea class="review-input"

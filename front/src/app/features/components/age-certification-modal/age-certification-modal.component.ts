@@ -26,6 +26,13 @@ type Slot = 'document' | 'selfie';
 export class AgeCertificationModalComponent implements OnDestroy {
   @Input() state: AgeVerificationState | null = null;
   @Input() certified = false;
+  /** Birthdate read on the document of a past certification (hidden while the profile has another date). */
+  @Input() certifiedBirthdate: string | null = null;
+
+  /** Certified once, but the birthdate was changed since. */
+  get hidden(): boolean {
+    return !this.certified && !!this.certifiedBirthdate && this.state?.status === 'CERTIFIED';
+  }
 
   readonly slots: Slot[] = ['document', 'selfie'];
   files: Record<Slot, File | null> = {document: null, selfie: null};

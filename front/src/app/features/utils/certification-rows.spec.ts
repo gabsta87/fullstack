@@ -1,4 +1,4 @@
-import {certificationRows} from './certification-rows';
+import {certificationRows, rowImages} from './certification-rows';
 import {AgeVerificationRequest, CertificationRequest} from '../models/common.model';
 
 describe('certificationRows', () => {
@@ -15,5 +15,12 @@ describe('certificationRows', () => {
     expect(certificationRows(photo, age, 'photo').map(r => r.kind)).toEqual(['photo']);
     expect(certificationRows(photo, age, 'age').map(r => r.kind)).toEqual(['age']);
     expect(certificationRows([], [], 'all')).toEqual([]);
+  });
+
+  it('lists the images of a row: photo, or document, selfie and profile photos', () => {
+    const photoRow = certificationRows([{...photo[0], certificationPhotoUrl: '/admin/certification-photos/a/b.jpg'} as CertificationRequest], [], 'all')[0];
+    expect(rowImages(photoRow)).toEqual(['/admin/certification-photos/a/b.jpg']);
+    const ageRow = certificationRows([], [{...age[0], documentUrl: 'd', selfieUrl: 's', profilePhotoUrls: ['p1', 'p2']} as AgeVerificationRequest], 'all')[0];
+    expect(rowImages(ageRow)).toEqual(['d', 's', 'p1', 'p2']);
   });
 });

@@ -108,7 +108,8 @@ public class AgeVerificationService {
     }
 
     /**
-     * Approves (with the birthdate read on the document, which replaces the declared one) or refuses (with a reason).
+     * Approves (with the birthdate read on the document: the declared one when it is right, otherwise the corrected
+     * one, which replaces it on the profile) or refuses (with a reason).
      * Either way the two images are deleted.
      */
     @Transactional
@@ -130,8 +131,7 @@ public class AgeVerificationService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Under 18: the request must be refused.");
             }
             boolean corrected = !documentBirthdate.equals(worker.getBirthdate());
-            worker.setBirthdate(documentBirthdate);
-            worker.setAgeCertifiedAt(LocalDateTime.now());
+            worker.certifyAge(documentBirthdate, LocalDateTime.now());
             v.setStatus(CertificationStatus.CERTIFIED);
             v.setDocumentBirthdate(documentBirthdate);
             v.setComment(null);
@@ -155,10 +155,10 @@ public class AgeVerificationService {
     public void revoke(UUID workerId, String reason, Admin admin) {
         Worker worker = workerRepository.findById(workerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker not found"));
-        if (!worker.isAgeCertified()) {
+        if (!worker.hasAgeCertificationOnRecord()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This advertiser's age is not certified.");
         }
-        worker.setAgeCertifiedAt(null);
+        worker.clearAgeCertification();
         repository.findByWorkerId(workerId).ifPresent(v -> {
             v.setStatus(CertificationStatus.NOT_CERTIFIED);
             v.setComment(reason);

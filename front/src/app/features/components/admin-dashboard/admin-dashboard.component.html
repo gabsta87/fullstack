@@ -344,9 +344,36 @@
                       }
                     </p>
                   </ion-label>
-                  <ion-badge [color]="row.underReview ? 'medium' : 'warning'" slot="end">
-                    {{ row.underReview ? t.admin?.certif_tab?.badge_blocked : t.admin?.certif_tab?.badge_pending }}
-                  </ion-badge>
+                  <!-- Work from the row: thumbnails open the full-size view, accept / refuse without the modal -->
+                  @let images = rowImages(row);
+                  <div class="row-thumbs" slot="end" (click)="$event.stopPropagation()">
+                    @for (url of images.slice(0, 5); track url; let i = $index) {
+                      <button type="button" class="row-thumb" [class.private]="i < 2 && row.kind === 'age'"
+                              [title]="rowCaption(row, i)" (click)="openRowImages(row, i)">
+                        <app-private-thumb [url]="url" [alt]="rowCaption(row, i)"></app-private-thumb>
+                      </button>
+                    }
+                  </div>
+                  <div class="row-actions" slot="end" (click)="$event.stopPropagation()">
+                    @if (row.underReview) {
+                      <ion-badge color="medium">{{ t.admin?.certif_tab?.badge_blocked }}</ion-badge>
+                    } @else {
+                      @if (row.kind === 'age') {
+                        @let declared = row.request.declaredBirthdate;
+                        <span class="row-date" [class.minor]="declared && declaredIsMinor(declared)">
+                          {{ declared ? (declared | date:'dd.MM.yyyy') : '—' }}
+                        </span>
+                      }
+                      <ion-button size="small" color="success" [disabled]="rowBusy || !canAcceptRow(row)"
+                                  [title]="languageService.msg(row.kind === 'age' ? 'admin_cert_accept_age_hint' : 'admin_cert_accept_photo_hint')"
+                                  (click)="acceptRow(row)">
+                        <ion-icon name="checkmark-outline" slot="start"></ion-icon>{{ languageService.msg('admin_cert_accept') }}
+                      </ion-button>
+                      <ion-button size="small" color="danger" fill="outline" [disabled]="rowBusy" (click)="refuseRow(row)">
+                        <ion-icon name="close-outline" slot="start"></ion-icon>{{ languageService.msg('admin_cert_refuse') }}
+                      </ion-button>
+                    }
+                  </div>
                 </ion-item>
               }
             </ion-list>
@@ -354,6 +381,7 @@
         }
       </div>
     }
+    <app-image-viewer [urls]="viewerUrls" [index]="viewerIndex" [captions]="viewerCaptions" (closed)="viewerUrls = null"></app-image-viewer>
     <!-- CERTIFICATION DETAILS MODAL -->
     <ion-modal [isOpen]="isCertifModalOpen" (didDismiss)="closeCertificationModal()">
       <ng-template>

@@ -126,6 +126,14 @@
                 <ion-icon [name]="workerTerms.pending ? 'alert-circle-outline' : 'document-text-outline'" slot="start"></ion-icon>
                 {{ languageService.msg('terms_badge') }}
               </ion-button>
+              <!-- The public page as visitors see it: comments are flagged from there -->
+              @if (currentUser$ | async; as me) {
+                <ion-button color="medium" fill="outline" class="status-badge" size="small"
+                  [title]="languageService.msg('view_my_profile_hint')" (click)="viewMyProfile(me)">
+                  <ion-icon name="eye-outline" slot="start"></ion-icon>
+                  {{ languageService.msg('view_my_profile') }}
+                </ion-button>
+              }
             </div>
             @if (refreshMessage) {
               <p class="refresh-message" [class.error]="!refreshMessage.ok" role="status">{{ languageService.msg(refreshMessage.key) }}</p>
@@ -238,8 +246,6 @@
                         <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet);
                              locked once an admin certified it from an identity document -->
                         <ion-input type="date"
-                          [disabled]="!!me.ageCertified"
-                          [title]="me.ageCertified ? languageService.msg('age_cert_locked') : ''"
                           [(ngModel)]="profileForm.birthdate"
                           [min]="birthdateBounds.min" [max]="birthdateBounds.max"
                           (ionFocus)="birthdateErrorKey = null"
@@ -247,8 +253,11 @@
                           (keyup.enter)="saveBirthdate($event)">
                         </ion-input>
                       </ion-item>
+                      <!-- The certification only shows with the birthdate read on the document -->
                       @if (me.ageCertified) {
-                        <p class="field-message">{{ languageService.msg('age_cert_locked') }}</p>
+                        <p class="field-message">{{ languageService.msg('age_cert_date_hint') }}</p>
+                      } @else if (me.ageCertifiedBirthdate) {
+                        <p class="field-message warning">{{ languageService.msg('age_cert_date_changed', { date: (me.ageCertifiedBirthdate | date:'dd.MM.yyyy') ?? '' }) }}</p>
                       }
                       @if (birthdateErrorKey) {
                         <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>

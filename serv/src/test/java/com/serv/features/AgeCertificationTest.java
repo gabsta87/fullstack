@@ -49,7 +49,7 @@ class AgeCertificationTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Approved: the images are deleted, the birthdate read on the document replaces the declared one and is locked; the public profile shows it")
+    @DisplayName("Approved: images deleted, the birthdate read on the document replaces the declared one; shown on the public profile only while the profile keeps that date")
     void approve() throws Exception {
         Worker w = createVisibleWorker("luna@venus.test");
         Admin admin = createAdmin("mod@venus.test");
@@ -87,16 +87,21 @@ class AgeCertificationTest extends IntegrationTest {
         assertThat(queue(admin)).isEmpty();
 
         mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.ageCertified").value(true));
-        // Birthdate locked; resending the same value is harmless
+        // Already certified: nothing more to send
+        send(w).andExpect(status().isConflict());
+
+        // Another birthdate hides the certification; the certified one shows it again, without an admin
         mvc.perform(patch("/account/worker/profile").header("Authorization", bearer(w))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"birthdate\":\"1990-01-01\"}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isOk());
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.ageCertified").value(false));
+        mvc.perform(get("/account/worker/me").header("Authorization", bearer(w)))
+                .andExpect(jsonPath("$.ageCertified").value(false))
+                .andExpect(jsonPath("$.ageCertifiedBirthdate").value("1995-04-12"));
         mvc.perform(patch("/account/worker/profile").header("Authorization", bearer(w))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"birthdate\":\"1995-04-12\"}"))
                 .andExpect(status().isOk());
-        assertThat(reload(w).getBirthdate()).isEqualTo(LocalDate.of(1995, 4, 12));
-        // Already certified: nothing more to send
-        send(w).andExpect(status().isConflict());
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.ageCertified").value(true));
     }
 
     @Test
@@ -127,7 +132,7 @@ class AgeCertificationTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Revoked by an admin: no longer certified, the birthdate can be changed again; pending counts include age requests")
+    @DisplayName("Revoked by an admin: no longer certified, even with the same birthdate; pending counts include age requests")
     void revokeAndCounts() throws Exception {
         Worker w = createVisibleWorker("luna@venus.test");
         Admin admin = createAdmin("mod@venus.test");
@@ -141,11 +146,12 @@ class AgeCertificationTest extends IntegrationTest {
         mvc.perform(post("/admin/age-verifications/revoke").header("Authorization", bearer(admin))
                 .contentType(MediaType.APPLICATION_JSON).content(revoke)).andExpect(status().isNoContent());
         assertThat(reload(w).isAgeCertified()).isFalse();
+        assertThat(reload(w).getAgeCertifiedBirthdate()).isNull();
         mvc.perform(post("/admin/age-verifications/revoke").header("Authorization", bearer(admin))
                 .contentType(MediaType.APPLICATION_JSON).content(revoke)).andExpect(status().isConflict());
-        mvc.perform(patch("/account/worker/profile").header("Authorization", bearer(w))
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"birthdate\":\"1990-01-01\"}"))
-                .andExpect(status().isOk());
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.ageCertified").value(false));
+        // A new request is possible after a revocation
+        send(w).andExpect(status().isOk());
     }
 
     @Test

@@ -172,11 +172,15 @@ public class Worker extends VenusUser {
     private CertificationRequest lastCertificationRequest;
 
     /**
-     * Age certified by an admin from an identity document (does not expire). Once set, the birthdate is the one
-     * read on the document and the advertiser can no longer change it.
+     * Age certified by an admin from an identity document (does not expire), with the birthdate read on it. The
+     * certification only shows while the profile's birthdate is that one: changing it hides the certification,
+     * setting it back shows it again (no admin needed).
      */
     @Column(name = "age_certified_at")
     private LocalDateTime ageCertifiedAt;
+
+    @Column(name = "age_certified_birthdate")
+    private java.time.LocalDate ageCertifiedBirthdate;
 
     /** The advertiser's age verification request, if any (one per advertiser, reused). */
     @ToString.Exclude
@@ -344,8 +348,26 @@ public class Worker extends VenusUser {
         return value == null || value.trim().isEmpty();
     }
 
+    /** Certified, and the profile still shows the birthdate read on the document. */
     public boolean isAgeCertified() {
+        return ageCertifiedAt != null && ageCertifiedBirthdate != null && ageCertifiedBirthdate.equals(birthdate);
+    }
+
+    /** An admin certified the age once (it may be hidden now: the birthdate was changed since). */
+    public boolean hasAgeCertificationOnRecord() {
         return ageCertifiedAt != null;
+    }
+
+    /** Records a certification: the birthdate read on the document becomes the profile's. */
+    public void certifyAge(java.time.LocalDate documentBirthdate, LocalDateTime at) {
+        this.birthdate = documentBirthdate;
+        this.ageCertifiedBirthdate = documentBirthdate;
+        this.ageCertifiedAt = at;
+    }
+
+    public void clearAgeCertification() {
+        this.ageCertifiedAt = null;
+        this.ageCertifiedBirthdate = null;
     }
 
     /** Certified until the end date set at approval: computed on each read, nothing to expire. */

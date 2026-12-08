@@ -801,3 +801,21 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
   &.kind-photo { background: #b07a4f; }
   &.kind-age { background: #7b4fd6; }
 }
+
+// Row tools: thumbnails (click: full size) and accept / refuse without opening the modal
+.row-thumbs {
+  display: flex; gap: 6px; margin: 6px 12px 6px 0;
+}
+.row-thumb {
+  width: 54px; height: 54px; padding: 0; border-radius: 8px; overflow: hidden; cursor: zoom-in;
+  border: 2px solid transparent; background: none;
+  &.private { border-color: #7b4fd6; }
+  &:hover { border-color: var(--accent, #8a6a52); }
+}
+.row-actions {
+  display: flex; align-items: center; gap: 6px; margin: 0;
+}
+.row-date {
+  font-size: 0.85rem; font-weight: 600; margin-right: 4px;
+  &.minor { color: var(--ion-color-danger); }
+}

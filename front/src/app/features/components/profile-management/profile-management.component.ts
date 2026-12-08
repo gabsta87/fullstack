@@ -338,12 +338,21 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Opens the public page of the profile (reviews are flagged from there); back comes here. */
+  viewMyProfile(me: WorkerPrivateProfile) {
+    this.router.navigate(['/profile'], { queryParams: { id: me.id }, state: { from: this.router.url } });
+  }
+
   // ── Age certification ────────────────────────────────────────────────────
 
   /** Button next to the certification one: certified (green), waiting, refused (red dot) or not asked yet. */
   ageBadge(me: WorkerPrivateProfile): { color: string; icon: string; text: string; hint: string; alert: boolean } {
     if (me.ageCertified) {
       return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false};
+    }
+    if (me.ageCertifiedBirthdate && me.ageVerification?.status === 'CERTIFIED') {
+      // Certified, but the birthdate was changed since: hidden until the certified date is back
+      return {color: 'warning', icon: 'shield-outline', text: 'age_cert_btn_hidden', hint: 'age_cert_hidden', alert: true};
     }
     switch (me.ageVerification?.status) {
       case 'PENDING_APPROVAL':
@@ -359,7 +368,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
   async openAgeCertification(me: WorkerPrivateProfile) {
     const modal = await this.modalController.create({
       component: AgeCertificationModalComponent,
-      componentProps: {state: me.ageVerification ?? null, certified: !!me.ageCertified},
+      componentProps: {state: me.ageVerification ?? null, certified: !!me.ageCertified, certifiedBirthdate: me.ageCertifiedBirthdate ?? null},
       cssClass: 'age-certification-modal'
     });
     await modal.present();

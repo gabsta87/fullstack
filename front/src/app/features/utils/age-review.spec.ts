@@ -1,4 +1,4 @@
-import {ageOn, birthdateCheck, imageStyle, NEUTRAL_ADJUST} from './age-review';
+import {ageOn, birthdateCheck, imageStyle, NEUTRAL_ADJUST, panBy, zoomBy} from './age-review';
 
 describe('age-review', () => {
   it('computes the age on a given day, birthday included', () => {
@@ -22,7 +22,19 @@ describe('age-review', () => {
   });
 
   it('turns adjustments into CSS', () => {
-    expect(imageStyle(NEUTRAL_ADJUST)).toEqual({transform: 'rotate(0deg) scale(1)', filter: 'brightness(100%) contrast(100%)'});
-    expect(imageStyle({zoom: 2, rotation: 90, brightness: 150, contrast: 80})['transform']).toBe('rotate(90deg) scale(2)');
+    expect(imageStyle(NEUTRAL_ADJUST)).toEqual({transform: 'translate(0px, 0px) rotate(0deg) scale(1)', filter: 'brightness(100%) contrast(100%)'});
+    expect(imageStyle({zoom: 2, rotation: 90, x: 10, y: -5, brightness: 150, contrast: 80})['transform']).toBe('translate(10px, -5px) rotate(90deg) scale(2)');
+  });
+
+  it('zooms between 1 and 6, and centres the image again at 1', () => {
+    expect(zoomBy({...NEUTRAL_ADJUST, zoom: 5.8}, 0.5).zoom).toBe(6);
+    const back = zoomBy({...NEUTRAL_ADJUST, zoom: 1.5, x: 40, y: 30}, -0.5);
+    expect([back.zoom, back.x, back.y]).toEqual([1, 0, 0]);
+  });
+
+  it('moves only a zoomed image, and not out of the frame', () => {
+    expect(panBy(NEUTRAL_ADJUST, 50, 50, 400, 300)).toBe(NEUTRAL_ADJUST);
+    const moved = panBy({...NEUTRAL_ADJUST, zoom: 2}, 1000, -20, 400, 300);
+    expect([moved.x, moved.y]).toEqual([300, -20]);
   });
 });

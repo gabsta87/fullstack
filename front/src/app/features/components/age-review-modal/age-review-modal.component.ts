@@ -12,7 +12,8 @@ import {
 import {AdminService} from '../../services/admin-service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {AgeVerificationRequest} from '../../models/common.model';
-import {ageOn, birthdateCheck, ImageAdjust, imageStyle, NEUTRAL_ADJUST} from '../../utils/age-review';
+import {ageOn, birthdateCheck, ImageAdjust, imageStyle, NEUTRAL_ADJUST, panBy, zoomBy} from '../../utils/age-review';
+import {ImageViewerComponent} from '../image-viewer/image-viewer.component';
 
 /**
  * Review of an age verification by an admin: the identity document and the selfie side by side, with tools to read
@@ -24,7 +25,7 @@ import {ageOn, birthdateCheck, ImageAdjust, imageStyle, NEUTRAL_ADJUST} from '..
   templateUrl: './age-review-modal.component.html',
   styleUrls: ['./age-review-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar]
+  imports: [CommonModule, FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, ImageViewerComponent]
 })
 export class AgeReviewModalComponent implements OnInit, OnDestroy {
   @Input({required: true}) request!: AgeVerificationRequest;
@@ -73,8 +74,68 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
   }
 
   zoom(slot: 'document' | 'selfie', step: number) {
-    const a = this.adjust[slot];
-    a.zoom = Math.min(4, Math.max(1, Math.round((a.zoom + step) * 10) / 10));
+    this.adjust[slot] = zoomBy(this.adjust[slot], step);
+  }
+
+  onWheel(slot: 'document' | 'selfie', event: WheelEvent) {
+    event.preventDefault();
+    this.zoom(slot, event.deltaY < 0 ? 0.25 : -0.25);
+  }
+
+  // A zoomed image moves with the mouse (or a finger); a click without moving opens it full size
+  protected drag: { slot: 'document' | 'selfie'; x: number; y: number; moved: boolean } | null = null;
+
+  onPointerDown(slot: 'document' | 'selfie', event: PointerEvent) {
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    this.drag = {slot, x: event.clientX, y: event.clientY, moved: false};
+  }
+
+  onPointerMove(event: PointerEvent, frame: HTMLElement) {
+    const d = this.drag;
+    if (!d) return;
+    const dx = event.clientX - d.x;
+    const dy = event.clientY - d.y;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    this.drag = {...d, x: event.clientX, y: event.clientY, moved: true};
+    this.adjust[d.slot] = panBy(this.adjust[d.slot], dx, dy, frame.clientWidth, frame.clientHeight);
+  }
+
+  onPointerUp() {
+    const d = this.drag;
+    this.drag = null;
+    if (d && !d.moved) this.openViewer(d.slot === 'document' ? 0 : 1);
+  }
+
+  /** Full-size view: document, selfie, then the profile photos. */
+  viewerUrls: string[] | null = null;
+  viewerIndex = 0;
+
+  get allImages(): string[] {
+    return [this.request.documentUrl, this.request.selfieUrl, ...this.request.profilePhotoUrls];
+  }
+
+  get allCaptions(): string[] {
+    const photo = this.languageService.msg('age_review_profile_photos');
+    return [this.languageService.msg('age_cert_document'), this.languageService.msg('age_cert_selfie'),
+      ...this.request.profilePhotoUrls.map(() => photo)];
+  }
+
+  openViewer(index: number) {
+    this.viewerIndex = index;
+    this.viewerUrls = this.allImages;
+  }
+
+  /** The declared birthdate is the one on the document: certify with it in one click. */
+  get declaredCheck() {
+    return this.request.declaredBirthdate
+      ? birthdateCheck(this.request.declaredBirthdate, this.request.declaredBirthdate, this.today)
+      : null;
+  }
+
+  async approveDeclared() {
+    const declared = this.request.declaredBirthdate;
+    if (this.busy || !declared || !this.declaredCheck?.canApprove) return;
+    await this.decide({approved: true, documentBirthdate: declared});
   }
 
   rotate(slot: 'document' | 'selfie') {
