@@ -16,7 +16,7 @@ TODO
 - Ajout d'une sécurité pour confirmer les numéros de téléphone par sms de validation ou scan de QR code.
 - forcer les profils à rester actifs (refresh au moins 1 fois par jour). Sinon le compte devient indisponible au bout de 5 jours.
 - les annonceurs peuvent signaler les commentaires inappropriés (icone drapeau) (avec modération des commentaires par les admins)
-- Le message "Description courte" est en réalité mis à jour quand on booste le profil. 
+- Le message "Description courte" est en réalité mis à jour quand on booste le profil. On pourrait utiliser une modale pour cela, et faire disparaitre la case "description courte" du profil annonceur. On peut proposer quelques émoticones dans la modale pour rendre le message plus rapide (coeurs, smiley souriant, flamme, pêche, lèvres, étoiles, lèvres rouges, smiley diable, aubergine, gouttes d'eau, drapeaux (fr, brésil, italie...))
 - Les profils doivent afficher le temps depuis le dernier boost
 - Au lieu de cacher le bouton de favoris pour les anonymes, le mettre, mais envoyer vers la page de connexion en mettant un petit message que pour avoir les favoris, il faut un compte client.
 
