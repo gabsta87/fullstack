@@ -318,7 +318,8 @@
     font-size: 0.9rem;
   }
 
-  .author { font-weight: 600; }
+  // The author on the left, then date and action buttons together on the right
+  .author { font-weight: 600; margin-right: auto; }
 
   .mine-badge {
     margin-left: 6px;
@@ -723,7 +724,6 @@
 .admin-error { margin: 8px 0 0; color: var(--ion-color-danger); font-size: 0.85rem; }
 
 .comment-flag {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   padding: 4px;
@@ -747,7 +747,6 @@
 }
 
 .comment-delete {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   padding: 4px;
