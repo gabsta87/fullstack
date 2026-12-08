@@ -395,8 +395,12 @@ public class AdminController {
     @Transactional
     public ResponseEntity<?> updateLegalText(@Valid @RequestBody UpdateLegalText req, Admin admin) {
         // A new version is added: previous versions stay as proof of what was accepted
-        int previous = legalTextRepository.findFirstByNameAndLanguageOrderByVersionDesc(req.key(), req.language())
-                .map(LegalText::getVersion).orElse(0);
+        var current = legalTextRepository.findFirstByNameAndLanguageOrderByVersionDesc(req.key(), req.language());
+        if (current.isPresent() && current.get().getContent().equals(req.content())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Same text as the current version."));
+        }
+        int previous = current.map(LegalText::getVersion).orElse(0);
+        boolean minor = previous > 0 && Boolean.TRUE.equals(req.minorChange());
         LegalText legal = new LegalText();
         legal.setName(req.key());
         legal.setLanguage(req.language());
@@ -404,10 +408,13 @@ public class AdminController {
         legal.setVersion(previous + 1);
         legal.setLastUpdate(LocalDateTime.now());
         legal.setAuthor(admin);
+        legal.setMinorChange(minor);
         legalTextRepository.save(legal);
 
         String details = "Legal text updated: " + req.key() + " (" + req.language() + ") v" + legal.getVersion();
-        if (LegalText.WORKER_TERMS.equals(req.key())) {
+        if (minor) {
+            details += ", minor change: earlier acceptances kept";
+        } else if (LegalText.WORKER_TERMS.equals(req.key())) {
             // The advertisers who accepted the previous version keep a public profile for a while to accept this one
             int days = settingsService.get(com.serv.common.SettingKey.TERMS_ACCEPTANCE_DAYS);
             java.time.Instant graceUntil = days > 0 ? java.time.Instant.now().plus(java.time.Duration.ofDays(days)) : null;
