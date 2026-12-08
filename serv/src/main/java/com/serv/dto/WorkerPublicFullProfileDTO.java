@@ -32,7 +32,8 @@ public record WorkerPublicFullProfileDTO(
         // Certification valid today (an expired one is not shown as certified)
         Boolean           isCertified,
         List<CommentDTO>  comments,
-        List<SpokenLanguageDTO> spokenLanguages
+        List<SpokenLanguageDTO> spokenLanguages,
+        String            lastRefreshed
 ) {
     public static WorkerPublicFullProfileDTO from(Worker w) {
         String mainThumb = w.getMainPhoto() != null
@@ -46,7 +47,7 @@ public record WorkerPublicFullProfileDTO(
                 w.getBodyType() != null ? w.getBodyType().name() : null,
                 w.getEyeColor() != null ? w.getEyeColor().name() : null,
                 w.getHairColor() != null ? w.getHairColor().name() : null,
-                w.isAvailable(),
+                w.isAvailableNow(),
                 w.isBanned(),
                 w.isLocked(),
                 w.getServices().stream().map(Service::getId).toList(),
@@ -64,7 +65,8 @@ public record WorkerPublicFullProfileDTO(
                 w.getSpokenLanguages().stream()
                         .map(SpokenLanguageDTO::from)
                         .sorted(Comparator.comparingInt(SpokenLanguageDTO::level).reversed())
-                        .toList()
+                        .toList(),
+                w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null
         );
     }
 }

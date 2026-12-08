@@ -170,6 +170,26 @@ public class Worker extends VenusUser {
 
     public Worker(Email email, String password) {
         super(email, password, null);
+        // The inactivity clock starts at registration: a new profile has INACTIVE_AFTER to make its first refresh
+        this.lastRefreshed = Instant.now();
+    }
+
+    /** Without a refresh for this long, the profile shows as unavailable until the next refresh. */
+    public static final java.time.Duration INACTIVE_AFTER = java.time.Duration.ofDays(5);
+
+    /** No refresh for {@link #INACTIVE_AFTER} (computed on read, nothing is scheduled). */
+    public boolean isInactive() {
+        return lastRefreshed == null || !lastRefreshed.isAfter(Instant.now().minus(INACTIVE_AFTER));
+    }
+
+    /** When the profile turns unavailable without a refresh (null when it already is). */
+    public Instant inactiveFrom() {
+        return lastRefreshed == null ? null : lastRefreshed.plus(INACTIVE_AFTER);
+    }
+
+    /** What visitors see: available by the advertiser's own choice and refreshed recently. */
+    public boolean isAvailableNow() {
+        return isAvailable && !isInactive();
     }
 
     public Worker(String username, Email email, String password) {

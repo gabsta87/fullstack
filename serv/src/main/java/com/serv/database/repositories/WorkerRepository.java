@@ -27,6 +27,11 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     @Query("SELECT w FROM Worker w LEFT JOIN FETCH w.photos WHERE w.id = :id")
     Optional<Worker> findByIdWithPhotos(@Param("id") UUID id);
 
+    /** Profiles from before the inactivity rule: their clock starts now (see InactivityClockMigration). */
+    @Modifying
+    @Query("UPDATE Worker w SET w.lastRefreshed = :now WHERE w.lastRefreshed IS NULL")
+    int startInactivityClock(@Param("now") java.time.Instant now);
+
     @Query("SELECT MAX(w.galleryPositionPriority) FROM Worker w ")
     Integer findMaxGalleryPositionPriority();
 

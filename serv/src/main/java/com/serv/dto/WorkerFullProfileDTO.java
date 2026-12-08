@@ -35,6 +35,8 @@ public record WorkerFullProfileDTO(
         String        certificationRenewableFrom,
         CertificationRequestDTO certificationRequest,
         String        lastRefreshed,
+        // When the profile turns unavailable without a refresh (past: it already is)
+        String        inactiveFrom,
         List<SpokenLanguageDTO> spokenLanguages,
         List<CommentDTO> reviews
 ) {
@@ -74,6 +76,7 @@ public record WorkerFullProfileDTO(
                 w.getCertificationRenewableFrom() != null ? w.getCertificationRenewableFrom().toString() : null,
                 w.getLastCertificationRequest() != null ?CertificationRequestDTO.from(w.getLastCertificationRequest()) : null,
                 w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
+                w.inactiveFrom() != null ? w.inactiveFrom().toString() : null,
                 w.getSpokenLanguages().stream().map(SpokenLanguageDTO::from).toList(),
                 w.getComments().stream().map(CommentDTO::from).toList()
         );

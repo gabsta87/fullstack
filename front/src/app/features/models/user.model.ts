@@ -40,6 +40,8 @@ export interface WorkerMinimalProfile extends BaseUser {
   servicesId: number[];
   mainThumbUrl?: string;
   certifiedAt?: string;
+  /** Last refresh (back to the top of the gallery), shown as "refreshed … ago" */
+  lastRefreshed?: string;
 }
 
 // Matches WorkerPublicFullProfileDTO
@@ -65,7 +67,8 @@ export interface WorkerPrivateProfile extends WorkerPublicFullProfile {
   certificationExpiresAt?: string | null;
   certificationRenewableFrom?: string | null;
   adminCertificationFeedback?: string;
-  lastRefreshed?: string;
+  /** When the profile turns unavailable without a refresh (in the past: it already is) */
+  inactiveFrom?: string | null;
   expirationDate?: string;
   hidden : boolean;
   spokenLanguages: SpokenLanguage[];

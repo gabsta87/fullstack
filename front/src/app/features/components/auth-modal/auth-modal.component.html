@@ -8,6 +8,9 @@
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
+    @if (notice) {
+      <p class="auth-notice" role="status">{{ notice }}</p>
+    }
     <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="auth-form">
       @if (mode === 'register') {
         <div class="role-toggle">

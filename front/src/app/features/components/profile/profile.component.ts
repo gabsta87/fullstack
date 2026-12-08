@@ -10,10 +10,14 @@ import {
   IonModal,
   IonSpinner,
   IonTextarea,
+  ModalController,
 } from '@ionic/angular';
+import {AuthModalComponent} from '../auth-modal/auth-modal.component';
+import {timeAgo} from '../../utils/time-ago';
 import {addIcons} from 'ionicons';
 import {
   alertCircleOutline,
+  arrowUpCircleOutline,
   bodyOutline,
   calendarOutline,
   callOutline,
@@ -78,6 +82,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   isFavorite     = false;
   notifyEnabled  = false;
   isClient       = false;
+  /** Not logged in: the favorite button leads to the login, with a word on why. */
+  isAnonymous    = false;
   isImageOpen    = false;
   isContactOpen  = false;
 
@@ -97,7 +103,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
               private router: Router,
               protected languageService : LanguageManagerService,
               private adminService: AdminService,
-              private workerService: WorkerService
+              private workerService: WorkerService,
+              private modalCtrl: ModalController
   ) {
     addIcons({
       callOutline, logoWhatsapp, heartOutline, heart,
@@ -105,7 +112,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
       bodyOutline, timeOutline, womanOutline, personOutline,
-      alertCircleOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
+      alertCircleOutline, arrowUpCircleOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
     });
   }
 
@@ -121,6 +128,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     const currentUser = this.authService.getUser();
     this.isClient = currentUser?.role === 'CLIENT';
+    this.isAnonymous = !currentUser;
 
     if (this.worker && this.worker.comments) {
       this.sortAndPrepareComments(currentUser?.id);
@@ -135,6 +143,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
       });
     }
 
+    this.listenAsClient();
+  }
+
+  /** Favorite and "notify me" states of a logged-in visitor, live from the local cache. */
+  private listenAsClient(): void {
     if (this.isClient && this.worker) {
       this.clientAccountService.ensureLoaded();
       this.clientAccountSub = this.clientAccountService.listenToMyAccount().subscribe({
@@ -150,6 +163,35 @@ export class ProfileComponent implements OnInit, OnDestroy {
           .catch(err => console.warn('Could not load the availability alerts', err));
       }
     }
+  }
+
+  /**
+   * Anonymous visitor: favorites need a visitor account. The login opens with a word on why; once logged in
+   * as a visitor, the profile is added to the favorites and the page stays here.
+   */
+  async favoriteAsAnonymous(): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: AuthModalComponent,
+      componentProps: { mode: 'login', notice: this.languageService.msg('favorites_need_account'), stayOnPage: true }
+    });
+    await modal.present();
+    const { data: loggedIn } = await modal.onWillDismiss();
+    if (!loggedIn) return;
+    const user = this.authService.getUser();
+    this.isAnonymous = !user;
+    this.isClient = user?.role === 'CLIENT';
+    if (!this.isClient || !this.worker) return;
+    this.listenAsClient();
+    try {
+      await this.clientAccountService.addFavorite(this.worker.id);
+    } catch (error) {
+      console.error('Could not add the favorite', error);
+    }
+  }
+
+  /** "3 hours ago" (site language), empty when never refreshed. */
+  refreshedAgo(): string {
+    return timeAgo(this.worker?.lastRefreshed, this.languageService.currentCode);
   }
 
   // ── Gallery navigation ──────────────────────────────────────────────────────────────

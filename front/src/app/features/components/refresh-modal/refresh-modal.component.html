@@ -1,0 +1,32 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>{{ t.profile_management?.refresh_btn }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="cancel()" [attr.aria-label]="t.common?.cancel"><ion-icon name="close-outline"></ion-icon></ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <p class="hint">{{ languageService.msg('refresh_modal_hint') }}</p>
+    <ion-item lines="none" class="venus-input">
+      <ion-input type="text" [(ngModel)]="message" [maxlength]="max" [counter]="true"
+        [label]="languageService.msg('refresh_modal_label')" labelPlacement="stacked"
+        [placeholder]="languageService.msg('refresh_modal_placeholder')"
+        (keyup.enter)="confirm()"></ion-input>
+    </ion-item>
+    <div class="emojis" role="group" [attr.aria-label]="languageService.msg('refresh_modal_emojis')">
+      @for (e of emojis; track e) {
+        <button type="button" class="emoji" (click)="add(e)" [disabled]="!canAdd(e)">{{ e }}</button>
+      }
+    </div>
+    <div class="actions">
+      <ion-button fill="clear" color="medium" (click)="cancel()">{{ t.common?.cancel }}</ion-button>
+      <ion-button color="primary" (click)="confirm()">
+        <ion-icon slot="start" name="arrow-up-circle-outline"></ion-icon>
+        {{ t.profile_management?.refresh_btn }}
+        @if (left) { <span class="left">{{ left }}</span> }
+      </ion-button>
+    </div>
+  </ion-content>
+}

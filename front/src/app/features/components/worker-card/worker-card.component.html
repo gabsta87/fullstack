@@ -25,6 +25,12 @@
           }
         </h3>
         <p class="wcard-overlay-subtitle">{{ worker.geographicZone?.name }}</p>
+        @if (refreshedAgo(); as ago) {
+          <p class="wcard-refreshed">
+            <ion-icon name="arrow-up-circle-outline" aria-hidden="true"></ion-icon>
+            {{ languageService.msg('refreshed_ago', { ago: ago }) }}
+          </p>
+        }
       </div>
     </div>
     <ion-card-content class="wcard-description">

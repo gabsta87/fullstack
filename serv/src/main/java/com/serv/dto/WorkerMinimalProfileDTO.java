@@ -19,7 +19,9 @@ public record WorkerMinimalProfileDTO (
         List<Integer> servicesId,
         Boolean       available,
         String        mainThumbUrl,
-        String        certifiedAt
+        String        certifiedAt,
+        // Last refresh (also shown as "refreshed … ago")
+        String        lastRefreshed
 ) implements Comparable<WorkerMinimalProfileDTO>{
 
     public record ZoneLightDTO(Integer id, String name) {}
@@ -37,9 +39,10 @@ public record WorkerMinimalProfileDTO (
                 w.getShortDescription(),
                 w.getGalleryPositionPriority(),
                 w.getServices().stream().map(Service::getId).toList(),
-                w.isAvailable(),
+                w.isAvailableNow(),
                 w.getMainPhoto() != null ? w.getMainPhoto().getMainThumbUrl() : null,
-                w.getCertifiedAt() != null ? w.getCertifiedAt().toString() : null
+                w.getCertifiedAt() != null ? w.getCertifiedAt().toString() : null,
+                w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null
         );
     }
 

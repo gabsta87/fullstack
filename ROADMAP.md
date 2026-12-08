@@ -13,13 +13,6 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-- Ajout d'une sécurité pour confirmer les numéros de téléphone par sms de validation ou scan de QR code.
-- forcer les profils à rester actifs (refresh au moins 1 fois par jour). Sinon le compte devient indisponible au bout de 5 jours.
-- les annonceurs peuvent signaler les commentaires inappropriés (icone drapeau) (avec modération des commentaires par les admins)
-- Le message "Description courte" est en réalité mis à jour quand on booste le profil. On pourrait utiliser une modale pour cela, et faire disparaitre la case "description courte" du profil annonceur. On peut proposer quelques émoticones dans la modale pour rendre le message plus rapide (coeurs, smiley souriant, flamme, pêche, lèvres, étoiles, lèvres rouges, smiley diable, aubergine, gouttes d'eau, drapeaux (fr, brésil, italie...))
-- Les profils doivent afficher le temps depuis le dernier boost
-- Au lieu de cacher le bouton de favoris pour les anonymes, le mettre, mais envoyer vers la page de connexion en mettant un petit message que pour avoir les favoris, il faut un compte client.
-
 
 ## 2. Fonctionnalités (une branche chacune)
 
@@ -27,7 +20,7 @@ TODO
 
 | Branche | Sujet | Notes |
 |---|---|---|
-| `feat/comment-moderation` | Signalement de commentaires par les annonceurs + modération admin | |
+| `feat/comment-moderation` | Signalement de commentaires par les annonceurs + modération admin | *précisé depuis la rubrique 1 (lot 24) : icône drapeau sur les commentaires de son profil ; décision : un commentaire signalé est **masqué en attendant** la décision d'un admin (supprimer ou rétablir)* |
 | `feat/age-certification` | Certification de l'âge par les admins | voir aussi §6 (mineurs) |
 | `feat/city-alert-email` | Alerte email quand un profil arrive dans la ville souhaitée | nécessite un service d'envoi d'email |
 | `feat/availability-calendar` | Les annonceurs affichent leurs jours de disponibilité à venir dans un calendrier, visible par les clients sur leur profil | affichage seul : les RDV ne sont jamais gérés par le site, visiteur et annonceur s'arrangent entre eux |
@@ -104,6 +97,7 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 5. À réfléchir (ne pas implémenter)
 
+- **Vérification du numéro de téléphone** des annonceurs (SMS de validation ou QR code) — *rangé depuis la rubrique 1 (lot 24) : trop gros pour un commit isolé, et des décisions d'abord. Un SMS coûte (fournisseur payant, ex. Twilio ou un opérateur suisse, alors que le site est gratuit) ; un QR code seul ne prouve pas qu'on possède le numéro : il faudrait que l'annonceur envoie depuis son téléphone un SMS (ou un message WhatsApp) contenant un code vers un numéro du site, ce qui demande aussi un service de réception. À décider : fournisseur et budget, numéro obligatoire vérifié ou simple pastille « numéro vérifié », que faire quand l'annonceur change de numéro*
 - **Duos** : Possibilité de lien vers un autre compte pour les duos
 - **Tri de la galerie** : certifiés d'abord, puis par date de refresh. *La partie sans paiement (certifiés → date) pourrait être faite tout de suite. Refresh gratuit fait au lot 16 (4 par 24 heures glissantes) ; refresh payant ou automatique : plus tard.*
 - **Mineurs** : notification quand un utilisateur s'inscrit avec une date de naissance < 18 ans → message aux autorités locales ? Ou impossibilité de créer le compte ? ou bannissement de compte ? Qui, comment, selon quel pays ? (lié à la sécurité des annonceurs mineurs selon les pays) — *décidé (lot 10) : pas de blocage automatique (une faute de frappe doit rester corrigeable) ; profil invisible et notification des admins, qui peuvent bannir. Reste ouvert : alerte aux autorités (jamais implémentée, l'ancien code ne faisait qu'un log)*
@@ -157,6 +151,15 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du vingt-quatrième lot : `fix/batch-24`.
+
+- [x] forcer les profils à rester actifs (refresh au moins 1 fois par jour). Sinon le compte devient indisponible au bout de 5 jours. — *décision : **5 jours sans remontée → le profil apparaît « indisponible »** aux visiteurs (calculé à la lecture, aucune tâche planifiée), jusqu'à sa prochaine remontée ; il passe alors après les profils disponibles dans la galerie. Repasser « En ligne » ne suffit pas, seule une remontée le rend disponible, et elle prévient les visiteurs qui attendaient son retour (« Me notifier son retour »). L'annonceur garde son propre réglage En ligne / Hors ligne ; un bandeau jaune le prévient dès 24 h sans remontée (« indisponible à partir du … »), rouge une fois indisponible, avec le bouton Remonter. Un nouveau compte a 5 jours depuis son inscription ; **les profils existants repartent pour 5 jours au démarrage** (`InactivityClockMigration` ; ils affichent donc « Remonté » à l'heure du déploiement jusqu'à leur prochaine remontée). La galerie trie maintenant en SQL sur « disponible maintenant » (filtres services et langues réécrits en sous-requêtes). Tests `InactivityTest`*
+- [x] Le message "Description courte" est en réalité mis à jour quand on booste le profil. On pourrait utiliser une modale pour cela, et faire disparaitre la case "description courte" du profil annonceur. On peut proposer quelques émoticones dans la modale pour rendre le message plus rapide (coeurs, smiley souriant, flamme, pêche, lèvres, étoiles, lèvres rouges, smiley diable, aubergine, gouttes d'eau, drapeaux (fr, brésil, italie...)) — *« Remonter » ouvre une fenêtre : message court prérempli (45 caractères, compteur), émojis à ajouter d'un clic (❤️ 😊 🔥 🍑 👄 ✨ ⭐ 💋 😈 🍆 💦 et les drapeaux 🇨🇭 🇫🇷 🇧🇷 🇮🇹 🇪🇸 🇵🇹 🇩🇪 🇷🇺 🇺🇦, grisés quand ils ne tiennent plus), puis « Remonter ». Le message part avec la remontée (`POST /account/worker/refresh`, corps facultatif) et n'est pas enregistré si les remontées du jour sont épuisées. Champ « Description courte » retiré de l'onglet Profil*
+- [x] Les profils doivent afficher le temps depuis le dernier boost — *« Remonté il y a 3 heures » sur les cartes de la galerie (sous la ville) et sur la page profil, dans la langue du site (`Intl.RelativeTimeFormat`)*
+- [x] Au lieu de cacher le bouton de favoris pour les anonymes, le mettre, mais envoyer vers la page de connexion en mettant un petit message que pour avoir les favoris, il faut un compte client. — *le bouton Favoris s'affiche sur la page profil pour les anonymes ; il ouvre la connexion avec le message « Les favoris demandent un compte visiteur… ». Une fois connecté comme visiteur (ou inscrit), on reste sur le profil et il est ajouté aux favoris ; un annonceur ou un admin qui se connecte est redirigé comme d'habitude*
+- [x] Ajout d'une sécurité pour confirmer les numéros de téléphone par sms de validation ou scan de QR code. — *rangé en §5 « À réfléchir » : coût d'un fournisseur SMS et décisions à prendre (voir la note)*
+- [x] les annonceurs peuvent signaler les commentaires inappropriés (icone drapeau) (avec modération des commentaires par les admins) — *c'est la fonctionnalité `feat/comment-moderation` (§2), faite dans sa propre branche*
 
 Branche du vingt-troisième lot : `fix/batch-23`.
 

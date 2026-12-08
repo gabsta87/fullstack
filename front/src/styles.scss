@@ -16,6 +16,11 @@ ion-modal.worker-terms-modal {
   --height: min(92vh, 1100px);
   --width: min(760px, 100%);
 }
+// Refresh window: short message + emojis
+ion-modal.refresh-modal {
+  --height: min(380px, 92vh);
+  --width: min(520px, 100%);
+}
 .content-with-bottom-spacing {
   --padding-bottom: 120px;
 }
