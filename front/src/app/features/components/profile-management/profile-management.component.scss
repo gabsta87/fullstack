@@ -453,6 +453,11 @@
   &.error {
     color: var(--ion-color-danger, #eb445a);
   }
+
+  &.warning {
+    color: var(--ion-color-warning-shade, #b88a00);
+    font-weight: 600;
+  }
 }
 
 .invalid-item {

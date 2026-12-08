@@ -3,17 +3,20 @@
 export interface ImageAdjust {
   zoom: number;
   rotation: number;
+  /** Offset of a zoomed image moved with the mouse or a finger, in pixels. */
+  x: number;
+  y: number;
   /** Percentages, 100 = unchanged. */
   brightness: number;
   contrast: number;
 }
 
-export const NEUTRAL_ADJUST: ImageAdjust = {zoom: 1, rotation: 0, brightness: 100, contrast: 100};
+export const NEUTRAL_ADJUST: ImageAdjust = {zoom: 1, rotation: 0, x: 0, y: 0, brightness: 100, contrast: 100};
 
 /** CSS of an adjusted image (nothing is changed in the file itself). */
 export function imageStyle(a: ImageAdjust): Record<string, string> {
   return {
-    transform: `rotate(${a.rotation}deg) scale(${a.zoom})`,
+    transform: `translate(${a.x}px, ${a.y}px) rotate(${a.rotation}deg) scale(${a.zoom})`,
     filter: `brightness(${a.brightness}%) contrast(${a.contrast}%)`
   };
 }
@@ -47,4 +50,22 @@ export function birthdateCheck(documentBirthdate: string, declared: string | nul
   if (age < 18) return {age, state: 'minor', canApprove: false};
   if (declared && declared !== documentBirthdate) return {age, state: 'different', canApprove: true};
   return {age, state: 'same', canApprove: true};
+}
+
+export const MIN_ZOOM = 1;
+export const MAX_ZOOM = 6;
+
+/** New zoom after a step; back to 1 the image is centred again. */
+export function zoomBy(a: ImageAdjust, step: number): ImageAdjust {
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((a.zoom + step) * 10) / 10));
+  return zoom === 1 ? {...a, zoom, x: 0, y: 0} : {...a, zoom};
+}
+
+/** Moves a zoomed image, without letting it leave the frame entirely (frame size in pixels). */
+export function panBy(a: ImageAdjust, dx: number, dy: number, frameWidth: number, frameHeight: number): ImageAdjust {
+  if (a.zoom <= 1) return a;
+  const maxX = (frameWidth * (a.zoom - 1)) / 2 + frameWidth / 4;
+  const maxY = (frameHeight * (a.zoom - 1)) / 2 + frameHeight / 4;
+  const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+  return {...a, x: clamp(a.x + dx, maxX), y: clamp(a.y + dy, maxY)};
 }

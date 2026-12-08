@@ -1,0 +1,44 @@
+.viewer-backdrop {
+  position: fixed; inset: 0; z-index: 30000;
+  background: rgba(15, 12, 10, 0.94); color: #fff;
+  display: flex; flex-direction: column;
+}
+
+.viewer-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 16px;
+}
+.viewer-caption { font-size: 0.9rem; opacity: 0.85; }
+.viewer-tools {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  button {
+    font: inherit; color: #fff; background: rgba(255, 255, 255, 0.12); border: 0; border-radius: 8px;
+    min-width: 34px; height: 32px; padding: 0 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    &:hover { background: rgba(255, 255, 255, 0.22); }
+    &.close { margin-left: 8px; font-size: 1.3rem; }
+  }
+  .zoom { min-width: 40px; text-align: center; }
+  label { display: inline-flex; align-items: center; gap: 4px; }
+  input[type=range] { width: 90px; accent-color: #d9b38c; }
+}
+
+.viewer-frame {
+  flex: 1; min-height: 0; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none;
+  &.zoomed { cursor: grab; &:active { cursor: grabbing; } }
+  img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; transition: filter 0.1s; }
+}
+
+.viewer-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 1.6rem;
+  display: flex; align-items: center; justify-content: center;
+  &:hover { background: rgba(255, 255, 255, 0.28); }
+  &.left { left: 14px; }
+  &.right { right: 14px; }
+}
+
+.viewer-hint { margin: 0; padding: 6px 16px 12px; text-align: center; font-size: 0.8rem; opacity: 0.6; }

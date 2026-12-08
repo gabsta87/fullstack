@@ -84,6 +84,8 @@ export interface WorkerPrivateProfile extends WorkerPublicFullProfile {
   spokenLanguages: SpokenLanguage[];
   reviews: Comment[];
   ageVerification?: AgeVerificationState | null;
+  /** Birthdate read on the identity document: the age shows as certified while the profile has this date. */
+  ageCertifiedBirthdate?: string | null;
 }
 
 // ==========================================

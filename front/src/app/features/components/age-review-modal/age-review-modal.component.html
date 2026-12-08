@@ -15,9 +15,11 @@
       @for (s of slots; track s) {
         <section class="viewer">
           <h3>{{ languageService.msg(s === 'document' ? 'age_cert_document' : 'age_cert_selfie') }}</h3>
-          <div class="frame">
+          <div #frame class="frame" [class.zoomed]="adjust[s].zoom > 1" [title]="languageService.msg('age_review_frame_hint')"
+               (wheel)="onWheel(s, $event)" (pointerdown)="onPointerDown(s, $event)"
+               (pointermove)="onPointerMove($event, frame)" (pointerup)="onPointerUp()" (pointercancel)="drag = null">
             @if (s === 'document' ? documentSrc : selfieSrc; as src) {
-              <img [src]="src" [ngStyle]="styleOf(s)" alt="" />
+              <img [src]="src" [ngStyle]="styleOf(s)" alt="" draggable="false" />
             }
           </div>
           <div class="tools">
@@ -45,9 +47,9 @@
       <section class="viewer profile-photos">
         <h3>{{ languageService.msg('age_review_profile_photos') }}</h3>
         @if (request.profilePhotoUrls.length) {
-          <div class="frame">
+          <button type="button" class="frame photo-frame" (click)="openViewer(2 + photoIndex)" [title]="languageService.msg('age_review_open_full')">
             <img [src]="request.profilePhotoUrls[photoIndex]" alt="" />
-          </div>
+          </button>
           <div class="thumbs">
             @for (url of request.profilePhotoUrls; track url; let i = $index) {
               <button type="button" [class.active]="i === photoIndex" (click)="photoIndex = i"><img [src]="url" alt="" /></button>
@@ -67,6 +69,15 @@
           <strong>{{ (request.declaredBirthdate | date:'dd.MM.yyyy') || '—' }}</strong>
           @if (declaredAge !== null) { ({{ declaredAge }} {{ t.common?.years }}) }
         </p>
+        <!-- Right date: one click. Otherwise the date read on the document, which replaces it on the profile -->
+        <ion-button color="success" [disabled]="busy || !declaredCheck?.canApprove" (click)="approveDeclared()">
+          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+          {{ languageService.msg('age_review_approve_declared') }}
+        </ion-button>
+        @if (declaredCheck?.state === 'minor') {
+          <p class="check danger"><ion-icon name="alert-circle-outline"></ion-icon>{{ languageService.msg('age_review_minor', { age: declaredAge ?? '' }) }}</p>
+        }
+        <p class="or">{{ languageService.msg('age_review_or_correct') }}</p>
         <label>
           {{ languageService.msg('age_review_read') }}
           <input type="date" [(ngModel)]="documentBirthdate" [max]="today" />
@@ -86,9 +97,9 @@
             <p class="check ok"><ion-icon name="checkmark-circle-outline"></ion-icon>{{ languageService.msg('age_review_same', { age: c.age ?? '' }) }}</p>
           }
         }
-        <ion-button color="success" [disabled]="busy || !c.canApprove" (click)="approve()">
+        <ion-button color="success" fill="outline" [disabled]="busy || !c.canApprove || c.state === 'same'" (click)="approve()">
           <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
-          {{ languageService.msg('age_review_approve') }}
+          {{ languageService.msg('age_review_approve_corrected') }}
         </ion-button>
       </div>
       <div class="refusal">
@@ -109,5 +120,6 @@
       <p class="error" role="alert">{{ languageService.msg(errorKey) }}</p>
     }
     <p class="muted small">{{ languageService.msg('age_review_deleted_after') }}</p>
+    <app-image-viewer [urls]="viewerUrls" [index]="viewerIndex" [captions]="allCaptions" (closed)="viewerUrls = null"></app-image-viewer>
   </ion-content>
 }

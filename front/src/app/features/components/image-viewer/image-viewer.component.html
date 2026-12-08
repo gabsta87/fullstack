@@ -1,0 +1,40 @@
+@if (urls?.length) {
+  <div class="viewer-backdrop" role="dialog" aria-modal="true" (click)="close()">
+    <div class="viewer-top" (click)="$event.stopPropagation()">
+      <span class="viewer-caption">
+        @if (captions[index]) { {{ captions[index] }} · }{{ index + 1 }} / {{ sources.length }}
+      </span>
+      <div class="viewer-tools">
+        <button type="button" (click)="zoom(-0.5)" [attr.aria-label]="languageService.msg('age_review_zoom_out')">−</button>
+        <span class="zoom">{{ adjust.zoom | number:'1.1-1' }}×</span>
+        <button type="button" (click)="zoom(0.5)" [attr.aria-label]="languageService.msg('age_review_zoom_in')">+</button>
+        <button type="button" (click)="rotate()" [title]="languageService.msg('age_review_rotate')"><ion-icon name="refresh-outline"></ion-icon></button>
+        <label [title]="languageService.msg('age_review_brightness')">
+          <ion-icon name="sunny-outline" aria-hidden="true"></ion-icon>
+          <input type="range" min="40" max="220" step="10" [ngModel]="adjust.brightness" (ngModelChange)="adjust = {...adjust, brightness: $event}"
+                 [attr.aria-label]="languageService.msg('age_review_brightness')" />
+        </label>
+        <label [title]="languageService.msg('age_review_contrast')">
+          <ion-icon name="contrast-outline" aria-hidden="true"></ion-icon>
+          <input type="range" min="40" max="250" step="10" [ngModel]="adjust.contrast" (ngModelChange)="adjust = {...adjust, contrast: $event}"
+                 [attr.aria-label]="languageService.msg('age_review_contrast')" />
+        </label>
+        <button type="button" (click)="reset()">{{ languageService.msg('age_review_reset') }}</button>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="languageService.msg('age_review_close')"><ion-icon name="close-outline"></ion-icon></button>
+      </div>
+    </div>
+    <div #frame class="viewer-frame" [class.zoomed]="adjust.zoom > 1"
+         (click)="$event.stopPropagation()" (wheel)="onWheel($event)"
+         (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event, frame)"
+         (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()">
+      @if (sources[index]; as src) {
+        <img [src]="src" [ngStyle]="style" alt="" draggable="false" />
+      }
+    </div>
+    @if (sources.length > 1) {
+      <button type="button" class="viewer-nav left" (click)="$event.stopPropagation(); go(-1)" aria-label="‹"><ion-icon name="chevron-back-outline"></ion-icon></button>
+      <button type="button" class="viewer-nav right" (click)="$event.stopPropagation(); go(1)" aria-label="›"><ion-icon name="chevron-forward-outline"></ion-icon></button>
+    }
+    <p class="viewer-hint" (click)="$event.stopPropagation()">{{ languageService.msg('image_viewer_hint') }}</p>
+  </div>
+}

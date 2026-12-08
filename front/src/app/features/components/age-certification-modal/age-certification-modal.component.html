@@ -11,6 +11,9 @@
     @if (certified) {
       <p class="state ok"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_done') }}</p>
     } @else {
+      @if (hidden) {
+        <p class="state wait"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_date_changed', { date: (certifiedBirthdate | date:'dd.MM.yyyy') ?? '' }) }}</p>
+      }
       @if (refusal) {
         <div class="refusal" role="alert">
           <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
