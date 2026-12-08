@@ -26,10 +26,10 @@ export function saveAcceptedNotice(text: LegalText): void {
 }
 
 /**
- * Shown on the first visit, and again when a new version of the text the visitor accepted is published.
- * Switching the site language does not show it again.
+ * Shown on the first visit, and again when a new version of the text the visitor accepted is published
+ * (not for a correction: acceptVersion stays). Switching the site language does not show it again.
  */
 export function mustShowAdultNotice(accepted: AcceptedNotice | null, text: LegalText): boolean {
   if (!accepted) return true;
-  return accepted.language === text.language && accepted.version < text.version;
+  return accepted.language === text.language && accepted.version < (text.acceptVersion ?? text.version);
 }

@@ -306,6 +306,8 @@ ion-modal.image-preview-modal {
 
   // The team table has a column per right and per action: wider than the settings
   &.team-tab { max-width: 72rem; }
+  // Legal texts: the whole width, to read long texts and compare the languages side by side
+  &.legal-tab { max-width: none; }
 }
 
 .settings-card {

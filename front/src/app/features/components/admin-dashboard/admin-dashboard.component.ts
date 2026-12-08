@@ -48,6 +48,7 @@ import { AuthService } from "../../services/auth.service";
 import { AdminRight, UserRole } from "../../models/roles";
 import { canManageAccount } from "../../utils/admin-rights";
 import { AdminTeamComponent } from "../admin-team/admin-team.component";
+import { AdminLegalComponent } from "../admin-legal/admin-legal.component";
 import { auditLogChoices, AuditLogFilter, EMPTY_AUDIT_LOG_FILTER, filterAuditLogs } from "../../utils/audit-log-filter";
 import {Select} from "primeng/select";
 import {loadUserColumns, saveUserColumns, USER_COLUMNS, UserColumn} from "../../utils/user-columns";
@@ -62,15 +63,16 @@ import {AdminDirectoryComponent} from "../admin-directory/admin-directory.compon
 import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
 
-type AdminTab = 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'logs' | 'team' | 'settings';
+type AdminTab = 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'legal' | 'logs' | 'team' | 'settings';
 const MODERATION_TABS: AdminTab[] = ['users', 'certifications', 'reports', 'messages', 'directory'];
 const SITE_TABS: AdminTab[] = ['services', 'zones'];
-const OPEN_TABS: AdminTab[] = ['logs', 'team', 'settings'];
+/** Every admin reads them; changes need a right (legal texts: LEGAL), checked by the backend. */
+const OPEN_TABS: AdminTab[] = ['legal', 'logs', 'team', 'settings'];
 
 @Component({
     selector: 'app-admin-dashboard',
     imports: [CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
-        HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent],
+        HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent, AdminLegalComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./admin-dashboard.component.scss']

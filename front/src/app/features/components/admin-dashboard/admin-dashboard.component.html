@@ -36,6 +36,10 @@
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.zones }}</span><span class="tab-count">{{ (zones$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
         }
+        <!-- Legal texts: every admin reads them, the LEGAL right publishes -->
+        <ion-segment-button value="legal">
+          <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.legal }}</span></ion-label>
+        </ion-segment-button>
         <ion-segment-button value="logs">
           <ion-label class="tab-label"><span class="tab-text">{{ t.admin?.tabs?.logs }}</span><span class="tab-count">{{ (displayedAuditLogs$ | async)?.length || 0 }}</span></ion-label>
         </ion-segment-button>
@@ -860,6 +864,14 @@
       </div>
     }
     <!-- TAB: TEAM (admins, their rights, invitations) -->
+    @if (currentTab === 'legal') {
+      <div class="administration-tab legal-tab">
+        <section class="settings-card ion-margin-bottom">
+          <admin-legal></admin-legal>
+        </section>
+      </div>
+    }
+
     @if (currentTab === 'team') {
       <div class="administration-tab team-tab">
         <section class="settings-card ion-margin-bottom">
