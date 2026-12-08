@@ -1,0 +1,22 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-content class="ion-padding">
+    <div class="unsubscribe-card">
+      <h2>{{ languageService.msg('city_alert_title') }}</h2>
+      @if (!token) {
+        <p>{{ languageService.msg('city_alert_bad_link') }}</p>
+      } @else if (state === 'done') {
+        <p>{{ languageService.msg('city_alert_unsubscribed') }}</p>
+      } @else {
+        <p>{{ languageService.msg('city_alert_unsubscribe_ask') }}</p>
+        @if (state === 'error') {
+          <p class="error">{{ languageService.msg('generic_error') }}</p>
+        }
+        <ion-button expand="block" [disabled]="state === 'sending'" (click)="confirm()">
+          @if (state === 'sending') { <ion-spinner name="crescent"></ion-spinner> }
+          {{ languageService.msg('city_alert_stop') }}
+        </ion-button>
+      }
+      <ion-button expand="block" fill="clear" (click)="goHome()">{{ t.common?.back }}</ion-button>
+    </div>
+  </ion-content>
+}

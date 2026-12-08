@@ -50,6 +50,9 @@ export const routes: Routes = [
       locations:  geographicZonesResolver,
     }, canActivate: [authGuard, workerOnlyGuard] },
   { path: 'reset-password', component: ResetPasswordComponent },
+  // Link of the city alert emails (no login)
+  { path: 'city-alert/unsubscribe',
+    loadComponent: () => import('./features/components/city-alert-unsubscribe/city-alert-unsubscribe.component').then(m => m.CityAlertUnsubscribeComponent) },
   // "Contact us": the Messages tab of the account page (visitors and advertisers write to the admins)
   { path: 'messages', children: [], canActivate: [authGuard, supportUserGuard] },
   { path: 'admin-dashboard',

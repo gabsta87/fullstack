@@ -1,0 +1,36 @@
+.city-alert {
+  margin-bottom: 2rem;
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin: 16px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hint {
+    margin: 0 0 0.75rem;
+    color: var(--text-mid);
+    font-size: 0.9rem;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 0.75rem;
+
+    p { margin: 0; }
+    .on { color: var(--green); font-weight: 600; }
+    .off { color: var(--text-muted); }
+    .message { flex-basis: 100%; font-size: 0.85rem; color: var(--green); }
+    .message.error { color: var(--ion-color-danger); }
+  }
+}

@@ -1,0 +1,11 @@
+.unsubscribe-card {
+  max-width: 28rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+
+  h2 { margin-top: 0; }
+  .error { color: var(--ion-color-danger); }
+}
