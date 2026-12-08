@@ -57,7 +57,7 @@ public record AdminUserDTO(
         List<String> profileIssues = List.of();
 
         if (user instanceof Worker w) {
-            available = w.isAvailable();
+            available = w.isAvailableNow();
             hidden = w.isHidden();
             language = w.getSpokenLanguages().toString();
             birthdate = w.getBirthdate() != null ? w.getBirthdate().toString() : null;

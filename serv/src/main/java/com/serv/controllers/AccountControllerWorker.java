@@ -94,10 +94,14 @@ public class AccountControllerWorker {
         return galleryRefreshService.status(worker.getId());
     }
 
+    /** Short message of the gallery card, sent with a refresh (optional body). */
+    public record RefreshRequest(@jakarta.validation.constraints.Size(max = InputLimits.SHORT_DESCRIPTION_MAX) String shortDescription) {}
+
     /** Back to the top of the gallery; 429 (with the same status) once the daily refreshes are used. */
     @PostMapping("/refresh")
-    public ResponseEntity<com.serv.services.GalleryRefreshService.Status> refresh(Worker worker) {
-        var result = galleryRefreshService.refresh(worker.getId());
+    public ResponseEntity<com.serv.services.GalleryRefreshService.Status> refresh(
+            @Valid @RequestBody(required = false) RefreshRequest body, Worker worker) {
+        var result = galleryRefreshService.refresh(worker.getId(), body == null ? null : body.shortDescription());
         return ResponseEntity.status(result.done() ? HttpStatus.OK : HttpStatus.TOO_MANY_REQUESTS).body(result.status());
     }
 
@@ -191,7 +195,7 @@ public class AccountControllerWorker {
         if (requestedAvailability == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Field 'available' is required.");
         }
-        boolean comingBack = requestedAvailability && !worker.isAvailable();
+        boolean wasAvailable = worker.isAvailableNow();
         worker.setAvailable(requestedAvailability);
 
         if (requestedAvailability) {
@@ -200,7 +204,7 @@ public class AccountControllerWorker {
 
         Worker savedWorker = workerRepository.save(worker);
         // Visitors waiting for this profile are told once it is back and public (emails sent after the commit)
-        if (comingBack && savedWorker.isValid()) {
+        if (!wasAvailable && savedWorker.isAvailableNow() && savedWorker.isValid()) {
             availabilityAlertService.onBackOnline(savedWorker);
         }
 

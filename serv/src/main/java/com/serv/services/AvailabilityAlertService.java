@@ -51,7 +51,7 @@ public class AvailabilityAlertService {
     /** Idempotent. Only for a public profile that is currently unavailable. */
     @Transactional
     public void subscribe(Client client, Worker worker) {
-        if (worker.isAvailable()) {
+        if (worker.isAvailableNow()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This profile is already available.");
         }
         if (alertRepository.findByClientIdAndWorkerId(client.getId(), worker.getId()).isPresent()) {

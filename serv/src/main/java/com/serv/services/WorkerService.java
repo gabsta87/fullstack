@@ -9,11 +9,11 @@ import jakarta.persistence.criteria.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -37,17 +37,21 @@ public class WorkerService {
         Specification<Worker> spec = WorkerSpecifications.isValidProfile()
                 .and(buildDynamicFilters(filters));
 
-        // 2. Sorting:
-        // 'available' first (true before false), then 'galleryPositionPriority' descending
-        Sort doubleSort = Sort.by(Sort.Direction.DESC, "isAvailable")
-                .and(Sort.by(Sort.Direction.DESC, "galleryPositionPriority"));
-//                .and(Sort.by(Sort.Direction.ASC, "id"));
+        // 2. Sorting: available now first (the advertiser's own choice AND refreshed within Worker.INACTIVE_AFTER),
+        // then the latest refreshed (galleryPositionPriority descending), then a stable order
+        Specification<Worker> sorted = spec.and((root, query, cb) -> {
+            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+                Expression<Integer> availableNow = cb.<Integer>selectCase()
+                        .when(cb.and(cb.isTrue(root.get("isAvailable")),
+                                cb.greaterThan(root.<Instant>get("lastRefreshed"), Instant.now().minus(Worker.INACTIVE_AFTER))), 1)
+                        .otherwise(0);
+                query.orderBy(cb.desc(availableNow), cb.desc(root.get("galleryPositionPriority")), cb.asc(root.get("id")));
+            }
+            return cb.conjunction();
+        });
 
-        // 3. A single query, paginated in SQL
-        List<Worker> workers = workerRepository.findAll(
-                spec,
-                PageRequest.of(page, PAGE_SIZE, doubleSort)
-        ).getContent();
+        // 3. A single query, paginated in SQL (the order comes from the specification above)
+        List<Worker> workers = workerRepository.findAll(sorted, PageRequest.of(page, PAGE_SIZE)).getContent();
 
         if (workers.isEmpty()) return List.of();
 
@@ -94,8 +98,10 @@ public class WorkerService {
             if (filters.containsKey("services")) {
                 List<?> services = (List<?>) filters.get("services");
                 if (services != null && !services.isEmpty()) {
-                    query.distinct(true);
-                    predicates.add(root.join("services").get("name").in(services));
+                    Subquery<Integer> sub = query.subquery(Integer.class);
+                    Root<Worker> same = sub.correlate(root);
+                    sub.select(cb.literal(1)).where(same.join("services").get("name").in(services));
+                    predicates.add(cb.exists(sub));
                 }
             }
 
@@ -103,7 +109,6 @@ public class WorkerService {
             if (filters.containsKey("languages")) {
                 List<?> languages = (List<?>) filters.get("languages");
                 if (languages != null && !languages.isEmpty()) {
-                    query.distinct(true);
 
                     // 1. Convert the received strings to valid Language enums
                     List<Language> enumLanguages = languages.stream()
@@ -113,11 +118,11 @@ public class WorkerService {
                             .toList();
 
                     if (!enumLanguages.isEmpty()) {
-                        // 2. Join the embedded 'spokenLanguages' collection
-                        var spokenLangJoin = root.join("spokenLanguages");
-
-                        // 3. Filter on the 'language' field of WorkerLanguage
-                        predicates.add(spokenLangJoin.get("language").in(enumLanguages));
+                        // 2. Speaks one of them: EXISTS on the embedded 'spokenLanguages' collection
+                        Subquery<Integer> sub = query.subquery(Integer.class);
+                        Root<Worker> same = sub.correlate(root);
+                        sub.select(cb.literal(1)).where(same.join("spokenLanguages").get("language").in(enumLanguages));
+                        predicates.add(cb.exists(sub));
                     }
                 }
             }
