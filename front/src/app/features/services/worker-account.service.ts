@@ -69,10 +69,17 @@ export class WorkerAccountService {
     return firstValueFrom(this.http.get<RefreshStatus>(`${this.base}/refresh`));
   }
 
-  /** @return the new status; done false when the daily refreshes are used (429, nothing changed) */
-  async refreshGallery(): Promise<{ done: boolean; status: RefreshStatus }> {
+  /**
+   * @param shortDescription the card's short message, saved with the refresh (undefined: unchanged, empty: removed)
+   * @return the new status; done false when the daily refreshes are used (429, nothing changed)
+   */
+  async refreshGallery(shortDescription?: string): Promise<{ done: boolean; status: RefreshStatus }> {
     try {
-      return { done: true, status: await firstValueFrom(this.http.post<RefreshStatus>(`${this.base}/refresh`, {})) };
+      const body = shortDescription === undefined ? {} : { shortDescription };
+      const status = await firstValueFrom(this.http.post<RefreshStatus>(`${this.base}/refresh`, body));
+      // The message, the availability and the inactivity date changed with it
+      void this.refreshAccount().catch(err => console.warn('Could not reload the profile after the refresh', err));
+      return { done: true, status };
     } catch (err) {
       if ((err as HttpErrorResponse)?.status === 429 && (err as HttpErrorResponse).error?.max) {
         return { done: false, status: (err as HttpErrorResponse).error as RefreshStatus };

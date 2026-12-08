@@ -31,6 +31,17 @@
             <ion-button size="small" (click)="workerTerms.show()">{{ languageService.msg('terms_read') }}</ion-button>
           </div>
         }
+        <!-- Without a refresh for 5 days the profile shows as unavailable; a warning once a day has passed -->
+        @if (inactivity(me); as state) {
+          <div class="inactivity-banner" [class.inactive]="state.inactive" role="status">
+            <ion-icon [name]="state.inactive ? 'moon-outline' : 'time-outline'"></ion-icon>
+            <p>{{ state.inactive ? languageService.msg('inactive_notice')
+              : languageService.msg('inactive_soon_notice', { date: state.date }) }}</p>
+            @if (refreshStatus && refreshesLeft > 0) {
+              <ion-button size="small" (click)="refreshGallery(me)">{{ t.profile_management?.refresh_btn }}</ion-button>
+            }
+          </div>
+        }
         <!-- Header: avatar + name + statuses -->
         <section class="pm-hero">
           <div class="avatar-wrapper">
@@ -69,7 +80,7 @@
                   [title]="refreshesLeft === 0
                     ? refreshNextText()
                     : (t.profile_management?.refresh_hint ?? '')"
-                  (click)="refreshGallery()">
+                  (click)="refreshGallery(me)">
                   <ion-icon name="arrow-up-circle-outline" slot="start"></ion-icon>
                   {{ t.profile_management?.refresh_btn }}
                   <span class="refresh-count">{{ refreshesLeft }}/{{ refreshStatus.max }}</span>
@@ -143,7 +154,7 @@
                 <ion-grid class="ion-no-padding">
                   <ion-row>
                     <!-- Username -->
-                    <ion-col size="12" size-md="6">
+                    <ion-col size="12">
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('username', me)">
                         <ion-label position="stacked">{{ t.profile_management?.form?.display_name }}</ion-label>
                         <ion-input type="text"
@@ -153,19 +164,6 @@
                           [debounce]="500"
                           (ionChange)="updateProfileField('username', $event.detail.value)"
                         [placeholder]="$safeNavigationMigration(t.profile_management?.form?.display_name_placeholder)"></ion-input>
-                      </ion-item>
-                    </ion-col>
-                    <ion-col size="12" size-md="6">
-                      <ion-item lines="none" class="venus-input">
-                        <ion-label position="stacked">{{ t.profile_management?.form?.short_desc }}</ion-label>
-                        <ion-input type="text"
-                          name="short description"
-                          [(ngModel)]="profileForm.shortDescription"
-                          [required]="true"
-                          [maxlength]="45"
-                          [debounce]="500"
-                          (ionChange)="updateProfileField('shortDescription', $event.detail.value)"
-                        [placeholder]="$safeNavigationMigration(t.profile_management?.form?.short_desc_placeholder)"></ion-input>
                       </ion-item>
                     </ion-col>
                   </ion-row>

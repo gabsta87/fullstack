@@ -1,7 +1,8 @@
 import {SupportComponent} from '../support/support.component';
 import {SupportService} from '../../services/support.service';
 import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener, inject} from '@angular/core';
-import {refreshDelay} from '../../utils/refresh-delay';
+import {inactivityState, refreshDelay} from '../../utils/refresh-delay';
+import {localeOf} from '../../utils/time-ago';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, moveItemInArray} from '@angular/cdk/drag-drop';
 import {CommonModule} from "@angular/common";
 import {
@@ -43,7 +44,7 @@ import {
   addCircleOutline, camera, cloudUploadOutline, move, star, starOutline, trashOutline,timeOutline, cameraOutline,
   warningOutline, shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, eyeOffOutline,
   eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-  arrowUpCircleOutline, documentTextOutline
+  arrowUpCircleOutline, documentTextOutline, moonOutline
 } from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
 import {DirectoryComponent} from "../directory/directory.component";
@@ -53,6 +54,7 @@ import {ServiceInfoComponent} from "../service-info/service-info.component";
 import {CertificationStatus, Service} from "../../models/common.model";
 import {ModalController} from "@ionic/angular";
 import {CertificationModalComponent} from "../certification-modal/certification-modal.component";
+import {RefreshModalComponent} from "../refresh-modal/refresh-modal.component";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 import {WorkerTermsService} from "../../services/worker-terms.service";
@@ -117,7 +119,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
       eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-      arrowUpCircleOutline, documentTextOutline
+      arrowUpCircleOutline, documentTextOutline, moonOutline
     });
   }
 
@@ -438,12 +440,34 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  async refreshGallery(): Promise<void> {
+  /**
+   * Banner about inactivity, only while the advertiser shows as online and visible (otherwise visitors do not
+   * see the profile as available anyway): the date it turns unavailable, or that it already is.
+   */
+  inactivity(me: WorkerPrivateProfile): { inactive: boolean; date: string } | null {
+    if (!me.available || me.hidden) return null;
+    const state = inactivityState(me.inactiveFrom, me.lastRefreshed);
+    if (!state) return null;
+    const date = state.from.toLocaleString(localeOf(this.languageService.currentCode),
+      { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    return { inactive: state.inactive, date };
+  }
+
+  /** Opens the refresh window (short message of the card + emojis), then moves the profile back up. */
+  async refreshGallery(me: WorkerPrivateProfile): Promise<void> {
     if (this.refreshing || !this.refreshStatus || this.refreshesLeft === 0) return;
+    const modal = await this.modalController.create({
+      component: RefreshModalComponent,
+      cssClass: 'refresh-modal',
+      componentProps: { message: me.shortDescription ?? '', left: `${this.refreshesLeft}/${this.refreshStatus.max}` }
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss<{ shortDescription: string }>();
+    if (!data) return;
     this.refreshing = true;
     this.refreshMessage = null;
     try {
-      const { done, status } = await this.workerAccountService.refreshGallery();
+      const { done, status } = await this.workerAccountService.refreshGallery(data.shortDescription);
       this.refreshStatus = status;
       this.watchRefreshDelay();
       this.refreshMessage = done ? { key: 'refresh_done', ok: true } : { key: 'refresh_used', ok: false };

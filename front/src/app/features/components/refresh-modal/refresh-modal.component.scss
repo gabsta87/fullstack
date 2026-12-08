@@ -1,0 +1,37 @@
+.hint {
+  margin: 0 0 0.75rem;
+  color: var(--muted, #666);
+  font-size: 0.9rem;
+}
+
+.emojis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0.75rem 0 1rem;
+
+  .emoji {
+    font-size: 1.4rem;
+    line-height: 1;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #e5e5e5);
+    background: var(--surface, #fff);
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: var(--ion-color-light, #f4f4f4); }
+    &:disabled { opacity: 0.35; cursor: default; }
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  .left {
+    margin-left: 6px;
+    font-size: 0.8em;
+    opacity: 0.85;
+  }
+}

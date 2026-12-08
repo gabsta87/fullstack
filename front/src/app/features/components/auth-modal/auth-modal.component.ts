@@ -31,6 +31,10 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 })
 export class AuthModalComponent implements OnInit {
   @Input() mode: 'login' | 'register' = 'login';
+  /** Why the login is asked (e.g. favorites need a visitor account), shown above the form. */
+  @Input() notice?: string;
+  /** A visitor stays on the current page after logging in (the caller finishes what was asked). */
+  @Input() stayOnPage = false;
   @ViewChild('input') myInput!: ElementRef;
 
   authForm!: FormGroup;
@@ -143,6 +147,9 @@ export class AuthModalComponent implements OnInit {
     // Role of the freshly logged-in user
     const userRole = user?.role || this.authService.getUser()?.role;
 
+    if (this.stayOnPage && userRole === UserRole.CLIENT) {
+      return;
+    }
     if (userRole === UserRole.WORKER) {
       this.router.navigate(['/profile-management']);
     } else if (userRole === UserRole.CLIENT) {

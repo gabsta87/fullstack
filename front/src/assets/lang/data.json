@@ -210,8 +210,6 @@
       "form": {
         "display_name": "Display name",
         "display_name_placeholder": "Your username",
-        "short_desc": "Short description (Max. 45 characters)",
-        "short_desc_placeholder": "Ex: Travel enthusiast ✨",
         "description_placeholder": "Describe your profile, your specialties...",
         "phone_placeholder": "Ex: +33 6 12 34 56 78",
         "body_type": "Body type",
@@ -744,7 +742,15 @@
       "admin_legal_confirm_minor": "Publish this correction ({language})? Earlier acceptances are kept.",
       "admin_legal_confirm_terms": "Publish this new contract ({language})? Advertisers who accepted it in this language will have to accept it again.",
       "admin_legal_confirm_notice": "Publish this new notice ({language})? It will be shown again to the visitors who accepted it in this language.",
-      "admin_legal_leave_confirm": "Leave without publishing? The text being written will be lost."
+      "admin_legal_leave_confirm": "Leave without publishing? The text being written will be lost.",
+      "refreshed_ago": "Moved up {ago}",
+      "favorites_need_account": "Favorites need a visitor account: log in or sign up to keep this profile.",
+      "refresh_modal_hint": "Your profile goes back to the top of the gallery. The short message appears under your photo.",
+      "refresh_modal_label": "Short message",
+      "refresh_modal_placeholder": "e.g. Available tonight 🔥",
+      "refresh_modal_emojis": "Add an emoji",
+      "inactive_notice": "No move up for 5 days: visitors see your profile as unavailable. Move it up to be available again.",
+      "inactive_soon_notice": "Without a move up, your profile will show as unavailable from {date}."
     },
     "support": {
       "title": "Messages",
@@ -1043,8 +1049,6 @@
       "form": {
         "display_name": "Nom affiché",
         "display_name_placeholder": "Votre pseudo",
-        "short_desc": "Description courte (Max. 45 caractères)",
-        "short_desc_placeholder": "Ex: Passionnée de voyages ✨",
         "description_placeholder": "Décrivez votre profil, vos spécialités...",
         "phone_placeholder": "Ex: +33 6 12 34 56 78",
         "body_type": "Silhouette",
@@ -1577,7 +1581,15 @@
       "admin_legal_confirm_minor": "Publier cette correction ({language}) ? Les acceptations précédentes sont gardées.",
       "admin_legal_confirm_terms": "Publier ce nouveau contrat ({language}) ? Les annonceurs qui l'ont accepté dans cette langue devront l'accepter à nouveau.",
       "admin_legal_confirm_notice": "Publier ce nouvel avertissement ({language}) ? Il s'affichera à nouveau aux visiteurs qui l'ont accepté dans cette langue.",
-      "admin_legal_leave_confirm": "Quitter sans publier ? Le texte en cours sera perdu."
+      "admin_legal_leave_confirm": "Quitter sans publier ? Le texte en cours sera perdu.",
+      "refreshed_ago": "Remonté {ago}",
+      "favorites_need_account": "Les favoris demandent un compte visiteur : connectez-vous ou inscrivez-vous pour garder ce profil.",
+      "refresh_modal_hint": "Votre profil repasse en tête de la galerie. Le message court s'affiche sous votre photo.",
+      "refresh_modal_label": "Message court",
+      "refresh_modal_placeholder": "ex. Disponible ce soir 🔥",
+      "refresh_modal_emojis": "Ajouter un émoji",
+      "inactive_notice": "Aucune remontée depuis 5 jours : les visiteurs voient votre profil indisponible. Remontez-le pour redevenir disponible.",
+      "inactive_soon_notice": "Sans remontée, votre profil apparaîtra indisponible à partir du {date}."
     },
     "support": {
       "title": "Messages",
@@ -1871,8 +1883,6 @@
       "form": {
         "display_name": "Anzeigename",
         "display_name_placeholder": "Ihr Benutzername",
-        "short_desc": "Kurzbeschreibung (Max. 45 Zeichen)",
-        "short_desc_placeholder": "Z.B.: Reisebegeistert ✨",
         "description_placeholder": "Beschreiben Sie Ihr Profil, Ihre Spezialitäten...",
         "phone_placeholder": "Z.B.: +49 160 1234567",
         "body_type": "Körpertyp",
@@ -2405,7 +2415,15 @@
       "admin_legal_confirm_minor": "Diese Korrektur ({language}) veröffentlichen? Frühere Zustimmungen bleiben bestehen.",
       "admin_legal_confirm_terms": "Diesen neuen Vertrag ({language}) veröffentlichen? Inserenten, die ihn in dieser Sprache akzeptiert haben, müssen ihn erneut akzeptieren.",
       "admin_legal_confirm_notice": "Diesen neuen Hinweis ({language}) veröffentlichen? Er wird Besuchern, die ihn in dieser Sprache akzeptiert haben, erneut angezeigt.",
-      "admin_legal_leave_confirm": "Ohne Veröffentlichen verlassen? Der begonnene Text geht verloren."
+      "admin_legal_leave_confirm": "Ohne Veröffentlichen verlassen? Der begonnene Text geht verloren.",
+      "refreshed_ago": "Hochgeschoben {ago}",
+      "favorites_need_account": "Für Favoriten braucht es ein Besucherkonto: Melden Sie sich an oder registrieren Sie sich, um dieses Profil zu behalten.",
+      "refresh_modal_hint": "Ihr Profil steht wieder oben in der Galerie. Die Kurznachricht erscheint unter Ihrem Foto.",
+      "refresh_modal_label": "Kurznachricht",
+      "refresh_modal_placeholder": "z. B. Heute Abend frei 🔥",
+      "refresh_modal_emojis": "Emoji hinzufügen",
+      "inactive_notice": "Seit 5 Tagen nicht hochgeschoben: Besucher sehen Ihr Profil als nicht verfügbar. Schieben Sie es hoch, um wieder verfügbar zu sein.",
+      "inactive_soon_notice": "Ohne Hochschieben erscheint Ihr Profil ab {date} als nicht verfügbar."
     },
     "support": {
       "title": "Nachrichten",
@@ -2699,8 +2717,6 @@
       "form": {
         "display_name": "Nombre visible",
         "display_name_placeholder": "Tu apodo",
-        "short_desc": "Descripción corta (Máx. 45 caracteres)",
-        "short_desc_placeholder": "Ej: Apasionada de los viajes ✨",
         "description_placeholder": "Describe tu perfil, tus especialidades...",
         "phone_placeholder": "Ej: +34 612 34 56 78",
         "body_type": "Silueta",
@@ -3233,7 +3249,15 @@
       "admin_legal_confirm_minor": "¿Publicar esta corrección ({language})? Se conservan las aceptaciones anteriores.",
       "admin_legal_confirm_terms": "¿Publicar este nuevo contrato ({language})? Los anunciantes que lo aceptaron en este idioma tendrán que aceptarlo de nuevo.",
       "admin_legal_confirm_notice": "¿Publicar este nuevo aviso ({language})? Se mostrará de nuevo a los visitantes que lo aceptaron en este idioma.",
-      "admin_legal_leave_confirm": "¿Salir sin publicar? Se perderá el texto en curso."
+      "admin_legal_leave_confirm": "¿Salir sin publicar? Se perderá el texto en curso.",
+      "refreshed_ago": "Subido {ago}",
+      "favorites_need_account": "Los favoritos requieren una cuenta de visitante: inicia sesión o regístrate para guardar este perfil.",
+      "refresh_modal_hint": "Tu perfil vuelve al principio de la galería. El mensaje corto aparece bajo tu foto.",
+      "refresh_modal_label": "Mensaje corto",
+      "refresh_modal_placeholder": "ej. Disponible esta noche 🔥",
+      "refresh_modal_emojis": "Añadir un emoji",
+      "inactive_notice": "Sin subir desde hace 5 días: los visitantes ven tu perfil como no disponible. Súbelo para volver a estar disponible.",
+      "inactive_soon_notice": "Sin subirlo, tu perfil aparecerá como no disponible a partir del {date}."
     },
     "support": {
       "title": "Mensajes",
@@ -3527,8 +3551,6 @@
       "form": {
         "display_name": "Nome visível",
         "display_name_placeholder": "O seu nome de utilizador",
-        "short_desc": "Descrição curta (Máx. 45 caracteres)",
-        "short_desc_placeholder": "Ex: Apaixonada por viagens ✨",
         "description_placeholder": "Descreva o seu perfil, as suas especialidades...",
         "phone_placeholder": "Ex: +351 912 345 678",
         "body_type": "Silhueta",
@@ -4061,7 +4083,15 @@
       "admin_legal_confirm_minor": "Publicar esta correção ({language})? As aceitações anteriores mantêm-se.",
       "admin_legal_confirm_terms": "Publicar este novo contrato ({language})? Os anunciantes que o aceitaram nesta língua terão de o aceitar novamente.",
       "admin_legal_confirm_notice": "Publicar este novo aviso ({language})? Voltará a aparecer aos visitantes que o aceitaram nesta língua.",
-      "admin_legal_leave_confirm": "Sair sem publicar? O texto em curso será perdido."
+      "admin_legal_leave_confirm": "Sair sem publicar? O texto em curso será perdido.",
+      "refreshed_ago": "Subiu {ago}",
+      "favorites_need_account": "Os favoritos exigem uma conta de visitante: inicie sessão ou registe-se para guardar este perfil.",
+      "refresh_modal_hint": "O seu perfil volta ao topo da galeria. A mensagem curta aparece por baixo da sua foto.",
+      "refresh_modal_label": "Mensagem curta",
+      "refresh_modal_placeholder": "ex. Disponível esta noite 🔥",
+      "refresh_modal_emojis": "Adicionar um emoji",
+      "inactive_notice": "Sem subir há 5 dias: os visitantes veem o seu perfil como indisponível. Suba-o para voltar a estar disponível.",
+      "inactive_soon_notice": "Sem subir, o seu perfil aparecerá indisponível a partir de {date}."
     },
     "support": {
       "title": "Mensagens",
@@ -4355,8 +4385,6 @@
       "form": {
         "display_name": "Nome visualizzato",
         "display_name_placeholder": "Il tuo nickname",
-        "short_desc": "Breve descrizione (Max. 45 caratteri)",
-        "short_desc_placeholder": "Es: Appassionata di viaggi ✨",
         "description_placeholder": "Descrivi il tuo profilo, le tue specialità...",
         "phone_placeholder": "Es: +39 312 345 6789",
         "body_type": "Corporatura",
@@ -4889,7 +4917,15 @@
       "admin_legal_confirm_minor": "Pubblicare questa correzione ({language})? Le accettazioni precedenti restano valide.",
       "admin_legal_confirm_terms": "Pubblicare questo nuovo contratto ({language})? Gli inserzionisti che l'hanno accettato in questa lingua dovranno accettarlo di nuovo.",
       "admin_legal_confirm_notice": "Pubblicare questo nuovo avviso ({language})? Verrà mostrato di nuovo ai visitatori che l'hanno accettato in questa lingua.",
-      "admin_legal_leave_confirm": "Uscire senza pubblicare? Il testo in corso andrà perso."
+      "admin_legal_leave_confirm": "Uscire senza pubblicare? Il testo in corso andrà perso.",
+      "refreshed_ago": "Risalito {ago}",
+      "favorites_need_account": "I preferiti richiedono un account visitatore: accedi o registrati per salvare questo profilo.",
+      "refresh_modal_hint": "Il tuo profilo torna in cima alla galleria. Il messaggio breve appare sotto la tua foto.",
+      "refresh_modal_label": "Messaggio breve",
+      "refresh_modal_placeholder": "es. Disponibile stasera 🔥",
+      "refresh_modal_emojis": "Aggiungi un'emoji",
+      "inactive_notice": "Nessuna risalita da 5 giorni: i visitatori vedono il tuo profilo come non disponibile. Fallo risalire per tornare disponibile.",
+      "inactive_soon_notice": "Senza risalita, il tuo profilo apparirà non disponibile dal {date}."
     },
     "support": {
       "title": "Messaggi",
@@ -5183,8 +5219,6 @@
       "form": {
         "display_name": "Отображаемое имя",
         "display_name_placeholder": "Ваш псевдоним",
-        "short_desc": "Краткое описание (Макс. 45 символов)",
-        "short_desc_placeholder": "Например: Люблю путешествия ✨",
         "description_placeholder": "Опишите ваш профиль, ваши особенности...",
         "phone_placeholder": "Например: +7 912 345 6789",
         "body_type": "Тип фигуры",
@@ -5717,7 +5751,15 @@
       "admin_legal_confirm_minor": "Опубликовать это исправление ({language})? Прежние согласия сохраняются.",
       "admin_legal_confirm_terms": "Опубликовать новый договор ({language})? Рекламодатели, принявшие его на этом языке, должны будут принять его снова.",
       "admin_legal_confirm_notice": "Опубликовать новое предупреждение ({language})? Оно снова покажется посетителям, принявшим его на этом языке.",
-      "admin_legal_leave_confirm": "Выйти без публикации? Набранный текст будет потерян."
+      "admin_legal_leave_confirm": "Выйти без публикации? Набранный текст будет потерян.",
+      "refreshed_ago": "Поднято {ago}",
+      "favorites_need_account": "Для избранного нужен аккаунт посетителя: войдите или зарегистрируйтесь, чтобы сохранить этот профиль.",
+      "refresh_modal_hint": "Ваш профиль снова окажется вверху галереи. Короткое сообщение показывается под фото.",
+      "refresh_modal_label": "Короткое сообщение",
+      "refresh_modal_placeholder": "напр. Свободна сегодня вечером 🔥",
+      "refresh_modal_emojis": "Добавить эмодзи",
+      "inactive_notice": "5 дней без поднятия: посетители видят ваш профиль недоступным. Поднимите его, чтобы снова стать доступной.",
+      "inactive_soon_notice": "Без поднятия ваш профиль станет недоступным с {date}."
     },
     "support": {
       "title": "Сообщения",
@@ -6011,8 +6053,6 @@
       "form": {
         "display_name": "Ім'я для відображення",
         "display_name_placeholder": "Ваш псевдонім",
-        "short_desc": "Короткий опис (Макс. 45 символів)",
-        "short_desc_placeholder": "Наприклад: Люблю подорожі ✨",
         "description_placeholder": "Опишіть ваш профіль, ваші особливості...",
         "phone_placeholder": "Наприклад: +380 67 123 4567",
         "body_type": "Тип фігури",
@@ -6545,7 +6585,15 @@
       "admin_legal_confirm_minor": "Опублікувати це виправлення ({language})? Попередні згоди зберігаються.",
       "admin_legal_confirm_terms": "Опублікувати новий договір ({language})? Рекламодавці, які прийняли його цією мовою, мають прийняти його знову.",
       "admin_legal_confirm_notice": "Опублікувати нове попередження ({language})? Воно знову з'явиться відвідувачам, які прийняли його цією мовою.",
-      "admin_legal_leave_confirm": "Вийти без публікації? Набраний текст буде втрачено."
+      "admin_legal_leave_confirm": "Вийти без публікації? Набраний текст буде втрачено.",
+      "refreshed_ago": "Піднято {ago}",
+      "favorites_need_account": "Для обраного потрібен обліковий запис відвідувача: увійдіть або зареєструйтеся, щоб зберегти цей профіль.",
+      "refresh_modal_hint": "Ваш профіль знову опиниться вгорі галереї. Коротке повідомлення показується під фото.",
+      "refresh_modal_label": "Коротке повідомлення",
+      "refresh_modal_placeholder": "напр. Вільна сьогодні ввечері 🔥",
+      "refresh_modal_emojis": "Додати емодзі",
+      "inactive_notice": "5 днів без підняття: відвідувачі бачать ваш профіль недоступним. Підніміть його, щоб знову бути доступною.",
+      "inactive_soon_notice": "Без підняття ваш профіль стане недоступним з {date}."
     },
     "support": {
       "title": "Повідомлення",
@@ -6839,8 +6887,6 @@
       "form": {
         "display_name": "الاسم المعروض",
         "display_name_placeholder": "اسم المستخدم الخاص بك",
-        "short_desc": "وصف موجز (45 حرفًا كحد أقصى)",
-        "short_desc_placeholder": "مثال: عاشق السفر ✨",
         "description_placeholder": "صف ملفك الشخصي وتخصصاتك...",
         "phone_placeholder": "مثال: +33 6 12 34 56 78",
         "body_type": "نوع الجسم",
@@ -7373,7 +7419,15 @@
       "admin_legal_confirm_minor": "نشر هذا التصحيح ({language})؟ تبقى الموافقات السابقة قائمة.",
       "admin_legal_confirm_terms": "نشر هذا العقد الجديد ({language})؟ سيتعين على المعلنين الذين قبلوه بهذه اللغة قبوله من جديد.",
       "admin_legal_confirm_notice": "نشر هذا التنبيه الجديد ({language})؟ سيظهر من جديد للزوار الذين قبلوه بهذه اللغة.",
-      "admin_legal_leave_confirm": "المغادرة دون نشر؟ سيُفقد النص الجاري تحريره."
+      "admin_legal_leave_confirm": "المغادرة دون نشر؟ سيُفقد النص الجاري تحريره.",
+      "refreshed_ago": "رُفع {ago}",
+      "favorites_need_account": "تتطلب المفضلة حساب زائر: سجّل الدخول أو أنشئ حساباً للاحتفاظ بهذا الملف.",
+      "refresh_modal_hint": "يعود ملفك إلى أعلى المعرض. تظهر الرسالة القصيرة تحت صورتك.",
+      "refresh_modal_label": "رسالة قصيرة",
+      "refresh_modal_placeholder": "مثال: متاحة الليلة 🔥",
+      "refresh_modal_emojis": "إضافة رمز تعبيري",
+      "inactive_notice": "لم يُرفع ملفك منذ 5 أيام: يراه الزوار غير متاح. ارفعه لتصبح متاحاً من جديد.",
+      "inactive_soon_notice": "من دون رفع، سيظهر ملفك غير متاح ابتداءً من {date}."
     },
     "support": {
       "title": "الرسائل",

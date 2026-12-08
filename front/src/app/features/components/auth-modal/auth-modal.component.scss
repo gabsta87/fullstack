@@ -119,3 +119,13 @@ $gray-text: #a09890;
     &:hover { color: #{$text-dark}; }
   }
 }
+
+// Why the login is asked (e.g. favorites need a visitor account)
+.auth-notice {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--ion-color-primary-tint, #fde8f0);
+  color: var(--text-dark, #222);
+  font-size: 0.9rem;
+}

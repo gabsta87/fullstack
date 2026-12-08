@@ -114,6 +114,22 @@
       1px  1px 0 var(--surface),
       0 2px 4px rgba(255, 255, 255, 0.8);
   }
+
+  // "Refreshed 3 hours ago": smaller than the location, same halo
+  .wcard-refreshed {
+    margin: 1px 0 0 0;
+    font-size: 0.72rem;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    text-shadow:
+      -1px -1px 0 var(--surface),
+      1px -1px 0 var(--surface),
+      -1px  1px 0 var(--surface),
+      1px  1px 0 var(--surface);
+    ion-icon { font-size: 0.85rem; }
+  }
 }
 
 // ── Short description (ou smileys) ──────────────────────────────────────────

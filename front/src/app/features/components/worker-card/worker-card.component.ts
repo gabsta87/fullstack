@@ -5,7 +5,8 @@ import {IonBadge, IonCard, IonCardContent, IonIcon, IonRippleEffect} from '@ioni
 import {WorkerService} from '../../services/worker.service';
 import {WorkerMinimalProfile} from "../../models/user.model";
 import {addIcons} from "ionicons";
-import {heart, personCircleOutline, shieldCheckmark} from "ionicons/icons";
+import {arrowUpCircleOutline, heart, personCircleOutline, shieldCheckmark} from "ionicons/icons";
+import {timeAgo} from "../../utils/time-ago";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AuthService} from "../../services/auth.service";
 import {ClientAccountService} from "../../services/client-account.service";
@@ -35,7 +36,7 @@ export class WorkerCardComponent implements OnInit, OnDestroy {
     private clientAccountService: ClientAccountService,
   ) {
     addIcons({
-      heart, personCircleOutline, shieldCheckmark
+      heart, personCircleOutline, shieldCheckmark, arrowUpCircleOutline
     });
   }
 
@@ -66,6 +67,11 @@ export class WorkerCardComponent implements OnInit, OnDestroy {
       queryParams: { id: this.worker.id },
       state: { from: this.router.url }
     });
+  }
+
+  /** "3 hours ago" (site language), empty when never refreshed. */
+  refreshedAgo(): string {
+    return timeAgo(this.worker.lastRefreshed, this.languageService.currentCode);
   }
 
   // ── Display URL ────────────────────────────────____________________________

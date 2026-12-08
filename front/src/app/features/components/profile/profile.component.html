@@ -36,6 +36,12 @@
                     {{ worker.geographicZone?.name }}
                   </p>
                 }
+                @if (refreshedAgo(); as ago) {
+                  <p class="location refreshed">
+                    <ion-icon name="arrow-up-circle-outline" aria-hidden="true"></ion-icon>
+                    {{ languageService.msg('refreshed_ago', { ago: ago }) }}
+                  </p>
+                }
               </div>
             </section>
             <!-- Admins moderate from here, without going back to the dashboard -->
@@ -66,13 +72,23 @@
               </section>
             }
             <!-- Actions: contact as the main one, the rest as small buttons -->
-            @if (worker.available || isClient) {
+            @if (worker.available || isClient || isAnonymous) {
               <section class="profile-card actions-card">
                 @if (worker.available) {
                   <ion-button class="contact-btn" color="primary" (click)="openContactModal()">
                     <ion-icon slot="start" name="call-outline"></ion-icon>
                     {{ t.worker_profile?.contact_btn }}
                   </ion-button>
+                }
+                @if (isAnonymous) {
+                  <div class="secondary-actions">
+                    <ion-button fill="outline" color="medium" class="icon-action"
+                      [attr.aria-label]="t.worker_profile?.favorite" [title]="languageService.msg('favorites_need_account')"
+                      (click)="favoriteAsAnonymous()">
+                      <ion-icon slot="start" name="heart-outline"></ion-icon>
+                      <span class="btn-label">{{ t.worker_profile?.favorite }}</span>
+                    </ion-button>
+                  </div>
                 }
                 @if (isClient) {
                   <div class="secondary-actions">
