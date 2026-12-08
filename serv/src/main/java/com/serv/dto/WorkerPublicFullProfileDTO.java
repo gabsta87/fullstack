@@ -33,7 +33,9 @@ public record WorkerPublicFullProfileDTO(
         Boolean           isCertified,
         List<CommentDTO>  comments,
         List<SpokenLanguageDTO> spokenLanguages,
-        String            lastRefreshed
+        String            lastRefreshed,
+        // Age checked by an admin on an identity document
+        Boolean           ageCertified
 ) {
     /** As seen by anyone: flagged comments are left out. */
     public static WorkerPublicFullProfileDTO from(Worker w) {
@@ -72,7 +74,8 @@ public record WorkerPublicFullProfileDTO(
                         .map(SpokenLanguageDTO::from)
                         .sorted(Comparator.comparingInt(SpokenLanguageDTO::level).reversed())
                         .toList(),
-                w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null
+                w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
+                w.isAgeCertified()
         );
     }
 }

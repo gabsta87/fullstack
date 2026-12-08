@@ -456,6 +456,44 @@ public class MediaStorageService {
         return java.util.Optional.of(CERTIFICATION_URL_PREFIX + workerId + "/" + newName);
     }
 
+    // ── Age verification images (identity document, selfie) ──────────────────
+
+    /** API path prefix stored as the URL of age verification images. */
+    public static final String AGE_DOCUMENT_URL_PREFIX = "/admin/age-documents/";
+    private static final String AGE_SUBDIR = "age";
+
+    /** Stores an age verification image in the private directory, re-encoded (metadata removed). @return its URL */
+    public String saveAgeDocument(MultipartFile file, UUID workerId) throws IOException {
+        BufferedImage image = readValidatedImage(file);
+        String baseName = UUID.randomUUID() + ".jpg";
+        writeJpeg(image, resolvePrivateDir(workerId, AGE_SUBDIR).resolve(baseName), MAX_STORED_SIDE);
+        return AGE_DOCUMENT_URL_PREFIX + workerId + "/" + baseName;
+    }
+
+    /** Resolves an age verification image for an admin: empty for anything that is not one of this worker's files. */
+    public java.util.Optional<Path> findAgeDocument(UUID workerId, String fileName) {
+        if (fileName == null || !PRIVATE_FILE_NAME.matcher(fileName).matches()) {
+            return java.util.Optional.empty();
+        }
+        Path dir = privateBaseDir().resolve(workerId.toString()).resolve(AGE_SUBDIR).normalize();
+        Path file = dir.resolve(fileName).normalize();
+        if (!file.startsWith(dir) || !Files.isRegularFile(file)) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.of(file);
+    }
+
+    /** Deletes an age verification image given its URL (nothing if it is not one of this worker's). */
+    public void deleteAgeDocument(UUID workerId, String url) {
+        if (url == null || !url.startsWith(AGE_DOCUMENT_URL_PREFIX + workerId + "/")) return;
+        try {
+            java.util.Optional<Path> file = findAgeDocument(workerId, url.substring(url.lastIndexOf('/') + 1));
+            if (file.isPresent()) Files.delete(file.get());
+        } catch (IOException e) {
+            log.warn("Could not delete an age verification image of worker {}: {}", workerId, e.getMessage());
+        }
+    }
+
     private void deletePrivateCertificationFile(UUID workerId, String url) throws IOException {
         if (url == null || !url.startsWith(CERTIFICATION_URL_PREFIX)) return;
         String fileName = url.substring(url.lastIndexOf('/') + 1);

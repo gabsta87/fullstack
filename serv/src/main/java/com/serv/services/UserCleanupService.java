@@ -20,6 +20,7 @@ public class UserCleanupService {
 
     private final MediaStorageService storageService;
     private final CertificationRequestRepository certificationRequestRepository;
+    private final com.serv.database.repositories.AgeVerificationRepository ageVerificationRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final AdminAuditLogRepository adminAuditLogRepository;
     private final ClientRepository clientRepository;
@@ -77,6 +78,7 @@ public class UserCleanupService {
             // to the account, so an address registered again starts with no right at all
             adminAuditLogRepository.detachAdmin(user.getId(), user.getId().toString(), AdminAuditLogDTO.displayName(user));
             certificationRequestRepository.releaseReviewsOf(user.getId());
+            ageVerificationRepository.releaseReviewsOf(user.getId());
             legalTextRepository.clearAuthor(user.getId());
             adminConversationService.detach((Admin) user);
         }
