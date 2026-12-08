@@ -54,6 +54,15 @@ public final class Responses {
         }
     }
 
+    /** How the moderation list is grouped: one row per author, or per number. */
+    public enum GroupBy { AUTHOR, NUMBER }
+
+    /**
+     * Ratings of one author (authorRef, entryId null) or of one number (entryId, authorRef null):
+     * how many, how many hidden, their mean score and the last change.
+     */
+    public record RatingGroup(String authorRef, Long entryId, long ratings, long hidden, Double average, Instant lastUpdate) {}
+
     /** average: mean score of every rating matching the filters (all pages), null when none. */
     public record PageResult<T>(List<T> items, long total, int page, int size, Double average) {}
 }

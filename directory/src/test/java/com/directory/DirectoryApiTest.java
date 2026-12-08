@@ -295,6 +295,66 @@ class DirectoryApiTest {
     }
 
     @Test
+    @DisplayName("Moderation grouped by author or by number: counts, hidden counts, mean score; the hidden filter applies")
+    void moderationGroups() throws Exception {
+        String writer = author();
+        String other = author();
+        String a = phone("+41790000020");
+        String b = phone("+41790000021");
+        rate(a, writer, 1, List.of("THEFT"), "Stole my phone").andExpect(status().isCreated());
+        rate(b, writer, 5, List.of(), "Lovely").andExpect(status().isCreated());
+        rate(a, other, 2, List.of("THEFT"), null).andExpect(status().isCreated());
+
+        JsonNode byAuthor = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(byAuthor.get("total").asLong()).isEqualTo(2);
+        JsonNode mine = null;
+        for (JsonNode g : byAuthor.get("items")) if (writer.equals(g.get("authorRef").asString())) mine = g;
+        assertThat(mine).isNotNull();
+        assertThat(mine.get("ratings").asLong()).isEqualTo(2);
+        assertThat(mine.get("average").asDouble()).isEqualTo(3.0);
+        assertThat(mine.get("hidden").asLong()).isZero();
+        assertThat(mine.get("entryId").isNull()).isTrue();
+
+        JsonNode byNumber = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(byNumber.get("total").asLong()).isEqualTo(2);
+        JsonNode numberA = null;
+        for (JsonNode g : byNumber.get("items")) if (g.get("ratings").asLong() == 2) numberA = g;
+        assertThat(numberA).isNotNull();
+        assertThat(numberA.get("average").asDouble()).isEqualTo(1.5);
+        assertThat(numberA.get("authorRef").isNull()).isTrue();
+
+        // Hide one rating of number A: counted as hidden, and only that group with hidden=true
+        long entryA = numberA.get("entryId").asLong();
+        long theft = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings").param("authorRef", writer)
+                        .param("entryId", String.valueOf(entryA)))).andReturn().getResponse().getContentAsString())
+                .get("items").get(0).get("id").asLong();
+        mvc.perform(withKey(post("/api/v1/moderation/ratings/" + theft + "/hide"))).andExpect(status().isOk());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER").param("hidden", "true")))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].entryId").value(entryA))
+                .andExpect(jsonPath("$.items[0].ratings").value(1))
+                .andExpect(jsonPath("$.items[0].hidden").value(1));
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("hidden", "false")))
+                .andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    @DisplayName("Grouped moderation list: missing or unknown grouping, bad pages give 400; no key gives 401")
+    void moderationGroupsBadInput() throws Exception {
+        mvc.perform(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR")).andExpect(status().isUnauthorized());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups"))).andExpect(status().isBadRequest());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "PHONE"))).andExpect(status().isBadRequest());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("size", "1000")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER").param("page", "-1")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER").param("hidden", "maybe")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Moderation: bad pages, bad pseudonyms and bad ids give 400, never 500")
     void moderationBadInput() throws Exception {
         mvc.perform(withKey(get("/api/v1/moderation/ratings").param("size", "1000"))).andExpect(status().isBadRequest());

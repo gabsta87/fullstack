@@ -6,7 +6,9 @@ import com.directory.api.Requests.RatingRequest;
 import com.directory.api.Responses.LookupResult;
 import com.directory.api.Responses.ModerationRating;
 import com.directory.api.Responses.MyRating;
+import com.directory.api.Responses.GroupBy;
 import com.directory.api.Responses.PageResult;
+import com.directory.api.Responses.RatingGroup;
 import com.directory.service.DirectoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
@@ -60,6 +62,15 @@ public class DirectoryController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "50") int size) {
         return service.search(authorRef, entryId, hidden, page, size);
+    }
+
+    /** The same ratings grouped by author or by number (by=AUTHOR|NUMBER). */
+    @GetMapping("/moderation/ratings/groups")
+    public PageResult<RatingGroup> groups(@RequestParam GroupBy by,
+                                          @RequestParam(required = false) Boolean hidden,
+                                          @RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "50") int size) {
+        return service.groups(by, hidden, page, size);
     }
 
     @PostMapping("/moderation/ratings/{ratingId}/hide")
