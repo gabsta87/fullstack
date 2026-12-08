@@ -17,7 +17,7 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class EmailTemplates {
 
-    public enum Kind { VERIFY_EMAIL, RESET_PASSWORD, ADMIN_INVITATION, BACK_ONLINE, PASSWORD_CHANGED, EMAIL_CHANGED }
+    public enum Kind { VERIFY_EMAIL, RESET_PASSWORD, ADMIN_INVITATION, BACK_ONLINE, PASSWORD_CHANGED, EMAIL_CHANGED, CITY_ALERT }
 
     public record RenderedEmail(String subject, String html) {}
 
@@ -32,6 +32,15 @@ public class EmailTemplates {
      * @param args   values for the {0}, {1}… placeholders of the intro (escaped like the rest of the text)
      */
     public RenderedEmail render(Kind kind, String url, Locale locale, Object... args) {
+        return render(kind, url, null, locale, args);
+    }
+
+    /** City alert: {0} the profile's name, {1} the city; ends with the link that stops the alert. */
+    public RenderedEmail renderCityAlert(String profileUrl, String unsubscribeUrl, Locale locale, String name, String city) {
+        return render(Kind.CITY_ALERT, profileUrl, unsubscribeUrl, locale, name, city);
+    }
+
+    private RenderedEmail render(Kind kind, String url, String unsubscribeUrl, Locale locale, Object... args) {
         String prefix = switch (kind) {
             case VERIFY_EMAIL -> "email.verify.";
             case RESET_PASSWORD -> "email.reset.";
@@ -39,6 +48,7 @@ public class EmailTemplates {
             case BACK_ONLINE -> "email.back.";
             case PASSWORD_CHANGED -> "email.password-changed.";
             case EMAIL_CHANGED -> "email.email-changed.";
+            case CITY_ALERT -> "email.city.";
         };
         String safeUrl = HtmlUtils.htmlEscape(url, "UTF-8");
         String html = "<html><head><meta charset=\"UTF-8\"></head><body>"
@@ -53,6 +63,9 @@ public class EmailTemplates {
                 + "<p>" + text("email.fallback", locale) + "<br>"
                 + "<a href='" + safeUrl + "'>" + safeUrl + "</a></p>"
                 + (kind == Kind.BACK_ONLINE ? "<p>" + text("email.back.why", locale) + "</p>" : "")
+                + (unsubscribeUrl == null ? "" : "<p style='font-size: 12px; color: #666;'>" + text("email.city.why", locale, args)
+                        + "<br><a href='" + HtmlUtils.htmlEscape(unsubscribeUrl, "UTF-8") + "'>"
+                        + text("email.city.unsubscribe", locale) + "</a></p>")
                 + "<p>" + text("email.signature", locale) + "<br>" + text("email.team", locale) + "</p>"
                 + "</body></html>";
         return new RenderedEmail(messageSource.getMessage(prefix + "subject", args, locale), html);

@@ -31,6 +31,7 @@ public final class TableNames {
     public static final String COMMENTS = "comments";
     public static final String REPORTS = "reports";
     public static final String AVAILABILITY_ALERTS = "availability_alerts";
+    public static final String CITY_ALERTS_SENT = "city_alerts_sent";
 
     // Support messages (users -> admins)
     public static final String SUPPORT_TICKETS = "support_tickets";

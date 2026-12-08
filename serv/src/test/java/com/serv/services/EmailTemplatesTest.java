@@ -67,4 +67,18 @@ class EmailTemplatesTest {
         assertThat(email.html()).contains("&lt;b&gt;Luna&lt;/b&gt;").doesNotContain("<b>Luna");
         assertThat(email.subject()).isEqualTo("<b>Luna</b> est de retour sur Venus"); // plain-text header
     }
+
+    @Test
+    @DisplayName("City alert: name and city in every language, apostrophes kept, escaped, with the unsubscribe link")
+    void cityAlert() {
+        for (String tag : new String[]{"en", "fr", "de", "es", "pt", "it", "ru", "uk", "ar"}) {
+            EmailTemplates.RenderedEmail email = templates.renderCityAlert("https://venus.test/profile?id=1",
+                    "https://venus.test/city-alert/unsubscribe?token=abc", Locale.forLanguageTag(tag), "Luna", "Genève");
+            assertThat(email.subject()).as(tag).contains("Luna").contains("Genève").doesNotContain("{");
+            assertThat(email.html()).as(tag).contains("https://venus.test/city-alert/unsubscribe?token=abc")
+                    .contains("https://venus.test/profile?id=1").doesNotContain("{").doesNotContain("email.");
+        }
+        assertThat(templates.renderCityAlert("u", "x", Locale.ITALIAN, "L", "G").html()).contains("un&#39;e-mail");
+        assertThat(templates.renderCityAlert("u", "x", Locale.FRENCH, "<b>L</b>", "G").html()).contains("&lt;b&gt;L&lt;/b&gt;");
+    }
 }

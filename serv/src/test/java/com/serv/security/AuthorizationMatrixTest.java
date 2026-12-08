@@ -131,6 +131,8 @@ class AuthorizationMatrixTest extends IntegrationTest {
 
     static Stream<Endpoint> clientEndpoints() {
         return Stream.of(
+                new Endpoint(HttpMethod.GET, "/account/client/city-alert"),
+                new Endpoint(HttpMethod.PUT, "/account/client/city-alert"),
                 new Endpoint(HttpMethod.GET, "/account/client/me"),
                 new Endpoint(HttpMethod.GET, "/account/client/favorites"),
                 new Endpoint(HttpMethod.GET, "/account/client/availability-alerts"),
@@ -283,6 +285,8 @@ class AuthorizationMatrixTest extends IntegrationTest {
         assertThat(statusOf(new Endpoint(HttpMethod.GET, "/common/regions"), null)).isEqualTo(200);
         // No legal text in the emptied test database: 404, but never refused to anonymous visitors
         assertThat(statusOf(new Endpoint(HttpMethod.GET, "/common/legal/ADULT_NOTICE"), null)).isNotIn(401, 403);
+        // Link of the city alert emails: no login (400 here, without a body, but never refused)
+        assertThat(statusOf(new Endpoint(HttpMethod.POST, "/auth/city-alert/unsubscribe"), null)).isNotIn(401, 403);
     }
 
     @Test

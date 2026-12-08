@@ -64,6 +64,23 @@ public class Client extends VenusUser {
     @OneToMany(mappedBy = "author", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private Collection<Comment> comments = new ArrayList<>();
 
+    /**
+     * City alert: an email when a profile arrives in this zone (a city, or a region with its cities). Null: no alert.
+     * The language is the site's when the alert was set (emails go out later, outside any request); the token
+     * lets the unsubscribe link of the emails work without logging in.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "alert_zone_id")
+    @lombok.ToString.Exclude
+    @lombok.EqualsAndHashCode.Exclude
+    private GeographicZone alertZone;
+
+    @Column(name = "alert_language", length = 10)
+    private String alertLanguage;
+
+    @Column(name = "alert_unsubscribe_token", length = 64)
+    private String alertUnsubscribeToken;
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     public Client(Email email, String password) {
