@@ -40,6 +40,8 @@ export interface CertificationRequest {
   processedAt: string;
   lockedAt?: string;
   comment?: string;
+  /** Current photos of the profile: only in the admins' list of pending requests. */
+  profilePhotoUrls?: string[];
 }
 
 export interface AdminLog {

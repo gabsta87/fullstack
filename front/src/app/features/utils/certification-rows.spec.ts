@@ -1,4 +1,4 @@
-import {certificationRows, rowImages} from './certification-rows';
+import {certificationRows, profileImages, referenceImages, rowImages} from './certification-rows';
 import {AgeVerificationRequest, CertificationRequest} from '../models/common.model';
 
 describe('certificationRows', () => {
@@ -22,5 +22,16 @@ describe('certificationRows', () => {
     expect(rowImages(photoRow)).toEqual(['/admin/certification-photos/a/b.jpg']);
     const ageRow = certificationRows([], [{...age[0], documentUrl: 'd', selfieUrl: 's', profilePhotoUrls: ['p1', 'p2']} as AgeVerificationRequest], 'all')[0];
     expect(rowImages(ageRow)).toEqual(['d', 's', 'p1', 'p2']);
+    expect(referenceImages(ageRow)).toEqual(['d', 's']);
+    expect(profileImages(ageRow)).toEqual(['p1', 'p2']);
+  });
+
+  it('shows the profile photos of a photo request after its certification photo', () => {
+    const row = certificationRows([{...photo[0], certificationPhotoUrl: 'c', profilePhotoUrls: ['p1']} as CertificationRequest], [], 'all')[0];
+    expect(referenceImages(row)).toEqual(['c']);
+    expect(profileImages(row)).toEqual(['p1']);
+    expect(rowImages(row)).toEqual(['c', 'p1']);
+    // Older answers without the field: only the certification photo
+    expect(profileImages(certificationRows([{...photo[0], certificationPhotoUrl: 'c'} as CertificationRequest], [], 'all')[0])).toEqual([]);
   });
 });

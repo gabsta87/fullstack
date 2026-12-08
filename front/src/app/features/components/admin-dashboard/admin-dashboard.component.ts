@@ -12,7 +12,6 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-  IonList,
   IonModal,
   IonSegment,
   IonSegmentButton,
@@ -63,7 +62,7 @@ import {AdminSupportComponent} from "../admin-support/admin-support.component";
 import {AdminDirectoryComponent} from "../admin-directory/admin-directory.component";
 import {AdminDirectoryConfigComponent} from "../admin-directory-config/admin-directory-config.component";
 import {PendingCounts} from "../../models/support.model";
-import {CertificationFilter, CertificationRow, certificationRows, rowImages} from "../../utils/certification-rows";
+import {CertificationFilter, CertificationRow, certificationRows, profileImages, referenceImages, rowImages} from "../../utils/certification-rows";
 import {ImageViewerComponent} from "../image-viewer/image-viewer.component";
 import {PrivateThumbComponent} from "../private-thumb/private-thumb.component";
 import {birthdateCheck} from "../../utils/age-review";
@@ -78,7 +77,7 @@ const OPEN_TABS: AdminTab[] = ['legal', 'logs', 'team', 'settings'];
 
 @Component({
     selector: 'app-admin-dashboard',
-    imports: [ImageViewerComponent, PrivateThumbComponent, CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonList, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
+    imports: [ImageViewerComponent, PrivateThumbComponent, CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
         HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent, AdminLegalComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -643,15 +642,24 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   }
 
   // ── Certifications handled from the row ──
-  readonly rowImages = rowImages;
+  readonly referenceImages = referenceImages;
+  readonly profileImages = profileImages;
   rowBusy = false;
   viewerUrls: string[] | null = null;
   viewerIndex = 0;
   viewerCaptions: string[] = [];
 
+  /** Caption of the i-th image of the row (reference images first, then the profile photos). */
   rowCaption(row: CertificationRow, i: number): string {
+    const references = referenceImages(row).length;
+    if (i >= references) return this.languageService.msg('age_review_profile_photos');
     if (row.kind === 'photo') return this.languageService.msg('certification_photo');
-    return this.languageService.msg(i === 0 ? 'age_cert_document' : i === 1 ? 'age_cert_selfie' : 'age_review_profile_photos');
+    return this.languageService.msg(i === 0 ? 'age_cert_document' : 'age_cert_selfie');
+  }
+
+  /** Arrows of the profile photos strip: one view further or back. */
+  scrollThumbs(strip: HTMLElement, direction: 1 | -1) {
+    strip.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: 'smooth' });
   }
 
   openRowImages(row: CertificationRow, index: number) {
