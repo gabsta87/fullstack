@@ -79,7 +79,12 @@ public class WorkerController {
     public ResponseEntity<WorkerPublicFullProfileDTO> getProfile(@PathVariable UUID id, Authentication authentication) {
         return workerRepository.findByIdWithPhotos(id)
                 .filter(w -> w.isValid() || isAdmin(authentication) || isOwner(authentication, w))
-                .map(w -> ResponseEntity.ok(WorkerPublicFullProfileDTO.from(w)))
+                .map(w -> {
+                    boolean moderator = isAdmin(authentication) || isOwner(authentication, w);
+                    String viewer = viewerId(authentication);
+                    return ResponseEntity.ok(WorkerPublicFullProfileDTO.from(w, c -> !c.isFlagged() || moderator
+                            || (viewer != null && c.getAuthor() != null && viewer.equals(c.getAuthor().getId().toString()))));
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -89,8 +94,11 @@ public class WorkerController {
     }
 
     private static boolean isOwner(Authentication authentication, Worker worker) {
-        return authentication instanceof JwtAuthenticationToken jwt
-                && worker.getId().toString().equals(jwt.getToken().getClaimAsString(JwtProvider.CLAIM_USER_ID));
+        return worker.getId().toString().equals(viewerId(authentication));
+    }
+
+    private static String viewerId(Authentication authentication) {
+        return authentication instanceof JwtAuthenticationToken jwt ? jwt.getToken().getClaimAsString(JwtProvider.CLAIM_USER_ID) : null;
     }
 
 }

@@ -14,10 +14,13 @@ import {
 } from '@ionic/angular';
 import {AuthModalComponent} from '../auth-modal/auth-modal.component';
 import {timeAgo} from '../../utils/time-ago';
+import {WorkerAccountService} from '../../services/worker-account.service';
 import {addIcons} from 'ionicons';
 import {
   alertCircleOutline,
   arrowUpCircleOutline,
+  flag,
+  flagOutline,
   bodyOutline,
   calendarOutline,
   callOutline,
@@ -84,6 +87,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   isClient       = false;
   /** Not logged in: the favorite button leads to the login, with a word on why. */
   isAnonymous    = false;
+  /** The advertiser looking at their own profile: they can flag its comments. */
+  isOwner        = false;
   isImageOpen    = false;
   isContactOpen  = false;
 
@@ -104,7 +109,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
               protected languageService : LanguageManagerService,
               private adminService: AdminService,
               private workerService: WorkerService,
-              private modalCtrl: ModalController
+              private modalCtrl: ModalController,
+              private workerAccountService: WorkerAccountService
   ) {
     addIcons({
       callOutline, logoWhatsapp, heartOutline, heart,
@@ -112,7 +118,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
       bodyOutline, timeOutline, womanOutline, personOutline,
-      alertCircleOutline, arrowUpCircleOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
+      alertCircleOutline, arrowUpCircleOutline, flag, flagOutline, shieldCheckmarkOutline, shieldCheckmark, trashOutline, banOutline, lockClosedOutline, lockOpenOutline
     });
   }
 
@@ -129,6 +135,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     const currentUser = this.authService.getUser();
     this.isClient = currentUser?.role === 'CLIENT';
     this.isAnonymous = !currentUser;
+    this.isOwner = !!this.worker && currentUser?.role === UserRole.WORKER && currentUser.id === this.worker.id;
 
     if (this.worker && this.worker.comments) {
       this.sortAndPrepareComments(currentUser?.id);
@@ -186,6 +193,19 @@ export class ProfileComponent implements OnInit, OnDestroy {
       await this.clientAccountService.addFavorite(this.worker.id);
     } catch (error) {
       console.error('Could not add the favorite', error);
+    }
+  }
+
+  /** Flags a comment of one's own profile (optional reason); it disappears for visitors until an admin decides. */
+  async flagComment(comment: Comment): Promise<void> {
+    const reason = prompt(this.languageService.msg('comment_flag_prompt'));
+    if (reason === null) return;
+    try {
+      const saved = await this.workerAccountService.flagComment(comment.id, reason);
+      comment.flagged = saved.flagged;
+    } catch (err) {
+      console.error('Could not flag the comment', err);
+      alert(this.languageService.msg((err as { status?: number })?.status === 409 ? 'comment_flag_kept' : 'generic_error'));
     }
   }
 

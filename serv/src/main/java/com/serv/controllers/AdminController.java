@@ -604,6 +604,9 @@ public class AdminController {
         }
 
         commentRepository.delete(c);
+        if (c.isFlagged()) {
+            sseStreamService.broadcastAdminEvent("COMMENT_UPDATED", id);
+        }
 
         logAdminAction(admin, "COMMENT_DELETED", Map.of("commentId", id, "workerId", targetWorker != null ? targetWorker.getId().toString() : "",
                         "content", excerpt(c.getContent())),
@@ -629,6 +632,41 @@ public class AdminController {
                 "Comment edited on worker #" + comment.getWorker().getId());
 
         return ResponseEntity.ok(CommentDTO.from(comment));
+    }
+
+    /** Comments flagged by the advertisers, hidden until an admin deletes or restores them; oldest flag first. */
+    @GetMapping("/comments/flagged")
+    @Transactional(readOnly = true)
+    public List<FlaggedCommentDTO> getFlaggedComments() {
+        return commentRepository.findFlagged().stream().map(FlaggedCommentDTO::from).toList();
+    }
+
+    /**
+     * The flag was not justified: the comment is public again and cannot be flagged again until its author edits it.
+     * Counted on the advertiser (flags restored by an admin).
+     */
+    @PostMapping("/comments/{id}/restore")
+    @Transactional
+    public CommentDTO restoreComment(@PathVariable Long id, Admin admin) {
+        Comment c = commentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
+        if (!c.isFlagged()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This comment is not flagged.");
+        }
+        String reason = c.getFlagReason();
+        c.setFlaggedAt(null);
+        c.setFlagReason(null);
+        c.setModerationCleared(true);
+        Worker worker = c.getWorker();
+        worker.setCommentFlagsRejected(worker.getCommentFlagsRejected() + 1);
+        commentRepository.save(c);
+        workerRepository.save(worker);
+
+        logAdminAction(admin, "COMMENT_RESTORED", worker,
+                "Flagged comment restored on worker #" + worker.getId(),
+                Map.of("commentId", id, "content", excerpt(c.getContent()), "flagReason", reason == null ? "" : excerpt(reason)));
+        sseStreamService.broadcastAdminEvent("COMMENT_UPDATED", id);
+        return CommentDTO.from(c);
     }
 
     // REPORTS

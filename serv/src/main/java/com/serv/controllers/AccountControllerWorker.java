@@ -37,6 +37,7 @@ public class AccountControllerWorker {
     private final ServiceRepository serviceRepository;
     private final GeographicZoneRepository geographicZoneRepository;
     private final CertificationRequestRepository certificationRequestRepository;
+    private final CommentRepository commentRepository;
     private final MediaStorageService mediaStorageService;
     private final SseStreamService sseStreamService;
     private final com.serv.services.AvailabilityAlertService availabilityAlertService;
@@ -103,6 +104,36 @@ public class AccountControllerWorker {
             @Valid @RequestBody(required = false) RefreshRequest body, Worker worker) {
         var result = galleryRefreshService.refresh(worker.getId(), body == null ? null : body.shortDescription());
         return ResponseEntity.status(result.done() ? HttpStatus.OK : HttpStatus.TOO_MANY_REQUESTS).body(result.status());
+    }
+
+    /**
+     * Flags a comment of the advertiser's own profile: hidden from the public at once, until an admin deletes or
+     * restores it. Idempotent; 409 when an admin already restored it (until its author edits it).
+     */
+    @PutMapping("/comments/{commentId}/flag")
+    @Transactional
+    public com.serv.dto.CommentDTO flagComment(@PathVariable Long commentId,
+                                               @Valid @RequestBody(required = false) com.serv.requests.FlagComment body,
+                                               Worker workerArg) {
+        Comment comment = commentRepository.findById(commentId)
+                .filter(c -> c.getWorker() != null && c.getWorker().getId().equals(workerArg.getId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
+        if (comment.isFlagged()) {
+            return com.serv.dto.CommentDTO.from(comment);
+        }
+        if (comment.isModerationCleared()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An admin already kept this comment.");
+        }
+        String reason = body == null || body.reason() == null || body.reason().isBlank() ? null : body.reason().strip();
+        comment.setFlaggedAt(java.time.Instant.now());
+        comment.setFlagReason(reason);
+        Worker worker = comment.getWorker();
+        worker.setCommentsFlagged(worker.getCommentsFlagged() + 1);
+        commentRepository.save(comment);
+        workerRepository.save(worker);
+        log.info("Worker {} flagged comment {}", worker.getId(), comment.getId());
+        sseStreamService.broadcastAdminEvent("COMMENT_UPDATED", comment.getId());
+        return com.serv.dto.CommentDTO.from(comment);
     }
 
     /** Media storage used by the worker and their limit, in bytes (shown on profile management). */

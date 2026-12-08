@@ -43,6 +43,25 @@ export interface Comment {
   /** Commented profile (shown in the client's "My comments") */
   workerUsername?: string;
   workerThumbUrl?: string;
+  /** Flagged by the advertiser: hidden from the public until an admin decides (seen by its author, the advertiser, admins) */
+  flagged?: boolean;
+}
+
+/** Matches FlaggedCommentDTO: a comment waiting for an admin (Reports tab). */
+export interface FlaggedComment {
+  id: number;
+  content: string;
+  date: string;
+  flaggedAt: string;
+  flagReason: string | null;
+  authorId: string;
+  authorUsername: string;
+  authorEmail: string;
+  workerId: string;
+  workerUsername: string;
+  /** Comments this advertiser flagged so far, and how many an admin restored */
+  workerCommentsFlagged: number;
+  workerFlagsRejected: number;
 }
 
 export interface AdminWorkerReport{

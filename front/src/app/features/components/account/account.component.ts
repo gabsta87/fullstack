@@ -28,7 +28,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {tap} from "rxjs/operators";
 import {ZoneSelectorComponent} from "../zone-selector/zone-selector.component";
 import { addIcons } from 'ionicons';
-import { heartDislikeOutline, checkmarkCircle, chatbubblesOutline, trashOutline, createOutline, openOutline } from 'ionicons/icons';
+import { heartDislikeOutline, checkmarkCircle, chatbubblesOutline, trashOutline, createOutline, openOutline, flag } from 'ionicons/icons';
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {AccountService} from "../../services/account-service";
@@ -61,7 +61,7 @@ export class AccountComponent implements OnInit {
     private route : ActivatedRoute,
     private router: Router
   ) {
-    addIcons({ heartDislikeOutline, checkmarkCircle,chatbubblesOutline, trashOutline, createOutline, openOutline });
+    addIcons({ heartDislikeOutline, checkmarkCircle,chatbubblesOutline, trashOutline, createOutline, openOutline, flag });
     this.currentUser$ = this.clientAccountService.getCurrentAccount().pipe(
       tap(user => {
         if (user) {

@@ -318,7 +318,8 @@
     font-size: 0.9rem;
   }
 
-  .author { font-weight: 600; }
+  // The author on the left, then date and action buttons together on the right
+  .author { font-weight: 600; margin-right: auto; }
 
   .mine-badge {
     margin-left: 6px;
@@ -722,8 +723,30 @@
 
 .admin-error { margin: 8px 0 0; color: var(--ion-color-danger); font-size: 0.85rem; }
 
+.comment-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+
+  &:hover { color: var(--ion-color-danger); background: rgba(var(--ion-color-danger-rgb), 0.08); }
+}
+
+// Flagged: only its author, the advertiser and admins see it, faded, until an admin decides
+.comment.flagged .comment-body { opacity: 0.55; }
+.comment-flagged {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--ion-color-danger);
+  ion-icon { vertical-align: -2px; }
+}
+
 .comment-delete {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   padding: 4px;

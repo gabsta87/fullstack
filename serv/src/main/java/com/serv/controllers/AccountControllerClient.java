@@ -171,9 +171,8 @@ public class AccountControllerClient {
             comm = new Comment(c, w, content);
             commentRepository.save(comm);
         }else{
-            // Edit comment
-            comm.setContent(content);
-            comm.refreshDate();
+            // Edit comment (a flagged one stays hidden until an admin decides on the new text)
+            comm.edit(content);
             commentRepository.save(comm);
         }
         return ResponseEntity.ok(CommentDTO.from(comm));

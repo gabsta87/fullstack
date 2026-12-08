@@ -8,7 +8,7 @@ import {GeographicZoneWithParent} from "../models/filter.model";
 import {AdminLog, AdminSetting, CertificationRequest, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
 import {AdminRight} from "../models/roles";
-import {AdminWorkerReport} from "../models/items.model";
+import {AdminWorkerReport, FlaggedComment} from "../models/items.model";
 import {AdminSupportTicket, AdminSupportTicketDetail, NO_PENDING, PendingCounts, TicketFilter} from "../models/support.model";
 
 @Injectable({
@@ -100,6 +100,14 @@ export class AdminService {
     shareReplay(1)
   );
 
+  private flaggedCommentsRefresh$ = new BehaviorSubject<void>(undefined);
+
+  /** Comments flagged by advertisers, hidden until an admin deletes or restores them (oldest flag first). */
+  public flaggedComments$: Observable<FlaggedComment[]> = this.flaggedCommentsRefresh$.pipe(
+    switchMap(() => this.http.get<FlaggedComment[]>(`${this.apiUrl}/comments/flagged`)),
+    shareReplay(1)
+  );
+
   public reportsSummary$: Observable<AdminWorkerReport[]> = this.reportsRefresh$.pipe(
     switchMap(() => this.http.get<AdminWorkerReport[]>(`${this.apiUrl}/reports-summary`)),
     shareReplay(1)
@@ -166,6 +174,13 @@ export class AdminService {
     // Settings changed by another admin
     this.adminEventSource.addEventListener('SETTINGS_UPDATED', () => {
       this.zone.run(() => this.settingsRefresh$.next());
+    });
+
+    this.adminEventSource.addEventListener('COMMENT_UPDATED', () => {
+      this.zone.run(() => {
+        this.flaggedCommentsRefresh$.next();
+        this.refreshPendingCounts();
+      });
     });
 
     this.adminEventSource.addEventListener('REPORT_UPDATED', () => {
@@ -310,7 +325,14 @@ export class AdminService {
 
   /** Deletes any comment (moderation), whoever wrote it. */
   deleteComment(commentId: number): Promise<unknown> {
-    return firstValueFrom(this.http.delete(`${this.apiUrl}/comments/${commentId}`));
+    return firstValueFrom(this.http.delete(`${this.apiUrl}/comments/${commentId}`))
+      .finally(() => this.flaggedCommentsRefresh$.next());
+  }
+
+  /** The flag was not justified: the comment is public again (and cannot be flagged again until edited). */
+  restoreComment(commentId: number): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/comments/${commentId}/restore`, {}))
+      .finally(() => this.flaggedCommentsRefresh$.next());
   }
 
   deleteUser(userId:string):Observable<any>{

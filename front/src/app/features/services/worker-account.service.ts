@@ -4,6 +4,7 @@ import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {tap} from "rxjs/operators";
 import {environment} from "../../../environments/environment";
 import {WorkerPrivateProfile, WorkerProfileUpdate} from "../models/user.model";
+import {Comment} from "../models/items.model";
 
 /** Media storage of the worker, in bytes. */
 export interface StorageUsage {
@@ -86,6 +87,11 @@ export class WorkerAccountService {
       }
       throw err;
     }
+  }
+
+  /** Flags a comment of one's own profile: hidden from the public until an admin deletes or restores it. */
+  flagComment(commentId: number, reason: string | null): Promise<Comment> {
+    return firstValueFrom(this.http.put<Comment>(`${this.base}/comments/${commentId}/flag`, { reason: reason?.trim() || null }));
   }
 
   async setAvailability(available: boolean): Promise<WorkerPrivateProfile> {

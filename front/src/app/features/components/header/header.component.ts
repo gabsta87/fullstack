@@ -90,7 +90,7 @@ export class HeaderComponent {
   /** e.g. "To handle: 2 Messages · 1 Certifications · 0 Reports" (labels of the dashboard tabs), minors when any. */
   pendingTooltip(p: PendingCounts, t: any): string {
     return `${t.admin?.support?.pending_title}: ${p.messages} ${t.admin?.tabs?.messages} · `
-      + `${p.certifications} ${t.admin?.tabs?.certifications} · ${p.reports} ${t.admin?.tabs?.reports}`
+      + `${p.certifications} ${t.admin?.tabs?.certifications} · ${p.reports + (p.comments ?? 0)} ${t.admin?.tabs?.reports}`
       + (p.minors ? ` · ${p.minors} ${t.admin?.minors_label}` : '');
   }
 
