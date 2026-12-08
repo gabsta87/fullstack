@@ -90,7 +90,7 @@ describe('AdminService live updates (SSE)', () => {
   });
 
   function counts(messages: number, certifications: number, reports: number) {
-    return { messages, certifications, reports, minors: 0, comments: 0, total: messages + certifications + reports };
+    return { messages, certifications, reports, minors: 0, comments: 0, ageCertifications: 0, total: messages + certifications + reports };
   }
 
   it('reloads the own account when another admin changed our rights, and tells the team table', () => {

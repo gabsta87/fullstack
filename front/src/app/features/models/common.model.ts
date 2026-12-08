@@ -71,3 +71,20 @@ export interface AdminSetting {
   min: number;
   max: number;
 }
+
+/** An age verification waiting for an admin (AgeVerificationDTO). */
+export interface AgeVerificationRequest {
+  id: number;
+  workerId: string;
+  workerUsername: string;
+  /** Birthdate the advertiser declared (yyyy-MM-dd), to compare with the document. */
+  declaredBirthdate: string | null;
+  /** Private images (identity document, selfie holding it), loaded with the admin token. */
+  documentUrl: string;
+  selfieUrl: string;
+  /** Public profile photos, to compare the face with the selfie. */
+  profilePhotoUrls: string[];
+  createdAt: string;
+  underReview: boolean;
+  lockedByAdminId: string | null;
+}

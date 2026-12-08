@@ -179,6 +179,18 @@ export class WorkerAccountService {
     return updatedAccount;
   }
 
+  /** Sends the identity document and the selfie holding it (age certification). */
+  async sendAgeVerification(document: File, selfie: File): Promise<WorkerPrivateProfile> {
+    const formData = new FormData();
+    formData.append('document', document);
+    formData.append('selfie', selfie);
+    const updatedAccount = await firstValueFrom(
+      this.http.post<WorkerPrivateProfile>(`${this.base}/age-verification`, formData)
+    );
+    this.accountSubject.next(updatedAccount);
+    return updatedAccount;
+  }
+
   async updateSpokenLanguages(profileLanguages: { language: string; level: number }[]) {
 
     const payload = { languages: profileLanguages };

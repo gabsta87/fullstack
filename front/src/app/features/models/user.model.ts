@@ -55,6 +55,16 @@ export interface WorkerPublicFullProfile extends WorkerMinimalProfile {
   languages: string[];
   comments : Comment[];
   spokenLanguages: SpokenLanguage[];
+  /** Age checked by an admin on an identity document (shield next to the age). */
+  ageCertified?: boolean;
+}
+
+/** The advertiser's age verification request (WorkerFullProfileDTO.ageVerification). */
+export interface AgeVerificationState {
+  status: 'PENDING_APPROVAL' | 'CERTIFIED' | 'REJECTED' | 'NOT_CERTIFIED';
+  /** Reason of a refusal or a revocation. */
+  comment?: string | null;
+  sentAt?: string | null;
 }
 
 // Matches WorkerFullProfileDTO (private profile of the logged-in worker)
@@ -73,6 +83,7 @@ export interface WorkerPrivateProfile extends WorkerPublicFullProfile {
   hidden : boolean;
   spokenLanguages: SpokenLanguage[];
   reviews: Comment[];
+  ageVerification?: AgeVerificationState | null;
 }
 
 // ==========================================

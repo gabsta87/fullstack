@@ -38,8 +38,19 @@ public record WorkerFullProfileDTO(
         // When the profile turns unavailable without a refresh (past: it already is)
         String        inactiveFrom,
         List<SpokenLanguageDTO> spokenLanguages,
-        List<CommentDTO> reviews
+        List<CommentDTO> reviews,
+        Boolean       ageCertified,
+        // The age verification request (status, refusal reason), null if none was ever sent
+        AgeVerificationStateDTO ageVerification
 ) {
+    public record AgeVerificationStateDTO(String status, String comment, String sentAt) {
+        static AgeVerificationStateDTO from(com.serv.database.entities.AgeVerification v) {
+            if (v == null || v.getStatus() == null) return null;
+            return new AgeVerificationStateDTO(v.getStatus().name(), v.getComment(),
+                    v.getCreatedAt() != null ? v.getCreatedAt().toString() : null);
+        }
+    }
+
     public static WorkerFullProfileDTO from(Worker w) {
         String mainThumb = w.getMainPhoto() != null
                 ? w.getMainPhoto().getMainThumbUrl() : null;
@@ -78,7 +89,9 @@ public record WorkerFullProfileDTO(
                 w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
                 w.inactiveFrom() != null ? w.inactiveFrom().toString() : null,
                 w.getSpokenLanguages().stream().map(SpokenLanguageDTO::from).toList(),
-                w.getComments().stream().map(CommentDTO::from).toList()
+                w.getComments().stream().map(CommentDTO::from).toList(),
+                w.isAgeCertified(),
+                AgeVerificationStateDTO.from(w.getAgeVerification())
         );
     }
 }

@@ -293,7 +293,12 @@ public class AccountControllerWorker {
 
         boolean wasMinor = worker.isMinor();
         if (req.birthdate() != null) {
+            java.time.LocalDate before = worker.getBirthdate();
             worker.parseAndSetBirthdate(req.birthdate()); // IllegalArgumentException -> 400
+            // A certified age locks the birthdate (the one read on the identity document)
+            if (worker.isAgeCertified() && !java.util.Objects.equals(before, worker.getBirthdate())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "The birthdate is certified and cannot be changed.");
+            }
         }
 
         // 2. Apply.

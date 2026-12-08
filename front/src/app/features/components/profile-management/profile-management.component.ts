@@ -44,7 +44,7 @@ import {
   addCircleOutline, camera, cloudUploadOutline, move, star, starOutline, trashOutline,timeOutline, cameraOutline,
   warningOutline, shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, eyeOffOutline,
   eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-  arrowUpCircleOutline, documentTextOutline, moonOutline
+  arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline
 } from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
 import {DirectoryComponent} from "../directory/directory.component";
@@ -63,6 +63,7 @@ import {formatPhone} from "../../utils/phone";
 import {birthdateBounds, birthdateError} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
+import {AgeCertificationModalComponent} from "../age-certification-modal/age-certification-modal.component";
 import {sortByMastery} from "../../utils/languages";
 import {siteLanguageTag} from "../../interceptors/jwt.interceptor";
 import {formatFileSize} from "../../utils/file-size";
@@ -119,7 +120,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
       eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-      arrowUpCircleOutline, documentTextOutline, moonOutline
+      arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline
     });
   }
 
@@ -335,6 +336,33 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
         console.error('Certification photo upload failed', err);
       }
     }
+  }
+
+  // ── Age certification ────────────────────────────────────────────────────
+
+  /** Button next to the certification one: certified (green), waiting, refused (red dot) or not asked yet. */
+  ageBadge(me: WorkerPrivateProfile): { color: string; icon: string; text: string; hint: string; alert: boolean } {
+    if (me.ageCertified) {
+      return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false};
+    }
+    switch (me.ageVerification?.status) {
+      case 'PENDING_APPROVAL':
+        return {color: 'warning', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false};
+      case 'REJECTED':
+      case 'NOT_CERTIFIED':
+        return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true};
+      default:
+        return {color: 'medium', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false};
+    }
+  }
+
+  async openAgeCertification(me: WorkerPrivateProfile) {
+    const modal = await this.modalController.create({
+      component: AgeCertificationModalComponent,
+      componentProps: {state: me.ageVerification ?? null, certified: !!me.ageCertified},
+      cssClass: 'age-certification-modal'
+    });
+    await modal.present();
   }
 
   // Languages

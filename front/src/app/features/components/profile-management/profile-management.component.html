@@ -103,6 +103,19 @@
                   }
                 </ion-button>
               }
+              <!-- Age certification: green once certified, red dot after a refusal -->
+              @if (currentUser$ | async; as me) {
+                <ion-button [color]="ageBadge(me).color" [fill]="me.ageCertified ? 'solid' : 'outline'"
+                  class="status-badge age-badge" size="small"
+                  [title]="languageService.msg(ageBadge(me).hint)"
+                  (click)="openAgeCertification(me)">
+                  <ion-icon [name]="ageBadge(me).icon" slot="start"></ion-icon>
+                  {{ languageService.msg(ageBadge(me).text) }}
+                  @if (ageBadge(me).alert) {
+                    <ion-badge color="danger" class="notification-dot"></ion-badge>
+                  }
+                </ion-button>
+              }
               <!-- Terms: green once accepted (read again), yellow while still public until the deadline, red once hidden -->
               <ion-button [color]="!workerTerms.pending ? 'success' : (workerTerms.deadline ? 'warning' : 'danger')"
                 class="status-badge terms-badge"
@@ -222,8 +235,11 @@
                     <ion-col size="12" size-sm="6">
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('birthday', me)">
                         <ion-label position="stacked">{{ t.common?.birthdate }} *</ion-label>
-                        <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet) -->
+                        <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet);
+                             locked once an admin certified it from an identity document -->
                         <ion-input type="date"
+                          [disabled]="!!me.ageCertified"
+                          [title]="me.ageCertified ? languageService.msg('age_cert_locked') : ''"
                           [(ngModel)]="profileForm.birthdate"
                           [min]="birthdateBounds.min" [max]="birthdateBounds.max"
                           (ionFocus)="birthdateErrorKey = null"
@@ -231,6 +247,9 @@
                           (keyup.enter)="saveBirthdate($event)">
                         </ion-input>
                       </ion-item>
+                      @if (me.ageCertified) {
+                        <p class="field-message">{{ languageService.msg('age_cert_locked') }}</p>
+                      }
                       @if (birthdateErrorKey) {
                         <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>
                       }

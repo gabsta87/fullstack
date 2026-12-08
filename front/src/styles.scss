@@ -21,6 +21,14 @@ ion-modal.refresh-modal {
   --height: min(380px, 92vh);
   --width: min(520px, 100%);
 }
+ion-modal.age-review-modal {
+  --height: 96vh;
+  --width: min(1280px, 98vw);
+}
+ion-modal.age-certification-modal {
+  --height: min(760px, 96vh);
+  --width: min(720px, 100%);
+}
 .content-with-bottom-spacing {
   --padding-bottom: 120px;
 }

@@ -1,0 +1,69 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>{{ languageService.msg('age_cert_title') }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="dismiss()">{{ t.common?.close }}</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    @if (certified) {
+      <p class="state ok"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_done') }}</p>
+    } @else {
+      @if (refusal) {
+        <div class="refusal" role="alert">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          <div>
+            <strong>{{ languageService.msg('age_cert_refused') }}</strong>
+            <p>{{ refusal }}</p>
+          </div>
+        </div>
+      }
+      @if (pending) {
+        <p class="state wait"><ion-icon name="time-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_pending') }}</p>
+      }
+      <p class="intro">{{ languageService.msg('age_cert_intro') }}</p>
+
+      <div class="slots">
+        @for (slot of slots; track slot) {
+          <section class="slot" [class.drag-over]="dragOver === slot"
+                   (dragover)="onDragOver(slot, $event)" (dragleave)="onDragLeave($event)" (drop)="onDrop(slot, $event)">
+            <h3>
+              <ion-icon [name]="slot === 'document' ? 'card-outline' : 'person-circle-outline'" aria-hidden="true"></ion-icon>
+              {{ languageService.msg(slot === 'document' ? 'age_cert_document' : 'age_cert_selfie') }}
+            </h3>
+            <ul class="rules">
+              @for (rule of (slot === 'document' ? ['age_cert_doc_rule1', 'age_cert_doc_rule2', 'age_cert_doc_rule3'] : ['age_cert_selfie_rule1', 'age_cert_selfie_rule2']); track rule) {
+                <li>{{ languageService.msg(rule) }}</li>
+              }
+            </ul>
+            <button type="button" class="drop-zone" (click)="input.click()"
+                    [attr.aria-label]="languageService.msg(slot === 'document' ? 'age_cert_document' : 'age_cert_selfie')">
+              @if (previews[slot]; as src) {
+                <img [src]="src" alt="" />
+              } @else {
+                <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+                <span>{{ t.certification?.drop_zone_text }}</span>
+              }
+            </button>
+            @if (wrongFile === slot) {
+              <p class="error">{{ t.certification?.drop_wrong_file }}</p>
+            }
+            <input #input type="file" accept="image/*" hidden (change)="onFileSelected(slot, $event)" />
+          </section>
+        }
+      </div>
+
+      <p class="privacy"><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_privacy') }}</p>
+      @if (errorKey) {
+        <p class="error" role="alert">{{ languageService.msg(errorKey) }}</p>
+      }
+      <ion-button expand="block" [disabled]="!files.document || !files.selfie || sending" (click)="send()">
+        @if (sending) { <ion-spinner name="crescent" slot="start"></ion-spinner> }
+        @else { <ion-icon name="send-outline" slot="start"></ion-icon> }
+        {{ languageService.msg(pending ? 'age_cert_send_again' : 'age_cert_send') }}
+      </ion-button>
+    }
+  </ion-content>
+}

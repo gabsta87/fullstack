@@ -171,6 +171,19 @@ public class Worker extends VenusUser {
     @JoinColumn(name = "last_certification_request_id")
     private CertificationRequest lastCertificationRequest;
 
+    /**
+     * Age certified by an admin from an identity document (does not expire). Once set, the birthdate is the one
+     * read on the document and the advertiser can no longer change it.
+     */
+    @Column(name = "age_certified_at")
+    private LocalDateTime ageCertifiedAt;
+
+    /** The advertiser's age verification request, if any (one per advertiser, reused). */
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToOne(mappedBy = "worker", fetch = FetchType.LAZY)
+    private AgeVerification ageVerification;
+
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(
             name = TableNames.WORKER_LANGUAGES,
@@ -329,6 +342,10 @@ public class Worker extends VenusUser {
 
     private static boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    public boolean isAgeCertified() {
+        return ageCertifiedAt != null;
     }
 
     /** Certified until the end date set at approval: computed on each read, nothing to expire. */
