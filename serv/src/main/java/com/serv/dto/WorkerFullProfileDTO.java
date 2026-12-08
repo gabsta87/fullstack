@@ -40,6 +40,8 @@ public record WorkerFullProfileDTO(
         List<SpokenLanguageDTO> spokenLanguages,
         List<CommentDTO> reviews,
         Boolean       ageCertified,
+        // Birthdate read on the identity document: the certification shows while the profile has this date
+        String        ageCertifiedBirthdate,
         // The age verification request (status, refusal reason), null if none was ever sent
         AgeVerificationStateDTO ageVerification
 ) {
@@ -91,6 +93,7 @@ public record WorkerFullProfileDTO(
                 w.getSpokenLanguages().stream().map(SpokenLanguageDTO::from).toList(),
                 w.getComments().stream().map(CommentDTO::from).toList(),
                 w.isAgeCertified(),
+                w.getAgeCertifiedBirthdate() != null ? w.getAgeCertifiedBirthdate().toString() : null,
                 AgeVerificationStateDTO.from(w.getAgeVerification())
         );
     }

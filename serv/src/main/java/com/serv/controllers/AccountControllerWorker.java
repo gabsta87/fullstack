@@ -293,11 +293,12 @@ public class AccountControllerWorker {
 
         boolean wasMinor = worker.isMinor();
         if (req.birthdate() != null) {
-            java.time.LocalDate before = worker.getBirthdate();
+            boolean wasAgeCertified = worker.isAgeCertified();
             worker.parseAndSetBirthdate(req.birthdate()); // IllegalArgumentException -> 400
-            // A certified age locks the birthdate (the one read on the identity document)
-            if (worker.isAgeCertified() && !java.util.Objects.equals(before, worker.getBirthdate())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "The birthdate is certified and cannot be changed.");
+            // A certified age only shows with the birthdate read on the document: another date hides it
+            if (wasAgeCertified != worker.isAgeCertified()) {
+                log.info("Age certification of worker {} {} (birthdate changed)", worker.getId(),
+                        wasAgeCertified ? "hidden" : "shown again");
             }
         }
 
