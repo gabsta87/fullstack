@@ -32,6 +32,9 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     @Query("UPDATE Worker w SET w.lastRefreshed = :now WHERE w.lastRefreshed IS NULL")
     int startInactivityClock(@Param("now") java.time.Instant now);
 
+    /** Profiles never announced to city alerts (see CityArrivalMigration). */
+    List<Worker> findByAnnouncedZoneIdIsNullAndGeographicZoneIsNotNull();
+
     @Query("SELECT MAX(w.galleryPositionPriority) FROM Worker w ")
     Integer findMaxGalleryPositionPriority();
 

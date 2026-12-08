@@ -1,3 +1,4 @@
+import {CityAlertComponent} from '../city-alert/city-alert.component';
 import {SupportComponent} from '../support/support.component';
 import {SupportService} from '../../services/support.service';
 import {Component, OnInit, ChangeDetectionStrategy, inject} from '@angular/core';
@@ -36,7 +37,7 @@ import {Comment} from "../../models/items.model";
 
 @Component({
     selector: 'app-account',
-    imports: [CommonModule, FormsModule, IonButton, IonCol, IonContent, IonGrid, IonIcon, IonLabel, IonRow, IonSegment, IonSegmentButton, IonSpinner, IonTextarea, IonToolbar, WorkerCardComponent, HeaderComponent, AccountSettingsComponent, SupportComponent],
+    imports: [CityAlertComponent, CommonModule, FormsModule, IonButton, IonCol, IonContent, IonGrid, IonIcon, IonLabel, IonRow, IonSegment, IonSegmentButton, IonSpinner, IonTextarea, IonToolbar, WorkerCardComponent, HeaderComponent, AccountSettingsComponent, SupportComponent],
     templateUrl: './account.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./account.component.scss']

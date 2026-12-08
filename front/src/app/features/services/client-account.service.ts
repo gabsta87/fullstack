@@ -6,6 +6,11 @@ import {distinctUntilChanged, finalize, map, tap} from "rxjs/operators";
 import {ClientProfile} from "../models/user.model";
 import {GalleryFilters} from "../models/filter.model";
 
+/** Matches CityAlertController.CityAlertDTO. */
+export interface CityAlert {
+  zone: { id: number; name: string; parentId: number | null } | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ClientAccountService {
   // Client-specific controller
@@ -89,6 +94,16 @@ export class ClientAccountService {
   async setAvailabilityAlert(workerId: string, enabled: boolean): Promise<void> {
     const url = `${this.base}/availability-alerts/${encodeURIComponent(workerId)}`;
     await firstValueFrom(enabled ? this.http.put(url, null) : this.http.delete(url));
+  }
+
+  /** City alert: the zone watched (a city, or a whole region), null when none. */
+  async getCityAlert(): Promise<CityAlert> {
+    return await firstValueFrom(this.http.get<CityAlert>(`${this.base}/city-alert`));
+  }
+
+  /** zoneId null: no more alert. The current site language is kept for the emails. */
+  async setCityAlert(zoneId: number | null): Promise<CityAlert> {
+    return await firstValueFrom(this.http.put<CityAlert>(`${this.base}/city-alert`, { zoneId }));
   }
 
   async deleteComment(commentId: number): Promise<void> {

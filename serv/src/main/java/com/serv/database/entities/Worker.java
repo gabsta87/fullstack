@@ -122,6 +122,13 @@ public class Worker extends VenusUser {
     // Available for work by the worker himself. If not available, the profile will still appear, but as unavailable
     private boolean isAvailable = true;
 
+    /**
+     * Zone whose visitors were last told of this profile's arrival (city alerts): a new email only when the public
+     * profile shows up in another zone, never twice for the same one in a row.
+     */
+    @Column(name = "announced_zone_id")
+    private Integer announcedZoneId;
+
     /** Comments of their profile this advertiser flagged, and how many an admin restored (hint of abuse). */
     @Column(name = "comments_flagged", nullable = false)
     private int commentsFlagged = 0;

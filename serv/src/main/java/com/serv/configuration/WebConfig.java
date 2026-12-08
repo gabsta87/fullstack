@@ -13,10 +13,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final CurrentUserArgumentResolver userArgumentResolver;
     private final WorkerChangeNotifier workerChangeNotifier;
+    private final CityArrivalInterceptor cityArrivalInterceptor;
 
     @Override
     public void addInterceptors(org.springframework.web.servlet.config.annotation.InterceptorRegistry registry) {
         registry.addInterceptor(workerChangeNotifier).addPathPatterns("/account/worker/**");
+        registry.addInterceptor(cityArrivalInterceptor).addPathPatterns("/account/worker/**");
     }
 
     @Override

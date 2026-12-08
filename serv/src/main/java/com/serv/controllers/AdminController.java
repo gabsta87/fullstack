@@ -56,6 +56,8 @@ public class AdminController {
     private final com.serv.services.MediaStorageService mediaStorageService;
     private final com.serv.services.SettingsService settingsService;
     private final com.serv.services.AdminAuditService adminAuditService;
+    private final com.serv.services.CityAlertService cityAlertService;
+    private final ClientRepository clientRepository;
 
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamAdmin(Admin adminArg) {
@@ -158,6 +160,8 @@ public class AdminController {
             sseStreamService.endSession(savedUser.getId());
         } else if (savedUser instanceof Worker worker) {
             sseStreamService.emitEvent(worker.getId(), "account-update", WorkerFullProfileDTO.from(worker));
+            // Public again (unbanned, unlocked) in a zone where it was never announced: city alerts
+            cityAlertService.checkArrival(worker.getId());
         }
 
         return ResponseEntity.ok(AdminUserDTO.from(savedUser, sseStreamService.isAdminOnline(savedUser.getId())));
@@ -487,7 +491,8 @@ public class AdminController {
         // 3. Keep the details for the audit log
         String zoneName = zone.getName();
 
-        // 4. Delete (children are removed by the cascade)
+        // 4. Delete (children are removed by the cascade); the visitors' city alerts on them end
+        clientRepository.clearAlertsOn(zoneIdsToCheck);
         geographicZoneRepository.delete(zone);
 
         // 5. Audit log

@@ -1,0 +1,32 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <section class="city-alert">
+    <h3 class="section-title">
+      <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+      {{ languageService.msg('city_alert_title') }}
+    </h3>
+    <p class="hint">{{ languageService.msg('city_alert_hint') }}</p>
+    <zone-selector
+      [zones]="zones"
+      [allowAllOption]="true"
+      [selectedParentId]="parentId"
+      [selectedChildId]="childId"
+      [parentPlaceholder]="languageService.msg('city_alert_none')"
+      [allParentsLabel]="languageService.msg('city_alert_none')"
+      [allChildrenLabel]="languageService.msg('city_alert_whole_region')"
+      (onZoneSelected)="onZoneSelected($event)">
+    </zone-selector>
+    <div class="status" role="status">
+      @if (saving) {
+        <ion-spinner name="crescent"></ion-spinner>
+      } @else if (alert?.zone; as zone) {
+        <p class="on">{{ languageService.msg('city_alert_on', { zone: zone.name }) }}</p>
+        <ion-button size="small" fill="outline" color="medium" (click)="stop()">{{ languageService.msg('city_alert_stop') }}</ion-button>
+      } @else {
+        <p class="off">{{ languageService.msg('city_alert_off') }}</p>
+      }
+      @if (message) {
+        <p class="message" [class.error]="!message.ok">{{ languageService.msg(message.key) }}</p>
+      }
+    </div>
+  </section>
+}
