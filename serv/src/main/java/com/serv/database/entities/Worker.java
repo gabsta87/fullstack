@@ -122,6 +122,13 @@ public class Worker extends VenusUser {
     // Available for work by the worker himself. If not available, the profile will still appear, but as unavailable
     private boolean isAvailable = true;
 
+    /** Comments of their profile this advertiser flagged, and how many an admin restored (hint of abuse). */
+    @Column(name = "comments_flagged", nullable = false)
+    private int commentsFlagged = 0;
+
+    @Column(name = "comment_flags_rejected", nullable = false)
+    private int commentFlagsRejected = 0;
+
     // Instant stored as UTC timestamp
     @Column(name = "last_refreshed")
     private Instant lastRefreshed;

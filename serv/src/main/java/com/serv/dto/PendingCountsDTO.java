@@ -5,9 +5,11 @@ package com.serv.dto;
  *
  * @param minors advertisers whose birthdate gives an age under 18 (hidden profiles, not banned yet)
  */
-public record PendingCountsDTO(long messages, long certifications, long reports, long minors, long total) {
+public record PendingCountsDTO(long messages, long certifications, long reports, long minors, long comments, long total) {
 
-    public static PendingCountsDTO of(long messages, long certifications, long reports, long minors) {
-        return new PendingCountsDTO(messages, certifications, reports, minors, messages + certifications + reports + minors);
+    /** @param comments comments flagged by advertisers (Reports tab) */
+    public static PendingCountsDTO of(long messages, long certifications, long reports, long minors, long comments) {
+        return new PendingCountsDTO(messages, certifications, reports, minors, comments,
+                messages + certifications + reports + minors + comments);
     }
 }

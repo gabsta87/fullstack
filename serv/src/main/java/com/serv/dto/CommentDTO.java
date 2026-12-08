@@ -16,7 +16,10 @@ public record CommentDTO(
         String authorUsername,
         String date,
         String workerUsername,
-        String workerThumbUrl
+        String workerThumbUrl,
+        // Flagged by the advertiser: hidden from the public until an admin decides (shown to its author, the
+        // advertiser and admins only)
+        boolean flagged
 ) {
 
     public static CommentDTO from(Comment c) {
@@ -29,7 +32,8 @@ public record CommentDTO(
                 c.getAuthor() != null ? c.getAuthor().getUsername() : null,
                 c.getDate() != null ? c.getDate().toString() : null,
                 w != null ? w.getUsername() : null,
-                w != null && w.getMainPhoto() != null ? w.getMainPhoto().getMainThumbUrl() : null
+                w != null && w.getMainPhoto() != null ? w.getMainPhoto().getMainThumbUrl() : null,
+                c.isFlagged()
         );
     }
 }

@@ -35,7 +35,13 @@ public record WorkerPublicFullProfileDTO(
         List<SpokenLanguageDTO> spokenLanguages,
         String            lastRefreshed
 ) {
+    /** As seen by anyone: flagged comments are left out. */
     public static WorkerPublicFullProfileDTO from(Worker w) {
+        return from(w, c -> !c.isFlagged());
+    }
+
+    /** @param shownComments which comments the viewer may see (flagged ones: their author, the advertiser, admins) */
+    public static WorkerPublicFullProfileDTO from(Worker w, java.util.function.Predicate<com.serv.database.entities.Comment> shownComments) {
         String mainThumb = w.getMainPhoto() != null
                 ? w.getMainPhoto().getMainThumbUrl() : null;
 
@@ -61,7 +67,7 @@ public record WorkerPublicFullProfileDTO(
                 w.getSpokenLanguages().stream().map(WorkerLanguage::toString).toList(),
                 w.getCertifiedAt() != null ? w.getCertifiedAt().toString() : null,
                 w.isCertified(),
-                w.getComments() != null ? w.getComments().stream().map(CommentDTO::from).toList() : List.of(),
+                w.getComments() != null ? w.getComments().stream().filter(shownComments).map(CommentDTO::from).toList() : List.of(),
                 w.getSpokenLanguages().stream()
                         .map(SpokenLanguageDTO::from)
                         .sorted(Comparator.comparingInt(SpokenLanguageDTO::level).reversed())

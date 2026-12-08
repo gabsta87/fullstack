@@ -30,6 +30,21 @@ public class Comment {
     @JoinColumn(name = "worker_id")
     private Worker worker;
 
+    /** Flagged by the advertiser: hidden from the public profile until an admin deletes or restores it. */
+    @Column(name = "flagged_at")
+    private Instant flaggedAt;
+
+    @Column(name = "flag_reason", length = com.serv.common.InputLimits.REASON_MAX)
+    private String flagReason;
+
+    /** Restored by an admin: cannot be flagged again until its author edits it. */
+    @Column(name = "moderation_cleared", nullable = false)
+    private boolean moderationCleared = false;
+
+    public boolean isFlagged() {
+        return flaggedAt != null;
+    }
+
     public Comment(Client author, Worker target, String content) {
         this.author = author;
         this.worker = target;
@@ -39,5 +54,12 @@ public class Comment {
 
     public void refreshDate() {
         this.date = Instant.now();
+    }
+
+    /** New content from the author: an admin's earlier decision no longer covers it. */
+    public void edit(String content) {
+        this.content = content;
+        this.moderationCleared = false;
+        refreshDate();
     }
 }

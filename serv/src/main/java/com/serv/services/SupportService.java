@@ -49,6 +49,7 @@ public class SupportService {
     private final SupportMessageRepository messageRepository;
     private final CertificationRequestRepository certificationRequestRepository;
     private final ReportRepository reportRepository;
+    private final com.serv.database.repositories.CommentRepository commentRepository;
     private final WorkerRepository workerRepository;
     private final UserRepository userRepository;
     private final AbuseProtectionService abuseProtection;
@@ -229,7 +230,8 @@ public class SupportService {
                 ticketRepository.countByStatus(TicketStatus.OPEN),
                 certificationRequestRepository.countByStatus(CertificationStatus.PENDING_APPROVAL),
                 reportRepository.countByStatus(ReportStatus.PENDING),
-                workerRepository.countMinorsNotBanned(java.time.LocalDate.now().minusYears(18)));
+                workerRepository.countMinorsNotBanned(java.time.LocalDate.now().minusYears(18)),
+                commentRepository.countByFlaggedAtIsNotNull());
     }
 
     private SupportTicket findAny(Long ticketId) {

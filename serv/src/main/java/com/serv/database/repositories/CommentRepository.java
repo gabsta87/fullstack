@@ -16,4 +16,11 @@ public interface CommentRepository  extends JpaRepository<Comment, Long> {
     Optional<Comment> findById(@NonNull Long id);
 
     Optional<Comment> findByAuthorAndWorker(Client c, Worker w);
+
+    /** Waiting for an admin, oldest flag first. */
+    @org.springframework.data.jpa.repository.Query("SELECT c FROM Comment c JOIN FETCH c.author JOIN FETCH c.worker "
+            + "WHERE c.flaggedAt IS NOT NULL ORDER BY c.flaggedAt")
+    java.util.List<Comment> findFlagged();
+
+    long countByFlaggedAtIsNotNull();
 }
