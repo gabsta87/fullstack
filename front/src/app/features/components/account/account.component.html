@@ -60,6 +60,11 @@
                         {{ comment.workerUsername || t.account?.comments?.unknown_profile }}
                       </button>
                       <span class="mc-date">{{ comment.date | date:'dd.MM.yyyy' }}</span>
+                      @if (comment.flagged) {
+                        <span class="mc-flagged" [title]="languageService.msg('comment_flagged_notice')">
+                          <ion-icon name="flag" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_flagged_short') }}
+                        </span>
+                      }
                       @if (editingCommentId !== comment.id) {
                         <div class="mc-actions">
                           <button type="button" class="mc-icon-btn" [title]="$safeNavigationMigration(t.common?.edit)" [attr.aria-label]="t.common?.edit"

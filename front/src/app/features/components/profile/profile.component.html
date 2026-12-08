@@ -224,7 +224,7 @@
               @if (worker.comments.length) {
                 <ul class="comments-list">
                   @for (comment of worker.comments; track comment.id) {
-                    <li class="comment">
+                    <li class="comment" [class.flagged]="comment.flagged">
                       <div class="comment-head">
                         <span class="author">
                           {{ comment.authorUsername }}
@@ -233,6 +233,13 @@
                           }
                         </span>
                         <span class="date">{{ comment.date | date:'shortDate' }}</span>
+                        <!-- The advertiser flags a comment of their own profile: hidden until an admin decides -->
+                        @if (isOwner && !comment.flagged) {
+                          <button type="button" class="comment-flag" (click)="flagComment(comment)"
+                                  [title]="languageService.msg('comment_flag')" [attr.aria-label]="languageService.msg('comment_flag')">
+                            <ion-icon name="flag-outline"></ion-icon>
+                          </button>
+                        }
                         @if (isAdmin) {
                           <button type="button" class="comment-delete" (click)="adminDeleteComment(comment)"
                                   [title]="t.common?.delete" [attr.aria-label]="t.common?.delete">
@@ -241,6 +248,9 @@
                         }
                       </div>
                       <p class="comment-body">{{ comment.content }}</p>
+                      @if (comment.flagged) {
+                        <p class="comment-flagged"><ion-icon name="flag" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_flagged_notice') }}</p>
+                      }
                     </li>
                   }
                 </ul>

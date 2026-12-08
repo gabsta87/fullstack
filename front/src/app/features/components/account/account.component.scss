@@ -230,3 +230,10 @@
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+// Flagged by the advertiser: hidden from visitors until an admin decides
+.mc-flagged {
+  font-size: 0.78rem;
+  color: var(--ion-color-danger);
+  ion-icon { vertical-align: -2px; }
+}
