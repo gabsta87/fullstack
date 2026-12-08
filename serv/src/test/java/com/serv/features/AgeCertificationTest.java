@@ -58,10 +58,10 @@ class AgeCertificationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.ageVerification.status").value("PENDING_APPROVAL"));
 
         JsonNode item = queue(admin).get(0);
-        assertThat(item.get("workerId").asText()).isEqualTo(w.getId().toString());
+        assertThat(item.get("workerId").asString()).isEqualTo(w.getId().toString());
         assertThat(item.get("profilePhotoUrls")).hasSize(1);
-        String documentUrl = item.get("documentUrl").asText();
-        String selfieUrl = item.get("selfieUrl").asText();
+        String documentUrl = item.get("documentUrl").asString();
+        String selfieUrl = item.get("selfieUrl").asString();
         mvc.perform(get(documentUrl).header("Authorization", bearer(admin)))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
@@ -116,7 +116,7 @@ class AgeCertificationTest extends IntegrationTest {
 
         decide(admin, id, "{\"approved\":false,\"comment\":\"The document is blurry\"}").andExpect(status().isNoContent());
         decide(admin, id, "{\"approved\":false,\"comment\":\"again\"}").andExpect(status().isConflict());
-        assertThat(privateFile(item.get("documentUrl").asText())).doesNotExist();
+        assertThat(privateFile(item.get("documentUrl").asString())).doesNotExist();
         mvc.perform(get("/account/worker/me").header("Authorization", bearer(w)))
                 .andExpect(jsonPath("$.ageVerification.status").value("REJECTED"))
                 .andExpect(jsonPath("$.ageVerification.comment").value("The document is blurry"));
@@ -189,7 +189,7 @@ class AgeCertificationTest extends IntegrationTest {
         Worker w = createVisibleWorker("luna@venus.test");
         Admin admin = createAdmin("mod@venus.test");
         send(w).andExpect(status().isOk());
-        String documentUrl = queue(admin).get(0).get("documentUrl").asText();
+        String documentUrl = queue(admin).get(0).get("documentUrl").asString();
         mvc.perform(delete("/admin/users/" + w.getId()).header("Authorization", bearer(admin)))
                 .andExpect(status().is2xxSuccessful());
         assertThat(queue(admin)).isEmpty();
