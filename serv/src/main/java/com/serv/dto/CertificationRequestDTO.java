@@ -2,8 +2,11 @@ package com.serv.dto;
 
 import com.serv.common.CertificationStatus;
 import com.serv.database.entities.CertificationRequest;
+import com.serv.database.entities.Photo;
+import com.serv.database.entities.Worker;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record CertificationRequestDTO(
         Long id,
@@ -16,9 +19,21 @@ public record CertificationRequestDTO(
         LocalDateTime createdAt,
         LocalDateTime processedAt,
         LocalDateTime lockedAt,
-        String comment
+        String comment,
+        // Current photos of the profile (admin list only, to compare with the certification photo); empty elsewhere
+        List<String> profilePhotoUrls
 ) {
     public static CertificationRequestDTO from(CertificationRequest req) {
+        return of(req, List.of());
+    }
+
+    /** For the admins' list of pending requests: with the profile photos (to be called inside a transaction). */
+    public static CertificationRequestDTO forReview(CertificationRequest req) {
+        Worker w = req.getWorker();
+        return of(req, w.getPhotos() == null ? List.of() : w.getPhotos().stream().map(Photo::getUrl).toList());
+    }
+
+    private static CertificationRequestDTO of(CertificationRequest req, List<String> profilePhotoUrls) {
         return new CertificationRequestDTO(
                 req.getId(),
                 req.getWorker().getId().toString(),
@@ -30,7 +45,8 @@ public record CertificationRequestDTO(
                 req.getCreatedAt(),
                 req.getProcessedAt(),
                 req.getLockedAt(),
-                req.getComment()
+                req.getComment(),
+                profilePhotoUrls
         );
     }
 }
