@@ -1,6 +1,6 @@
 .hint {
   margin: 0 0 0.75rem;
-  color: var(--muted, #666);
+  color: var(--text-mid);
   font-size: 0.9rem;
 }
 
@@ -15,11 +15,11 @@
     line-height: 1;
     padding: 6px;
     border-radius: 8px;
-    border: 1px solid var(--border, #e5e5e5);
-    background: var(--surface, #fff);
+    border: 1px solid var(--border);
+    background: var(--surface);
     cursor: pointer;
 
-    &:hover:not(:disabled) { background: var(--ion-color-light, #f4f4f4); }
+    &:hover:not(:disabled) { background: var(--surface-card); }
     &:disabled { opacity: 0.35; cursor: default; }
   }
 }
