@@ -70,6 +70,19 @@ export interface DirectoryAdminRating {
   hiddenAt: string | null;
 }
 
+/** Moderation list grouped by author (advertiser) or by number. */
+export type DirectoryGroupBy = 'AUTHOR' | 'NUMBER';
+
+/** Ratings of one author (author set; null if the account was deleted) or of one number (entryId set). */
+export interface DirectoryAdminRatingGroup {
+  author: DirectoryAuthor | null;
+  entryId: number | null;
+  ratings: number;
+  hidden: number;
+  average: number | null;
+  lastUpdate: string;
+}
+
 export interface DirectoryPage<T> {
   items: T[];
   total: number;

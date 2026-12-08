@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  DirectoryAdminRating, DirectoryConfig, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
+  DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryConfig, DirectoryGroupBy, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
   DirectoryRatingRequest, DirectoryStatus
 } from '../models/directory.model';
 
@@ -45,6 +45,13 @@ export class DirectoryService {
     if (filter.entryId != null) params = params.set('entryId', filter.entryId);
     if (filter.hidden != null) params = params.set('hidden', filter.hidden);
     return firstValueFrom(this.http.get<DirectoryPage<DirectoryAdminRating>>(`${this.adminBase}/ratings`, { params }));
+  }
+
+  /** The ratings grouped by author or by number, most recently changed first. */
+  groups(by: DirectoryGroupBy, hidden: boolean | undefined, page: number, size: number): Promise<DirectoryPage<DirectoryAdminRatingGroup>> {
+    let params = new HttpParams().set('by', by).set('page', page).set('size', size);
+    if (hidden != null) params = params.set('hidden', hidden);
+    return firstValueFrom(this.http.get<DirectoryPage<DirectoryAdminRatingGroup>>(`${this.adminBase}/ratings/groups`, { params }));
   }
 
   hide(ratingId: number, reason: string | null): Promise<DirectoryAdminRating> {
