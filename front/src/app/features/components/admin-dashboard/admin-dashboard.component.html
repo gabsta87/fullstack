@@ -268,7 +268,7 @@
               </td>
               }
               @if (col('actions')) {
-              <td class="ion-text-center">
+              <td class="user-actions-cell">
                 <!-- Message to a visitor or an advertiser: the conversation reaches their messages, unread -->
                 @if (canModerate && (user.role === 'CLIENT' || user.role === 'WORKER')) {
                   <ion-button size="small" fill="clear" (click)="writeTo(user.id, 'admin_message_subject_account')"
@@ -315,68 +315,104 @@
             </div>
           }
           @if (rows.length > 0) {
-            <ion-list lines="full">
+            <!-- One table for both kinds: each request has its own images (photo with the code, or document + selfie)
+                 to compare with the current profile photos. Click on a row: the modal; images and buttons: work from here -->
+            <div class="cert-table" role="table" [attr.aria-label]="t.admin?.tabs?.certifications">
+              <div class="cert-head" role="row">
+                <span role="columnheader">{{ languageService.msg('admin_cert_col_kind') }}</span>
+                <span role="columnheader">{{ languageService.msg('admin_cert_col_advertiser') }}</span>
+                <span role="columnheader">{{ languageService.msg('admin_cert_col_reference') }}</span>
+                <span role="columnheader">{{ languageService.msg('admin_cert_col_profile') }}</span>
+                <span role="columnheader">{{ languageService.msg('admin_cert_col_check') }}</span>
+                <span role="columnheader" class="cert-head-actions">{{ t.common?.actions }}</span>
+              </div>
               @for (row of rows; track row.kind + row.id) {
-                <ion-item
-                  [button]="!row.underReview"
-                  (click)="!row.underReview && openCertificationRow(row)"
-                  [class.under-review-item]="row.underReview"
-                  class="certif-item-row">
-                  <span slot="start" class="kind-pill" [class]="'kind-pill kind-' + row.kind">
-                    <ion-icon [name]="row.kind === 'age' ? 'id-card-outline' : 'camera-outline'" aria-hidden="true"></ion-icon>
-                    {{ languageService.msg('admin_cert_kind_' + row.kind) }}
+                @let references = referenceImages(row);
+                @let photos = profileImages(row);
+                <div class="cert-row" role="row" tabindex="0"
+                     [class.under-review-item]="row.underReview"
+                     (click)="!row.underReview && openCertificationRow(row)"
+                     (keydown.enter)="!row.underReview && openCertificationRow(row)">
+                  <span role="cell">
+                    <span class="kind-pill" [class]="'kind-pill kind-' + row.kind">
+                      <ion-icon [name]="row.kind === 'age' ? 'id-card-outline' : 'camera-outline'" aria-hidden="true"></ion-icon>
+                      {{ languageService.msg('admin_cert_kind_' + row.kind) }}
+                    </span>
                   </span>
-                  <ion-label>
-                    <h2>
-                      <strong>{{ row.username }}</strong>
-                      @if (row.underReview) {
-                        <span class="under-review-badge-text">
-                          {{ t.admin?.certif_tab?.under_review_suffix }}
-                        </span>
-                      }
-                    </h2>
-                    <p>
-                      {{ t.admin?.certif_tab?.requested_on }} {{ row.createdAt | date:adminDateTime }}
-                      @if (row.kind === 'photo') {
-                        — {{ t.admin?.certif_tab?.code_required }} <code>{{ row.request.verificationCode }}</code>
-                      } @else {
-                        — {{ languageService.msg('admin_cert_age_line') }}
-                      }
-                    </p>
-                  </ion-label>
-                  <!-- Work from the row: thumbnails open the full-size view, accept / refuse without the modal -->
-                  @let images = rowImages(row);
-                  <div class="row-thumbs" slot="end" (click)="$event.stopPropagation()">
-                    @for (url of images.slice(0, 5); track url; let i = $index) {
-                      <button type="button" class="row-thumb" [class.private]="i < 2 && row.kind === 'age'"
-                              [title]="rowCaption(row, i)" (click)="openRowImages(row, i)">
+                  <span role="cell" class="cert-who">
+                    <strong>{{ row.username }}</strong>
+                    @if (row.underReview) {
+                      <span class="under-review-badge-text">{{ t.admin?.certif_tab?.under_review_suffix }}</span>
+                    }
+                    <small>{{ row.createdAt | date:adminDateTime }}</small>
+                  </span>
+                  <!-- Request images: one above the other for the age (document, selfie holding it) -->
+                  <span role="cell" class="cert-refs" (click)="$event.stopPropagation()">
+                    @for (url of references; track url; let i = $index) {
+                      <button type="button" class="row-thumb private" [title]="rowCaption(row, i)" (click)="openRowImages(row, i)">
                         <app-private-thumb [url]="url" [alt]="rowCaption(row, i)"></app-private-thumb>
                       </button>
                     }
-                  </div>
-                  <div class="row-actions" slot="end" (click)="$event.stopPropagation()">
+                  </span>
+                  <!-- Current profile photos: a strip that scrolls, arrows when they do not all fit -->
+                  <span role="cell" class="cert-photos" (click)="$event.stopPropagation()">
+                    @if (photos.length === 0) {
+                      <span class="cert-none">{{ languageService.msg('admin_cert_no_profile_photos') }}</span>
+                    } @else {
+                      @if (photos.length > 4) {
+                        <button type="button" class="strip-arrow" (click)="scrollThumbs(strip, -1)"
+                                [title]="languageService.msg('admin_cert_photos_prev')" [attr.aria-label]="languageService.msg('admin_cert_photos_prev')">
+                          <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+                        </button>
+                      }
+                      <span class="thumb-strip" #strip>
+                        @for (url of photos; track url; let i = $index) {
+                          <button type="button" class="row-thumb" [title]="rowCaption(row, references.length + i)"
+                                  (click)="openRowImages(row, references.length + i)">
+                            <app-private-thumb [url]="url" [alt]="rowCaption(row, references.length + i)"></app-private-thumb>
+                          </button>
+                        }
+                      </span>
+                      @if (photos.length > 4) {
+                        <button type="button" class="strip-arrow" (click)="scrollThumbs(strip, 1)"
+                                [title]="languageService.msg('admin_cert_photos_next')" [attr.aria-label]="languageService.msg('admin_cert_photos_next')">
+                          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+                        </button>
+                      }
+                    }
+                  </span>
+                  <!-- What the admin checks on the images: the code on the photo, or the birthdate on the document -->
+                  <span role="cell" class="cert-check">
+                    @if (row.kind === 'photo') {
+                      <code [title]="t.admin?.certif_tab?.code_required">{{ row.request.verificationCode }}</code>
+                    } @else {
+                      @let declared = row.request.declaredBirthdate;
+                      <span class="row-date" [class.minor]="declared && declaredIsMinor(declared)" [title]="languageService.msg('admin_cert_age_line')">
+                        {{ declared ? (declared | date:'dd.MM.yyyy') : '—' }}
+                      </span>
+                    }
+                  </span>
+                  <span role="cell" class="row-actions" (click)="$event.stopPropagation()">
                     @if (row.underReview) {
                       <ion-badge color="medium">{{ t.admin?.certif_tab?.badge_blocked }}</ion-badge>
                     } @else {
-                      @if (row.kind === 'age') {
-                        @let declared = row.request.declaredBirthdate;
-                        <span class="row-date" [class.minor]="declared && declaredIsMinor(declared)">
-                          {{ declared ? (declared | date:'dd.MM.yyyy') : '—' }}
-                        </span>
-                      }
-                      <ion-button size="small" color="success" [disabled]="rowBusy || !canAcceptRow(row)"
+                      <ion-button size="small" color="success" class="admin-icon-btn" [disabled]="rowBusy || !canAcceptRow(row)"
                                   [title]="languageService.msg(row.kind === 'age' ? 'admin_cert_accept_age_hint' : 'admin_cert_accept_photo_hint')"
+                                  [attr.aria-label]="languageService.msg('admin_cert_accept') + ' — ' + row.username"
                                   (click)="acceptRow(row)">
-                        <ion-icon name="checkmark-outline" slot="start"></ion-icon>{{ languageService.msg('admin_cert_accept') }}
+                        <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
                       </ion-button>
-                      <ion-button size="small" color="danger" fill="outline" [disabled]="rowBusy" (click)="refuseRow(row)">
-                        <ion-icon name="close-outline" slot="start"></ion-icon>{{ languageService.msg('admin_cert_refuse') }}
+                      <ion-button size="small" color="danger" fill="outline" class="admin-icon-btn" [disabled]="rowBusy"
+                                  [title]="languageService.msg('admin_cert_refuse')"
+                                  [attr.aria-label]="languageService.msg('admin_cert_refuse') + ' — ' + row.username"
+                                  (click)="refuseRow(row)">
+                        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
                       </ion-button>
                     }
-                  </div>
-                </ion-item>
+                  </span>
+                </div>
               }
-            </ion-list>
+            </div>
           }
         }
       </div>

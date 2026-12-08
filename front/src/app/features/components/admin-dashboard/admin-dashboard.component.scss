@@ -50,9 +50,11 @@
   overflow-wrap: anywhere;
 }
 
-.col-center-width-70 {
+// Actions column: as narrow as its icons, side by side (never one per line)
+.col-center-width-70, .user-actions-cell {
   text-align: center;
-  width: 70px;
+  width: 1%;
+  white-space: nowrap;
 }
 
 .profile-issues {
@@ -802,18 +804,66 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
   &.kind-age { background: #7b4fd6; }
 }
 
-// Row tools: thumbnails (click: full size) and accept / refuse without opening the modal
-.row-thumbs {
-  display: flex; gap: 6px; margin: 6px 12px 6px 0;
+// Certifications: one table for both kinds (request images | profile photos | what to check | actions)
+.cert-table {
+  display: grid;
+  grid-template-columns: auto minmax(130px, 1fr) auto minmax(180px, 2.2fr) auto auto;
+  border: 1px solid var(--border-color, #e7e1db);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-card, #fff);
 }
+.cert-head, .cert-row { display: contents; }
+.cert-head > span {
+  padding: 8px 10px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  color: var(--ion-color-medium-shade, #6f6760); background: #f6f2ee; border-bottom: 1px solid var(--border-color, #e7e1db);
+}
+.cert-head-actions { text-align: center; }
+.cert-row > span {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 8px 10px; border-bottom: 1px solid var(--border-color, #eee8e2); cursor: pointer;
+}
+.cert-row:hover > span { background: #faf7f4; }
+.cert-row:focus-visible > span { background: #f3ece6; }
+.cert-row.under-review-item > span { cursor: default; opacity: 0.55; }
+.cert-row:last-child > span { border-bottom: none; }
+.cert-who {
+  flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 2px !important;
+  small { color: var(--ion-color-medium-shade, #6f6760); }
+}
+// Document above the selfie (age), or the certification photo alone
+.cert-refs { flex-direction: column; justify-content: center; cursor: default !important; }
+.cert-photos { cursor: default !important; }
+.thumb-strip {
+  display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; min-width: 0;
+  .row-thumb { flex: 0 0 auto; scroll-snap-align: start; }
+}
+.strip-arrow {
+  flex: 0 0 auto; width: 26px; height: 54px; padding: 0; border: none; border-radius: 6px; cursor: pointer;
+  background: #f0ebe6; color: var(--ion-color-primary); font-size: 1.1rem;
+  &:hover { background: #e6ddd4; }
+}
+.cert-none { color: var(--ion-color-medium); font-size: 0.85rem; }
+.cert-check code { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; }
 .row-thumb {
   width: 54px; height: 54px; padding: 0; border-radius: 8px; overflow: hidden; cursor: zoom-in;
   border: 2px solid transparent; background: none;
   &.private { border-color: #7b4fd6; }
   &:hover { border-color: var(--accent, #8a6a52); }
 }
-.row-actions {
-  display: flex; align-items: center; gap: 6px; margin: 0;
+.cert-refs .row-thumb { width: 46px; height: 46px; }
+.row-actions { justify-content: center; gap: 4px !important; cursor: default !important; }
+
+// Narrow screens: one card per request
+@media (max-width: 760px) {
+  .cert-table { display: block; }
+  .cert-head { display: none; }
+  .cert-row {
+    display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--border-color, #eee8e2);
+    > span { border-bottom: none; padding: 6px 8px; }
+  }
+  .cert-refs { flex-direction: row; }
+  .cert-photos { flex: 1 1 100%; order: 5; }
 }
 .row-date {
   font-size: 0.85rem; font-weight: 600; margin-right: 4px;

@@ -118,8 +118,10 @@ class CertificationValidityTest extends IntegrationTest {
         requestCertification(w).andExpect(jsonPath("$.certificationRequest.verificationCode").value(code));
 
         sendPhoto(w).andExpect(status().isOk());
+        // The admins also get the current profile photos, to compare them with the certification photo
         mvc.perform(get("/admin/certification-requests").header("Authorization", bearer(admin)))
-                .andExpect(jsonPath("$[0].verificationCode").value(code));
+                .andExpect(jsonPath("$[0].verificationCode").value(code))
+                .andExpect(jsonPath("$[0].profilePhotoUrls[0]").value("/media/" + w.getId() + "/originals/seed.jpg"));
         review(admin, w, true).andExpect(status().isOk());
 
         // Renewal: a new code, on the page and for the admins

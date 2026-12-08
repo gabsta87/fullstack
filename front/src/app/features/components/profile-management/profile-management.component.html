@@ -75,7 +75,7 @@
               </ion-button>
               <!-- Refresh: back to the top of the gallery (a few times per 24 hours) -->
               @if (refreshStatus) {
-                <ion-button color="primary" class="status-badge" size="small"
+                <ion-button color="tertiary" class="status-badge" size="small"
                   [disabled]="refreshing || refreshesLeft === 0"
                   [title]="refreshesLeft === 0
                     ? refreshNextText()
@@ -103,9 +103,9 @@
                   }
                 </ion-button>
               }
-              <!-- Age certification: green once certified, red dot after a refusal -->
+              <!-- Age certification: the same colors as the photo certification -->
               @if (currentUser$ | async; as me) {
-                <ion-button [color]="ageBadge(me).color" [fill]="me.ageCertified ? 'solid' : 'outline'"
+                <ion-button [color]="ageBadge(me).color"
                   class="status-badge age-badge" size="small"
                   [title]="languageService.msg(ageBadge(me).hint)"
                   (click)="openAgeCertification(me)">
@@ -128,7 +128,7 @@
               </ion-button>
               <!-- The public page as visitors see it: comments are flagged from there -->
               @if (currentUser$ | async; as me) {
-                <ion-button color="medium" fill="outline" class="status-badge" size="small"
+                <ion-button color="primary" class="status-badge" size="small"
                   [title]="languageService.msg('view_my_profile_hint')" (click)="viewMyProfile(me)">
                   <ion-icon name="eye-outline" slot="start"></ion-icon>
                   {{ languageService.msg('view_my_profile') }}

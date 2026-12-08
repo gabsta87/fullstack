@@ -2,6 +2,8 @@ package com.serv.controllers;
 
 import com.serv.database.entities.Admin;
 import com.serv.dto.DirectoryDTO.AdminRating;
+import com.serv.dto.DirectoryDTO.AdminRatingGroup;
+import com.serv.dto.DirectoryDTO.GroupBy;
 import com.serv.dto.DirectoryDTO.Config;
 import com.serv.dto.DirectoryDTO.Page;
 import com.serv.requests.DirectoryRequests;
@@ -32,6 +34,15 @@ public class AdminDirectoryController {
                                      @RequestParam(defaultValue = "0") int page,
                                      @RequestParam(defaultValue = "50") int size) {
         return directoryService.search(workerId, entryId, hidden, page, size);
+    }
+
+    /** The same ratings grouped by author or by number (by=AUTHOR|NUMBER); a group opens the filtered list. */
+    @GetMapping("/ratings/groups")
+    public Page<AdminRatingGroup> groups(@RequestParam GroupBy by,
+                                         @RequestParam(required = false) Boolean hidden,
+                                         @RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "50") int size) {
+        return directoryService.groups(by, hidden, page, size);
     }
 
     @PostMapping("/ratings/{ratingId}/hide")

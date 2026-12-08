@@ -25,8 +25,21 @@ export function certificationRows(photo: CertificationRequest[], age: AgeVerific
   return rows.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-/** Images shown on the row (and in the full-size view): the certification photo, or document, selfie and profile photos. */
-export function rowImages(row: CertificationRow): string[] {
+/**
+ * Reference images of the request, as the admin checks them: the certification photo with the code,
+ * or the identity document and the selfie holding it.
+ */
+export function referenceImages(row: CertificationRow): string[] {
   if (row.kind === 'photo') return row.request.certificationPhotoUrl ? [row.request.certificationPhotoUrl] : [];
-  return [row.request.documentUrl, row.request.selfieUrl, ...row.request.profilePhotoUrls].filter(Boolean);
+  return [row.request.documentUrl, row.request.selfieUrl].filter(Boolean);
+}
+
+/** Current photos of the profile, to compare with the reference images. */
+export function profileImages(row: CertificationRow): string[] {
+  return (row.request.profilePhotoUrls ?? []).filter(Boolean);
+}
+
+/** Every image of the row in the full-size view: the reference images first, then the profile photos. */
+export function rowImages(row: CertificationRow): string[] {
+  return [...referenceImages(row), ...profileImages(row)];
 }

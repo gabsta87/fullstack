@@ -156,6 +156,19 @@ public class DirectoryService {
                 result.total(), result.page(), result.size(), result.average());
     }
 
+    /** The ratings grouped by author (with their account) or by number, most recently changed first. */
+    @Transactional(readOnly = true)
+    public Page<AdminRatingGroup> groups(GroupBy by, Boolean hidden, int page, int size) {
+        if (by == null || page < 0 || size < 1 || size > InputLimits.DIRECTORY_PAGE_MAX) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
+        }
+        Page<RatingGroup> result = client.groups(requireUrl(), by, hidden, page, size);
+        Map<String, Author> authors = authorsOf(result.items().stream().map(RatingGroup::authorRef).filter(Objects::nonNull).toList());
+        return new Page<>(result.items().stream()
+                .map(g -> AdminRatingGroup.of(g, g.authorRef() == null ? null : authors.get(g.authorRef()))).toList(),
+                result.total(), result.page(), result.size(), null);
+    }
+
     @Transactional
     public AdminRating hide(Admin admin, long ratingId, String reason) {
         String cleanReason = reason == null || reason.isBlank() ? null : reason.trim();

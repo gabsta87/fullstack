@@ -306,6 +306,46 @@ class DirectoryTest extends IntegrationTest {
         verify(directoryClient, times(2)).search(any(), any(), any(), any(), anyInt(), anyInt());
     }
 
+    @Test
+    @DisplayName("Ratings grouped by author: each pseudonym becomes its account (null when deleted), never sent to the dashboard")
+    void moderationGroups() throws Exception {
+        Admin admin = createAdmin("admin@venus.test");
+        statusJson(worker);
+        String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
+        Instant now = Instant.now();
+        when(directoryClient.groups(eq(URL), eq(GroupBy.AUTHOR), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
+                new RatingGroup(mine, null, 3, 1, 2.5, now),
+                new RatingGroup("deleted-account-ref-0000", null, 1, 0, 5.0, now)), 2, 0, 50, null));
+        when(directoryClient.groups(eq(URL), eq(GroupBy.NUMBER), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
+                new RatingGroup(null, 10L, 2, 0, 1.5, now)), 1, 0, 50, null));
+
+        JsonNode page = json.readTree(mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR")
+                        .param("hidden", "true").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(page.get("total").asLong()).isEqualTo(2);
+        assertThat(page.get("items").get(0).get("author").get("id").asString()).isEqualTo(worker.getId().toString());
+        assertThat(page.get("items").get(0).get("ratings").asLong()).isEqualTo(3);
+        assertThat(page.get("items").get(0).get("hidden").asLong()).isEqualTo(1);
+        assertThat(page.get("items").get(1).get("author").isNull()).isTrue();
+        assertThat(page.toString()).doesNotContain(mine).doesNotContain("authorRef");
+        verify(directoryClient).groups(URL, GroupBy.AUTHOR, true, 0, 50);
+
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items[0].entryId").value(10))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items[0].author").isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "by=PHONE", "by=author&size=1", "by=AUTHOR&page=-1", "by=AUTHOR&size=101", "by=NUMBER&hidden=maybe"})
+    @DisplayName("Invalid grouping or page gives 400, the directory is not called")
+    void invalidModerationGroups(String query) throws Exception {
+        Admin admin = createAdmin("admin@venus.test");
+        mvc.perform(get("/admin/directory/ratings/groups?" + query).header("Authorization", bearer(admin)))
+                .andExpect(status().isBadRequest());
+        verify(directoryClient, never()).groups(any(), any(), any(), anyInt(), anyInt());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"page=-1", "size=0", "size=101", "workerId=not-a-uuid", "entryId=abc", "hidden=maybe"})
     @DisplayName("Invalid moderation filters give 400")

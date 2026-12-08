@@ -222,3 +222,8 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+// Grouped views: a row opens the ratings of that advertiser / number
+.dm-num { text-align: center; white-space: nowrap; }
+.dm-groups tr.dm-clickable { cursor: pointer; }
+.dm-groups tr.dm-clickable:hover td, .dm-groups tr.dm-clickable:focus-visible td { background: #faf7f4; }

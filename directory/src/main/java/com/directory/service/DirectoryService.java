@@ -144,6 +144,26 @@ public class DirectoryService {
                 result.getTotalElements(), page, size, ratingRepository.averageScore(authorRef, entryId, hidden));
     }
 
+    /** The moderation list grouped by author or by number, most recently changed first. */
+    @Transactional(readOnly = true)
+    public PageResult<RatingGroup> groups(GroupBy by, Boolean hidden, int page, int size) {
+        if (by == null || page < 0 || size < 1 || size > MODERATION_PAGE_MAX) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page");
+        }
+        PageRequest request = PageRequest.of(page, size);
+        Page<Object[]> result = by == GroupBy.AUTHOR
+                ? ratingRepository.groupByAuthor(hidden, request)
+                : ratingRepository.groupByNumber(hidden, request);
+        List<RatingGroup> items = result.getContent().stream().map(row -> new RatingGroup(
+                by == GroupBy.AUTHOR ? (String) row[0] : null,
+                by == GroupBy.NUMBER ? ((Number) row[0]).longValue() : null,
+                ((Number) row[1]).longValue(),
+                row[2] == null ? 0 : ((Number) row[2]).longValue(),
+                row[3] == null ? null : ((Number) row[3]).doubleValue(),
+                (java.time.Instant) row[4])).toList();
+        return new PageResult<>(items, result.getTotalElements(), page, size, null);
+    }
+
     @Transactional
     public ModerationRating hide(Long ratingId, String reason) {
         Rating rating = find(ratingId);

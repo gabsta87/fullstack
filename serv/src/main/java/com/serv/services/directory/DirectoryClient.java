@@ -123,6 +123,14 @@ public class DirectoryClient {
         return json.readValue(reply.body(), new TypeReference<Page<ModerationRating>>() {});
     }
 
+    public Page<RatingGroup> groups(String baseUrl, GroupBy by, Boolean hidden, int page, int size) {
+        StringBuilder url = new StringBuilder(baseUrl).append("/api/v1/moderation/ratings/groups?by=").append(by.name())
+                .append("&page=").append(page).append("&size=").append(size);
+        if (hidden != null) url.append("&hidden=").append(hidden);
+        Reply reply = send("GET", url.toString(), null);
+        return json.readValue(reply.body(), new TypeReference<Page<RatingGroup>>() {});
+    }
+
     public ModerationRating hide(String baseUrl, long ratingId, String reason) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("reason", reason);

@@ -8,6 +8,14 @@
     </div>
 
     <div class="dm-filters">
+      <!-- One row per rating, or grouped by advertiser / by number -->
+      <div class="state-filter" role="group" [attr.aria-label]="languageService.msg('admin_directory_view')">
+        @for (v of views; track v) {
+          <button type="button" [class.active]="view === v" [attr.aria-pressed]="view === v" (click)="setView(v)">
+            {{ languageService.msg('admin_directory_view_' + v.toLowerCase()) }}
+          </button>
+        }
+      </div>
       <div class="state-filter" role="group">
         @for (f of hiddenFilters; track f) {
           <button type="button" [class.active]="hiddenFilter === f" [attr.aria-pressed]="hiddenFilter === f" (click)="setHidden(f)">
@@ -32,7 +40,7 @@
         </span>
       }
       <span class="dm-total">
-        {{ languageService.msg('admin_directory_total', { count: total }) }}
+        {{ languageService.msg(view === 'ratings' ? 'admin_directory_total' : 'admin_directory_total_' + view.toLowerCase(), { count: total }) }}
         <!-- Average of every rating the filters match (all pages): the score of a number, or what an author gives -->
         @if ((author || entryId !== null) && average !== null) {
           · {{ languageService.msg('admin_directory_average', { average: formatAverage(average) }) }}
@@ -44,7 +52,61 @@
       <p class="dm-error">{{ languageService.msg(errorKey) }}</p>
     }
 
-    @if (items === null) {
+    @if (view !== 'ratings') {
+      @if (groups === null) {
+        <div class="dm-loading"><ion-spinner name="crescent"></ion-spinner></div>
+      } @else if (!groups.length && !errorKey) {
+        <p class="dm-empty">{{ t.admin?.directory?.empty }}</p>
+      } @else {
+        <div class="dm-table-wrap">
+          <table class="dm-table dm-groups">
+            <thead>
+              <tr>
+                <th>{{ view === 'AUTHOR' ? t.admin?.directory?.author_label : t.admin?.directory?.target_label }}</th>
+                <th class="dm-num">{{ languageService.msg('admin_directory_col_ratings') }}</th>
+                <th class="dm-num">{{ languageService.msg('admin_directory_col_hidden') }}</th>
+                <th class="dm-num">{{ languageService.msg('admin_directory_col_average') }}</th>
+                <th>{{ languageService.msg('admin_directory_col_last') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (g of groups; track (g.author?.id ?? '') + '-' + (g.entryId ?? '') + '-' + $index) {
+                @let openable = view === 'NUMBER' || !!g.author;
+                <tr [class.dm-clickable]="openable" [attr.tabindex]="openable ? 0 : null"
+                    (click)="openable && openGroup(g)" (keydown.enter)="openable && openGroup(g)"
+                    [title]="openable ? (view === 'AUTHOR' ? t.admin?.directory?.by_author : t.admin?.directory?.by_number) : ''">
+                  <td class="dm-who">
+                    @if (view === 'NUMBER') {
+                      <strong>#{{ g.entryId }}</strong>
+                    } @else if (g.author; as a) {
+                      <strong>{{ a.username || a.email }}</strong>
+                      @if (a.username) { <div class="dm-muted">{{ a.email }}</div> }
+                      @if (a.banned) { <span class="dm-badge danger">{{ t.admin?.directory?.banned }}</span> }
+                      @if (a.locked) { <span class="dm-badge">{{ t.admin?.directory?.locked }}</span> }
+                    } @else {
+                      <em>{{ t.admin?.directory?.deleted_account }}</em>
+                    }
+                  </td>
+                  <td class="dm-num">{{ g.ratings }}</td>
+                  <td class="dm-num">@if (g.hidden) { <span class="dm-badge">{{ g.hidden }}</span> } @else { 0 }</td>
+                  <td class="dm-num">
+                    @if (g.average !== null) { <span [class]="'dm-score ' + averageTone(g.average)">{{ formatAverage(g.average) }}/5</span> }
+                  </td>
+                  <td class="dm-date">{{ formatDate(g.lastUpdate) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (pageCount > 1) {
+          <div class="dm-pages">
+            <ion-button size="small" fill="clear" (click)="goTo(page - 1)" [disabled]="busy || page === 0">‹</ion-button>
+            <span>{{ page + 1 }} / {{ pageCount }}</span>
+            <ion-button size="small" fill="clear" (click)="goTo(page + 1)" [disabled]="busy || page + 1 >= pageCount">›</ion-button>
+          </div>
+        }
+      }
+    } @else if (items === null) {
       <div class="dm-loading"><ion-spinner name="crescent"></ion-spinner></div>
     } @else if (!items.length && !errorKey) {
       <p class="dm-empty">{{ t.admin?.directory?.empty }}</p>

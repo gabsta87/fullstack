@@ -8,16 +8,19 @@ import {addIcons} from 'ionicons';
 import {closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, refreshOutline, trashOutline} from 'ionicons/icons';
 import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
-import {DirectoryAdminRating, DirectoryAuthor, DirectoryRatingFilter} from '../../models/directory.model';
+import {DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryAuthor, DirectoryGroupBy, DirectoryRatingFilter} from '../../models/directory.model';
 import {DIRECTORY_HIDE_REASON_MAX, scoreTone} from '../../utils/directory';
 import {ADMIN_DATE_TIME} from '../../utils/admin-dates';
 
 export type HiddenFilter = 'all' | 'visible' | 'hidden';
+/** One row per rating, or one row per author / per number (a row opens its ratings). */
+export type DirectoryView = 'ratings' | DirectoryGroupBy;
 
 /**
  * Moderation of the phone directory, one rating per row (newest change first): click an author for all their
  * ratings, a number for all its ratings, with the average score of what the filters match; open the author's
- * profile; hide (with a reason) / show again / delete.
+ * profile; hide (with a reason) / show again / delete. Or grouped by author / by number (count, hidden, average,
+ * last change): a group opens its ratings.
  * Every action is written in the admin log by the backend.
  */
 @Component({
@@ -31,6 +34,10 @@ export class AdminDirectoryComponent implements OnInit {
 
   readonly pageSize = 50;
   readonly hiddenFilters: HiddenFilter[] = ['all', 'visible', 'hidden'];
+  readonly views: DirectoryView[] = ['ratings', 'AUTHOR', 'NUMBER'];
+
+  view: DirectoryView = 'ratings';
+  groups: DirectoryAdminRatingGroup[] | null = null;
   readonly scoreTone = scoreTone;
 
   hiddenFilter: HiddenFilter = 'all';
@@ -66,6 +73,7 @@ export class AdminDirectoryComponent implements OnInit {
   }
 
   async load(): Promise<void> {
+    if (this.view !== 'ratings') return this.loadGroups(this.view);
     this.busy = true;
     this.errorKey = null;
     try {
@@ -81,6 +89,44 @@ export class AdminDirectoryComponent implements OnInit {
     } finally {
       this.busy = false;
     }
+  }
+
+  private async loadGroups(by: DirectoryGroupBy): Promise<void> {
+    this.busy = true;
+    this.errorKey = null;
+    try {
+      const result = await this.directory.groups(by, this.filter.hidden, this.page, this.pageSize);
+      this.groups = result.items;
+      this.total = result.total;
+    } catch (err) {
+      this.groups = [];
+      this.total = 0;
+      this.errorKey = this.errorFor(err);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Grouped views start without an author or number filter (a group sets one when opened). */
+  setView(view: DirectoryView): void {
+    if (view === this.view) return;
+    this.view = view;
+    this.groups = null;
+    this.items = null;
+    this.author = null;
+    this.entryId = null;
+    this.page = 0;
+    this.load();
+  }
+
+  /** A group opens the list of its ratings (same hidden filter). */
+  openGroup(group: DirectoryAdminRatingGroup): void {
+    this.view = 'ratings';
+    this.groups = null;
+    this.author = group.author;
+    this.entryId = group.author ? null : group.entryId;
+    this.page = 0;
+    this.load();
   }
 
   setHidden(filter: HiddenFilter): void {
@@ -158,6 +204,11 @@ export class AdminDirectoryComponent implements OnInit {
   /** The author's profile page (authors are advertisers); back returns to the dashboard. */
   openProfile(author: DirectoryAuthor): void {
     this.router.navigate(['/profile'], { queryParams: { id: author.id }, state: { from: this.router.url } });
+  }
+
+  /** Color of a mean score: the tone of the nearest whole score. */
+  averageTone(value: number): string {
+    return scoreTone(Math.round(value));
   }
 
   formatAverage(value: number): string {

@@ -41,6 +41,12 @@ public final class DirectoryDTO {
     /** average: mean score of every rating matching the filters (all pages), null when none. */
     public record Page<T>(List<T> items, long total, int page, int size, Double average) {}
 
+    /** How the moderation list is grouped: one row per author, or per number. */
+    public enum GroupBy { AUTHOR, NUMBER }
+
+    /** Ratings of one author (authorRef) or of one number (entryId): count, hidden count, mean score, last change. */
+    public record RatingGroup(String authorRef, Long entryId, long ratings, long hidden, Double average, Instant lastUpdate) {}
+
     /** A new rating (a number the author had not rated yet) or a change. */
     public record Saved(MyRating rating, boolean created) {}
 
@@ -65,6 +71,13 @@ public final class DirectoryDTO {
         public static AdminRating of(ModerationRating r, Author author) {
             return new AdminRating(r.id(), r.entryId(), author, r.score(), r.categories(), r.comment(),
                     r.createdAt(), r.updatedAt(), r.hidden(), r.hiddenReason(), r.hiddenAt());
+        }
+    }
+
+    /** A group for the admins: the author's account (null when grouped by number, or deleted) instead of the pseudonym. */
+    public record AdminRatingGroup(Author author, Long entryId, long ratings, long hidden, Double average, Instant lastUpdate) {
+        public static AdminRatingGroup of(RatingGroup g, Author author) {
+            return new AdminRatingGroup(author, g.entryId(), g.ratings(), g.hidden(), g.average(), g.lastUpdate());
         }
     }
 

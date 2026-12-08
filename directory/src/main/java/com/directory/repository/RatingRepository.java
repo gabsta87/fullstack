@@ -37,4 +37,24 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
               and (:hidden is null or r.hidden = :hidden)""")
     Double averageScore(@Param("authorRef") String authorRef, @Param("entryId") Long entryId,
                         @Param("hidden") Boolean hidden);
+
+    /** Moderation list grouped by author: authorRef, count, hidden count, mean score, last change (newest first). */
+    @Query(value = """
+            select r.authorRef, count(r), sum(case when r.hidden = true then 1 else 0 end), avg(r.score), max(r.updatedAt)
+            from Rating r
+            where (:hidden is null or r.hidden = :hidden)
+            group by r.authorRef
+            order by max(r.updatedAt) desc, r.authorRef""",
+            countQuery = "select count(distinct r.authorRef) from Rating r where (:hidden is null or r.hidden = :hidden)")
+    Page<Object[]> groupByAuthor(@Param("hidden") Boolean hidden, Pageable pageable);
+
+    /** Moderation list grouped by number: entry id, count, hidden count, mean score, last change (newest first). */
+    @Query(value = """
+            select r.entry.id, count(r), sum(case when r.hidden = true then 1 else 0 end), avg(r.score), max(r.updatedAt)
+            from Rating r
+            where (:hidden is null or r.hidden = :hidden)
+            group by r.entry.id
+            order by max(r.updatedAt) desc, r.entry.id""",
+            countQuery = "select count(distinct r.entry.id) from Rating r where (:hidden is null or r.hidden = :hidden)")
+    Page<Object[]> groupByNumber(@Param("hidden") Boolean hidden, Pageable pageable);
 }

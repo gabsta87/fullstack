@@ -78,7 +78,9 @@
     &.error { color: var(--ion-color-danger); }
   }
 
+  // Toolbar buttons: always filled, white text whatever the color (the default contrast of green and yellow is black)
   .status-badge {
+    --ion-color-contrast: #ffffff !important;
     position: relative;
     margin: 0;
     height: 30px;

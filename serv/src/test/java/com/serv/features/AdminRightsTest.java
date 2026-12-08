@@ -83,6 +83,7 @@ class AdminRightsTest extends IntegrationTest {
         assertThat(statusOf(get("/admin/certification-requests").header("Authorization", auth))).isEqualTo(403);
         assertThat(statusOf(get("/admin/support/tickets").header("Authorization", auth))).isEqualTo(403);
         assertThat(statusOf(get("/admin/directory/ratings").header("Authorization", auth))).isEqualTo(403);
+        assertThat(statusOf(get("/admin/directory/ratings/groups").param("by", "AUTHOR").header("Authorization", auth))).isEqualTo(403);
     }
 
     @Test

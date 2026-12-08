@@ -200,7 +200,7 @@ public class AdminController {
             }
         }
 
-        return ResponseEntity.ok(requests.stream().map(CertificationRequestDTO::from).collect(Collectors.toList()));
+        return ResponseEntity.ok(requests.stream().map(CertificationRequestDTO::forReview).collect(Collectors.toList()));
     }
 
     @Transactional
