@@ -94,7 +94,8 @@ public class SecurityConfig {
                         // Admin area. Reading the dashboard: every admin. Each change needs a right (AdminRight,
                         // super admins hold them all); acting on accounts is refined by the controller (target's kind).
                         .requestMatchers(HttpMethod.GET, "/admin/stream", "/admin/logs", "/admin/settings",
-                                "/admin/regions-flat", "/admin/directory/config", "/admin/admins").hasAnyRole(ADMIN, SUPER_ADMIN)
+                                "/admin/regions-flat", "/admin/directory/config", "/admin/admins", "/admin/legal",
+                                "/admin/legal/*/*").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers(HttpMethod.PUT, "/admin/settings", "/admin/directory/config").hasAuthority(right(AdminRight.SITE))
                         .requestMatchers(HttpMethod.POST, "/admin/directory/pair", "/admin/directory/renew-key",
                                 "/admin/service", "/admin/region").hasAuthority(right(AdminRight.SITE))

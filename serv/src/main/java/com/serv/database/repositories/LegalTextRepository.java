@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +16,17 @@ public interface LegalTextRepository extends JpaRepository<LegalText, Long> {
 
     /** Current version of a legal text in a language. */
     Optional<LegalText> findFirstByNameAndLanguageOrderByVersionDesc(String name, String language);
+
+    /** The last version that asks again for an acceptance (corrections excluded). */
+    Optional<LegalText> findFirstByNameAndLanguageAndMinorChangeFalseOrderByVersionDesc(String name, String language);
+
+    /** Every version of a text in a language, newest first (history shown to the admins). */
+    List<LegalText> findByNameAndLanguageOrderByVersionDesc(String name, String language);
+
+    /** The current version of every text in every language. */
+    @Query("SELECT t FROM LegalText t WHERE t.version = (SELECT MAX(o.version) FROM LegalText o "
+            + "WHERE o.name = t.name AND o.language = t.language) ORDER BY t.name, t.language")
+    List<LegalText> findCurrentVersions();
 
     boolean existsByName(String name);
 

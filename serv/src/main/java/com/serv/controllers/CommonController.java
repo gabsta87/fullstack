@@ -32,8 +32,13 @@ public class CommonController {
     private final GeographicZoneRepository zoneRepository;
     private final LegalTextRepository legalTextRepository;
 
-    /** Current version of a legal text, shown to visitors (plain text). */
-    public record LegalTextDTO(String key, String language, int version, String content) {}
+    /**
+     * Current version of a legal text, shown to visitors (plain text).
+     *
+     * @param acceptVersion the last version that asks again for an acceptance: a visitor who accepted it, or a
+     *                      later one, is not asked again (the versions after it are corrections)
+     */
+    public record LegalTextDTO(String key, String language, int version, int acceptVersion, String content) {}
 
     @Transactional(readOnly = true)
     @GetMapping("/services")
@@ -69,6 +74,9 @@ public class CommonController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Legal text not found"));
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
-                .body(new LegalTextDTO(text.getName(), text.getLanguage(), text.getVersion(), text.getContent()));
+                .body(new LegalTextDTO(text.getName(), text.getLanguage(), text.getVersion(),
+                        legalTextRepository.findFirstByNameAndLanguageAndMinorChangeFalseOrderByVersionDesc(
+                                text.getName(), text.getLanguage()).map(LegalText::getVersion).orElse(text.getVersion()),
+                        text.getContent()));
     }
 }

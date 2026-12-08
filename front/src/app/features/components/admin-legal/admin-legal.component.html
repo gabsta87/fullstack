@@ -1,0 +1,155 @@
+<!-- Legal texts tab: every admin reads, the LEGAL right publishes (the backend checks it) -->
+@if (languageService.currentLanguage$ | async; as t) {
+  <h2>{{ t.admin?.legal?.title }}</h2>
+  <p class="legal-hint">{{ t.admin?.legal?.subtitle }}</p>
+  @if (!canPublish) {
+    <p class="legal-hint read-only">{{ t.admin?.legal?.read_only }}</p>
+  }
+
+  @if (texts === null) {
+    <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (loadError) {
+    <p class="legal-message error" role="alert">{{ t.admin?.legal?.error }}</p>
+  } @else {
+    <!-- Which text -->
+    <div class="legal-keys" role="tablist">
+      @for (k of keys; track k) {
+        <button type="button" class="pill" role="tab" [class.active]="k === key" [attr.aria-selected]="k === key"
+                (click)="selectKey(k)">
+          <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>{{ keyLabel(t, k) }}
+        </button>
+      }
+    </div>
+
+    <!-- Which language: the current version of each, or all of them side by side -->
+    <div class="legal-languages">
+      @for (l of languages; track l.code) {
+        @let v = table[key]?.[l.code];
+        <button type="button" class="lang-chip" [class.active]="view === 'one' && l.code === language"
+                [class.missing]="!v" (click)="selectLanguage(l.code)" [title]="l.label">
+          <img [src]="l.flag" alt="" aria-hidden="true">
+          <span class="lang-code">{{ l.code | uppercase }}</span>
+          <span class="lang-version">{{ v ? 'v' + v.version : '—' }}</span>
+        </button>
+      }
+      <button type="button" class="lang-chip all" [class.active]="view === 'all'" (click)="view = 'all'"
+              [disabled]="editing">
+        <ion-icon name="grid-outline" aria-hidden="true"></ion-icon>{{ t.admin?.legal?.side_by_side }}
+      </button>
+    </div>
+
+    @if (message) {
+      <p class="legal-message" [class.ok]="message.ok" [class.error]="!message.ok" role="status">
+        {{ message.ok ? languageService.msg('admin_legal_published', message.params ?? {}) : t.admin?.legal?.[message.key] }}
+      </p>
+    }
+
+    @if (view === 'all') {
+      <!-- Every language side by side (current versions), to compare the translations -->
+      <div class="side-by-side">
+        @for (l of languages; track l.code) {
+          @let v = table[key]?.[l.code];
+          <section class="lang-column">
+            <header>
+              <img [src]="l.flag" alt="" aria-hidden="true"> {{ l.label }}
+              @if (v) { <span class="meta">v{{ v.version }} · {{ v.publishedAt | date:'dd.MM.yyyy' }}</span> }
+            </header>
+            @if (v) {
+              <pre class="legal-text" [attr.dir]="dir(l.code)" [attr.lang]="l.code">{{ v.content }}</pre>
+            } @else {
+              <p class="missing-hint">{{ t.admin?.legal?.missing }}</p>
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      <div class="legal-layout">
+        <!-- The text: current version, an older one picked in the history, or the editor -->
+        <section class="legal-main">
+          @if (editing) {
+            <h3>{{ t.admin?.legal?.new_version }} · {{ language | uppercase }}</h3>
+            <textarea class="legal-editor" [(ngModel)]="draft" name="draft" [attr.dir]="dir(language)"
+                      [attr.lang]="language" [maxlength]="maxLength" [attr.aria-label]="t.admin?.legal?.new_version"></textarea>
+            <div class="editor-foot">
+              <span class="counter">{{ draft.length }} / {{ maxLength }}</span>
+              @if (problem === 'unchanged') { <span class="problem">{{ t.admin?.legal?.unchanged }}</span> }
+            </div>
+            @if (current) {
+              <label class="minor">
+                <input type="checkbox" [(ngModel)]="minorChange" name="minorChange">
+                <span>
+                  <strong>{{ t.admin?.legal?.minor }}</strong>
+                  <small>{{ minorChange ? t.admin?.legal?.minor_on : (key === 'WORKER_TERMS' ? t.admin?.legal?.major_terms : key === 'ADULT_NOTICE' ? t.admin?.legal?.major_notice : t.admin?.legal?.major_other) }}</small>
+                </span>
+              </label>
+            }
+            <div class="actions">
+              <ion-button fill="clear" color="medium" (click)="cancelEditing()">{{ t.common?.cancel }}</ion-button>
+              <ion-button (click)="publish()" [disabled]="publishing || !!problem">
+                @if (publishing) { <ion-spinner slot="start" name="crescent"></ion-spinner> }
+                {{ t.admin?.legal?.publish }}
+              </ion-button>
+            </div>
+          } @else {
+            @if (shown; as s) {
+              <div class="text-head">
+                <div>
+                  <h3>{{ keyLabel(t, key) }} · {{ language | uppercase }} · v{{ s.version }}
+                    @if (viewed) { <span class="tag old">{{ t.admin?.legal?.old_version }}</span> }
+                    @if (s.minorChange) { <span class="tag">{{ t.admin?.legal?.minor_tag }}</span> }
+                  </h3>
+                  <p class="meta">{{ s.publishedAt | date:'dd.MM.yyyy HH:mm' }} · {{ s.authorName ?? t.admin?.legal?.no_author }}</p>
+                </div>
+                <div class="head-actions">
+                  @if (viewed) {
+                    <ion-button size="small" fill="outline" (click)="viewed = null">{{ t.admin?.legal?.back_current }}</ion-button>
+                  }
+                  @if (canPublish) {
+                    <ion-button size="small" (click)="startEditing(viewed ?? undefined)">
+                      <ion-icon slot="start" name="create-outline"></ion-icon>
+                      {{ viewed ? t.admin?.legal?.restore : t.admin?.legal?.edit }}
+                    </ion-button>
+                  }
+                </div>
+              </div>
+              <pre class="legal-text" [attr.dir]="dir(language)" [attr.lang]="language">{{ s.content }}</pre>
+            } @else {
+              <p class="missing-hint">{{ t.admin?.legal?.missing }}</p>
+              @if (canPublish) {
+                <ion-button size="small" (click)="startEditing()">
+                  <ion-icon slot="start" name="create-outline"></ion-icon>{{ t.admin?.legal?.write_first }}
+                </ion-button>
+              }
+            }
+          }
+        </section>
+
+        <!-- History: every version of this text in this language, newest first -->
+        <aside class="legal-history">
+          <h3><ion-icon name="time-outline" aria-hidden="true"></ion-icon> {{ t.admin?.legal?.history }}</h3>
+          @if (history === null) {
+            <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
+          } @else if (history.length === 0) {
+            <p class="missing-hint">{{ t.admin?.legal?.no_history }}</p>
+          } @else {
+            <ul>
+              @for (h of history; track h.version) {
+                <li>
+                  <button type="button" class="version-row" [class.active]="(viewed?.version ?? current?.version) === h.version && !editing"
+                          (click)="showVersion(h)">
+                    <span class="version-top">
+                      <strong>v{{ h.version }}</strong>
+                      @if ($first) { <span class="tag current">{{ t.admin?.legal?.current }}</span> }
+                      @if (h.minorChange) { <span class="tag">{{ t.admin?.legal?.minor_tag }}</span> }
+                    </span>
+                    <span class="version-meta">{{ h.publishedAt | date:'dd.MM.yyyy HH:mm' }} · {{ h.authorName ?? t.admin?.legal?.no_author }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </aside>
+      </div>
+    }
+  }
+}

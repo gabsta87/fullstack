@@ -58,6 +58,8 @@ class AuthorizationMatrixTest extends IntegrationTest {
                 new Endpoint(HttpMethod.POST, "/admin/service"),
                 new Endpoint(HttpMethod.DELETE, "/admin/services/1"),
                 new Endpoint(HttpMethod.POST, "/admin/legal"),
+                new Endpoint(HttpMethod.GET, "/admin/legal"),
+                new Endpoint(HttpMethod.GET, "/admin/legal/ADULT_NOTICE/fr"),
                 new Endpoint(HttpMethod.GET, "/admin/regions-flat"),
                 new Endpoint(HttpMethod.DELETE, "/admin/regions/1"),
                 new Endpoint(HttpMethod.POST, "/admin/region"),

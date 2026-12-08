@@ -10,6 +10,8 @@ export interface LegalText {
   key: string;
   language: string;
   version: number;
+  /** The last version that asks again for an acceptance (the later ones are corrections). */
+  acceptVersion?: number;
   content: string;
 }
 

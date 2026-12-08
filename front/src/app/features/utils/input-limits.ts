@@ -14,6 +14,7 @@ export const InputLimits = {
   PHONE_MAX: 20,
   SUPPORT_SUBJECT_MAX: 150,
   SUPPORT_MESSAGE_MAX: 4000,
+  LEGAL_CONTENT_MAX: 200_000,
 } as const;
 
 /** Digits with an optional leading '+', 6 to 20 characters. */

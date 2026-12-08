@@ -250,7 +250,8 @@
         "messages": "Messages",
         "directory": "Directory",
         "team": "Team",
-        "settings": "Settings"
+        "settings": "Settings",
+        "legal": "Legal texts"
       },
       "roles": {
         "all": "All roles",
@@ -524,7 +525,37 @@
       "date_field": "Date searched",
       "date_from": "From (included)",
       "date_to": "To (included)",
-      "inline_edit_hint": "Double-click to edit (Enter saves, Escape cancels)"
+      "inline_edit_hint": "Double-click to edit (Enter saves, Escape cancels)",
+      "legal": {
+        "title": "Legal texts",
+        "subtitle": "Each publication adds a new version: the earlier ones stay readable, as proof of what was accepted and when. Every action is written in the logs.",
+        "read_only": "Read only: publishing a version needs the Legal management right.",
+        "key_WORKER_TERMS": "Advertisers' contract",
+        "key_ADULT_NOTICE": "Adult-only notice",
+        "side_by_side": "All languages",
+        "missing": "No text in this language yet: visitors see the English one.",
+        "history": "History",
+        "no_history": "No version yet.",
+        "current": "current",
+        "old_version": "earlier version",
+        "minor_tag": "correction",
+        "no_author": "original text",
+        "back_current": "Back to the current version",
+        "edit": "New version",
+        "restore": "Start from this text",
+        "write_first": "Write the text in this language",
+        "new_version": "New version",
+        "unchanged": "Same text as the current version.",
+        "minor": "Minor correction (typo, layout): do not ask for acceptance again",
+        "minor_on": "Who accepted an earlier version keeps their acceptance. Only for changes that do not change the meaning.",
+        "major_terms": "Unticked: advertisers who accepted the contract in this language must accept this version (delay set in Settings).",
+        "major_notice": "Unticked: the notice is shown again to the visitors who accepted it in this language.",
+        "major_other": "Unticked: the change counts as a new version to accept.",
+        "publish": "Publish",
+        "error": "Something went wrong, try again.",
+        "error_right": "You do not have the Legal management right.",
+        "error_invalid": "The text was refused: empty, too long or the same as the current version."
+      }
     },
     "messages": {
       "generic_error": "An error occurred. Please try again.",
@@ -707,7 +738,13 @@
       "terms_deadline_notice": "New terms of use: your profile stays visible until {date}. Accept them by then so it is not hidden.",
       "terms_badge": "Terms",
       "admin_chat_first": "No message with {name} yet: write the first one below.",
-      "support_signature": "{name} · Venus team"
+      "support_signature": "{name} · Venus team",
+      "admin_legal_published": "Version {version} published.",
+      "admin_legal_confirm": "Publish this new version ({language})?",
+      "admin_legal_confirm_minor": "Publish this correction ({language})? Earlier acceptances are kept.",
+      "admin_legal_confirm_terms": "Publish this new contract ({language})? Advertisers who accepted it in this language will have to accept it again.",
+      "admin_legal_confirm_notice": "Publish this new notice ({language})? It will be shown again to the visitors who accepted it in this language.",
+      "admin_legal_leave_confirm": "Leave without publishing? The text being written will be lost."
     },
     "support": {
       "title": "Messages",
@@ -1046,7 +1083,8 @@
         "messages": "Messages",
         "directory": "Annuaire",
         "team": "Équipe",
-        "settings": "Réglages"
+        "settings": "Réglages",
+        "legal": "Textes légaux"
       },
       "roles": {
         "all": "Tous les rôles",
@@ -1320,7 +1358,37 @@
       "date_field": "Date recherchée",
       "date_from": "Du (inclus)",
       "date_to": "Au (inclus)",
-      "inline_edit_hint": "Double-cliquer pour modifier (Entrée enregistre, Échap annule)"
+      "inline_edit_hint": "Double-cliquer pour modifier (Entrée enregistre, Échap annule)",
+      "legal": {
+        "title": "Textes légaux",
+        "subtitle": "Chaque publication ajoute une nouvelle version : les précédentes restent consultables, comme preuve de ce qui a été accepté et quand. Chaque action est inscrite dans les logs.",
+        "read_only": "Lecture seule : publier une version demande le droit Gestion légale.",
+        "key_WORKER_TERMS": "Contrat des annonceurs",
+        "key_ADULT_NOTICE": "Avertissement adultes",
+        "side_by_side": "Toutes les langues",
+        "missing": "Pas encore de texte dans cette langue : les visiteurs voient le texte anglais.",
+        "history": "Historique",
+        "no_history": "Aucune version pour l'instant.",
+        "current": "actuelle",
+        "old_version": "ancienne version",
+        "minor_tag": "correction",
+        "no_author": "texte d'origine",
+        "back_current": "Revenir à la version actuelle",
+        "edit": "Nouvelle version",
+        "restore": "Repartir de ce texte",
+        "write_first": "Rédiger le texte dans cette langue",
+        "new_version": "Nouvelle version",
+        "unchanged": "Texte identique à la version actuelle.",
+        "minor": "Correction mineure (faute de frappe, mise en forme) : ne pas redemander l'acceptation",
+        "minor_on": "Ceux qui ont accepté une version précédente gardent leur acceptation. Seulement pour des changements qui ne modifient pas le sens.",
+        "major_terms": "Non cochée : les annonceurs qui ont accepté le contrat dans cette langue devront accepter cette version (délai réglé dans Réglages).",
+        "major_notice": "Non cochée : l'avertissement s'affiche à nouveau aux visiteurs qui l'ont accepté dans cette langue.",
+        "major_other": "Non cochée : le changement compte comme une nouvelle version à accepter.",
+        "publish": "Publier",
+        "error": "Une erreur est survenue, réessayez.",
+        "error_right": "Vous n'avez pas le droit Gestion légale.",
+        "error_invalid": "Le texte a été refusé : vide, trop long ou identique à la version actuelle."
+      }
     },
     "messages": {
       "generic_error": "Une erreur est survenue. Veuillez réessayer.",
@@ -1503,7 +1571,13 @@
       "terms_deadline_notice": "Nouveau contrat d'utilisation : votre profil reste visible jusqu'au {date}. Acceptez-le d'ici là pour qu'il ne soit pas masqué.",
       "terms_badge": "Contrat",
       "admin_chat_first": "Aucun message avec {name} pour l'instant : écrivez le premier ci-dessous.",
-      "support_signature": "{name} · Équipe Venus"
+      "support_signature": "{name} · Équipe Venus",
+      "admin_legal_published": "Version {version} publiée.",
+      "admin_legal_confirm": "Publier cette nouvelle version ({language}) ?",
+      "admin_legal_confirm_minor": "Publier cette correction ({language}) ? Les acceptations précédentes sont gardées.",
+      "admin_legal_confirm_terms": "Publier ce nouveau contrat ({language}) ? Les annonceurs qui l'ont accepté dans cette langue devront l'accepter à nouveau.",
+      "admin_legal_confirm_notice": "Publier ce nouvel avertissement ({language}) ? Il s'affichera à nouveau aux visiteurs qui l'ont accepté dans cette langue.",
+      "admin_legal_leave_confirm": "Quitter sans publier ? Le texte en cours sera perdu."
     },
     "support": {
       "title": "Messages",
@@ -1837,7 +1911,8 @@
         "messages": "Nachrichten",
         "directory": "Verzeichnis",
         "team": "Team",
-        "settings": "Einstellungen"
+        "settings": "Einstellungen",
+        "legal": "Rechtstexte"
       },
       "roles": {
         "all": "Alle Rollen",
@@ -2111,7 +2186,37 @@
       "date_field": "Gesuchtes Datum",
       "date_from": "Vom (einschließlich)",
       "date_to": "Bis (einschließlich)",
-      "inline_edit_hint": "Doppelklicken zum Bearbeiten (Enter speichert, Esc bricht ab)"
+      "inline_edit_hint": "Doppelklicken zum Bearbeiten (Enter speichert, Esc bricht ab)",
+      "legal": {
+        "title": "Rechtstexte",
+        "subtitle": "Jede Veröffentlichung fügt eine neue Version hinzu: Die früheren bleiben lesbar, als Nachweis dessen, was wann akzeptiert wurde. Jede Aktion wird in den Logs vermerkt.",
+        "read_only": "Nur Lesen: Zum Veröffentlichen braucht es das Recht Rechtsverwaltung.",
+        "key_WORKER_TERMS": "Vertrag der Inserenten",
+        "key_ADULT_NOTICE": "Hinweis nur für Erwachsene",
+        "side_by_side": "Alle Sprachen",
+        "missing": "Noch kein Text in dieser Sprache: Besucher sehen den englischen.",
+        "history": "Verlauf",
+        "no_history": "Noch keine Version.",
+        "current": "aktuell",
+        "old_version": "frühere Version",
+        "minor_tag": "Korrektur",
+        "no_author": "Originaltext",
+        "back_current": "Zurück zur aktuellen Version",
+        "edit": "Neue Version",
+        "restore": "Von diesem Text ausgehen",
+        "write_first": "Text in dieser Sprache verfassen",
+        "new_version": "Neue Version",
+        "unchanged": "Gleicher Text wie die aktuelle Version.",
+        "minor": "Kleine Korrektur (Tippfehler, Layout): Zustimmung nicht erneut verlangen",
+        "minor_on": "Wer eine frühere Version akzeptiert hat, behält seine Zustimmung. Nur für Änderungen, die den Sinn nicht ändern.",
+        "major_terms": "Nicht angekreuzt: Inserenten, die den Vertrag in dieser Sprache akzeptiert haben, müssen diese Version akzeptieren (Frist in den Einstellungen).",
+        "major_notice": "Nicht angekreuzt: Der Hinweis wird Besuchern, die ihn in dieser Sprache akzeptiert haben, erneut angezeigt.",
+        "major_other": "Nicht angekreuzt: Die Änderung gilt als neue zu akzeptierende Version.",
+        "publish": "Veröffentlichen",
+        "error": "Ein Fehler ist aufgetreten, bitte erneut versuchen.",
+        "error_right": "Sie haben das Recht Rechtsverwaltung nicht.",
+        "error_invalid": "Der Text wurde abgelehnt: leer, zu lang oder gleich wie die aktuelle Version."
+      }
     },
     "messages": {
       "generic_error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
@@ -2294,7 +2399,13 @@
       "terms_deadline_notice": "Neue Nutzungsbedingungen: Ihr Profil bleibt bis zum {date} sichtbar. Akzeptieren Sie sie bis dahin, damit es nicht ausgeblendet wird.",
       "terms_badge": "Vertrag",
       "admin_chat_first": "Noch keine Nachricht mit {name}: Schreiben Sie unten die erste.",
-      "support_signature": "{name} · Venus-Team"
+      "support_signature": "{name} · Venus-Team",
+      "admin_legal_published": "Version {version} veröffentlicht.",
+      "admin_legal_confirm": "Diese neue Version ({language}) veröffentlichen?",
+      "admin_legal_confirm_minor": "Diese Korrektur ({language}) veröffentlichen? Frühere Zustimmungen bleiben bestehen.",
+      "admin_legal_confirm_terms": "Diesen neuen Vertrag ({language}) veröffentlichen? Inserenten, die ihn in dieser Sprache akzeptiert haben, müssen ihn erneut akzeptieren.",
+      "admin_legal_confirm_notice": "Diesen neuen Hinweis ({language}) veröffentlichen? Er wird Besuchern, die ihn in dieser Sprache akzeptiert haben, erneut angezeigt.",
+      "admin_legal_leave_confirm": "Ohne Veröffentlichen verlassen? Der begonnene Text geht verloren."
     },
     "support": {
       "title": "Nachrichten",
@@ -2628,7 +2739,8 @@
         "messages": "Mensajes",
         "directory": "Directorio",
         "team": "Equipo",
-        "settings": "Ajustes"
+        "settings": "Ajustes",
+        "legal": "Textos legales"
       },
       "roles": {
         "all": "Todos los roles",
@@ -2902,7 +3014,37 @@
       "date_field": "Fecha buscada",
       "date_from": "Desde (incluido)",
       "date_to": "Hasta (incluido)",
-      "inline_edit_hint": "Doble clic para editar (Intro guarda, Esc cancela)"
+      "inline_edit_hint": "Doble clic para editar (Intro guarda, Esc cancela)",
+      "legal": {
+        "title": "Textos legales",
+        "subtitle": "Cada publicación añade una nueva versión: las anteriores siguen consultables, como prueba de lo que se aceptó y cuándo. Cada acción queda registrada en los logs.",
+        "read_only": "Solo lectura: publicar una versión requiere el derecho Gestión legal.",
+        "key_WORKER_TERMS": "Contrato de los anunciantes",
+        "key_ADULT_NOTICE": "Aviso para adultos",
+        "side_by_side": "Todos los idiomas",
+        "missing": "Aún no hay texto en este idioma: los visitantes ven el inglés.",
+        "history": "Historial",
+        "no_history": "Aún no hay versiones.",
+        "current": "actual",
+        "old_version": "versión anterior",
+        "minor_tag": "corrección",
+        "no_author": "texto original",
+        "back_current": "Volver a la versión actual",
+        "edit": "Nueva versión",
+        "restore": "Partir de este texto",
+        "write_first": "Redactar el texto en este idioma",
+        "new_version": "Nueva versión",
+        "unchanged": "Mismo texto que la versión actual.",
+        "minor": "Corrección menor (errata, formato): no volver a pedir la aceptación",
+        "minor_on": "Quien aceptó una versión anterior conserva su aceptación. Solo para cambios que no modifican el sentido.",
+        "major_terms": "Sin marcar: los anunciantes que aceptaron el contrato en este idioma deberán aceptar esta versión (plazo en Ajustes).",
+        "major_notice": "Sin marcar: el aviso se muestra de nuevo a los visitantes que lo aceptaron en este idioma.",
+        "major_other": "Sin marcar: el cambio cuenta como una nueva versión que aceptar.",
+        "publish": "Publicar",
+        "error": "Se ha producido un error, inténtelo de nuevo.",
+        "error_right": "No tiene el derecho Gestión legal.",
+        "error_invalid": "El texto fue rechazado: vacío, demasiado largo o igual a la versión actual."
+      }
     },
     "messages": {
       "generic_error": "Se ha producido un error. Inténtelo de nuevo.",
@@ -3085,7 +3227,13 @@
       "terms_deadline_notice": "Nuevo contrato de uso: tu perfil sigue visible hasta el {date}. Acéptalo antes para que no se oculte.",
       "terms_badge": "Contrato",
       "admin_chat_first": "Aún no hay mensajes con {name}: escriba el primero abajo.",
-      "support_signature": "{name} · Equipo de Venus"
+      "support_signature": "{name} · Equipo de Venus",
+      "admin_legal_published": "Versión {version} publicada.",
+      "admin_legal_confirm": "¿Publicar esta nueva versión ({language})?",
+      "admin_legal_confirm_minor": "¿Publicar esta corrección ({language})? Se conservan las aceptaciones anteriores.",
+      "admin_legal_confirm_terms": "¿Publicar este nuevo contrato ({language})? Los anunciantes que lo aceptaron en este idioma tendrán que aceptarlo de nuevo.",
+      "admin_legal_confirm_notice": "¿Publicar este nuevo aviso ({language})? Se mostrará de nuevo a los visitantes que lo aceptaron en este idioma.",
+      "admin_legal_leave_confirm": "¿Salir sin publicar? Se perderá el texto en curso."
     },
     "support": {
       "title": "Mensajes",
@@ -3419,7 +3567,8 @@
         "messages": "Mensagens",
         "directory": "Diretório",
         "team": "Equipa",
-        "settings": "Definições"
+        "settings": "Definições",
+        "legal": "Textos legais"
       },
       "roles": {
         "all": "Todas as funções",
@@ -3693,7 +3842,37 @@
       "date_field": "Data pesquisada",
       "date_from": "De (incluído)",
       "date_to": "Até (incluído)",
-      "inline_edit_hint": "Duplo clique para editar (Enter guarda, Esc cancela)"
+      "inline_edit_hint": "Duplo clique para editar (Enter guarda, Esc cancela)",
+      "legal": {
+        "title": "Textos legais",
+        "subtitle": "Cada publicação acrescenta uma nova versão: as anteriores continuam consultáveis, como prova do que foi aceite e quando. Cada ação fica registada nos logs.",
+        "read_only": "Só leitura: publicar uma versão requer o direito Gestão legal.",
+        "key_WORKER_TERMS": "Contrato dos anunciantes",
+        "key_ADULT_NOTICE": "Aviso para adultos",
+        "side_by_side": "Todas as línguas",
+        "missing": "Ainda não há texto nesta língua: os visitantes veem o inglês.",
+        "history": "Histórico",
+        "no_history": "Ainda nenhuma versão.",
+        "current": "atual",
+        "old_version": "versão anterior",
+        "minor_tag": "correção",
+        "no_author": "texto original",
+        "back_current": "Voltar à versão atual",
+        "edit": "Nova versão",
+        "restore": "Partir deste texto",
+        "write_first": "Redigir o texto nesta língua",
+        "new_version": "Nova versão",
+        "unchanged": "Mesmo texto que a versão atual.",
+        "minor": "Correção menor (gralha, formatação): não voltar a pedir a aceitação",
+        "minor_on": "Quem aceitou uma versão anterior mantém a aceitação. Só para alterações que não mudam o sentido.",
+        "major_terms": "Desmarcada: os anunciantes que aceitaram o contrato nesta língua terão de aceitar esta versão (prazo nas Definições).",
+        "major_notice": "Desmarcada: o aviso volta a aparecer aos visitantes que o aceitaram nesta língua.",
+        "major_other": "Desmarcada: a alteração conta como uma nova versão a aceitar.",
+        "publish": "Publicar",
+        "error": "Ocorreu um erro, tente novamente.",
+        "error_right": "Não tem o direito Gestão legal.",
+        "error_invalid": "O texto foi recusado: vazio, demasiado longo ou igual à versão atual."
+      }
     },
     "messages": {
       "generic_error": "Ocorreu um erro. Tente novamente.",
@@ -3876,7 +4055,13 @@
       "terms_deadline_notice": "Novo contrato de utilização: o seu perfil continua visível até {date}. Aceite-o até lá para que não fique oculto.",
       "terms_badge": "Contrato",
       "admin_chat_first": "Ainda não há mensagens com {name}: escreva a primeira abaixo.",
-      "support_signature": "{name} · Equipa Venus"
+      "support_signature": "{name} · Equipa Venus",
+      "admin_legal_published": "Versão {version} publicada.",
+      "admin_legal_confirm": "Publicar esta nova versão ({language})?",
+      "admin_legal_confirm_minor": "Publicar esta correção ({language})? As aceitações anteriores mantêm-se.",
+      "admin_legal_confirm_terms": "Publicar este novo contrato ({language})? Os anunciantes que o aceitaram nesta língua terão de o aceitar novamente.",
+      "admin_legal_confirm_notice": "Publicar este novo aviso ({language})? Voltará a aparecer aos visitantes que o aceitaram nesta língua.",
+      "admin_legal_leave_confirm": "Sair sem publicar? O texto em curso será perdido."
     },
     "support": {
       "title": "Mensagens",
@@ -4210,7 +4395,8 @@
         "messages": "Messaggi",
         "directory": "Elenco",
         "team": "Team",
-        "settings": "Impostazioni"
+        "settings": "Impostazioni",
+        "legal": "Testi legali"
       },
       "roles": {
         "all": "Tutti i ruoli",
@@ -4484,7 +4670,37 @@
       "date_field": "Data cercata",
       "date_from": "Dal (incluso)",
       "date_to": "Al (incluso)",
-      "inline_edit_hint": "Doppio clic per modificare (Invio salva, Esc annulla)"
+      "inline_edit_hint": "Doppio clic per modificare (Invio salva, Esc annulla)",
+      "legal": {
+        "title": "Testi legali",
+        "subtitle": "Ogni pubblicazione aggiunge una nuova versione: le precedenti restano consultabili, come prova di ciò che è stato accettato e quando. Ogni azione è registrata nei log.",
+        "read_only": "Sola lettura: pubblicare una versione richiede il diritto Gestione legale.",
+        "key_WORKER_TERMS": "Contratto degli inserzionisti",
+        "key_ADULT_NOTICE": "Avviso per adulti",
+        "side_by_side": "Tutte le lingue",
+        "missing": "Ancora nessun testo in questa lingua: i visitatori vedono quello inglese.",
+        "history": "Cronologia",
+        "no_history": "Ancora nessuna versione.",
+        "current": "attuale",
+        "old_version": "versione precedente",
+        "minor_tag": "correzione",
+        "no_author": "testo originale",
+        "back_current": "Torna alla versione attuale",
+        "edit": "Nuova versione",
+        "restore": "Riparti da questo testo",
+        "write_first": "Scrivi il testo in questa lingua",
+        "new_version": "Nuova versione",
+        "unchanged": "Stesso testo della versione attuale.",
+        "minor": "Correzione minore (refuso, impaginazione): non richiedere di nuovo l'accettazione",
+        "minor_on": "Chi ha accettato una versione precedente mantiene l'accettazione. Solo per modifiche che non cambiano il senso.",
+        "major_terms": "Non selezionata: gli inserzionisti che hanno accettato il contratto in questa lingua dovranno accettare questa versione (termine nelle Impostazioni).",
+        "major_notice": "Non selezionata: l'avviso viene mostrato di nuovo ai visitatori che l'hanno accettato in questa lingua.",
+        "major_other": "Non selezionata: la modifica conta come una nuova versione da accettare.",
+        "publish": "Pubblica",
+        "error": "Si è verificato un errore, riprova.",
+        "error_right": "Non hai il diritto Gestione legale.",
+        "error_invalid": "Il testo è stato rifiutato: vuoto, troppo lungo o uguale alla versione attuale."
+      }
     },
     "messages": {
       "generic_error": "Si è verificato un errore. Riprova.",
@@ -4667,7 +4883,13 @@
       "terms_deadline_notice": "Nuovo contratto d'uso: il tuo profilo resta visibile fino al {date}. Accettalo entro allora perché non venga nascosto.",
       "terms_badge": "Contratto",
       "admin_chat_first": "Nessun messaggio con {name} per ora: scrivi il primo qui sotto.",
-      "support_signature": "{name} · Team Venus"
+      "support_signature": "{name} · Team Venus",
+      "admin_legal_published": "Versione {version} pubblicata.",
+      "admin_legal_confirm": "Pubblicare questa nuova versione ({language})?",
+      "admin_legal_confirm_minor": "Pubblicare questa correzione ({language})? Le accettazioni precedenti restano valide.",
+      "admin_legal_confirm_terms": "Pubblicare questo nuovo contratto ({language})? Gli inserzionisti che l'hanno accettato in questa lingua dovranno accettarlo di nuovo.",
+      "admin_legal_confirm_notice": "Pubblicare questo nuovo avviso ({language})? Verrà mostrato di nuovo ai visitatori che l'hanno accettato in questa lingua.",
+      "admin_legal_leave_confirm": "Uscire senza pubblicare? Il testo in corso andrà perso."
     },
     "support": {
       "title": "Messaggi",
@@ -5001,7 +5223,8 @@
         "messages": "Сообщения",
         "directory": "Справочник",
         "team": "Команда",
-        "settings": "Настройки"
+        "settings": "Настройки",
+        "legal": "Юридические тексты"
       },
       "roles": {
         "all": "Все роли",
@@ -5275,7 +5498,37 @@
       "date_field": "Искомая дата",
       "date_from": "С (включительно)",
       "date_to": "По (включительно)",
-      "inline_edit_hint": "Дважды щёлкните для изменения (Enter — сохранить, Esc — отмена)"
+      "inline_edit_hint": "Дважды щёлкните для изменения (Enter — сохранить, Esc — отмена)",
+      "legal": {
+        "title": "Юридические тексты",
+        "subtitle": "Каждая публикация добавляет новую версию: прежние остаются доступными как доказательство того, что и когда было принято. Каждое действие записывается в журнал.",
+        "read_only": "Только чтение: для публикации нужна роль «Юридическое управление».",
+        "key_WORKER_TERMS": "Договор рекламодателей",
+        "key_ADULT_NOTICE": "Предупреждение 18+",
+        "side_by_side": "Все языки",
+        "missing": "Текста на этом языке пока нет: посетители видят английский.",
+        "history": "История",
+        "no_history": "Версий пока нет.",
+        "current": "текущая",
+        "old_version": "прежняя версия",
+        "minor_tag": "исправление",
+        "no_author": "исходный текст",
+        "back_current": "К текущей версии",
+        "edit": "Новая версия",
+        "restore": "Взять этот текст за основу",
+        "write_first": "Написать текст на этом языке",
+        "new_version": "Новая версия",
+        "unchanged": "Текст совпадает с текущей версией.",
+        "minor": "Небольшое исправление (опечатка, оформление): не запрашивать согласие повторно",
+        "minor_on": "Принявшие прежнюю версию сохраняют согласие. Только для правок, не меняющих смысла.",
+        "major_terms": "Не отмечено: рекламодатели, принявшие договор на этом языке, должны будут принять эту версию (срок задаётся в Настройках).",
+        "major_notice": "Не отмечено: предупреждение снова покажется посетителям, принявшим его на этом языке.",
+        "major_other": "Не отмечено: изменение считается новой версией для принятия.",
+        "publish": "Опубликовать",
+        "error": "Произошла ошибка, попробуйте ещё раз.",
+        "error_right": "У вас нет права «Юридическое управление».",
+        "error_invalid": "Текст отклонён: пустой, слишком длинный или совпадает с текущей версией."
+      }
     },
     "messages": {
       "generic_error": "Произошла ошибка. Попробуйте ещё раз.",
@@ -5458,7 +5711,13 @@
       "terms_deadline_notice": "Новый договор: ваш профиль остаётся видимым до {date}. Примите его до этой даты, чтобы профиль не скрыли.",
       "terms_badge": "Договор",
       "admin_chat_first": "Сообщений с {name} пока нет: напишите первое ниже.",
-      "support_signature": "{name} · Команда Venus"
+      "support_signature": "{name} · Команда Venus",
+      "admin_legal_published": "Версия {version} опубликована.",
+      "admin_legal_confirm": "Опубликовать эту новую версию ({language})?",
+      "admin_legal_confirm_minor": "Опубликовать это исправление ({language})? Прежние согласия сохраняются.",
+      "admin_legal_confirm_terms": "Опубликовать новый договор ({language})? Рекламодатели, принявшие его на этом языке, должны будут принять его снова.",
+      "admin_legal_confirm_notice": "Опубликовать новое предупреждение ({language})? Оно снова покажется посетителям, принявшим его на этом языке.",
+      "admin_legal_leave_confirm": "Выйти без публикации? Набранный текст будет потерян."
     },
     "support": {
       "title": "Сообщения",
@@ -5792,7 +6051,8 @@
         "messages": "Повідомлення",
         "directory": "Довідник",
         "team": "Команда",
-        "settings": "Налаштування"
+        "settings": "Налаштування",
+        "legal": "Юридичні тексти"
       },
       "roles": {
         "all": "Усі ролі",
@@ -6066,7 +6326,37 @@
       "date_field": "Шукана дата",
       "date_from": "З (включно)",
       "date_to": "По (включно)",
-      "inline_edit_hint": "Двічі клацніть, щоб змінити (Enter — зберегти, Esc — скасувати)"
+      "inline_edit_hint": "Двічі клацніть, щоб змінити (Enter — зберегти, Esc — скасувати)",
+      "legal": {
+        "title": "Юридичні тексти",
+        "subtitle": "Кожна публікація додає нову версію: попередні залишаються доступними як доказ того, що і коли було прийнято. Кожна дія записується в журнал.",
+        "read_only": "Лише читання: для публікації потрібне право «Юридичне управління».",
+        "key_WORKER_TERMS": "Договір рекламодавців",
+        "key_ADULT_NOTICE": "Попередження 18+",
+        "side_by_side": "Усі мови",
+        "missing": "Тексту цією мовою ще немає: відвідувачі бачать англійський.",
+        "history": "Історія",
+        "no_history": "Версій ще немає.",
+        "current": "поточна",
+        "old_version": "попередня версія",
+        "minor_tag": "виправлення",
+        "no_author": "початковий текст",
+        "back_current": "До поточної версії",
+        "edit": "Нова версія",
+        "restore": "Взяти цей текст за основу",
+        "write_first": "Написати текст цією мовою",
+        "new_version": "Нова версія",
+        "unchanged": "Текст збігається з поточною версією.",
+        "minor": "Незначне виправлення (друкарська помилка, оформлення): не запитувати згоду повторно",
+        "minor_on": "Ті, хто прийняв попередню версію, зберігають згоду. Лише для змін, що не змінюють змісту.",
+        "major_terms": "Не позначено: рекламодавці, які прийняли договір цією мовою, мають прийняти цю версію (термін задається в Налаштуваннях).",
+        "major_notice": "Не позначено: попередження знову з'явиться відвідувачам, які прийняли його цією мовою.",
+        "major_other": "Не позначено: зміна вважається новою версією для прийняття.",
+        "publish": "Опублікувати",
+        "error": "Сталася помилка, спробуйте ще раз.",
+        "error_right": "У вас немає права «Юридичне управління».",
+        "error_invalid": "Текст відхилено: порожній, задовгий або збігається з поточною версією."
+      }
     },
     "messages": {
       "generic_error": "Сталася помилка. Спробуйте ще раз.",
@@ -6249,7 +6539,13 @@
       "terms_deadline_notice": "Новий договір: ваш профіль залишається видимим до {date}. Прийміть його до цієї дати, щоб профіль не приховали.",
       "terms_badge": "Договір",
       "admin_chat_first": "Повідомлень з {name} поки немає: напишіть перше нижче.",
-      "support_signature": "{name} · Команда Venus"
+      "support_signature": "{name} · Команда Venus",
+      "admin_legal_published": "Версію {version} опубліковано.",
+      "admin_legal_confirm": "Опублікувати цю нову версію ({language})?",
+      "admin_legal_confirm_minor": "Опублікувати це виправлення ({language})? Попередні згоди зберігаються.",
+      "admin_legal_confirm_terms": "Опублікувати новий договір ({language})? Рекламодавці, які прийняли його цією мовою, мають прийняти його знову.",
+      "admin_legal_confirm_notice": "Опублікувати нове попередження ({language})? Воно знову з'явиться відвідувачам, які прийняли його цією мовою.",
+      "admin_legal_leave_confirm": "Вийти без публікації? Набраний текст буде втрачено."
     },
     "support": {
       "title": "Повідомлення",
@@ -6583,7 +6879,8 @@
         "messages": "الرسائل",
         "directory": "الدليل",
         "team": "الفريق",
-        "settings": "الإعدادات"
+        "settings": "الإعدادات",
+        "legal": "النصوص القانونية"
       },
       "roles": {
         "all": "جميع الأدوار",
@@ -6857,7 +7154,37 @@
       "date_field": "التاريخ المبحوث عنه",
       "date_from": "من (ضمنًا)",
       "date_to": "إلى (ضمنًا)",
-      "inline_edit_hint": "انقر نقرًا مزدوجًا للتعديل (Enter للحفظ، Esc للإلغاء)"
+      "inline_edit_hint": "انقر نقرًا مزدوجًا للتعديل (Enter للحفظ، Esc للإلغاء)",
+      "legal": {
+        "title": "النصوص القانونية",
+        "subtitle": "كل نشر يضيف نسخة جديدة: تبقى النسخ السابقة قابلة للاطلاع كدليل على ما تم قبوله ومتى. يُسجَّل كل إجراء في السجلات.",
+        "read_only": "قراءة فقط: يتطلب نشر نسخة صلاحية الإدارة القانونية.",
+        "key_WORKER_TERMS": "عقد المعلنين",
+        "key_ADULT_NOTICE": "تنبيه للبالغين",
+        "side_by_side": "كل اللغات",
+        "missing": "لا يوجد نص بهذه اللغة بعد: يرى الزوار النص الإنجليزي.",
+        "history": "السجل",
+        "no_history": "لا توجد نسخة بعد.",
+        "current": "الحالية",
+        "old_version": "نسخة سابقة",
+        "minor_tag": "تصحيح",
+        "no_author": "النص الأصلي",
+        "back_current": "العودة إلى النسخة الحالية",
+        "edit": "نسخة جديدة",
+        "restore": "الانطلاق من هذا النص",
+        "write_first": "كتابة النص بهذه اللغة",
+        "new_version": "نسخة جديدة",
+        "unchanged": "النص مطابق للنسخة الحالية.",
+        "minor": "تصحيح بسيط (خطأ مطبعي، تنسيق): عدم طلب القبول من جديد",
+        "minor_on": "يحتفظ من قبل نسخة سابقة بقبوله. فقط للتغييرات التي لا تغيّر المعنى.",
+        "major_terms": "غير محدد: على المعلنين الذين قبلوا العقد بهذه اللغة قبول هذه النسخة (المهلة في الإعدادات).",
+        "major_notice": "غير محدد: يظهر التنبيه من جديد للزوار الذين قبلوه بهذه اللغة.",
+        "major_other": "غير محدد: يُعدّ التغيير نسخة جديدة يجب قبولها.",
+        "publish": "نشر",
+        "error": "حدث خطأ، حاول مجددًا.",
+        "error_right": "ليست لديك صلاحية الإدارة القانونية.",
+        "error_invalid": "تم رفض النص: فارغ أو طويل جدًا أو مطابق للنسخة الحالية."
+      }
     },
     "messages": {
       "generic_error": "حدث خطأ. يرجى المحاولة مرة أخرى.",
@@ -7040,7 +7367,13 @@
       "terms_deadline_notice": "عقد استخدام جديد: يبقى ملفك ظاهرًا حتى {date}. اقبله قبل ذلك حتى لا يُخفى.",
       "terms_badge": "العقد",
       "admin_chat_first": "لا توجد رسائل مع {name} بعد: اكتب الأولى أدناه.",
-      "support_signature": "{name} · فريق Venus"
+      "support_signature": "{name} · فريق Venus",
+      "admin_legal_published": "تم نشر النسخة {version}.",
+      "admin_legal_confirm": "نشر هذه النسخة الجديدة ({language})؟",
+      "admin_legal_confirm_minor": "نشر هذا التصحيح ({language})؟ تبقى الموافقات السابقة قائمة.",
+      "admin_legal_confirm_terms": "نشر هذا العقد الجديد ({language})؟ سيتعين على المعلنين الذين قبلوه بهذه اللغة قبوله من جديد.",
+      "admin_legal_confirm_notice": "نشر هذا التنبيه الجديد ({language})؟ سيظهر من جديد للزوار الذين قبلوه بهذه اللغة.",
+      "admin_legal_leave_confirm": "المغادرة دون نشر؟ سيُفقد النص الجاري تحريره."
     },
     "support": {
       "title": "الرسائل",

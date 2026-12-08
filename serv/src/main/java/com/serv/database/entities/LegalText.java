@@ -43,4 +43,10 @@ public class LegalText {
     @ManyToOne
     @JoinColumn(name = "author_id")
     private Admin author;
+    /**
+     * A correction (typo, layout) published without asking again for an acceptance: who accepted an earlier
+     * version keeps it. Each correction is still a version of its own (what was shown at a date stays provable).
+     */
+    @Column(name = "minor_change", nullable = false)
+    private boolean minorChange;
 }

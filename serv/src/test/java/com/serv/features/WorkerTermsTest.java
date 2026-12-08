@@ -40,7 +40,7 @@ class WorkerTermsTest extends IntegrationTest {
 
     private void addVersion(String language, int version) {
         legalTextRepository.save(new LegalText(0, LegalText.WORKER_TERMS, language, "Terms v" + version,
-                LocalDateTime.now(), version, null));
+                LocalDateTime.now(), version, null, false));
     }
 
     /** A complete profile whose owner has not accepted the terms yet. */
@@ -107,6 +107,34 @@ class WorkerTermsTest extends IntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of("key", LegalText.WORKER_TERMS, "language", "fr", "content", content))))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("A minor change (correction) keeps the acceptances: the profile stays public, nobody is asked again")
+    void minorChangeKeepsAcceptance() throws Exception {
+        Worker french = completeWithoutTerms("fr@venus.test");
+        accept(french, "fr", 1).andExpect(status().isOk());
+
+        mvc.perform(post("/admin/legal").header("Authorization", bearer(legalAdmin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("key", LegalText.WORKER_TERMS, "language", "fr",
+                                "content", "Terms v1, typo fixed", "minorChange", true))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2));
+
+        Worker now = reload(french);
+        assertThat(now.isTermsAccepted()).isTrue();
+        assertThat(now.getTermsVersion()).isEqualTo(1); // the version actually accepted stays the proof
+        assertThat(inGallery(french)).isTrue();
+        mvc.perform(get("/common/legal/" + LegalText.WORKER_TERMS).param("lang", "fr"))
+                .andExpect(jsonPath("$.version").value(2))
+                .andExpect(jsonPath("$.acceptVersion").value(1));
+        mvc.perform(get("/admin/logs").header("Authorization", bearer(legalAdmin)))
+                .andExpect(jsonPath("$[0].details").value(org.hamcrest.Matchers.containsString("minor change")));
+
+        // A new advertiser accepts the current version (the correction)
+        Worker newcomer = completeWithoutTerms("new@venus.test");
+        accept(newcomer, "fr", 1).andExpect(status().isConflict());
+        accept(newcomer, "fr", 2).andExpect(status().isOk());
     }
 
     @Test
