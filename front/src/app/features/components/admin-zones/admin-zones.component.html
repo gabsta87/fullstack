@@ -1,0 +1,66 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div>
+    <div class="filter-bar ion-margin-bottom">
+      <div class="filter-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input pInputText type="search" [value]="ctx.zoneSearch$.value"
+               (input)="setZoneSearch($any($event.target).value)"
+               (keydown.escape)="setZoneSearch('')"
+               [attr.aria-label]="t.admin?.zones_tab?.search_placeholder"
+               [placeholder]="t.admin?.zones_tab?.search_placeholder" />
+      </div>
+      <span class="filter-hint">{{ t.admin?.inline_edit_hint }}</span>
+      <ion-button class="bar-end" color="primary" size="small" (click)="openZoneModal(null)">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        {{ t.admin?.zones_tab?.btn_add_parent }}
+      </ion-button>
+    </div>
+    <p-table [value]="(visibleZones$ | async) || []" class="p-datatable-sm venus-table">
+      <ng-template #header>
+        <tr>
+          <th class="actions-col">{{ t.common?.actions }}</th>
+          <th>{{ t.admin?.zones_tab?.col_name }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-zone>
+        <tr [ngClass]="{'parent-zone-row': zone.level === 0}">
+          <td class="actions-col nowrap-cell">
+            <ion-button size="small" fill="clear" color="danger" (click)="deleteZone(zone.id)" [title]="$safeNavigationMigration(t.common?.delete)">
+              <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            @if (zone.level === 0) {
+              <ion-button size="small" fill="clear" color="primary" (click)="openZoneModal(zone.id)" [title]="$safeNavigationMigration(t.admin?.zones_tab?.tooltip_add_child)">
+                <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            }
+          </td>
+          <td class="nowrap-cell editable-cell" [style.padding-left.px]="12 + (zone.level * 28)" [title]="t.admin?.inline_edit_hint"
+              (dblclick)="edit.start('zone', zone.id, zone.name)"
+              (keydown.enter)="$event.target === $event.currentTarget && zone.level !== 0 && edit.start('zone', zone.id, zone.name)"
+              [attr.tabindex]="zone.level === 0 ? null : 0">
+            @if (edit.isEditing('zone', zone.id)) {
+              <input pInputText class="inline-edit" [(ngModel)]="edit.value" [maxlength]="zoneNameMax"
+                     (keydown.enter)="saveEdit(zone)" (keydown.escape)="edit.cancel()" (blur)="saveEdit(zone)" />
+            } @else if (zone.level === 0) {
+              <button type="button" class="zone-toggle" (click)="toggleZone(zone.id)"
+                      [attr.aria-expanded]="ctx.expandedZones$.value.has(zone.id)" [disabled]="!zone.childCount">
+                <ion-icon [name]="ctx.expandedZones$.value.has(zone.id) ? 'chevron-down-outline' : 'chevron-forward-outline'"
+                          [class.invisible]="!zone.childCount"></ion-icon>
+                <span class="zone-parent-bold">{{ zone.name }}</span>
+                @if (zone.childCount) {
+                  <span class="zone-child-count">{{ zone.childCount }}</span>
+                }
+              </button>
+            } @else {
+              <span class="zone-sub-arrow">└─</span>
+              {{ zone.name }}
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="2" class="ion-text-center ion-padding">{{ t.admin?.zones_tab?.empty_zones }}</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

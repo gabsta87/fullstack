@@ -1,0 +1,239 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div>
+    <div class="filter-bar ion-margin-bottom">
+      <div class="filter-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input
+          pInputText
+          type="search"
+          [value]="ctx.usersSearch"
+          (input)="ctx.usersSearch = $any($event.target).value; dt.filterGlobal(ctx.usersSearch, 'contains')"
+          (keydown.escape)="ctx.usersSearch = ''; dt.filterGlobal('', 'contains')"
+          [attr.aria-label]="t.admin?.users_tab?.search_placeholder"
+          [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.search_placeholder)" />
+      </div>
+      <p-select scrollHeight="60vh"
+        class="filter-select"
+        [options]="roleOptions"
+        [(ngModel)]="ctx.selectedRole"
+        (onChange)="dt.filter($event.value, 'role', 'equals')"
+        [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.filter_role_placeholder)"
+        [showClear]="true">
+      </p-select>
+      <p-select scrollHeight="60vh"
+        class="filter-select"
+        [options]="userStatusOptions"
+        [ngModel]="ctx.userStatusFilter"
+        (ngModelChange)="ctx.setUserStatusFilter($event)"
+        [placeholder]="$safeNavigationMigration(t.admin?.users_tab?.status_filter_placeholder)"
+        [showClear]="true">
+      </p-select>
+      <!-- Range of days on a chosen date of the accounts -->
+      <div class="date-range">
+        <p-select scrollHeight="60vh" class="date-field-select"
+          [options]="[
+            { label: t.admin?.users_tab?.col_registered, value: 'createdAt' },
+            { label: t.common?.birthdate, value: 'birthdate' },
+            { label: t.admin?.users_tab?.col_certif_date, value: 'certifiedAt' }]"
+          optionLabel="label" optionValue="value"
+          [ngModel]="ctx.userDateFilter.field" (ngModelChange)="ctx.setUserDateFilter({ field: $event })"
+          [attr.aria-label]="t.admin?.date_field"></p-select>
+        <input type="date" class="date-input" [value]="ctx.userDateFilter.from ?? ''"
+               (change)="ctx.setUserDateFilter({ from: $any($event.target).value || null })"
+               [title]="t.admin?.date_from" [attr.aria-label]="t.admin?.date_from" />
+        <span aria-hidden="true">–</span>
+        <input type="date" class="date-input" [value]="ctx.userDateFilter.to ?? ''"
+               (change)="ctx.setUserDateFilter({ to: $any($event.target).value || null })"
+               [title]="t.admin?.date_to" [attr.aria-label]="t.admin?.date_to" />
+      </div>
+      <!-- Columns to show (kept in this browser): a narrower table for each admin's use -->
+      <details class="columns-menu">
+        <summary class="filter-select">
+          <ion-icon name="options-outline" aria-hidden="true"></ion-icon>
+          {{ t.admin?.users_tab?.columns }} ({{ userColumns.length + 1 }})
+        </summary>
+        <div class="columns-panel" role="group" [attr.aria-label]="t.admin?.users_tab?.columns">
+          @for (c of userColumnOptions; track c.value) {
+            <label>
+              <input type="checkbox" [checked]="col(c.value)" (change)="toggleUserColumn(c.value)" />
+              {{ c.label }}
+            </label>
+          }
+        </div>
+      </details>
+      @if (ctx.usersSearch || ctx.selectedRole || ctx.userStatusFilter || ctx.userDateFilter.from || ctx.userDateFilter.to) {
+        <ion-button fill="clear" size="small" (click)="clearUserFilters(dt)">
+          <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+          {{ t.common?.clear }}
+        </ion-button>
+      }
+    </div>
+    <!-- null until the first response: the table shows its loading spinner meanwhile -->
+    @let users = displayedUsers$ | async;
+    <p-table
+      #dt
+      [value]="users || []"
+      [loading]="users === null"
+      [paginator]="true"
+      [rows]="20"
+      [rowsPerPageOptions]="[20, 50, 100]"
+      [globalFilterFields]="['username', 'email', 'description']"
+      class="p-datatable-sm users-table"
+      [scrollable]="true" scrollHeight="70vh">
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="username" class="sort-header"><span class="sort-btn">{{ t.admin?.users_tab?.col_user }}</span></th>
+          @if (col('email')) { <th pSortableColumn="email" class="sort-header"><span class="sort-btn">{{ t.common?.email }}</span></th> }
+          @if (col('role')) { <th pSortableColumn="role" class="sort-header"><span class="sort-btn">{{ t.common?.role }}</span></th> }
+          @if (col('createdAt')) { <th pSortableColumn="createdAt" class="sort-header"><span class="sort-btn">{{ t.admin?.users_tab?.col_registered }}</span></th> }
+          @if (col('birthdate')) { <th pSortableColumn="birthdate" class="sort-header"><span class="sort-btn">{{ t.common?.birthdate }}</span></th> }
+          @if (col('banned')) { <th pSortableColumn="banned" class="sort-header"><span class="sort-btn">{{ t.common?.banned }}</span></th> }
+          @if (col('locked')) { <th pSortableColumn="locked" class="sort-header"><span class="sort-btn">{{ t.common?.locked }}</span></th> }
+          <!-- Status: hidden profiles first say so (their availability does not matter then) -->
+          @if (col('status')) { <th pSortableColumn="available" class="sort-header"><span class="sort-btn">{{ t.common?.status }}</span></th> }
+          @if (col('certification')) { <th>{{ t.admin?.users_tab?.col_certification }}</th> }
+          @if (col('certifiedAt')) { <th pSortableColumn="certifiedAt" class="sort-header"><span class="sort-btn">{{ t.admin?.users_tab?.col_certif_date }}</span></th> }
+          @if (col('actions')) { <th class="col-center-width-70">{{ t.common?.actions }}</th> }
+        </tr>
+      </ng-template>
+      <ng-template #body let-user>
+        <!-- Minors in red: their profile stays invisible and an admin must check it -->
+        <tr [class.minor-row]="isMinorUser(user)">
+          <!-- Clickable username to open the profile -->
+          <td>
+            <a (click)="ctx.viewProfile(user)" class="clickable-username">
+              {{ user.username }}
+            </a>
+            @if (profileIssueLabels(user); as issues) {
+              @if (issues.length) {
+                <div class="profile-issues" [title]="languageService.msg('missing_fields_title')">
+                  <ion-icon name="alert-circle-outline"></ion-icon>
+                  {{ issues.join(', ') }}
+                </div>
+              }
+            }
+          </td>
+          @if (col('email')) {
+          <!-- Clickable email (mailto) -->
+          <td>
+            <a [href]="'mailto:' + user.email" class="mailto-link" [title]="languageService.msg('send_email')">
+              {{ user.email }}
+            </a>
+          </td>
+          }
+          @if (col('role')) {
+          <td>
+            <p-tag [value]="user.role"></p-tag>
+          </td>
+          }
+          @if (col('createdAt')) { <td class="nowrap-cell">{{ user.createdAt | date:adminDate }}</td> }
+          @if (col('birthdate')) { <td class="nowrap-cell" [class.minor-birthdate]="isMinorUser(user)">{{ user.birthdate | date:adminDate }}</td> }
+          <!-- Banned / locked: the same icons as the staff table (filled while on), the column titles stay -->
+          @if (col('banned')) {
+          <td>
+            <ion-button size="small" color="danger" class="admin-icon-btn"
+              [fill]="user.banned ? 'solid' : 'outline'"
+              [disabled]="!canManage(user)"
+              (click)="ctx.banUser(user.id, user.banned)"
+              [title]="$safeNavigationMigration(t.admin?.users_tab?.tooltip_banned)"
+              [attr.aria-label]="(user.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban) + ' — ' + (user.username || user.email)"
+              [attr.aria-pressed]="user.banned">
+              <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+            </ion-button>
+          </td>
+          }
+          @if (col('locked')) {
+          <td>
+            <ion-button size="small" color="warning" class="admin-icon-btn" [class.on]="user.locked"
+              [fill]="user.locked ? 'solid' : 'outline'"
+              [disabled]="!canManage(user)"
+              (click)="ctx.setLocked(user.id, !user.locked)"
+              [title]="$safeNavigationMigration(t.admin?.users_tab?.tooltip_locked)"
+              [attr.aria-label]="(user.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock) + ' — ' + (user.username || user.email)"
+              [attr.aria-pressed]="user.locked">
+              <!-- Open padlock while active, closed (filled yellow) while locked -->
+              <ion-icon slot="icon-only" [name]="user.locked ? 'lock-closed-outline' : 'lock-open-outline'"></ion-icon>
+            </ion-button>
+          </td>
+          }
+          <!-- Hidden profiles: just that; otherwise workers: their availability, admins: connected right now -->
+          @if (col('status')) {
+          <td>
+            @if (user.hidden) {
+              <span class="hidden-user-label">{{ t.common?.hidden }}</span>
+            } @else if (user.role !== 'CLIENT') {
+              <span class="status-dot" [class.on]="user.available">
+                @if (user.role === 'WORKER') {
+                  {{ user.available ? t.common?.available : t.common?.unavailable }}
+                } @else {
+                  {{ user.available ? t.common?.online : t.common?.offline }}
+                }
+              </span>
+            }
+          </td>
+          }
+          <!-- Certification and revocation -->
+          @if (col('certification')) {
+          <td>
+            <div class="certif-cell-wrapper">
+              <!-- The status opens the certification when there is one to see (no separate button) -->
+              @let certLabel = user.certificationStatus === 'CERTIFIED' && !user.certified
+                ? languageService.msg('admin_cert_expired') : (user.certificationStatus || '');
+              @if (hasCertificationToOpen(user)) {
+                <button type="button" class="cert-link" [class.needs-action]="certificationNeedsAction(user)"
+                        [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified"
+                        (click)="ctx.openUserCertification(user)"
+                        [title]="$safeNavigationMigration(t.admin?.users_tab?.open_certification)">{{ certLabel }}</button>
+              } @else {
+                <span [class.cert-expired]="user.certificationStatus === 'CERTIFIED' && !user.certified">{{ certLabel }}</span>
+              }
+              @if (user.certified) {
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  color="danger"
+                  (click)="revokeCertification(user)"
+                  [title]="$safeNavigationMigration(t.admin?.users_tab?.btn_revoke)"
+                  class="admin-action-btn">
+                  {{ t.admin?.users_tab?.btn_revoke }}
+                </ion-button>
+              }
+            </div>
+          </td>
+          }
+          @if (col('certifiedAt')) {
+          <td>
+            {{ (user.certifiedAt | date:adminDate) || '' }}
+            @if (user.certificationExpiresAt) {
+              <div class="cert-until" [class.cert-expired]="!user.certified">
+                {{ languageService.msg('admin_cert_until', { date: (user.certificationExpiresAt | date:adminDate) ?? '' }) }}
+              </div>
+            }
+          </td>
+          }
+          @if (col('actions')) {
+          <td class="user-actions-cell">
+            <!-- Message to a visitor or an advertiser: the conversation reaches their messages, unread -->
+            @if (ctx.canModerate && (user.role === 'CLIENT' || user.role === 'WORKER')) {
+              <ion-button size="small" fill="clear" (click)="ctx.writeTo(user.id, 'admin_message_subject_account')"
+                [title]="languageService.msg('admin_message_send')" [attr.aria-label]="languageService.msg('admin_message_send')">
+                <ion-icon name="mail-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            }
+            @if (canManage(user)) {
+              <ion-button size="small" fill="clear" color="danger" (click)="deleteUser(user)" [title]="$safeNavigationMigration(t.common?.delete)">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            }
+          </td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td [attr.colspan]="userColumns.length + 1" class="ion-text-center ion-padding">{{ t.admin?.users_tab?.empty_users }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+}

@@ -1,0 +1,137 @@
+// Rules shared by the tabs of the admin dashboard (each tab's stylesheet includes them: @use).
+// Filter bar, search field, counts in the filters and tables: styles.scss.
+
+.clickable-username {
+  cursor: pointer;
+  color: var(--ion-color-primary, #c8956c);
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.nowrap-cell { white-space: nowrap; }
+
+// ── Settings (Administration tab): one centred column of cards ──
+.administration-tab {
+  max-width: 52rem;
+  margin: 0 auto;
+
+  // The team table has a column per right and per action: wider than the settings
+  &.team-tab { max-width: 72rem; }
+  // Legal texts: the whole width, to read long texts and compare the languages side by side
+  &.legal-tab { max-width: none; }
+}
+
+.settings-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ion-color-step-150, #ddd);
+  border-radius: 12px;
+  background: var(--ion-color-step-50, #fafafa);
+
+  h2 { margin: 0 0 0.25rem; }
+}
+
+// ── Tables that take the width of their content (services, zones) ──
+.actions-col { width: 1%; white-space: nowrap; text-align: left; }
+
+// ── Tables: room between columns; sortable headers look like buttons ──
+// No PrimeNG theme preset: cells have no padding of their own
+:host {
+  --p-datatable-header-cell-padding: 8px 10px;
+  --p-datatable-header-cell-sm-padding: 6px 10px;
+  --p-datatable-body-cell-padding: 8px 10px;
+  --p-datatable-body-cell-sm-padding: 6px 10px;
+}
+
+// Sortable headers are buttons (the others stay plain text); the arrow only shows the current sort
+th.sort-header {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+
+  &:focus-visible { outline: none; }
+  &:focus-visible .sort-btn { outline: 2px solid var(--ion-color-primary); }
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--ion-color-step-200, #ddd);
+  border-radius: 8px;
+  background: var(--ion-background-color, #fff);
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+
+  th.sort-header:hover & { background: var(--ion-color-step-100, #f0f0f0); }
+}
+
+th.sort-header[aria-sort="ascending"] .sort-btn,
+th.sort-header[aria-sort="descending"] .sort-btn {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+th.sort-header[aria-sort="ascending"] .sort-btn::after { content: '▲'; font-size: 0.7em; color: var(--ion-color-primary); }
+
+th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-size: 0.7em; color: var(--ion-color-primary); }
+
+// ── Reports ──
+.cell-sub { font-size: 0.78rem; color: var(--ion-color-medium); overflow-wrap: anywhere; }
+
+// Flagged comments (Reports tab)
+.cell-sub.block { display: block; }
+
+.cell-sub.flag-warning { color: var(--ion-color-warning-shade, #e0ac08); font-weight: 600; }
+
+// Range of days (users and logs): optional date field, then from – to
+.date-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+
+  .date-field-select { min-width: 10rem; }
+}
+
+.date-input {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+// Action button at the end of a filter bar (Services, Zones: "Add")
+
+// Inline editing of services and zones (double click or Enter)
+.editable-cell {
+  cursor: text;
+
+  &:hover { background: var(--accent-light); }
+  &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+
+.inline-edit {
+  width: 14rem;
+  padding: 4px 8px;
+  font: inherit;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+
+  &.wide { width: min(36rem, 60vw); }
+}
+
+// Filled yellow buttons (locked): white lines, like the other filled icons (Ionic draws black on yellow)
+ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; }
+
+// Ban / lock icons of the users table, like the staff table
+.admin-icon-btn { margin: 0; }
+
+// White lines on the filled yellow padlock, like the white lines of the other filled icons (Ionic draws black)
+.admin-icon-btn.on { --ion-color-warning-contrast: #fff; }

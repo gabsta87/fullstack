@@ -1,0 +1,38 @@
+@use '../admin-dashboard/admin-tab';
+
+.parent-zone-row {
+  background-color: rgba(var(--ion-color-primary-rgb, 56, 128, 255), 0.05);
+
+  td {
+    font-weight: 600;
+  }
+}
+
+.zone-sub-arrow {
+  color: #999;
+  margin-right: 6px;
+}
+
+.zone-parent-bold {
+  font-weight: bold;
+}
+
+.zone-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled { cursor: default; }
+  ion-icon.invisible { visibility: hidden; }
+}
+
+.zone-child-count {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}

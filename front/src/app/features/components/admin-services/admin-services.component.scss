@@ -1,0 +1,9 @@
+@use '../admin-dashboard/admin-tab';
+
+.font-weight-500 { font-weight: 500; }
+
+.service-desc {
+  min-width: 20rem;
+  width: 100%; // the description takes the rest of the row
+  white-space: normal;
+}

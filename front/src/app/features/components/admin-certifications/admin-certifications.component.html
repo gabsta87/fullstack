@@ -1,0 +1,130 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div>
+    <!-- Photo and age requests in one list; the kind column tells them apart at a glance -->
+    @let kinds = ctx.certificationKindCounts$ | async;
+    <div class="filter-bar ion-margin-bottom">
+      <div class="state-filter" role="group" [attr.aria-label]="languageService.msg('admin_cert_filter')">
+        @for (f of ['all', 'photo', 'age']; track f) {
+          <button type="button" [class.active]="certificationFilter === f" [attr.aria-pressed]="certificationFilter === f"
+                  (click)="certificationFilter = $any(f)">
+            @if (f !== 'all') { <span class="kind-dot" [class]="'kind-dot kind-' + f"></span> }
+            {{ languageService.msg('admin_cert_filter_' + f) }}
+            <span class="filter-count">{{ f === 'all' ? (kinds?.photo ?? 0) + (kinds?.age ?? 0) : (f === 'photo' ? kinds?.photo : kinds?.age) ?? 0 }}</span>
+          </button>
+        }
+      </div>
+    </div>
+    @if (certificationRows$ | async; as rows) {
+      @if (rows.length === 0) {
+        <div class="ion-text-center ion-padding">
+          <p>{{ t.admin?.certif_tab?.empty_certifs }}</p>
+        </div>
+      }
+      @if (rows.length > 0) {
+        <!-- One table for both kinds: each request has its own images (photo with the code, or document + selfie)
+             to compare with the current profile photos. Click on a row: the modal; images and buttons: work from here -->
+        <div class="cert-table" role="table" [attr.aria-label]="t.admin?.tabs?.certifications">
+          <div class="cert-head" role="row">
+            <span role="columnheader">{{ languageService.msg('admin_cert_col_kind') }}</span>
+            <span role="columnheader">{{ languageService.msg('admin_cert_col_advertiser') }}</span>
+            <span role="columnheader">{{ languageService.msg('admin_cert_col_reference') }}</span>
+            <span role="columnheader">{{ languageService.msg('admin_cert_col_profile') }}</span>
+            <span role="columnheader">{{ languageService.msg('admin_cert_col_check') }}</span>
+            <span role="columnheader" class="cert-head-actions">{{ t.common?.actions }}</span>
+          </div>
+          @for (row of rows; track row.kind + row.id) {
+            @let references = referenceImages(row);
+            @let photos = profileImages(row);
+            <div class="cert-row" role="row" tabindex="0"
+                 [class.under-review-item]="row.underReview"
+                 (click)="!row.underReview && openCertificationRow(row)"
+                 (keydown.enter)="!row.underReview && openCertificationRow(row)">
+              <!-- Kind, with the date of the request under it -->
+              <span role="cell" class="cert-kind">
+                <span class="kind-pill" [class]="'kind-pill kind-' + row.kind">
+                  <ion-icon [name]="row.kind === 'age' ? 'id-card-outline' : 'camera-outline'" aria-hidden="true"></ion-icon>
+                  {{ languageService.msg('admin_cert_kind_' + row.kind) }}
+                </span>
+                <small [title]="t.admin?.certif_tab?.requested_on">{{ row.createdAt | date:adminDateTime }}</small>
+              </span>
+              <span role="cell" class="cert-who">
+                <strong>{{ row.username }}</strong>
+                @if (row.request.workerEmail) {
+                  <small class="cert-email" [title]="row.request.workerEmail">{{ row.request.workerEmail }}</small>
+                }
+                @if (row.underReview) {
+                  <span class="under-review-badge-text">{{ t.admin?.certif_tab?.under_review_suffix }}</span>
+                }
+              </span>
+              <!-- Request images: one above the other (document, selfie holding it); 2 x 2 beyond two -->
+              <span role="cell" class="cert-refs" [class.refs-grid]="references.length > 2" (click)="$event.stopPropagation()">
+                @for (url of references; track url; let i = $index) {
+                  <button type="button" class="row-thumb private" [title]="rowCaption(row, i)" (click)="openRowImages(row, i)">
+                    <app-private-thumb [url]="url" [alt]="rowCaption(row, i)"></app-private-thumb>
+                  </button>
+                }
+              </span>
+              <!-- Current profile photos: a strip that scrolls, arrows when they do not all fit -->
+              <span role="cell" class="cert-photos" (click)="$event.stopPropagation()">
+                @if (photos.length === 0) {
+                  <span class="cert-none">{{ languageService.msg('admin_cert_no_profile_photos') }}</span>
+                } @else {
+                  @if (photos.length > 4) {
+                    <button type="button" class="strip-arrow" (click)="scrollThumbs(strip, -1)"
+                            [title]="languageService.msg('admin_cert_photos_prev')" [attr.aria-label]="languageService.msg('admin_cert_photos_prev')">
+                      <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+                    </button>
+                  }
+                  <span class="thumb-strip" #strip>
+                    @for (url of photos; track url; let i = $index) {
+                      <button type="button" class="row-thumb" [title]="rowCaption(row, references.length + i)"
+                              (click)="openRowImages(row, references.length + i)">
+                        <app-private-thumb [url]="url" [alt]="rowCaption(row, references.length + i)"></app-private-thumb>
+                      </button>
+                    }
+                  </span>
+                  @if (photos.length > 4) {
+                    <button type="button" class="strip-arrow" (click)="scrollThumbs(strip, 1)"
+                            [title]="languageService.msg('admin_cert_photos_next')" [attr.aria-label]="languageService.msg('admin_cert_photos_next')">
+                      <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+                    </button>
+                  }
+                }
+              </span>
+              <!-- What the admin checks on the images: the code on the photo, or the birthdate on the document -->
+              <span role="cell" class="cert-check">
+                @if (row.kind === 'photo') {
+                  <code [title]="t.admin?.certif_tab?.code_required">{{ row.request.verificationCode }}</code>
+                } @else {
+                  @let declared = row.request.declaredBirthdate;
+                  <span class="row-date" [class.minor]="declared && declaredIsMinor(declared)" [title]="languageService.msg('admin_cert_age_line')">
+                    {{ declared ? (declared | date:'dd.MM.yyyy') : '—' }}
+                  </span>
+                }
+              </span>
+              <span role="cell" class="row-actions" (click)="$event.stopPropagation()">
+                @if (row.underReview) {
+                  <ion-badge color="medium">{{ t.admin?.certif_tab?.badge_blocked }}</ion-badge>
+                } @else {
+                  <ion-button size="small" color="success" class="admin-icon-btn" [disabled]="rowBusy || !canAcceptRow(row)"
+                              [title]="languageService.msg(row.kind === 'age' ? 'admin_cert_accept_age_hint' : 'admin_cert_accept_photo_hint')"
+                              [attr.aria-label]="languageService.msg('admin_cert_accept') + ' — ' + row.username"
+                              (click)="acceptRow(row)">
+                    <ion-icon name="checkmark-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                  <ion-button size="small" color="danger" fill="outline" class="admin-icon-btn" [disabled]="rowBusy"
+                              [title]="languageService.msg('admin_cert_refuse')"
+                              [attr.aria-label]="languageService.msg('admin_cert_refuse') + ' — ' + row.username"
+                              (click)="refuseRow(row)">
+                    <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+                  </ion-button>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+  <app-image-viewer [urls]="viewerUrls" [index]="viewerIndex" [captions]="viewerCaptions" (closed)="viewerUrls = null"></app-image-viewer>
+}
