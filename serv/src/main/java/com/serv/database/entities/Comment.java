@@ -37,6 +37,13 @@ public class Comment {
     @Column(name = "flag_reason", length = com.serv.common.InputLimits.REASON_MAX)
     private String flagReason;
 
+    /**
+     * Flag upheld by an admin: the comment stays hidden (it keeps its flag) and leaves the admins' queue. Its author
+     * can no longer edit nor delete it, so they cannot write another comment on this profile either.
+     */
+    @Column(nullable = false)
+    private boolean rejected = false;
+
     /** Restored by an admin: cannot be flagged again until its author edits it. */
     @Column(name = "moderation_cleared", nullable = false)
     private boolean moderationCleared = false;

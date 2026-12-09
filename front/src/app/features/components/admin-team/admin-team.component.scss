@@ -18,21 +18,14 @@ h3 { margin: 0 0 0.5rem; font-size: 1rem; }
   strong { color: var(--ion-text-color); font-weight: 600; }
 }
 
-.team-table-wrap { overflow-x: auto; }
 
 .team-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
 
-  th, td {
-    padding: 0.45rem 0.5rem;
-    border-bottom: 1px solid var(--ion-color-step-150, #ddd);
-    text-align: left;
-    vertical-align: middle;
-  }
-  th { font-weight: 600; }
-  th.right-col { font-size: 0.8rem; line-height: 1.2; }
+  // Cells: the shared .venus-table look (styles.scss)
+  th.right-col { white-space: normal; line-height: 1.2; }
   .right-col { text-align: center; }
   tr.busy { opacity: 0.6; }
 

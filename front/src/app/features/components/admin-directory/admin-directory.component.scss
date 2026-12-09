@@ -9,20 +9,24 @@
   color: var(--text);
 }
 
-.dm-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.dm-filters {
   gap: 8px;
+  margin-bottom: 12px;
 
-  p { margin: 0; }
+  .filter-search { flex: 1 1 14rem; max-width: 20rem; }
 }
 
-.dm-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+// What the tab is, at the end of the filters line (wraps under them on narrow screens)
+.dm-about { flex: 1 1 16rem; text-align: right; }
+.dm-average { font-size: 0.85rem; font-weight: 600; }
+
+// Sortable headers of the grouped list
+.dm-sort {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 0; border: none; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit;
+  &.active { color: var(--text); }
+  &:hover { text-decoration: underline; }
 }
 
 .dm-filter-chip {
@@ -44,11 +48,6 @@
   }
 }
 
-.dm-total {
-  margin-left: auto;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
 
 .dm-loading {
   display: flex;
@@ -69,40 +68,26 @@
 }
 
 // Class prefix "dm-" (directory moderation), never "ad-": ad blockers hide such elements
-.dm-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
+// Tables: the shared .venus-table look (styles.scss); a rating's cells start at the top
 .dm-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-
-  th {
-    text-align: left;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
-    font-weight: 600;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-
-  tbody tr:last-child td { border-bottom: none; }
-
+  td { vertical-align: top !important; }
   tr.hidden td { background: var(--bg); }
 }
+
+// A group opens its ratings under its row
+.dm-group-name { display: flex; align-items: flex-start; gap: 6px; }
+.dm-chevron { flex: 0 0 auto; margin-top: 2px; color: var(--text-muted); }
+tr.dm-open > td { background: #f3ece6; }
+tr.dm-sub > td { padding: 6px 10px 12px 28px !important; background: #fbf8f5; }
+tr.dm-sub:hover > td { background: #fbf8f5 !important; }
+.dm-nested {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-color, #e7e1db);
+  border-radius: 8px;
+  background: var(--surface-card, #fff);
+}
+.dm-more { margin-top: 8px; font-size: 0.85rem; }
 
 // Author and number: a click shows all their ratings
 .dm-link {

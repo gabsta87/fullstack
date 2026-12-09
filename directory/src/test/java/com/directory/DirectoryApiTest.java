@@ -341,6 +341,65 @@ class DirectoryApiTest {
     }
 
     @Test
+    @DisplayName("Grouped list sorted on any column (both ways, ties by key); filtered on some authors or one number")
+    void moderationGroupsSortAndFilter() throws Exception {
+        String one = author();
+        String two = author();
+        String three = author();
+        String a = phone("+41790000030");
+        String b = phone("+41790000031");
+        String c = phone("+41790000032");
+        rate(a, one, 1, List.of("THEFT"), null).andExpect(status().isCreated());
+        rate(b, one, 2, List.of("THEFT"), null).andExpect(status().isCreated());
+        rate(c, one, 3, List.of(), null).andExpect(status().isCreated());
+        rate(a, two, 5, List.of(), null).andExpect(status().isCreated());
+        rate(a, three, 4, List.of(), null).andExpect(status().isCreated());
+        rate(b, three, 4, List.of(), null).andExpect(status().isCreated());
+
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("sort", "RATINGS")))
+                .andExpect(jsonPath("$.items[0].authorRef").value(one))
+                .andExpect(jsonPath("$.items[1].authorRef").value(three))
+                .andExpect(jsonPath("$.items[2].authorRef").value(two));
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("sort", "AVERAGE")
+                        .param("desc", "false")))
+                .andExpect(jsonPath("$.items[0].authorRef").value(one))
+                .andExpect(jsonPath("$.items[2].authorRef").value(two));
+        // Numbers: a (1, 5, 4) has the best mean; b and c (3 each) follow, by entry id
+        JsonNode numbers = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER")
+                .param("sort", "AVERAGE"))).andReturn().getResponse().getContentAsString()).get("items");
+        assertThat(numbers.get(0).get("ratings").asLong()).isEqualTo(3);
+        assertThat(numbers.get(1).get("entryId").asLong()).isLessThan(numbers.get(2).get("entryId").asLong());
+        long hiddenId = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings").param("authorRef", two)))
+                .andReturn().getResponse().getContentAsString()).get("items").get(0).get("id").asLong();
+        mvc.perform(withKey(post("/api/v1/moderation/ratings/" + hiddenId + "/hide"))).andExpect(status().isOk());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("sort", "HIDDEN")))
+                .andExpect(jsonPath("$.items[0].authorRef").value(two));
+
+        // Some authors only (Venus found them by name or e-mail), in both groupings and in the flat list
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR")
+                        .param("authorRef", one).param("authorRef", two)))
+                .andExpect(jsonPath("$.total").value(2));
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "NUMBER").param("authorRef", two)))
+                .andExpect(jsonPath("$.total").value(1));
+        mvc.perform(withKey(get("/api/v1/moderation/ratings").param("authorRef", one).param("authorRef", three)))
+                .andExpect(jsonPath("$.total").value(5));
+        // One number: its authors
+        long entryA = json.readTree(mvc.perform(withKey(get("/api/v1/moderation/ratings").param("authorRef", two)))
+                .andReturn().getResponse().getContentAsString()).get("items").get(0).get("entryId").asLong();
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("entryId", String.valueOf(entryA))))
+                .andExpect(jsonPath("$.total").value(3));
+
+        // Hostile input
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("sort", "PHONE")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(withKey(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR").param("authorRef", "bad ref")))
+                .andExpect(status().isBadRequest());
+        var tooMany = get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR");
+        for (int i = 0; i <= 100; i++) tooMany.param("authorRef", "author-ref-" + String.format("%06d", i));
+        mvc.perform(withKey(tooMany)).andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Grouped moderation list: missing or unknown grouping, bad pages give 400; no key gives 401")
     void moderationGroupsBadInput() throws Exception {
         mvc.perform(get("/api/v1/moderation/ratings/groups").param("by", "AUTHOR")).andExpect(status().isUnauthorized());

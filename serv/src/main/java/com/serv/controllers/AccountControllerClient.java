@@ -171,6 +171,9 @@ public class AccountControllerClient {
             comm = new Comment(c, w, content);
             commentRepository.save(comm);
         }else{
+            if (comm.isRejected()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "An admin refused this comment.");
+            }
             // Edit comment (a flagged one stays hidden until an admin decides on the new text)
             comm.edit(content);
             commentRepository.save(comm);
@@ -186,6 +189,10 @@ public class AccountControllerClient {
 
         if (comm.getAuthor() == null || !comm.getAuthor().getId().equals(clientArg.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Not authorized");
+        }
+        // Kept so that its author cannot write a new one on the same profile
+        if (comm.isRejected()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An admin refused this comment.");
         }
 
         clientArg.removeComment(comm);

@@ -19,6 +19,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -113,22 +114,31 @@ public class DirectoryClient {
 
     // ── Moderation ───────────────────────────────────────────────────────────
 
-    public Page<ModerationRating> search(String baseUrl, String authorRef, Long entryId, Boolean hidden, int page, int size) {
+    /** authorRefs: null for every author. */
+    public Page<ModerationRating> search(String baseUrl, List<String> authorRefs, Long entryId, Boolean hidden, int page, int size) {
         StringBuilder url = new StringBuilder(baseUrl).append("/api/v1/moderation/ratings?page=").append(page)
                 .append("&size=").append(size);
-        if (authorRef != null) url.append("&authorRef=").append(URLEncoder.encode(authorRef, StandardCharsets.UTF_8));
-        if (entryId != null) url.append("&entryId=").append(entryId);
-        if (hidden != null) url.append("&hidden=").append(hidden);
+        appendFilters(url, authorRefs, entryId, hidden);
         Reply reply = send("GET", url.toString(), null);
         return json.readValue(reply.body(), new TypeReference<Page<ModerationRating>>() {});
     }
 
-    public Page<RatingGroup> groups(String baseUrl, GroupBy by, Boolean hidden, int page, int size) {
+    public Page<RatingGroup> groups(String baseUrl, GroupBy by, List<String> authorRefs, Long entryId, Boolean hidden,
+                                    GroupSort sort, boolean descending, int page, int size) {
         StringBuilder url = new StringBuilder(baseUrl).append("/api/v1/moderation/ratings/groups?by=").append(by.name())
+                .append("&sort=").append(sort.name()).append("&desc=").append(descending)
                 .append("&page=").append(page).append("&size=").append(size);
-        if (hidden != null) url.append("&hidden=").append(hidden);
+        appendFilters(url, authorRefs, entryId, hidden);
         Reply reply = send("GET", url.toString(), null);
         return json.readValue(reply.body(), new TypeReference<Page<RatingGroup>>() {});
+    }
+
+    private static void appendFilters(StringBuilder url, List<String> authorRefs, Long entryId, Boolean hidden) {
+        if (authorRefs != null) {
+            authorRefs.forEach(ref -> url.append("&authorRef=").append(URLEncoder.encode(ref, StandardCharsets.UTF_8)));
+        }
+        if (entryId != null) url.append("&entryId=").append(entryId);
+        if (hidden != null) url.append("&hidden=").append(hidden);
     }
 
     public ModerationRating hide(String baseUrl, long ratingId, String reason) {

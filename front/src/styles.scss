@@ -150,6 +150,65 @@ ion-modal.age-certification-modal {
   }
 }
 
+/* ── Admin: filter bar — search field, state filters, selects and buttons on one line ── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  .filter-search {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 28rem;
+
+    ion-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted, #8c7d75);
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px 0 36px;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, #d9d2cc);
+      border-radius: var(--radius-sm, 6px);
+    }
+  }
+
+  .filter-select {
+    display: inline-flex;
+    height: 40px;
+    padding: 0 8px 0 12px;
+    gap: 8px;
+    min-width: 12rem;
+    align-items: center;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #d9d2cc);
+    border-radius: var(--radius-sm, 6px);
+  }
+}
+
+
+.filter-bar .bar-end { margin-left: auto; }
+// Short help or sentence next to the filters: no line of its own
+.filter-hint { font-size: 0.8rem; color: var(--text-muted); }
+// Count inside a state-filter button: muted (how many), or red (waiting for an admin)
+.state-filter .filter-count { margin-left: 4px; font-weight: 500; opacity: 0.7; }
+.view-count {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ion-color-danger, #eb445a);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
 // Unread count next to a tab label (account pages: Messages)
 .tab-badge {
   display: inline-block;
@@ -163,4 +222,40 @@ ion-modal.age-certification-modal {
   line-height: 1.3em;
   text-align: center;
   letter-spacing: 0;
+}
+
+/* ── Admin tables: two models only ──
+   - compact (users, logs): dense rows, many columns, their own styles in the admin dashboard;
+   - .venus-table (everything else): the certifications look — a rounded card, a light uppercase header,
+     the row lit on hover. Works on a plain <table> inside it and on a PrimeNG p-table carrying the class. */
+.venus-table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, #e7e1db);
+  border-radius: 10px;
+  background: var(--surface-card, #fff);
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+  table > thead > tr > th {
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ion-color-medium-shade, #6f6760);
+    background: #f6f2ee;
+    border-bottom: 1px solid var(--border-color, #e7e1db);
+    white-space: nowrap;
+  }
+
+  table > tbody > tr > td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color, #eee8e2);
+  }
+
+  table > tbody > tr:last-child > td { border-bottom: none; }
+  table > tbody > tr:hover > td { background: #faf7f4; }
 }

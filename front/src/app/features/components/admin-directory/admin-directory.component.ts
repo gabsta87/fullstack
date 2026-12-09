@@ -5,10 +5,10 @@ import {FormsModule} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, refreshOutline, trashOutline} from 'ionicons/icons';
+import {arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronForwardOutline, closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, searchOutline, trashOutline} from 'ionicons/icons';
 import {DirectoryService} from '../../services/directory.service';
 import {LanguageManagerService} from '../../services/language-manager.service';
-import {DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryAuthor, DirectoryGroupBy, DirectoryRatingFilter} from '../../models/directory.model';
+import {DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryAuthor, DirectoryGroupBy, DirectoryGroupSort, DirectoryRatingFilter} from '../../models/directory.model';
 import {DIRECTORY_HIDE_REASON_MAX, scoreTone} from '../../utils/directory';
 import {ADMIN_DATE_TIME} from '../../utils/admin-dates';
 
@@ -20,7 +20,7 @@ export type DirectoryView = 'ratings' | DirectoryGroupBy;
  * Moderation of the phone directory, one rating per row (newest change first): click an author for all their
  * ratings, a number for all its ratings, with the average score of what the filters match; open the author's
  * profile; hide (with a reason) / show again / delete. Or grouped by author / by number (count, hidden, average,
- * last change): a group opens its ratings.
+ * last change): a group opens its ratings under its row (the grouped list stays), or as the filtered list.
  * Every action is written in the admin log by the backend.
  */
 @Component({
@@ -41,6 +41,15 @@ export class AdminDirectoryComponent implements OnInit {
   readonly scoreTone = scoreTone;
 
   hiddenFilter: HiddenFilter = 'all';
+  /** Search: "#12" (a number), or part of an advertiser's pseudo or e-mail; applies in every view. */
+  query = '';
+  private queryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Grouped views: sorted by the directory (the list is paged), most recent change first by default. */
+  readonly groupSorts: DirectoryGroupSort[] = ['RATINGS', 'HIDDEN', 'AVERAGE', 'LAST'];
+  groupSort: DirectoryGroupSort = 'LAST';
+  groupDescending = true;
+  /** How many ratings the search and the author / number filters match: all, visible, hidden (null: unknown). */
+  counts: Record<HiddenFilter, number> | null = null;
   author: DirectoryAuthor | null = null;
   entryId: number | null = null;
   page = 0;
@@ -52,8 +61,11 @@ export class AdminDirectoryComponent implements OnInit {
   busy = false;
   errorKey: string | null = null;
 
+  /** Groups opened in place, by key: their first ratings (null while loading). */
+  private opened = new Map<string, DirectoryAdminRating[] | null>();
+
   constructor(private directory: DirectoryService, private router: Router, public languageService: LanguageManagerService) {
-    addIcons({closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, refreshOutline, trashOutline});
+    addIcons({arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronForwardOutline, closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, searchOutline, trashOutline});
   }
 
   ngOnInit(): void {
@@ -65,6 +77,7 @@ export class AdminDirectoryComponent implements OnInit {
       workerId: this.author?.id,
       entryId: this.entryId ?? undefined,
       hidden: this.hiddenFilter === 'all' ? undefined : this.hiddenFilter === 'hidden',
+      q: this.query.trim() || undefined,
     };
   }
 
@@ -72,7 +85,10 @@ export class AdminDirectoryComponent implements OnInit {
     return Math.max(1, Math.ceil(this.total / this.pageSize));
   }
 
-  async load(): Promise<void> {
+  /** keepOpen: after a deletion, the opened groups stay open (without the deleted rating). */
+  async load(keepOpen = false): Promise<void> {
+    if (!keepOpen) this.opened.clear();
+    this.loadCounts();
     if (this.view !== 'ratings') return this.loadGroups(this.view);
     this.busy = true;
     this.errorKey = null;
@@ -95,7 +111,7 @@ export class AdminDirectoryComponent implements OnInit {
     this.busy = true;
     this.errorKey = null;
     try {
-      const result = await this.directory.groups(by, this.filter.hidden, this.page, this.pageSize);
+      const result = await this.directory.groups(by, this.filter, this.groupSort, this.groupDescending, this.page, this.pageSize);
       this.groups = result.items;
       this.total = result.total;
     } catch (err) {
@@ -105,6 +121,42 @@ export class AdminDirectoryComponent implements OnInit {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** Counts shown in the visible / hidden filter: two one-row pages of the same search (the directory counts). */
+  private async loadCounts(): Promise<void> {
+    const base = { ...this.filter, hidden: undefined };
+    try {
+      const [visible, hidden] = await Promise.all([
+        this.directory.ratings({ ...base, hidden: false }, 0, 1),
+        this.directory.ratings({ ...base, hidden: true }, 0, 1),
+      ]);
+      this.counts = { all: visible.total + hidden.total, visible: visible.total, hidden: hidden.total };
+    } catch {
+      this.counts = null; // the list shows the error
+    }
+  }
+
+  /** Searched a moment after the last key. */
+  onQuery(value: string): void {
+    this.query = value;
+    clearTimeout(this.queryTimer);
+    this.queryTimer = setTimeout(() => {
+      this.page = 0;
+      this.load();
+    }, 300);
+  }
+
+  /** A column header of the grouped list: sorts on it, highest first; again: the other way. */
+  sortGroups(column: DirectoryGroupSort): void {
+    this.groupDescending = this.groupSort === column ? !this.groupDescending : true;
+    this.groupSort = column;
+    this.page = 0;
+    this.load();
+  }
+
+  ariaSort(column: DirectoryGroupSort): string | null {
+    return this.groupSort === column ? (this.groupDescending ? 'descending' : 'ascending') : null;
   }
 
   /** Grouped views start without an author or number filter (a group sets one when opened). */
@@ -119,7 +171,39 @@ export class AdminDirectoryComponent implements OnInit {
     this.load();
   }
 
-  /** A group opens the list of its ratings (same hidden filter). */
+  private groupKey(group: DirectoryAdminRatingGroup): string {
+    return this.view === 'NUMBER' ? `n${group.entryId}` : `a${group.author?.id ?? ''}`;
+  }
+
+  isOpen(group: DirectoryAdminRatingGroup): boolean {
+    return this.opened.has(this.groupKey(group));
+  }
+
+  openedRatings(group: DirectoryAdminRatingGroup): DirectoryAdminRating[] | null {
+    return this.opened.get(this.groupKey(group)) ?? null;
+  }
+
+  /** Opens (or closes) a group's ratings under its row, with the same hidden filter; the grouped list stays. */
+  async toggleGroup(group: DirectoryAdminRatingGroup): Promise<void> {
+    const key = this.groupKey(group);
+    if (this.opened.has(key)) {
+      this.opened.delete(key);
+      return;
+    }
+    this.opened.set(key, null);
+    const filter: DirectoryRatingFilter = this.view === 'NUMBER'
+        ? { ...this.filter, entryId: group.entryId ?? undefined }
+        : { ...this.filter, workerId: group.author?.id };
+    try {
+      const result = await this.directory.ratings(filter, 0, this.pageSize);
+      if (this.opened.has(key)) this.opened.set(key, result.items);
+    } catch (err) {
+      this.opened.delete(key);
+      alert(this.languageService.msg(this.errorFor(err)));
+    }
+  }
+
+  /** The flat list of a group's ratings (all its pages). */
   openGroup(group: DirectoryAdminRatingGroup): void {
     this.view = 'ratings';
     this.groups = null;
@@ -135,16 +219,27 @@ export class AdminDirectoryComponent implements OnInit {
     this.load();
   }
 
+  /** An author's ratings, as the flat list (from a grouped view too). */
   byAuthor(author: DirectoryAuthor): void {
+    this.leaveGroups();
     this.author = author;
     this.page = 0;
     this.load();
   }
 
   byNumber(entryId: number): void {
+    this.leaveGroups();
     this.entryId = entryId;
     this.page = 0;
     this.load();
+  }
+
+  private leaveGroups(): void {
+    if (this.view === 'ratings') return;
+    this.view = 'ratings';
+    this.groups = null;
+    this.author = null;
+    this.entryId = null;
   }
 
   clearAuthor(): void {
@@ -180,7 +275,10 @@ export class AdminDirectoryComponent implements OnInit {
     this.busy = true;
     try {
       await this.directory.delete(rating.id);
-      await this.load();
+      for (const [key, list] of this.opened) {
+        if (list) this.opened.set(key, list.filter(r => r.id !== rating.id));
+      }
+      await this.load(true);
     } catch (err) {
       alert(this.languageService.msg(this.errorFor(err)));
     } finally {
@@ -194,6 +292,10 @@ export class AdminDirectoryComponent implements OnInit {
     try {
       const updated = await call();
       this.items = (this.items ?? []).map(r => r.id === rating.id ? updated : r);
+      for (const [key, list] of this.opened) {
+        if (list) this.opened.set(key, list.map(r => r.id === rating.id ? updated : r));
+      }
+      this.loadCounts();
     } catch (err) {
       alert(this.languageService.msg(this.errorFor(err)));
     } finally {

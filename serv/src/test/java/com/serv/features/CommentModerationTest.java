@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Advertisers flag the comments of their profile; hidden until an admin deletes or restores them. */
+/** Advertisers flag the comments of their profile; hidden until an admin restores, refuses or deletes them. */
 class CommentModerationTest extends IntegrationTest {
 
     private Comment comment(Client author, Worker worker, String content) {
@@ -142,6 +142,54 @@ class CommentModerationTest extends IntegrationTest {
 
         String mod = bearer(createAdmin("mod@venus.test"));
         mvc.perform(delete("/admin/comments/" + c.getId()).header("Authorization", mod)).andExpect(status().isOk());
+        mvc.perform(get("/admin/comments/flagged").header("Authorization", mod)).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    @DisplayName("Refused: stays hidden, leaves the queue, logged; its author can neither edit, delete nor write another one there")
+    void reject() throws Exception {
+        Worker w = createVisibleWorker("luna@venus.test");
+        Client author = createClient("author@venus.test");
+        Comment c = comment(author, w, "Insults");
+        String mod = bearer(createAdmin("mod@venus.test", AdminRight.MODERATION));
+
+        // Not flagged: nothing to refuse
+        mvc.perform(post("/admin/comments/" + c.getId() + "/reject").header("Authorization", mod))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/admin/comments/999999/reject").header("Authorization", mod))
+                .andExpect(status().isNotFound());
+        flag(w, c, null, 200);
+        mvc.perform(post("/admin/comments/" + c.getId() + "/reject")
+                        .header("Authorization", bearer(createAdmin("legal@venus.test", AdminRight.LEGAL))))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/admin/comments/" + c.getId() + "/reject").header("Authorization", mod))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rejected").value(true))
+                .andExpect(jsonPath("$.flagged").value(true));
+        mvc.perform(post("/admin/comments/" + c.getId() + "/reject").header("Authorization", mod))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'COMMENT_REJECTED'", Integer.class))
+                .isEqualTo(1);
+        mvc.perform(get("/admin/comments/flagged").header("Authorization", mod)).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/admin/pending-counts").header("Authorization", mod)).andExpect(jsonPath("$.comments").value(0));
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.comments.length()").value(0));
+
+        // Its author still sees it, marked, but cannot change it, delete it or write a new one on this profile
+        mvc.perform(get("/workers/" + w.getId()).header("Authorization", bearer(author)))
+                .andExpect(jsonPath("$.comments[0].rejected").value(true));
+        mvc.perform(post("/account/client/comment").header("Authorization", bearer(author))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"Nicer words\",\"workerId\":\"" + w.getId() + "\"}"))
+                .andExpect(status().isConflict());
+        mvc.perform(delete("/account/client/comment/" + c.getId()).header("Authorization", bearer(author)))
+                .andExpect(status().isConflict());
+        Comment saved = commentRepository.findById(c.getId()).orElseThrow();
+        assertThat(saved.getContent()).isEqualTo("Insults");
+        assertThat(commentRepository.count()).isEqualTo(1);
+
+        // Flagging it again changes nothing (still hidden, not back in the queue)
+        flag(w, c, null, 200);
         mvc.perform(get("/admin/comments/flagged").header("Authorization", mod)).andExpect(jsonPath("$.length()").value(0));
     }
 }

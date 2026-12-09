@@ -298,15 +298,17 @@
       <div>
         <!-- Photo and age requests in one list; the kind column tells them apart at a glance -->
         @let kinds = certificationKindCounts$ | async;
-        <div class="cert-filter" role="group" [attr.aria-label]="languageService.msg('admin_cert_filter')">
-          @for (f of ['all', 'photo', 'age']; track f) {
-            <button type="button" class="cert-filter-btn" [class.active]="certificationFilter === f" [attr.aria-pressed]="certificationFilter === f"
-                    (click)="certificationFilter = $any(f)">
-              @if (f !== 'all') { <span class="kind-dot" [class]="'kind-dot kind-' + f"></span> }
-              {{ languageService.msg('admin_cert_filter_' + f) }}
-              <span class="cert-filter-count">{{ f === 'all' ? (kinds?.photo ?? 0) + (kinds?.age ?? 0) : (f === 'photo' ? kinds?.photo : kinds?.age) ?? 0 }}</span>
-            </button>
-          }
+        <div class="filter-bar ion-margin-bottom">
+          <div class="state-filter" role="group" [attr.aria-label]="languageService.msg('admin_cert_filter')">
+            @for (f of ['all', 'photo', 'age']; track f) {
+              <button type="button" [class.active]="certificationFilter === f" [attr.aria-pressed]="certificationFilter === f"
+                      (click)="certificationFilter = $any(f)">
+                @if (f !== 'all') { <span class="kind-dot" [class]="'kind-dot kind-' + f"></span> }
+                {{ languageService.msg('admin_cert_filter_' + f) }}
+                <span class="filter-count">{{ f === 'all' ? (kinds?.photo ?? 0) + (kinds?.age ?? 0) : (f === 'photo' ? kinds?.photo : kinds?.age) ?? 0 }}</span>
+              </button>
+            }
+          </div>
         </div>
         @if (certificationRows$ | async; as rows) {
           @if (rows.length === 0) {
@@ -523,72 +525,21 @@
     <!-- TAB 3: REPORTS -->
     @if (currentTab === 'reports') {
       <div>
-        <div class="reports-header-margin">
-          <!-- The title chooses the view -->
+        <!-- One line: the view (with what waits in each), then the search and status of the "all" view -->
+        @let pending = pendingCounts$ | async;
+        <div class="filter-bar ion-margin-bottom">
           <div class="state-filter" role="group" [attr.aria-label]="t.admin?.reports_tab?.title">
-            <button type="button" [class.active]="reportsView === 'profiles'" [attr.aria-pressed]="reportsView === 'profiles'" (click)="reportsView = 'profiles'">{{ t.admin?.reports_tab?.view_profiles }}</button>
+            <button type="button" [class.active]="reportsView === 'profiles'" [attr.aria-pressed]="reportsView === 'profiles'" (click)="reportsView = 'profiles'">
+              {{ t.admin?.reports_tab?.view_profiles }}
+              @if (pending?.reports; as n) { <span class="view-count">{{ n }}</span> }
+            </button>
             <button type="button" [class.active]="reportsView === 'all'" [attr.aria-pressed]="reportsView === 'all'" (click)="reportsView = 'all'">{{ t.admin?.reports_tab?.view_all }}</button>
             <button type="button" [class.active]="reportsView === 'comments'" [attr.aria-pressed]="reportsView === 'comments'" (click)="reportsView = 'comments'">
               {{ languageService.msg('flagged_comments_view') }}
-              @if ((pendingCounts$ | async)?.comments; as n) { <span class="view-count">{{ n }}</span> }
+              @if (pending?.comments; as n) { <span class="view-count">{{ n }}</span> }
             </button>
           </div>
-          <p class="reports-subtitle">{{ reportsView === 'comments' ? languageService.msg('flagged_comments_subtitle')
-            : (reportsView === 'all' ? t.admin?.reports_tab?.subtitle_all : t.admin?.reports_tab?.subtitle) }}</p>
-        </div>
-        @if (reportsView === 'comments') {
-          <!-- Comments flagged by the advertisers: hidden from the public until an admin deletes or restores them -->
-          <p-table [value]="(flaggedComments$ | async) || []" class="p-datatable-sm" dataKey="id">
-            <ng-template #header>
-              <tr>
-                <th>{{ languageService.msg('flagged_comments_col_flagged_at') }}</th>
-                <th>{{ t.admin?.reports_tab?.col_advertiser }}</th>
-                <th>{{ languageService.msg('flagged_comments_col_author') }}</th>
-                <th>{{ languageService.msg('flagged_comments_col_comment') }}</th>
-                <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
-              </tr>
-            </ng-template>
-            <ng-template #body let-c>
-              <tr>
-                <td class="nowrap-cell">{{ c.flaggedAt | date:adminDateTime }}</td>
-                <td>
-                  <a class="cell-link" (click)="viewProfile({ id: c.workerId, role: 'WORKER' })">{{ c.workerUsername }}</a>
-                  <span class="cell-sub block" [class.flag-warning]="c.workerFlagsRejected > 0"
-                        [title]="languageService.msg('flagged_comments_history_hint')">
-                    {{ languageService.msg('flagged_comments_history', { flagged: c.workerCommentsFlagged, rejected: c.workerFlagsRejected }) }}
-                  </span>
-                </td>
-                <td>
-                  <strong>{{ c.authorUsername }}</strong>
-                  <span class="cell-sub block">{{ c.authorEmail }}</span>
-                </td>
-                <td class="report-reason">
-                  <p class="flagged-content">{{ c.content }}</p>
-                  <span class="cell-sub block">{{ c.date | date:adminDateTime }}</span>
-                  @if (c.flagReason) {
-                    <p class="flag-reason"><ion-icon name="flag" aria-hidden="true"></ion-icon> {{ c.flagReason }}</p>
-                  }
-                </td>
-                <td class="reported-actions-col">
-                  <div class="icon-actions">
-                    <ion-button size="small" fill="outline" color="success" (click)="restoreFlaggedComment(c)"
-                                [title]="languageService.msg('flagged_comments_restore')" [attr.aria-label]="languageService.msg('flagged_comments_restore')">
-                      <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
-                    </ion-button>
-                    <ion-button size="small" fill="outline" color="danger" (click)="deleteFlaggedComment(c)"
-                                [title]="t.common?.delete" [attr.aria-label]="t.common?.delete">
-                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-                    </ion-button>
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-            <ng-template #emptymessage>
-              <tr><td colspan="5" class="ion-text-center ion-padding">{{ languageService.msg('flagged_comments_empty') }}</td></tr>
-            </ng-template>
-          </p-table>
-        } @else if (reportsView === 'all') {
-          <div class="filter-bar ion-margin-bottom">
+          @if (reportsView === 'all') {
             <div class="filter-search">
               <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
               <input pInputText type="search" [value]="reportFilter.text"
@@ -611,8 +562,66 @@
                 {{ t.common?.clear }}
               </ion-button>
             }
-          </div>
-          <p-table [value]="filteredReports(allReports$ | async)" class="p-datatable-sm" dataKey="reportId"
+          }
+          @if (reportsView === 'comments') {
+            <span class="filter-hint">{{ languageService.msg('flagged_comments_subtitle') }}</span>
+          }
+        </div>
+        @if (reportsView === 'comments') {
+          <!-- Comments flagged by the advertisers: hidden from the public until an admin deletes or restores them -->
+          <p-table [value]="(flaggedComments$ | async) || []" class="p-datatable-sm venus-table" dataKey="id">
+            <ng-template #header>
+              <tr>
+                <th>{{ languageService.msg('flagged_comments_col_flagged_at') }}</th>
+                <th>{{ t.admin?.reports_tab?.col_advertiser }}</th>
+                <th>{{ languageService.msg('flagged_comments_col_author') }}</th>
+                <th>{{ languageService.msg('flagged_comments_col_comment') }}</th>
+                <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-c>
+              <tr>
+                <td class="nowrap-cell">{{ c.flaggedAt | date:adminDateTime }}</td>
+                <td>
+                  <a class="cell-link" (click)="viewProfile({ id: c.workerId, role: 'WORKER' })">{{ c.workerUsername }}</a>
+                  <span class="cell-sub block" [class.flag-warning]="c.workerFlagsRejected > 0"
+                        [title]="languageService.msg('flagged_comments_history_hint')">
+                    {{ languageService.msg('flagged_comments_history', { flagged: c.workerCommentsFlagged, rejected: c.workerFlagsRejected }) }}
+                  </span>
+                </td>
+                <td>
+                  <!-- The author's account in the users table (ban, message…) -->
+                  <a class="cell-link" (click)="showUserInTable(c.authorEmail || c.authorUsername)"
+                     [title]="languageService.msg('flagged_comments_author_open')">{{ c.authorUsername }}</a>
+                  <span class="cell-sub block">{{ c.authorEmail }}</span>
+                </td>
+                <td class="report-reason">
+                  <p class="flagged-content">{{ c.content }}</p>
+                  <span class="cell-sub block">{{ c.date | date:adminDateTime }}</span>
+                  @if (c.flagReason) {
+                    <p class="flag-reason"><ion-icon name="flag" aria-hidden="true"></ion-icon> {{ c.flagReason }}</p>
+                  }
+                </td>
+                <td class="reported-actions-col">
+                  <div class="icon-actions">
+                    <ion-button size="small" fill="outline" color="success" (click)="restoreFlaggedComment(c)"
+                                [title]="languageService.msg('flagged_comments_restore')" [attr.aria-label]="languageService.msg('flagged_comments_restore')">
+                      <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+                    </ion-button>
+                    <ion-button size="small" fill="outline" color="danger" (click)="rejectFlaggedComment(c)"
+                                [title]="languageService.msg('flagged_comments_reject')" [attr.aria-label]="languageService.msg('flagged_comments_reject')">
+                      <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr><td colspan="5" class="ion-text-center ion-padding">{{ languageService.msg('flagged_comments_empty') }}</td></tr>
+            </ng-template>
+          </p-table>
+        } @else if (reportsView === 'all') {
+          <p-table [value]="filteredReports(allReports$ | async)" class="p-datatable-sm venus-table" dataKey="reportId"
                    [paginator]="true" [rows]="50" [alwaysShowPaginator]="false">
             <ng-template #header>
               <tr>
@@ -649,7 +658,7 @@
           </p-table>
         } @else {
         <!-- One row per reported advertiser: a click on the row unfolds their reports, one per line -->
-        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm reported-table" dataKey="workerId">
+        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm venus-table reported-table" dataKey="workerId">
           <ng-template #header>
             <tr>
               <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
@@ -773,12 +782,13 @@
                    [attr.aria-label]="t.admin?.services_tab?.search_placeholder"
                    [placeholder]="t.admin?.services_tab?.search_placeholder" />
           </div>
+          <span class="filter-hint">{{ t.admin?.inline_edit_hint }}</span>
           <ion-button class="bar-end" color="primary" size="small" (click)="openServiceModal()">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.services_tab?.btn_add }}
           </ion-button>
         </div>
-        <p-table [value]="(displayedServices$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
+        <p-table [value]="(displayedServices$ | async) || []" class="p-datatable-sm venus-table">
           <ng-template #header>
             <tr>
               <th class="actions-col">{{ t.common?.actions }}</th>
@@ -835,12 +845,13 @@
                    [attr.aria-label]="t.admin?.zones_tab?.search_placeholder"
                    [placeholder]="t.admin?.zones_tab?.search_placeholder" />
           </div>
+          <span class="filter-hint">{{ t.admin?.inline_edit_hint }}</span>
           <ion-button class="bar-end" color="primary" size="small" (click)="openZoneModal(null)">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.zones_tab?.btn_add_parent }}
           </ion-button>
         </div>
-        <p-table [value]="(visibleZones$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
+        <p-table [value]="(visibleZones$ | async) || []" class="p-datatable-sm venus-table">
           <ng-template #header>
             <tr>
               <th class="actions-col">{{ t.common?.actions }}</th>

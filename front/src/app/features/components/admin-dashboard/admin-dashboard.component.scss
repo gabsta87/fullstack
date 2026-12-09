@@ -1,48 +1,5 @@
 /* --- Utility classes and admin layout --- */
-// Filter bar (users table, audit log): search of reasonable width, selects aligned beside it,
-// everything on a visible background
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-
-  .filter-search {
-    position: relative;
-    flex: 1 1 18rem;
-    max-width: 28rem;
-
-    ion-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted, #8c7d75);
-      pointer-events: none;
-    }
-
-    input {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px 0 36px;
-      background: var(--surface, #fff);
-      border: 1px solid var(--border, #d9d2cc);
-      border-radius: var(--radius-sm, 6px);
-    }
-  }
-
-  .filter-select {
-    display: inline-flex;
-    height: 40px;
-    padding: 0 8px 0 12px;
-    gap: 8px;
-    min-width: 12rem;
-    align-items: center;
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #d9d2cc);
-    border-radius: var(--radius-sm, 6px);
-  }
-}
+// Filter bar, search field, counts in the filters: shared by every admin tab (styles.scss)
 
 .log-snapshot {
   font-family: monospace;
@@ -120,8 +77,6 @@
 .nowrap-cell { white-space: nowrap; }
 .font-weight-500 { font-weight: 500; }
 
-.reports-header-margin { margin-bottom: 15px; }
-.reports-subtitle { color: var(--text-muted); font-size: 0.9rem; }
 .reports-modal-actions { margin-bottom: 20px; display: flex; gap: 10px; }
 
 .dismissed-report-item {
@@ -463,7 +418,7 @@ ion-modal.image-preview-modal {
 
 .service-desc {
   min-width: 20rem;
-  max-width: 60ch;
+  width: 100%; // the description takes the rest of the row
   white-space: normal;
 }
 
@@ -572,14 +527,6 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
   color: var(--ion-color-danger, #eb445a);
   ion-icon { vertical-align: -2px; }
 }
-.view-count {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--ion-color-danger, #eb445a);
-  color: #fff;
-  font-size: 0.75rem;
-}
 .report-reason { max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
 .dismissed-report-row td { color: var(--ion-color-medium); }
 
@@ -612,7 +559,6 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 }
 
 // Action button at the end of a filter bar (Services, Zones: "Add")
-.filter-bar .bar-end { margin-left: auto; }
 
 // Inline editing of services and zones (double click or Enter)
 .editable-cell {
@@ -781,19 +727,9 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
 }
 
 // ── Certifications tab: photo and age requests ──
-.cert-filter {
-  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px;
-}
-.cert-filter-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  font: inherit; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--border-color, #d8cfc6); background: transparent; color: inherit;
-  &.active { border-color: var(--accent, #8a6a52); background: var(--accent-light, #f6efe8); font-weight: 600; }
-}
-.cert-filter-count { opacity: 0.7; }
 // Two clearly different colors: photo (site brown) and age (violet)
 .kind-dot {
-  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 2px;
   &.kind-photo { background: #b07a4f; }
   &.kind-age { background: #7b4fd6; }
 }

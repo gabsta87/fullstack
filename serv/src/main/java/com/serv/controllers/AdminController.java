@@ -661,6 +661,7 @@ public class AdminController {
         String reason = c.getFlagReason();
         c.setFlaggedAt(null);
         c.setFlagReason(null);
+        c.setRejected(false);
         c.setModerationCleared(true);
         Worker worker = c.getWorker();
         worker.setCommentFlagsRejected(worker.getCommentFlagsRejected() + 1);
@@ -670,6 +671,29 @@ public class AdminController {
         logAdminAction(admin, "COMMENT_RESTORED", worker,
                 "Flagged comment restored on worker #" + worker.getId(),
                 Map.of("commentId", id, "content", excerpt(c.getContent()), "flagReason", reason == null ? "" : excerpt(reason)));
+        sseStreamService.broadcastAdminEvent("COMMENT_UPDATED", id);
+        return CommentDTO.from(c);
+    }
+
+    /**
+     * The flag was justified: the comment stays hidden for good. Kept (not deleted) so that its author can neither
+     * delete it nor write another one on this profile; they can no longer edit it either.
+     */
+    @PostMapping("/comments/{id}/reject")
+    @Transactional
+    public CommentDTO rejectComment(@PathVariable Long id, Admin admin) {
+        Comment c = commentRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
+        if (!c.isFlagged() || c.isRejected()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This comment is not waiting for a decision.");
+        }
+        c.setRejected(true);
+        commentRepository.save(c);
+        Worker worker = c.getWorker();
+        logAdminAction(admin, "COMMENT_REJECTED", worker,
+                "Flagged comment refused on worker #" + worker.getId(),
+                Map.of("commentId", id, "content", excerpt(c.getContent()),
+                        "flagReason", c.getFlagReason() == null ? "" : excerpt(c.getFlagReason())));
         sseStreamService.broadcastAdminEvent("COMMENT_UPDATED", id);
         return CommentDTO.from(c);
     }

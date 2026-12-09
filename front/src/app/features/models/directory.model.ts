@@ -72,6 +72,8 @@ export interface DirectoryAdminRating {
 
 /** Moderation list grouped by author (advertiser) or by number. */
 export type DirectoryGroupBy = 'AUTHOR' | 'NUMBER';
+/** Column the grouped list is sorted on (server side: the list is paged). */
+export type DirectoryGroupSort = 'LAST' | 'RATINGS' | 'HIDDEN' | 'AVERAGE';
 
 /** Ratings of one author (author set; null if the account was deleted) or of one number (entryId set). */
 export interface DirectoryAdminRatingGroup {
@@ -112,4 +114,6 @@ export interface DirectoryRatingFilter {
   workerId?: string;
   entryId?: number;
   hidden?: boolean;
+  /** Search: "#12" (a number), or part of an advertiser's pseudo or e-mail. */
+  q?: string;
 }

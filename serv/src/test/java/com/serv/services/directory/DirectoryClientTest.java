@@ -111,9 +111,15 @@ class DirectoryClientTest {
         answer(200, "{\"items\":[{\"id\":3,\"entryId\":9,\"authorRef\":\"" + AUTHOR + "\",\"score\":1,\"categories\":[\"VIOLENCE\"],"
                 + "\"comment\":null,\"createdAt\":\"2026-12-01T10:00:00Z\",\"updatedAt\":\"2026-12-01T10:00:00Z\","
                 + "\"hidden\":false,\"hiddenReason\":null,\"hiddenAt\":null}],\"total\":1,\"page\":0,\"size\":20}");
-        Page<ModerationRating> page = client().search(baseUrl, AUTHOR, 9L, false, 0, 20);
+        Page<ModerationRating> page = client().search(baseUrl, java.util.List.of(AUTHOR), 9L, false, 0, 20);
         assertThat(page.items().getFirst().authorRef()).isEqualTo(AUTHOR);
         assertThat(calls.getLast()).isEqualTo("GET /api/v1/moderation/ratings?page=0&size=20&authorRef=" + AUTHOR + "&entryId=9&hidden=false");
+
+        // Several authors: the parameter is repeated; the grouped list carries its order
+        answer(200, "{\"items\":[],\"total\":0,\"page\":0,\"size\":50}");
+        client().groups(baseUrl, GroupBy.NUMBER, java.util.List.of(AUTHOR, AUTHOR + "b"), null, null, GroupSort.HIDDEN, false, 0, 50);
+        assertThat(calls.getLast()).isEqualTo("GET /api/v1/moderation/ratings/groups?by=NUMBER&sort=HIDDEN&desc=false&page=0&size=50"
+                + "&authorRef=" + AUTHOR + "&authorRef=" + AUTHOR + "b");
     }
 
     @ParameterizedTest(name = "directory {0} -> Venus {1}")

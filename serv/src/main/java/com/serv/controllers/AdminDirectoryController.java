@@ -4,6 +4,7 @@ import com.serv.database.entities.Admin;
 import com.serv.dto.DirectoryDTO.AdminRating;
 import com.serv.dto.DirectoryDTO.AdminRatingGroup;
 import com.serv.dto.DirectoryDTO.GroupBy;
+import com.serv.dto.DirectoryDTO.GroupSort;
 import com.serv.dto.DirectoryDTO.Config;
 import com.serv.dto.DirectoryDTO.Page;
 import com.serv.requests.DirectoryRequests;
@@ -31,18 +32,25 @@ public class AdminDirectoryController {
     public Page<AdminRating> ratings(@RequestParam(required = false) UUID workerId,
                                      @RequestParam(required = false) Long entryId,
                                      @RequestParam(required = false) Boolean hidden,
+                                     @RequestParam(required = false) String q,
                                      @RequestParam(defaultValue = "0") int page,
                                      @RequestParam(defaultValue = "50") int size) {
-        return directoryService.search(workerId, entryId, hidden, page, size);
+        return directoryService.search(workerId, entryId, hidden, q, page, size);
     }
 
-    /** The same ratings grouped by author or by number (by=AUTHOR|NUMBER); a group opens the filtered list. */
+    /**
+     * The same ratings grouped by author or by number (by=AUTHOR|NUMBER), searched (q: "#12", or a pseudo / e-mail)
+     * and sorted on one column (sort=LAST|RATINGS|HIDDEN|AVERAGE, highest first unless desc=false).
+     */
     @GetMapping("/ratings/groups")
     public Page<AdminRatingGroup> groups(@RequestParam GroupBy by,
                                          @RequestParam(required = false) Boolean hidden,
+                                         @RequestParam(required = false) String q,
+                                         @RequestParam(defaultValue = "LAST") GroupSort sort,
+                                         @RequestParam(defaultValue = "true") boolean desc,
                                          @RequestParam(defaultValue = "0") int page,
                                          @RequestParam(defaultValue = "50") int size) {
-        return directoryService.groups(by, hidden, page, size);
+        return directoryService.groups(by, hidden, q, sort, desc, page, size);
     }
 
     @PostMapping("/ratings/{ratingId}/hide")

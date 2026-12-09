@@ -4,8 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryConfig, DirectoryGroupBy, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
-  DirectoryRatingRequest, DirectoryStatus
-} from '../models/directory.model';
+  DirectoryRatingRequest, DirectoryStatus, DirectoryGroupSort} from '../models/directory.model';
 
 /**
  * Phone directory, through the Venus backend (the browser never talks to the directory itself).
@@ -44,13 +43,16 @@ export class DirectoryService {
     if (filter.workerId) params = params.set('workerId', filter.workerId);
     if (filter.entryId != null) params = params.set('entryId', filter.entryId);
     if (filter.hidden != null) params = params.set('hidden', filter.hidden);
+    if (filter.q) params = params.set('q', filter.q);
     return firstValueFrom(this.http.get<DirectoryPage<DirectoryAdminRating>>(`${this.adminBase}/ratings`, { params }));
   }
 
-  /** The ratings grouped by author or by number, most recently changed first. */
-  groups(by: DirectoryGroupBy, hidden: boolean | undefined, page: number, size: number): Promise<DirectoryPage<DirectoryAdminRatingGroup>> {
-    let params = new HttpParams().set('by', by).set('page', page).set('size', size);
-    if (hidden != null) params = params.set('hidden', hidden);
+  /** The ratings grouped by author or by number, with the same search, sorted on one column. */
+  groups(by: DirectoryGroupBy, filter: DirectoryRatingFilter, sort: DirectoryGroupSort, descending: boolean,
+         page: number, size: number): Promise<DirectoryPage<DirectoryAdminRatingGroup>> {
+    let params = new HttpParams().set('by', by).set('sort', sort).set('desc', descending).set('page', page).set('size', size);
+    if (filter.hidden != null) params = params.set('hidden', filter.hidden);
+    if (filter.q) params = params.set('q', filter.q);
     return firstValueFrom(this.http.get<DirectoryPage<DirectoryAdminRatingGroup>>(`${this.adminBase}/ratings/groups`, { params }));
   }
 
