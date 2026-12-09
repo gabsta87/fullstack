@@ -144,13 +144,16 @@
 <!--      </div>-->
 <!-- MESSAGES TAB: conversations with the admins -->
 @if (activeTab === 'messages') {
-  <app-support></app-support>
+  <div class="fade-in ion-padding"><app-support [fullWidth]="true"></app-support></div>
 }
 <!-- ACCOUNT TAB -->
 @if (activeTab === 'account') {
   <div class="fade-in ion-padding">
-    <app-city-alert [zones]="locations"></app-city-alert>
-    <account-settings [initialEmail]="user.email ? user.email : ''" [initialUsername]="user.username ?? ''"></account-settings>
+    <!-- Same card as the advertisers' account tab: the light fields stand out on it -->
+    <div class="account-card">
+      <app-city-alert [zones]="locations"></app-city-alert>
+      <account-settings [initialEmail]="user.email ? user.email : ''" [initialUsername]="user.username ?? ''"></account-settings>
+    </div>
   </div>
 }
 </ion-grid>

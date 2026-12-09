@@ -20,6 +20,17 @@
   }
 }
 
+// Account tab: the card of the advertisers' profile page (.pm-card)
+.account-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 8px 24px 24px;
+
+  @media (max-width: 576px) { padding: 4px 12px 12px; }
+}
+
 // Settings cards (desktop-friendly)
 .settings-container {
   display: flex;
@@ -68,8 +79,7 @@
 .my-comments {
   list-style: none;
   padding: 0;
-  max-width: 800px; // text list: readable width, centered (the tab already says what it is)
-  margin: 0 auto;
+  margin: 0; // the whole width, like the other tabs
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -165,10 +175,11 @@
       color: var(--text);
     }
 
+    // Delete: red at once, the hover only adds the background
+    &.danger { color: var(--ion-color-danger, #eb445a); }
     &.danger:hover,
     &.danger:focus-visible {
       background: rgba(235, 68, 90, 0.1);
-      color: var(--ion-color-danger, #eb445a);
     }
   }
 
