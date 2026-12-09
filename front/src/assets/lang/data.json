@@ -320,7 +320,6 @@
         "btn_dismiss": "Dismiss",
         "view_profiles": "Reported profiles",
         "view_all": "All reports",
-        "subtitle_all": "Every report, pending or dismissed, newest first.",
         "search_placeholder": "Profile, author, reason…",
         "status_pending": "Pending",
         "status_dismissed": "Dismissed",
@@ -425,7 +424,6 @@
       "directory": {
         "title": "Phone directory",
         "subtitle": "Advertisers' ratings with the identity of their author (never shown to advertisers). Every action of an admin on these ratings is written in the logs.",
-        "refresh": "Refresh",
         "filter_all": "All",
         "filter_visible": "Visible",
         "filter_hidden": "Hidden",
@@ -679,7 +677,6 @@
       "directory_unavailable": "The directory is not answering. Try again later.",
       "admin_directory_hide_prompt": "Reason for hiding (optional, visible to admins):",
       "admin_directory_delete_confirm": "Delete this review permanently?",
-      "admin_directory_total": "{count} reviews",
       "admin_directory_not_found": "This review no longer exists.",
       "admin_directory_config_saved": "Address saved.",
       "admin_directory_config_invalid": "Invalid address: https, without credentials or parameters.",
@@ -859,8 +856,6 @@
       "admin_directory_view_ratings": "Ratings",
       "admin_directory_view_author": "By advertiser",
       "admin_directory_view_number": "By number",
-      "admin_directory_total_author": "{count} advertiser(s)",
-      "admin_directory_total_number": "{count} number(s)",
       "admin_directory_col_ratings": "Ratings",
       "admin_directory_col_hidden": "Hidden",
       "admin_directory_col_average": "Average",
@@ -884,7 +879,9 @@
       "flagged_comments_reject": "Refuse (stays hidden, no new comment from this author here)",
       "flagged_comments_reject_confirm": "Refuse the comment of {name}? It stays hidden for good, and they can neither change it nor write another one on this profile.",
       "comment_rejected_notice": "Refused by an admin: hidden from visitors for good. It can no longer be changed or deleted.",
-      "comment_rejected_short": "Refused by an admin"
+      "comment_rejected_short": "Refused by an admin",
+      "admin_directory_search": "#number, or advertiser pseudo / e-mail",
+      "admin_directory_sort": "Sort on this column (again: the other way)"
     },
     "support": {
       "title": "Messages",
@@ -1293,7 +1290,6 @@
         "btn_dismiss": "Classer sans suite",
         "view_profiles": "Annonceurs signalés",
         "view_all": "Tous les signalements",
-        "subtitle_all": "Tous les signalements, en cours ou classés, du plus récent au plus ancien.",
         "search_placeholder": "Annonceur, auteur, motif…",
         "status_pending": "En cours",
         "status_dismissed": "Classé",
@@ -1398,7 +1394,6 @@
       "directory": {
         "title": "Annuaire téléphonique",
         "subtitle": "Avis des annonceurs avec l'identité de leur auteur (jamais montrée aux annonceurs). Chaque action d'un admin sur ces avis est inscrite dans les logs.",
-        "refresh": "Actualiser",
         "filter_all": "Tous",
         "filter_visible": "Visibles",
         "filter_hidden": "Masqués",
@@ -1652,7 +1647,6 @@
       "directory_unavailable": "L'annuaire ne répond pas. Réessayez plus tard.",
       "admin_directory_hide_prompt": "Motif du masquage (optionnel, visible par les admins) :",
       "admin_directory_delete_confirm": "Supprimer définitivement cet avis ?",
-      "admin_directory_total": "{count} avis",
       "admin_directory_not_found": "Cet avis n'existe plus.",
       "admin_directory_config_saved": "Adresse enregistrée.",
       "admin_directory_config_invalid": "Adresse invalide : https, sans identifiants ni paramètres.",
@@ -1832,8 +1826,6 @@
       "admin_directory_view_ratings": "Avis",
       "admin_directory_view_author": "Par annonceur",
       "admin_directory_view_number": "Par numéro",
-      "admin_directory_total_author": "{count} annonceur(s)",
-      "admin_directory_total_number": "{count} numéro(s)",
       "admin_directory_col_ratings": "Avis",
       "admin_directory_col_hidden": "Masqués",
       "admin_directory_col_average": "Moyenne",
@@ -1857,7 +1849,9 @@
       "flagged_comments_reject": "Refuser (reste masqué, pas de nouveau commentaire de cet auteur ici)",
       "flagged_comments_reject_confirm": "Refuser le commentaire de {name} ? Il reste masqué définitivement, et son auteur ne pourra ni le modifier ni en écrire un autre sur ce profil.",
       "comment_rejected_notice": "Refusé par un admin : masqué définitivement aux visiteurs. Il ne peut plus être modifié ni supprimé.",
-      "comment_rejected_short": "Refusé par un admin"
+      "comment_rejected_short": "Refusé par un admin",
+      "admin_directory_search": "#numéro, ou pseudo / e-mail de l'annonceur",
+      "admin_directory_sort": "Trier sur cette colonne (encore : dans l'autre sens)"
     },
     "support": {
       "title": "Messages",
@@ -2261,7 +2255,6 @@
         "btn_dismiss": "Abweisen",
         "view_profiles": "Gemeldete Profile",
         "view_all": "Alle Meldungen",
-        "subtitle_all": "Alle Meldungen, offen oder abgelegt, die neuesten zuerst.",
         "search_placeholder": "Profil, Verfasser, Grund…",
         "status_pending": "Offen",
         "status_dismissed": "Abgelegt",
@@ -2366,7 +2359,6 @@
       "directory": {
         "title": "Telefonverzeichnis",
         "subtitle": "Bewertungen der Inserenten mit der Identität ihres Autors (den Inserenten nie gezeigt). Jede Aktion eines Admins an diesen Bewertungen wird in den Logs festgehalten.",
-        "refresh": "Aktualisieren",
         "filter_all": "Alle",
         "filter_visible": "Sichtbar",
         "filter_hidden": "Ausgeblendet",
@@ -2620,7 +2612,6 @@
       "directory_unavailable": "Das Verzeichnis antwortet nicht. Versuchen Sie es später erneut.",
       "admin_directory_hide_prompt": "Grund für das Ausblenden (optional, für Admins sichtbar):",
       "admin_directory_delete_confirm": "Diese Bewertung endgültig löschen?",
-      "admin_directory_total": "{count} Bewertungen",
       "admin_directory_not_found": "Diese Bewertung existiert nicht mehr.",
       "admin_directory_config_saved": "Adresse gespeichert.",
       "admin_directory_config_invalid": "Ungültige Adresse: https, ohne Zugangsdaten oder Parameter.",
@@ -2800,8 +2791,6 @@
       "admin_directory_view_ratings": "Bewertungen",
       "admin_directory_view_author": "Nach Inserent",
       "admin_directory_view_number": "Nach Nummer",
-      "admin_directory_total_author": "{count} Inserent(en)",
-      "admin_directory_total_number": "{count} Nummer(n)",
       "admin_directory_col_ratings": "Bewertungen",
       "admin_directory_col_hidden": "Ausgeblendet",
       "admin_directory_col_average": "Durchschnitt",
@@ -2825,7 +2814,9 @@
       "flagged_comments_reject": "Ablehnen (bleibt verborgen, kein neuer Kommentar dieses Autors hier)",
       "flagged_comments_reject_confirm": "Den Kommentar von {name} ablehnen? Er bleibt dauerhaft verborgen, und der Autor kann ihn weder ändern noch einen neuen auf diesem Profil schreiben.",
       "comment_rejected_notice": "Von einem Admin abgelehnt: dauerhaft für Besucher verborgen. Er kann nicht mehr geändert oder gelöscht werden.",
-      "comment_rejected_short": "Von einem Admin abgelehnt"
+      "comment_rejected_short": "Von einem Admin abgelehnt",
+      "admin_directory_search": "#Nummer, oder Pseudonym / E-Mail des Inserenten",
+      "admin_directory_sort": "Nach dieser Spalte sortieren (erneut: umgekehrt)"
     },
     "support": {
       "title": "Nachrichten",
@@ -3229,7 +3220,6 @@
         "btn_dismiss": "Desestimar",
         "view_profiles": "Perfiles denunciados",
         "view_all": "Todas las denuncias",
-        "subtitle_all": "Todas las denuncias, pendientes o archivadas, de la más reciente a la más antigua.",
         "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendiente",
         "status_dismissed": "Archivada",
@@ -3334,7 +3324,6 @@
       "directory": {
         "title": "Directorio telefónico",
         "subtitle": "Valoraciones de los anunciantes con la identidad de su autor (nunca mostrada a los anunciantes). Cada acción de un admin sobre estas valoraciones queda registrada en los logs.",
-        "refresh": "Actualizar",
         "filter_all": "Todas",
         "filter_visible": "Visibles",
         "filter_hidden": "Ocultas",
@@ -3588,7 +3577,6 @@
       "directory_unavailable": "El directorio no responde. Inténtelo más tarde.",
       "admin_directory_hide_prompt": "Motivo de la ocultación (opcional, visible para los administradores):",
       "admin_directory_delete_confirm": "¿Eliminar definitivamente esta opinión?",
-      "admin_directory_total": "{count} opiniones",
       "admin_directory_not_found": "Esta opinión ya no existe.",
       "admin_directory_config_saved": "Dirección guardada.",
       "admin_directory_config_invalid": "Dirección no válida: https, sin credenciales ni parámetros.",
@@ -3768,8 +3756,6 @@
       "admin_directory_view_ratings": "Opiniones",
       "admin_directory_view_author": "Por anunciante",
       "admin_directory_view_number": "Por número",
-      "admin_directory_total_author": "{count} anunciante(s)",
-      "admin_directory_total_number": "{count} número(s)",
       "admin_directory_col_ratings": "Opiniones",
       "admin_directory_col_hidden": "Ocultas",
       "admin_directory_col_average": "Media",
@@ -3793,7 +3779,9 @@
       "flagged_comments_reject": "Rechazar (queda oculto, sin nuevo comentario de este autor aquí)",
       "flagged_comments_reject_confirm": "¿Rechazar el comentario de {name}? Queda oculto definitivamente y su autor no podrá modificarlo ni escribir otro en este perfil.",
       "comment_rejected_notice": "Rechazado por un admin: oculto definitivamente a los visitantes. Ya no se puede modificar ni eliminar.",
-      "comment_rejected_short": "Rechazado por un admin"
+      "comment_rejected_short": "Rechazado por un admin",
+      "admin_directory_search": "#número, o seudónimo / e-mail del anunciante",
+      "admin_directory_sort": "Ordenar por esta columna (otra vez: al revés)"
     },
     "support": {
       "title": "Mensajes",
@@ -4197,7 +4185,6 @@
         "btn_dismiss": "Arquivar",
         "view_profiles": "Perfis denunciados",
         "view_all": "Todas as denúncias",
-        "subtitle_all": "Todas as denúncias, pendentes ou arquivadas, da mais recente para a mais antiga.",
         "search_placeholder": "Perfil, autor, motivo…",
         "status_pending": "Pendente",
         "status_dismissed": "Arquivada",
@@ -4302,7 +4289,6 @@
       "directory": {
         "title": "Diretório telefónico",
         "subtitle": "Avaliações dos anunciantes com a identidade do autor (nunca mostrada aos anunciantes). Cada ação de um admin sobre estas avaliações fica registada nos logs.",
-        "refresh": "Atualizar",
         "filter_all": "Todas",
         "filter_visible": "Visíveis",
         "filter_hidden": "Ocultas",
@@ -4556,7 +4542,6 @@
       "directory_unavailable": "O diretório não responde. Tente mais tarde.",
       "admin_directory_hide_prompt": "Motivo da ocultação (opcional, visível para os administradores):",
       "admin_directory_delete_confirm": "Eliminar definitivamente esta avaliação?",
-      "admin_directory_total": "{count} avaliações",
       "admin_directory_not_found": "Esta avaliação já não existe.",
       "admin_directory_config_saved": "Endereço guardado.",
       "admin_directory_config_invalid": "Endereço inválido: https, sem credenciais nem parâmetros.",
@@ -4736,8 +4721,6 @@
       "admin_directory_view_ratings": "Avaliações",
       "admin_directory_view_author": "Por anunciante",
       "admin_directory_view_number": "Por número",
-      "admin_directory_total_author": "{count} anunciante(s)",
-      "admin_directory_total_number": "{count} número(s)",
       "admin_directory_col_ratings": "Avaliações",
       "admin_directory_col_hidden": "Ocultas",
       "admin_directory_col_average": "Média",
@@ -4761,7 +4744,9 @@
       "flagged_comments_reject": "Recusar (fica oculto, sem novo comentário deste autor aqui)",
       "flagged_comments_reject_confirm": "Recusar o comentário de {name}? Fica oculto definitivamente e o autor não poderá alterá-lo nem escrever outro neste perfil.",
       "comment_rejected_notice": "Recusado por um admin: oculto definitivamente aos visitantes. Já não pode ser alterado nem apagado.",
-      "comment_rejected_short": "Recusado por um admin"
+      "comment_rejected_short": "Recusado por um admin",
+      "admin_directory_search": "#número, ou pseudónimo / e-mail do anunciante",
+      "admin_directory_sort": "Ordenar por esta coluna (de novo: ao contrário)"
     },
     "support": {
       "title": "Mensagens",
@@ -5165,7 +5150,6 @@
         "btn_dismiss": "Archivia",
         "view_profiles": "Profili segnalati",
         "view_all": "Tutte le segnalazioni",
-        "subtitle_all": "Tutte le segnalazioni, in corso o archiviate, dalla più recente.",
         "search_placeholder": "Profilo, autore, motivo…",
         "status_pending": "In corso",
         "status_dismissed": "Archiviata",
@@ -5270,7 +5254,6 @@
       "directory": {
         "title": "Elenco telefonico",
         "subtitle": "Valutazioni degli inserzionisti con l'identità dell'autore (mai mostrata agli inserzionisti). Ogni azione di un admin su queste valutazioni è registrata nei log.",
-        "refresh": "Aggiorna",
         "filter_all": "Tutte",
         "filter_visible": "Visibili",
         "filter_hidden": "Nascoste",
@@ -5524,7 +5507,6 @@
       "directory_unavailable": "L'elenco non risponde. Riprova più tardi.",
       "admin_directory_hide_prompt": "Motivo (facoltativo, visibile agli admin):",
       "admin_directory_delete_confirm": "Eliminare definitivamente questa recensione?",
-      "admin_directory_total": "{count} recensioni",
       "admin_directory_not_found": "Questa recensione non esiste più.",
       "admin_directory_config_saved": "Indirizzo salvato.",
       "admin_directory_config_invalid": "Indirizzo non valido: https, senza credenziali né parametri.",
@@ -5704,8 +5686,6 @@
       "admin_directory_view_ratings": "Recensioni",
       "admin_directory_view_author": "Per inserzionista",
       "admin_directory_view_number": "Per numero",
-      "admin_directory_total_author": "{count} inserzionista/i",
-      "admin_directory_total_number": "{count} numero/i",
       "admin_directory_col_ratings": "Recensioni",
       "admin_directory_col_hidden": "Nascoste",
       "admin_directory_col_average": "Media",
@@ -5729,7 +5709,9 @@
       "flagged_comments_reject": "Rifiuta (resta nascosto, nessun nuovo commento di questo autore qui)",
       "flagged_comments_reject_confirm": "Rifiutare il commento di {name}? Resta nascosto per sempre e l'autore non potrà modificarlo né scriverne un altro su questo profilo.",
       "comment_rejected_notice": "Rifiutato da un admin: nascosto per sempre ai visitatori. Non può più essere modificato né eliminato.",
-      "comment_rejected_short": "Rifiutato da un admin"
+      "comment_rejected_short": "Rifiutato da un admin",
+      "admin_directory_search": "#numero, o pseudonimo / e-mail dell'inserzionista",
+      "admin_directory_sort": "Ordina per questa colonna (di nuovo: al contrario)"
     },
     "support": {
       "title": "Messaggi",
@@ -6133,7 +6115,6 @@
         "btn_dismiss": "Отклонить жалобу",
         "view_profiles": "Профили с жалобами",
         "view_all": "Все жалобы",
-        "subtitle_all": "Все жалобы, открытые и закрытые, сначала новые.",
         "search_placeholder": "Профиль, автор, причина…",
         "status_pending": "Открыта",
         "status_dismissed": "Закрыта",
@@ -6238,7 +6219,6 @@
       "directory": {
         "title": "Телефонный справочник",
         "subtitle": "Оценки рекламодателей с указанием автора (рекламодателям не показывается). Каждое действие админа с этими оценками записывается в журнал.",
-        "refresh": "Обновить",
         "filter_all": "Все",
         "filter_visible": "Видимые",
         "filter_hidden": "Скрытые",
@@ -6492,7 +6472,6 @@
       "directory_unavailable": "Справочник не отвечает. Попробуйте позже.",
       "admin_directory_hide_prompt": "Причина скрытия (необязательно, видна администраторам):",
       "admin_directory_delete_confirm": "Удалить этот отзыв навсегда?",
-      "admin_directory_total": "Отзывов: {count}",
       "admin_directory_not_found": "Этот отзыв больше не существует.",
       "admin_directory_config_saved": "Адрес сохранён.",
       "admin_directory_config_invalid": "Неверный адрес: https, без учётных данных и параметров.",
@@ -6672,8 +6651,6 @@
       "admin_directory_view_ratings": "Отзывы",
       "admin_directory_view_author": "По рекламодателю",
       "admin_directory_view_number": "По номеру",
-      "admin_directory_total_author": "Рекламодателей: {count}",
-      "admin_directory_total_number": "Номеров: {count}",
       "admin_directory_col_ratings": "Отзывы",
       "admin_directory_col_hidden": "Скрыто",
       "admin_directory_col_average": "Среднее",
@@ -6697,7 +6674,9 @@
       "flagged_comments_reject": "Отклонить (останется скрытым, новый отзыв этого автора здесь невозможен)",
       "flagged_comments_reject_confirm": "Отклонить отзыв {name}? Он останется скрытым навсегда, а автор не сможет ни изменить его, ни написать новый на этом профиле.",
       "comment_rejected_notice": "Отклонён администратором: скрыт от посетителей навсегда. Его больше нельзя изменить или удалить.",
-      "comment_rejected_short": "Отклонён администратором"
+      "comment_rejected_short": "Отклонён администратором",
+      "admin_directory_search": "#номер или псевдоним / e-mail рекламодателя",
+      "admin_directory_sort": "Сортировать по этому столбцу (ещё раз: в обратном порядке)"
     },
     "support": {
       "title": "Сообщения",
@@ -7101,7 +7080,6 @@
         "btn_dismiss": "Відхилити скаргу",
         "view_profiles": "Профілі зі скаргами",
         "view_all": "Усі скарги",
-        "subtitle_all": "Усі скарги, відкриті й закриті, спочатку нові.",
         "search_placeholder": "Профіль, автор, причина…",
         "status_pending": "Відкрита",
         "status_dismissed": "Закрита",
@@ -7206,7 +7184,6 @@
       "directory": {
         "title": "Телефонний довідник",
         "subtitle": "Оцінки рекламодавців із зазначенням автора (рекламодавцям не показується). Кожна дія адміна з цими оцінками записується в журнал.",
-        "refresh": "Оновити",
         "filter_all": "Усі",
         "filter_visible": "Видимі",
         "filter_hidden": "Приховані",
@@ -7460,7 +7437,6 @@
       "directory_unavailable": "Довідник не відповідає. Спробуйте пізніше.",
       "admin_directory_hide_prompt": "Причина приховування (необов’язково, видно адміністраторам):",
       "admin_directory_delete_confirm": "Видалити цей відгук назавжди?",
-      "admin_directory_total": "Відгуків: {count}",
       "admin_directory_not_found": "Цей відгук більше не існує.",
       "admin_directory_config_saved": "Адресу збережено.",
       "admin_directory_config_invalid": "Невірна адреса: https, без облікових даних і параметрів.",
@@ -7640,8 +7616,6 @@
       "admin_directory_view_ratings": "Відгуки",
       "admin_directory_view_author": "За рекламодавцем",
       "admin_directory_view_number": "За номером",
-      "admin_directory_total_author": "Рекламодавців: {count}",
-      "admin_directory_total_number": "Номерів: {count}",
       "admin_directory_col_ratings": "Відгуки",
       "admin_directory_col_hidden": "Приховано",
       "admin_directory_col_average": "Середнє",
@@ -7665,7 +7639,9 @@
       "flagged_comments_reject": "Відхилити (залишиться прихованим, новий відгук цього автора тут неможливий)",
       "flagged_comments_reject_confirm": "Відхилити відгук {name}? Він залишиться прихованим назавжди, а автор не зможе ні змінити його, ні написати новий на цьому профілі.",
       "comment_rejected_notice": "Відхилено адміністратором: приховано від відвідувачів назавжди. Його більше не можна змінити чи видалити.",
-      "comment_rejected_short": "Відхилено адміністратором"
+      "comment_rejected_short": "Відхилено адміністратором",
+      "admin_directory_search": "#номер або псевдонім / e-mail рекламодавця",
+      "admin_directory_sort": "Сортувати за цим стовпцем (ще раз: у зворотному порядку)"
     },
     "support": {
       "title": "Повідомлення",
@@ -8069,7 +8045,6 @@
         "btn_dismiss": "رفض",
         "view_profiles": "الملفات المُبلَّغ عنها",
         "view_all": "كل البلاغات",
-        "subtitle_all": "كل البلاغات، المفتوحة والمؤرشفة، من الأحدث إلى الأقدم.",
         "search_placeholder": "الملف، الكاتب، السبب…",
         "status_pending": "قيد المعالجة",
         "status_dismissed": "مؤرشف",
@@ -8174,7 +8149,6 @@
       "directory": {
         "title": "دليل الهاتف",
         "subtitle": "تقييمات المعلنين مع هوية كاتبها (لا تُعرض أبدًا على المعلنين). كل إجراء يقوم به مشرف على هذه التقييمات يُسجَّل في السجلات.",
-        "refresh": "تحديث",
         "filter_all": "الكل",
         "filter_visible": "الظاهرة",
         "filter_hidden": "المخفية",
@@ -8428,7 +8402,6 @@
       "directory_unavailable": "الدليل لا يستجيب. حاول لاحقًا.",
       "admin_directory_hide_prompt": "سبب الإخفاء (اختياري، يراه المشرفون):",
       "admin_directory_delete_confirm": "حذف هذا التقييم نهائيًا؟",
-      "admin_directory_total": "{count} تقييم",
       "admin_directory_not_found": "هذا التقييم لم يعد موجودًا.",
       "admin_directory_config_saved": "تم حفظ العنوان.",
       "admin_directory_config_invalid": "عنوان غير صالح: https، دون بيانات دخول أو معاملات.",
@@ -8608,8 +8581,6 @@
       "admin_directory_view_ratings": "التقييمات",
       "admin_directory_view_author": "حسب المعلن",
       "admin_directory_view_number": "حسب الرقم",
-      "admin_directory_total_author": "{count} معلن",
-      "admin_directory_total_number": "{count} رقم",
       "admin_directory_col_ratings": "التقييمات",
       "admin_directory_col_hidden": "مخفية",
       "admin_directory_col_average": "المتوسط",
@@ -8633,7 +8604,9 @@
       "flagged_comments_reject": "رفض (يبقى مخفيًا، ولا تعليق جديد من هذا الكاتب هنا)",
       "flagged_comments_reject_confirm": "رفض تعليق {name}؟ سيبقى مخفيًا نهائيًا، ولن يتمكن كاتبه من تعديله أو كتابة تعليق آخر على هذا الملف.",
       "comment_rejected_notice": "رفضه أحد المشرفين: مخفي عن الزوار نهائيًا. لم يعد بالإمكان تعديله أو حذفه.",
-      "comment_rejected_short": "رفضه أحد المشرفين"
+      "comment_rejected_short": "رفضه أحد المشرفين",
+      "admin_directory_search": "#الرقم، أو اسم المعلن المستعار / بريده",
+      "admin_directory_sort": "الترتيب حسب هذا العمود (مرة أخرى: بالعكس)"
     },
     "support": {
       "title": "الرسائل",

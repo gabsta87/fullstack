@@ -80,14 +80,8 @@
   </ng-template>
 
   <div class="admin-directory">
-    <div class="dm-head">
-      <p class="admin-subtitle-text">{{ t.admin?.directory?.subtitle }}</p>
-      <ion-button size="small" fill="clear" (click)="load()" [disabled]="busy" [title]="t.admin?.directory?.refresh">
-        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
-      </ion-button>
-    </div>
-
-    <div class="dm-filters">
+    <!-- One line: view, search, visible / hidden (with their counts), active filters, then what the tab is -->
+    <div class="filter-bar dm-filters">
       <!-- One row per rating, or grouped by advertiser / by number -->
       <div class="state-filter" role="group" [attr.aria-label]="languageService.msg('admin_directory_view')">
         @for (v of views; track v) {
@@ -96,10 +90,17 @@
           </button>
         }
       </div>
+      <div class="filter-search">
+        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+        <input type="search" [value]="query" maxlength="100" (input)="onQuery($any($event.target).value)"
+               (keydown.escape)="onQuery('')"
+               [placeholder]="languageService.msg('admin_directory_search')" [attr.aria-label]="languageService.msg('admin_directory_search')" />
+      </div>
       <div class="state-filter" role="group">
         @for (f of hiddenFilters; track f) {
           <button type="button" [class.active]="hiddenFilter === f" [attr.aria-pressed]="hiddenFilter === f" (click)="setHidden(f)">
             {{ t.admin?.directory?.['filter_' + f] }}
+            @if (counts) { <span class="filter-count">{{ counts[f] }}</span> }
           </button>
         }
       </div>
@@ -119,13 +120,11 @@
           </button>
         </span>
       }
-      <span class="dm-total">
-        {{ languageService.msg(view === 'ratings' ? 'admin_directory_total' : 'admin_directory_total_' + view.toLowerCase(), { count: total }) }}
-        <!-- Average of every rating the filters match (all pages): the score of a number, or what an author gives -->
-        @if ((author || entryId !== null) && average !== null) {
-          · {{ languageService.msg('admin_directory_average', { average: formatAverage(average) }) }}
-        }
-      </span>
+      <!-- Average of every rating the filters match (all pages): the score of a number, or what an author gives -->
+      @if ((author || entryId !== null) && average !== null) {
+        <span class="dm-average">{{ languageService.msg('admin_directory_average', { average: formatAverage(average) }) }}</span>
+      }
+      <span class="filter-hint dm-about">{{ t.admin?.directory?.subtitle }}</span>
     </div>
 
     @if (errorKey) {
@@ -143,10 +142,18 @@
             <thead>
               <tr>
                 <th>{{ view === 'AUTHOR' ? t.admin?.directory?.author_label : t.admin?.directory?.target_label }}</th>
-                <th class="dm-num">{{ languageService.msg('admin_directory_col_ratings') }}</th>
-                <th class="dm-num">{{ languageService.msg('admin_directory_col_hidden') }}</th>
-                <th class="dm-num">{{ languageService.msg('admin_directory_col_average') }}</th>
-                <th>{{ languageService.msg('admin_directory_col_last') }}</th>
+                <!-- Sorted by the directory: the list is paged -->
+                @for (col of groupSorts; track col) {
+                  <th [class.dm-num]="col !== 'LAST'" [attr.aria-sort]="ariaSort(col)">
+                    <button type="button" class="dm-sort" [class.active]="groupSort === col" (click)="sortGroups(col)"
+                            [title]="languageService.msg('admin_directory_sort')">
+                      {{ languageService.msg('admin_directory_col_' + col.toLowerCase()) }}
+                      @if (groupSort === col) {
+                        <ion-icon [name]="groupDescending ? 'arrow-down-outline' : 'arrow-up-outline'" aria-hidden="true"></ion-icon>
+                      }
+                    </button>
+                  </th>
+                }
               </tr>
             </thead>
             <tbody>

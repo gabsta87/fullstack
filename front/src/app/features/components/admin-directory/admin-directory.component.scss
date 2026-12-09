@@ -9,20 +9,24 @@
   color: var(--text);
 }
 
-.dm-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.dm-filters {
   gap: 8px;
+  margin-bottom: 12px;
 
-  p { margin: 0; }
+  .filter-search { flex: 1 1 14rem; max-width: 20rem; }
 }
 
-.dm-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+// What the tab is, at the end of the filters line (wraps under them on narrow screens)
+.dm-about { flex: 1 1 16rem; text-align: right; }
+.dm-average { font-size: 0.85rem; font-weight: 600; }
+
+// Sortable headers of the grouped list
+.dm-sort {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 0; border: none; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit;
+  &.active { color: var(--text); }
+  &:hover { text-decoration: underline; }
 }
 
 .dm-filter-chip {
@@ -44,11 +48,6 @@
   }
 }
 
-.dm-total {
-  margin-left: auto;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
 
 .dm-loading {
   display: flex;
