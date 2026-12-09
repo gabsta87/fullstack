@@ -8,6 +8,9 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+/**
+ * A video of an advertiser, with its conversion status (converted by ffmpeg after upload).
+ */
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = true)

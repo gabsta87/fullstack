@@ -12,6 +12,9 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collection;
 
+/**
+ * A visitor's account: favourites, saved gallery filters, comments written, and the city alert settings.
+ */
 @Data
 @NoArgsConstructor
 @Entity

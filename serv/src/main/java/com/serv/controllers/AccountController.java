@@ -19,6 +19,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;
 
+/**
+ * Endpoints shared by every logged-in account under {@code /account}: the personal live event stream and the
+ * account data (pseudonym, email, password, language).
+ */
 @lombok.extern.slf4j.Slf4j
 @RestController
 @RequestMapping("/account")

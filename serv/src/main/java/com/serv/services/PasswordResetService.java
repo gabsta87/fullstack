@@ -10,6 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+/**
+ * Password reset and admin invitation links: one token per account, sent by email (the invitation uses the same
+ * flow with its own wording).
+ */
 @Service
 @RequiredArgsConstructor
 public class PasswordResetService {

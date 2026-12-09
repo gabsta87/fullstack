@@ -15,14 +15,7 @@ Tasks are tracked in [ROADMAP.md](ROADMAP.md); working rules (branches, commits,
 
 ## Architecture
 
-```
-browser ── nginx (front container, :8888 → :8081)
-             ├── /         Angular app (static files)
-             ├── /api/**   → backend :8080 (REST + SSE)
-             └── /media/** → public media volume (served with a sandbox CSP)
-backend ── MySQL (venus-db), media volumes (public / private certification photos)
-phpMyAdmin :8082 (local network only)
-```
+Parts, request flow, media storage and the phone directory: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - Authentication: stateless JWT (HS256), checked against the database on every request (banned account or revoked
   token → refused). Public routes ignore an invalid token instead of failing.

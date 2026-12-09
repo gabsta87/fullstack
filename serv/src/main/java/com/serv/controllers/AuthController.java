@@ -26,6 +26,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
+/**
+ * Login, logout, session check, sign-up (visitor or advertiser), email verification and password reset. Responses
+ * never reveal whether an email is registered; logins are rate-limited (AbuseProtectionService).
+ */
 @Slf4j
 @RestController
 @RequiredArgsConstructor

@@ -15,6 +15,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+/**
+ * Credential check for the login, and the UserDetailsService of Spring Security (banned accounts are refused).
+ */
 @RequiredArgsConstructor
 @Service
 public class AuthService implements UserDetailsService{

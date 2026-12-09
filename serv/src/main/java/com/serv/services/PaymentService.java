@@ -10,6 +10,9 @@ import java.util.Map;
 
 import com.serv.common.Currency;
 
+/**
+ * Stripe charge helper from an earlier prototype. Not a Spring bean and unused: the site is free for now.
+ */
 public class PaymentService {
 
     @Value("${stripe.secret.key}")

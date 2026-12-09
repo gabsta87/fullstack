@@ -10,6 +10,9 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
+/**
+ * A payment record from the Stripe prototype (unused: the site is free for now).
+ */
 @Entity
 @Table(name = TableNames.PAYMENTS)
 @Data

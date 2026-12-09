@@ -18,6 +18,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 
+/**
+ * An advertiser's account: public profile, media, services, languages, availability, certification and age
+ * verification state, terms acceptance and gallery position.
+ */
 @Data
 @NoArgsConstructor
 @Entity

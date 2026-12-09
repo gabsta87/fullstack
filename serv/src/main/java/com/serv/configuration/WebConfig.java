@@ -7,6 +7,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
+/**
+ * Spring MVC wiring: the current-user argument resolver, and the interceptors run after an advertiser's own
+ * changes (live refresh of their profile, city alerts when they become public in a new zone).
+ */
 @Configuration
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {

@@ -11,6 +11,9 @@ import lombok.Setter;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
+/**
+ * An email address, validated and normalised to lower case. Never logged.
+ */
 @Data
 @NoArgsConstructor
 @Embeddable

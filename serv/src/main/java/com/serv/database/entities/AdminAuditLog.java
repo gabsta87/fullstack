@@ -8,6 +8,10 @@ import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
+/**
+ * One admin action in the audit log: who, what, on which target (a user, zone, service, comment or legal text),
+ * and a JSON snapshot of the target so the entry stays readable after the target is deleted. Never deleted.
+ */
 @Entity
 @Table(name = TableNames.ADMIN_AUDIT_LOGS)
 @Data

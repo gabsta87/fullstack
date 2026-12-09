@@ -24,6 +24,10 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * The logged-in advertiser's own space ({@code /account/worker}): profile, photos and videos, services, languages,
+ * availability, certification and age verification requests, terms acceptance, gallery refresh.
+ */
 @Slf4j
 @RestController
 @RequestMapping("/account/worker")

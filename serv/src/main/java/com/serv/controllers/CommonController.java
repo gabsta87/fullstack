@@ -23,6 +23,9 @@ import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Public reference data ({@code /common}): services, zone tree, and the current legal texts.
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/common")

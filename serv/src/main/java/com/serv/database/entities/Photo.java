@@ -10,6 +10,9 @@ import lombok.Setter;
 
 import java.util.UUID;
 
+/**
+ * A photo of an advertiser's gallery.
+ */
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)

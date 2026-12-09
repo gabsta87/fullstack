@@ -6,6 +6,9 @@ import lombok.Data;
 
 import java.util.Collection;
 
+/**
+ * Legacy table, not used anymore (zones are GeographicZone).
+ */
 @Data
 @Entity
 @Table(name = TableNames.LOCATIONS)
