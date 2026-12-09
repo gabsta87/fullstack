@@ -1,0 +1,11 @@
+<div class="refusal-reasons">
+  <div class="chips">
+    @for (key of reasons; track key) {
+      <button type="button" class="chip" (click)="add(key)">{{ languageService.msg(key) }}</button>
+    }
+  </div>
+  <textarea [ngModel]="reason" (ngModelChange)="set($event)" rows="3" [maxlength]="max"
+            [attr.aria-label]="languageService.msg(placeholderKey)"
+            [placeholder]="languageService.msg(placeholderKey)"></textarea>
+  <small class="count">{{ reason.length }} / {{ max }}</small>
+</div>

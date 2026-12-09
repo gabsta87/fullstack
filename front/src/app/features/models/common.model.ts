@@ -42,6 +42,8 @@ export interface CertificationRequest {
   comment?: string;
   /** Current photos of the profile: only in the admins' list of pending requests. */
   profilePhotoUrls?: string[];
+  /** The advertiser's email: only in the admins' list of pending requests. */
+  workerEmail?: string | null;
 }
 
 export interface AdminLog {
@@ -79,6 +81,7 @@ export interface AgeVerificationRequest {
   id: number;
   workerId: string;
   workerUsername: string;
+  workerEmail?: string | null;
   /** Birthdate the advertiser declared (yyyy-MM-dd), to compare with the document. */
   declaredBirthdate: string | null;
   /** Private images (identity document, selfie holding it), loaded with the admin token. */

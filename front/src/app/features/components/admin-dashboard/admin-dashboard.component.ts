@@ -9,14 +9,10 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonInput,
-  IonItem,
   IonLabel,
   IonModal,
   IonSegment,
   IonSegmentButton,
-  IonSelect,
-  IonSelectOption,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -68,6 +64,9 @@ import {PrivateThumbComponent} from "../private-thumb/private-thumb.component";
 import {birthdateCheck} from "../../utils/age-review";
 import {AgeReviewModalComponent} from "../age-review-modal/age-review-modal.component";
 import {ModalController} from "@ionic/angular";
+import {RefusalModalComponent} from "../refusal-modal/refusal-modal.component";
+import {RefusalReasonsComponent} from "../refusal-reasons/refusal-reasons.component";
+import {AGE_REFUSAL_REASONS, PHOTO_REFUSAL_REASONS} from "../../utils/refusal-reasons";
 
 type AdminTab = 'users' | 'certifications' | 'reports' | 'messages' | 'directory' | 'services' | 'zones' | 'legal' | 'logs' | 'team' | 'settings';
 const MODERATION_TABS: AdminTab[] = ['users', 'certifications', 'reports', 'messages', 'directory'];
@@ -77,7 +76,7 @@ const OPEN_TABS: AdminTab[] = ['legal', 'logs', 'team', 'settings'];
 
 @Component({
     selector: 'app-admin-dashboard',
-    imports: [ImageViewerComponent, PrivateThumbComponent, CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonItem, IonLabel, IonModal, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
+    imports: [RefusalReasonsComponent, ImageViewerComponent, PrivateThumbComponent, CommonModule, FormsModule, IonBadge, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonModal, IonSegment, IonSegmentButton, IonTitle, IonToolbar, TableModule, InputTextModule, TagModule, Select,
         HeaderComponent, AdminSupportComponent, AdminDirectoryComponent, AdminDirectoryConfigComponent, AdminTeamComponent, AdminLegalComponent],
     templateUrl: './admin-dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -320,13 +319,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     table.filter(null, 'role', 'equals');
   }
 
-  predefinedReasons: string[] = [
-    "Advertiser identity does not match control photo",
-    "Some profile photos do not match control photo",
-    "Control code is unreadable",
-    "Control code is incorrect",
-    ""
-  ];
+  readonly photoRefusalReasons = PHOTO_REFUSAL_REASONS;
 
   activePreviewUrl: string | null = null;
   previewImagesList: string[] = [];
@@ -398,10 +391,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (this.currentCertifRequestId) {
       this.adminService.unlockCertificationReview(this.currentCertifRequestId).subscribe();
     }
-  }
-
-  onPredefinedReasonSelected(event: any) {
-    this.adminComment = event.detail.value;
   }
 
   get roleOptions() {
@@ -691,11 +680,21 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     await this.decideRow(row, true, '');
   }
 
+  /** Refuse from the row: a small modal with the same ready-made reasons as the review modal of that kind. */
   async refuseRow(row: CertificationRow) {
     if (this.rowBusy) return;
-    const reason = prompt(this.languageService.msg('admin_cert_refuse_reason', { name: row.username }))?.trim();
-    if (!reason) return;
-    await this.decideRow(row, false, reason);
+    const modal = await this.modalController.create({
+      component: RefusalModalComponent,
+      componentProps: {
+        title: `${this.languageService.msg('admin_cert_refuse')} — ${row.username}`,
+        reasons: row.kind === 'age' ? AGE_REFUSAL_REASONS : PHOTO_REFUSAL_REASONS,
+      },
+      cssClass: 'refusal-modal',
+    });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss<string>();
+    if (role !== 'refuse' || !data?.trim()) return;
+    await this.decideRow(row, false, data.trim());
   }
 
   private async decideRow(row: CertificationRow, approved: boolean, reason: string) {

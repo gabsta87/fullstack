@@ -20,12 +20,14 @@ import {ImageViewerComponent} from '../image-viewer/image-viewer.component';
  * them (zoom, rotation, brightness, contrast), the profile photos to compare the face, and a check of the birthdate
  * read on the document against the declared one. The request is locked while it is open.
  */
+import {AGE_REFUSAL_REASONS} from '../../utils/refusal-reasons';
+import {RefusalReasonsComponent} from '../refusal-reasons/refusal-reasons.component';
 @Component({
   selector: 'app-age-review-modal',
   templateUrl: './age-review-modal.component.html',
   styleUrls: ['./age-review-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, ImageViewerComponent]
+  imports: [RefusalReasonsComponent, CommonModule, FormsModule, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, ImageViewerComponent]
 })
 export class AgeReviewModalComponent implements OnInit, OnDestroy {
   @Input({required: true}) request!: AgeVerificationRequest;
@@ -42,8 +44,7 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
   busy = false;
   errorKey: string | null = null;
   readonly today = new Date().toISOString().slice(0, 10);
-  readonly quickReasons = ['age_review_reason_blurry', 'age_review_reason_no_document', 'age_review_reason_other_person',
-    'age_review_reason_expired', 'age_review_reason_minor'];
+  readonly quickReasons = AGE_REFUSAL_REASONS;
 
   private decided = false;
 
@@ -153,11 +154,6 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
   /** What the typed birthdate means: missing, invalid, minor, different from the declared one, or fine. */
   get check() {
     return birthdateCheck(this.documentBirthdate, this.request.declaredBirthdate, this.today);
-  }
-
-  addReason(key: string) {
-    const text = this.languageService.msg(key);
-    this.reason = this.reason.trim() ? `${this.reason.trim()} ${text}` : text;
   }
 
   async approve() {

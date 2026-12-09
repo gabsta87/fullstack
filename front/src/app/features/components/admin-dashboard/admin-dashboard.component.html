@@ -333,21 +333,25 @@
                      [class.under-review-item]="row.underReview"
                      (click)="!row.underReview && openCertificationRow(row)"
                      (keydown.enter)="!row.underReview && openCertificationRow(row)">
-                  <span role="cell">
+                  <!-- Kind, with the date of the request under it -->
+                  <span role="cell" class="cert-kind">
                     <span class="kind-pill" [class]="'kind-pill kind-' + row.kind">
                       <ion-icon [name]="row.kind === 'age' ? 'id-card-outline' : 'camera-outline'" aria-hidden="true"></ion-icon>
                       {{ languageService.msg('admin_cert_kind_' + row.kind) }}
                     </span>
+                    <small [title]="t.admin?.certif_tab?.requested_on">{{ row.createdAt | date:adminDateTime }}</small>
                   </span>
                   <span role="cell" class="cert-who">
                     <strong>{{ row.username }}</strong>
+                    @if (row.request.workerEmail) {
+                      <small class="cert-email" [title]="row.request.workerEmail">{{ row.request.workerEmail }}</small>
+                    }
                     @if (row.underReview) {
                       <span class="under-review-badge-text">{{ t.admin?.certif_tab?.under_review_suffix }}</span>
                     }
-                    <small>{{ row.createdAt | date:adminDateTime }}</small>
                   </span>
-                  <!-- Request images: one above the other for the age (document, selfie holding it) -->
-                  <span role="cell" class="cert-refs" (click)="$event.stopPropagation()">
+                  <!-- Request images: one above the other (document, selfie holding it); 2 x 2 beyond two -->
+                  <span role="cell" class="cert-refs" [class.refs-grid]="references.length > 2" (click)="$event.stopPropagation()">
                     @for (url of references; track url; let i = $index) {
                       <button type="button" class="row-thumb private" [title]="rowCaption(row, i)" (click)="openRowImages(row, i)">
                         <app-private-thumb [url]="url" [alt]="rowCaption(row, i)"></app-private-thumb>
@@ -472,34 +476,14 @@
               }
             } @else {
               <div class="ion-margin-bottom">
-                <ion-item class="ion-margin-bottom">
-                  <ion-select [label]="$safeNavigationMigration(t.admin?.certif_tab?.frequent_reasons_label)"
-                    labelPlacement="stacked"
-                    fill="outline"
-                    [placeholder]="$safeNavigationMigration(t.admin?.certif_tab?.frequent_reasons_placeholder)"
-                    (ionChange)="onPredefinedReasonSelected($event)"
-                    [interface]="'popover'">
-                    @for (reason of predefinedReasons; track reason) {
-                      <ion-select-option [value]="reason">
-                        {{ reason }}
-                      </ion-select-option>
-                    }
-                  </ion-select>
-                </ion-item>
-                <ion-item>
-                  <ion-input [(ngModel)]="adminComment"
-                    [label]="$safeNavigationMigration(t.admin?.certif_tab?.comment_label)"
-                    labelPlacement="stacked"
-                    fill="outline"
-                    [placeholder]="$safeNavigationMigration(t.admin?.certif_tab?.comment_placeholder)">
-                  </ion-input>
-                </ion-item>
+                <!-- Same ready-made reasons as the refuse button of the row; the text is shown to the advertiser -->
+                <app-refusal-reasons [reasons]="photoRefusalReasons" [(reason)]="adminComment"></app-refusal-reasons>
               </div>
               <div class="modal-actions-flex">
                 <ion-button expand="block" color="success" class="action-flex-btn" (click)="submitCertificationReview(true)">
                   {{ t.admin?.certif_tab?.btn_approve }}
                 </ion-button>
-                <ion-button [disabled]="adminComment == ''" expand="block" color="warning" class="action-flex-btn" (click)="submitCertificationReview(false)">
+                <ion-button [disabled]="!adminComment.trim()" expand="block" color="warning" class="action-flex-btn" (click)="submitCertificationReview(false)">
                   {{ t.admin?.certif_tab?.btn_reject }}
                 </ion-button>
               </div>

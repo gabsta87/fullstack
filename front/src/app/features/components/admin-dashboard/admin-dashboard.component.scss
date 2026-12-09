@@ -807,7 +807,8 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
 // Certifications: one table for both kinds (request images | profile photos | what to check | actions)
 .cert-table {
   display: grid;
-  grid-template-columns: auto minmax(130px, 1fr) auto minmax(180px, 2.2fr) auto auto;
+  // The profile photos take every pixel left
+  grid-template-columns: auto minmax(110px, 190px) auto minmax(180px, 1fr) auto auto;
   border: 1px solid var(--border-color, #e7e1db);
   border-radius: 10px;
   overflow: hidden;
@@ -827,12 +828,15 @@ ion-button.ion-color-warning.button-solid { --ion-color-warning-contrast: #fff; 
 .cert-row:focus-visible > span { background: #f3ece6; }
 .cert-row.under-review-item > span { cursor: default; opacity: 0.55; }
 .cert-row:last-child > span { border-bottom: none; }
-.cert-who {
-  flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 2px !important;
+.cert-who, .cert-kind {
+  flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 3px !important;
   small { color: var(--ion-color-medium-shade, #6f6760); }
 }
+.cert-kind small { font-size: 0.72rem; white-space: nowrap; }
+.cert-email { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; }
 // Document above the selfie (age), or the certification photo alone
 .cert-refs { flex-direction: column; justify-content: center; cursor: default !important; }
+.cert-refs.refs-grid { display: grid !important; grid-template-columns: repeat(2, auto); align-content: center; }
 .cert-photos { cursor: default !important; }
 .thumb-strip {
   display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; min-width: 0;
