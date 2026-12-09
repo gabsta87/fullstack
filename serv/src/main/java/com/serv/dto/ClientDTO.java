@@ -18,8 +18,11 @@ public record ClientDTO(
                 c.getUsername(),
                 c.getRole().toString(),
                 c.getEmail().toString(),
+                // Only the favorites that are public right now, as in the gallery (hidden, banned, locked, minor,
+                // incomplete, terms not accepted: left out, kept in the list in case they come back)
                 c.getFavorites() != null ?
                         c.getFavorites().stream()
+                            .filter(com.serv.database.entities.Worker::isValid)
                             .map(WorkerMinimalProfileDTO::from)
                             .toList() :
                         new ArrayList<>(),

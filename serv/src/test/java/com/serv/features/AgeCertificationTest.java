@@ -60,6 +60,7 @@ class AgeCertificationTest extends IntegrationTest {
         JsonNode item = queue(admin).get(0);
         assertThat(item.get("workerId").asString()).isEqualTo(w.getId().toString());
         assertThat(item.get("profilePhotoUrls")).hasSize(1);
+        assertThat(item.get("workerEmail").asString()).isEqualTo("luna@venus.test");
         String documentUrl = item.get("documentUrl").asString();
         String selfieUrl = item.get("selfieUrl").asString();
         mvc.perform(get(documentUrl).header("Authorization", bearer(admin)))

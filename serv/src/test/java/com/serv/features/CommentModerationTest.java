@@ -110,16 +110,18 @@ class CommentModerationTest extends IntegrationTest {
         assertThat(reload(w).getCommentFlagsRejected()).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'COMMENT_RESTORED'", Integer.class))
                 .isEqualTo(1);
-        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.comments.length()").value(1));
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.comments.length()").value(1))
+                .andExpect(jsonPath("$.comments[0].kept").value(true)); // the page greys its flag
         mvc.perform(get("/admin/comments/flagged").header("Authorization", mod)).andExpect(jsonPath("$.length()").value(0));
 
-        // The advertiser cannot hide it again…
+        // The advertiser cannot hide it again (no flag loop while the admins decide)…
         flag(w, c, null, 409);
         // …until its author changes it
         mvc.perform(post("/account/client/comment").header("Authorization", bearer(author))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"Edited text\",\"workerId\":\"" + w.getId() + "\"}"))
                 .andExpect(status().isOk());
+        mvc.perform(get("/workers/" + w.getId())).andExpect(jsonPath("$.comments[0].kept").value(false));
         flag(w, c, null, 200);
     }
 

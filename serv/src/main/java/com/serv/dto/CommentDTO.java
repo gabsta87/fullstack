@@ -19,7 +19,9 @@ public record CommentDTO(
         String workerThumbUrl,
         // Flagged by the advertiser: hidden from the public until an admin decides (shown to its author, the
         // advertiser and admins only)
-        boolean flagged
+        boolean flagged,
+        // An admin kept it after a flag: it cannot be flagged again until its author edits it (no flag loop)
+        boolean kept
 ) {
 
     public static CommentDTO from(Comment c) {
@@ -33,7 +35,8 @@ public record CommentDTO(
                 c.getDate() != null ? c.getDate().toString() : null,
                 w != null ? w.getUsername() : null,
                 w != null && w.getMainPhoto() != null ? w.getMainPhoto().getMainThumbUrl() : null,
-                c.isFlagged()
+                c.isFlagged(),
+                c.isModerationCleared()
         );
     }
 }
