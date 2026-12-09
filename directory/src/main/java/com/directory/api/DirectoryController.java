@@ -7,6 +7,7 @@ import com.directory.api.Responses.LookupResult;
 import com.directory.api.Responses.ModerationRating;
 import com.directory.api.Responses.MyRating;
 import com.directory.api.Responses.GroupBy;
+import com.directory.api.Responses.GroupSort;
 import com.directory.api.Responses.PageResult;
 import com.directory.api.Responses.RatingGroup;
 import com.directory.service.DirectoryService;
@@ -16,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -56,7 +59,7 @@ public class DirectoryController {
 
     @GetMapping("/moderation/ratings")
     public PageResult<ModerationRating> search(
-            @RequestParam(required = false) @Pattern(regexp = Requests.AUTHOR_REF) String authorRef,
+            @RequestParam(required = false) List<@Pattern(regexp = Requests.AUTHOR_REF) String> authorRef,
             @RequestParam(required = false) Long entryId,
             @RequestParam(required = false) Boolean hidden,
             @RequestParam(defaultValue = "0") int page,
@@ -64,13 +67,20 @@ public class DirectoryController {
         return service.search(authorRef, entryId, hidden, page, size);
     }
 
-    /** The same ratings grouped by author or by number (by=AUTHOR|NUMBER). */
+    /**
+     * The same ratings grouped by author or by number (by=AUTHOR|NUMBER), with the same filters, sorted on one
+     * column (sort=LAST|RATINGS|HIDDEN|AVERAGE, newest / highest first unless desc=false).
+     */
     @GetMapping("/moderation/ratings/groups")
     public PageResult<RatingGroup> groups(@RequestParam GroupBy by,
                                           @RequestParam(required = false) Boolean hidden,
+                                          @RequestParam(required = false) List<@Pattern(regexp = Requests.AUTHOR_REF) String> authorRef,
+                                          @RequestParam(required = false) Long entryId,
+                                          @RequestParam(defaultValue = "LAST") GroupSort sort,
+                                          @RequestParam(defaultValue = "true") boolean desc,
                                           @RequestParam(defaultValue = "0") int page,
                                           @RequestParam(defaultValue = "50") int size) {
-        return service.groups(by, hidden, page, size);
+        return service.groups(by, hidden, authorRef, entryId, sort, desc, page, size);
     }
 
     @PostMapping("/moderation/ratings/{ratingId}/hide")

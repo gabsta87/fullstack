@@ -11,6 +11,8 @@ import com.directory.repository.RatingRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -133,27 +135,41 @@ public class DirectoryService {
 
     // ── Moderation (admins, through Venus) ──────────────────────────────────
 
-    /** Newest change first. Every filter is optional: one author's ratings, one number's, hidden or not. */
+    /**
+     * Newest change first. Every filter is optional: some authors' ratings (none given: every author), one number's,
+     * hidden or not.
+     */
     @Transactional(readOnly = true)
-    public PageResult<ModerationRating> search(String authorRef, Long entryId, Boolean hidden, int page, int size) {
-        if (page < 0 || size < 1 || size > MODERATION_PAGE_MAX) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page");
-        }
-        Page<Rating> result = ratingRepository.search(authorRef, entryId, hidden, PageRequest.of(page, size));
+    public PageResult<ModerationRating> search(List<String> authorRefs, Long entryId, Boolean hidden, int page, int size) {
+        checkPage(page, size);
+        boolean anyAuthor = anyAuthor(authorRefs);
+        List<String> refs = anyAuthor ? NO_REFS : authorRefs;
+        Page<Rating> result = ratingRepository.search(anyAuthor, refs, entryId, hidden, PageRequest.of(page, size));
         return new PageResult<>(result.getContent().stream().map(ModerationRating::of).toList(),
-                result.getTotalElements(), page, size, ratingRepository.averageScore(authorRef, entryId, hidden));
+                result.getTotalElements(), page, size, ratingRepository.averageScore(anyAuthor, refs, entryId, hidden));
     }
 
-    /** The moderation list grouped by author or by number, most recently changed first. */
+    /** The moderation list grouped by author or by number, with the same filters, sorted on one column. */
     @Transactional(readOnly = true)
-    public PageResult<RatingGroup> groups(GroupBy by, Boolean hidden, int page, int size) {
-        if (by == null || page < 0 || size < 1 || size > MODERATION_PAGE_MAX) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page");
-        }
-        PageRequest request = PageRequest.of(page, size);
+    public PageResult<RatingGroup> groups(GroupBy by, Boolean hidden, List<String> authorRefs, Long entryId,
+                                          GroupSort sort, boolean descending, int page, int size) {
+        if (by == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid grouping");
+        checkPage(page, size);
+        boolean anyAuthor = anyAuthor(authorRefs);
+        List<String> refs = anyAuthor ? NO_REFS : authorRefs;
+        // Sorted on an aggregate, then on the group key so that pages never overlap
+        String column = switch (sort == null ? GroupSort.LAST : sort) {
+            case LAST -> "max(r.updatedAt)";
+            case RATINGS -> "count(r)";
+            case HIDDEN -> "sum(case when r.hidden = true then 1 else 0 end)";
+            case AVERAGE -> "avg(r.score)";
+        };
+        Sort order = JpaSort.unsafe(descending ? Sort.Direction.DESC : Sort.Direction.ASC, column)
+                .andUnsafe(Sort.Direction.ASC, by == GroupBy.AUTHOR ? "r.authorRef" : "r.entry.id");
+        PageRequest request = PageRequest.of(page, size, order);
         Page<Object[]> result = by == GroupBy.AUTHOR
-                ? ratingRepository.groupByAuthor(hidden, request)
-                : ratingRepository.groupByNumber(hidden, request);
+                ? ratingRepository.groupByAuthor(anyAuthor, refs, entryId, hidden, request)
+                : ratingRepository.groupByNumber(anyAuthor, refs, entryId, hidden, request);
         List<RatingGroup> items = result.getContent().stream().map(row -> new RatingGroup(
                 by == GroupBy.AUTHOR ? (String) row[0] : null,
                 by == GroupBy.NUMBER ? ((Number) row[0]).longValue() : null,
@@ -162,6 +178,23 @@ public class DirectoryService {
                 row[3] == null ? null : ((Number) row[3]).doubleValue(),
                 (java.time.Instant) row[4])).toList();
         return new PageResult<>(items, result.getTotalElements(), page, size, null);
+    }
+
+    /** Placeholder for the "in" list when no author is asked (an empty list is not valid SQL everywhere). */
+    private static final List<String> NO_REFS = List.of("");
+    /** The most authors one search may name (Venus sends the accounts matching a name or an e-mail). */
+    static final int MAX_AUTHOR_REFS = 100;
+
+    private static boolean anyAuthor(List<String> authorRefs) {
+        if (authorRefs == null || authorRefs.isEmpty()) return true;
+        if (authorRefs.size() > MAX_AUTHOR_REFS) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Too many authors");
+        return false;
+    }
+
+    private static void checkPage(int page, int size) {
+        if (page < 0 || size < 1 || size > MODERATION_PAGE_MAX) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page");
+        }
     }
 
     @Transactional

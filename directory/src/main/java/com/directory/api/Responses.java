@@ -57,6 +57,9 @@ public final class Responses {
     /** How the moderation list is grouped: one row per author, or per number. */
     public enum GroupBy { AUTHOR, NUMBER }
 
+    /** Column the grouped list is sorted on: last change (default), number of ratings, hidden ones, mean score. */
+    public enum GroupSort { LAST, RATINGS, HIDDEN, AVERAGE }
+
     /**
      * Ratings of one author (authorRef, entryId null) or of one number (entryId, authorRef null):
      * how many, how many hidden, their mean score and the last change.
