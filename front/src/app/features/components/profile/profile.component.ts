@@ -415,6 +415,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   hasMyComment(): boolean { return this.worker?.comments?.some(c => c.authorId === this.authService.getUser()?.id) ?? false; }
+  myCommentRefused(): boolean {
+    return this.worker?.comments?.some(c => c.rejected && c.authorId === this.authService.getUser()?.id) ?? false;
+  }
 
   // ── Admin moderation ───────────────────────────────────────────────────────
 

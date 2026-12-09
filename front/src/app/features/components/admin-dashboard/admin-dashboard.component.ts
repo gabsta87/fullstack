@@ -927,12 +927,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  async deleteFlaggedComment(c: FlaggedComment) {
-    if (!confirm(this.languageService.msg('flagged_comments_delete_confirm', { name: c.authorUsername }))) return;
+  /** The flag was justified: hidden for good (kept, so that its author cannot write another one there). */
+  async rejectFlaggedComment(c: FlaggedComment) {
+    if (!confirm(this.languageService.msg('flagged_comments_reject_confirm', { name: c.authorUsername }))) return;
     try {
-      await this.adminService.deleteComment(c.id);
+      await this.adminService.rejectComment(c.id);
     } catch (err) {
-      console.error('Could not delete the comment', err);
+      console.error('Could not refuse the comment', err);
       alert(this.languageService.msg('admin_request_error'));
     }
   }

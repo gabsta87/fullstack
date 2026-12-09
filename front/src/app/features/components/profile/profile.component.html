@@ -219,7 +219,8 @@
               @if (isOwner && worker.comments.length) {
                 <p class="owner-hint"><ion-icon name="flag-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('comment_flag_owner_hint') }}</p>
               }
-              @if (isClient) {
+              <!-- A comment refused by an admin cannot be edited, nor replaced by another one -->
+              @if (isClient && !myCommentRefused()) {
                 <div class="review-form">
                   <ion-textarea class="review-input"
                     [(ngModel)]="newCommentText"
@@ -273,7 +274,9 @@
                         }
                       </div>
                       <p class="comment-body">{{ comment.content }}</p>
-                      @if (comment.flagged) {
+                      @if (comment.rejected) {
+                        <p class="comment-flagged"><ion-icon name="ban-outline" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_rejected_notice') }}</p>
+                      } @else if (comment.flagged) {
                         <p class="comment-flagged"><ion-icon name="flag" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_flagged_notice') }}</p>
                       }
                     </li>

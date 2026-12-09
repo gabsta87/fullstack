@@ -579,9 +579,9 @@
                                 [title]="languageService.msg('flagged_comments_restore')" [attr.aria-label]="languageService.msg('flagged_comments_restore')">
                       <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
                     </ion-button>
-                    <ion-button size="small" fill="outline" color="danger" (click)="deleteFlaggedComment(c)"
-                                [title]="t.common?.delete" [attr.aria-label]="t.common?.delete">
-                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    <ion-button size="small" fill="outline" color="danger" (click)="rejectFlaggedComment(c)"
+                                [title]="languageService.msg('flagged_comments_reject')" [attr.aria-label]="languageService.msg('flagged_comments_reject')">
+                      <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
                     </ion-button>
                   </div>
                 </td>

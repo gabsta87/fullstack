@@ -47,6 +47,8 @@ export interface Comment {
   flagged?: boolean;
   /** An admin kept it after a flag: it cannot be flagged again until its author edits it. */
   kept?: boolean;
+  /** An admin upheld the flag: hidden for good, its author can neither edit nor delete it. */
+  rejected?: boolean;
 }
 
 /** Matches FlaggedCommentDTO: a comment waiting for an admin (Reports tab). */

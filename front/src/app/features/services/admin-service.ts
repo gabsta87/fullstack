@@ -376,6 +376,12 @@ export class AdminService {
       .finally(() => this.flaggedCommentsRefresh$.next());
   }
 
+  /** The flag was justified: hidden for good, and its author cannot write another comment on this profile. */
+  rejectComment(commentId: number): Promise<unknown> {
+    return firstValueFrom(this.http.post(`${this.apiUrl}/comments/${commentId}/reject`, {}))
+      .finally(() => this.flaggedCommentsRefresh$.next());
+  }
+
   deleteUser(userId:string):Observable<any>{
     return this.http.delete(`${this.apiUrl}/users/${userId}`).pipe(
       tap(() => this.refreshUsers())

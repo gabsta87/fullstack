@@ -60,12 +60,17 @@
                         {{ comment.workerUsername || t.account?.comments?.unknown_profile }}
                       </button>
                       <span class="mc-date">{{ comment.date | date:'dd.MM.yyyy' }}</span>
-                      @if (comment.flagged) {
+                      @if (comment.rejected) {
+                        <span class="mc-flagged" [title]="languageService.msg('comment_rejected_notice')">
+                          <ion-icon name="ban-outline" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_rejected_short') }}
+                        </span>
+                      } @else if (comment.flagged) {
                         <span class="mc-flagged" [title]="languageService.msg('comment_flagged_notice')">
                           <ion-icon name="flag" aria-hidden="true"></ion-icon> {{ languageService.msg('comment_flagged_short') }}
                         </span>
                       }
-                      @if (editingCommentId !== comment.id) {
+                      <!-- Refused by an admin: neither edited nor deleted (the server refuses too) -->
+                      @if (editingCommentId !== comment.id && !comment.rejected) {
                         <div class="mc-actions">
                           <button type="button" class="mc-icon-btn" [title]="$safeNavigationMigration(t.common?.edit)" [attr.aria-label]="t.common?.edit"
                             (click)="startEditComment(comment)">
