@@ -305,7 +305,6 @@
       },
       "reports_tab": {
         "title": "Reported Advertisers",
-        "subtitle": "Ranking of users by number of received reports.",
         "col_advertiser": "Advertiser",
         "col_count": "Number of reports",
         "btn_view_requests": "View requests",
@@ -472,7 +471,8 @@
         "col_actions": "Actions",
         "open_profile": "Open the author's profile",
         "config_key_accepted": "Key accepted by the directory",
-        "config_key_refused": "The directory refuses the key: pair again"
+        "config_key_refused": "The directory refuses the key: pair again",
+        "group_toggle": "Show or hide its ratings here"
       },
       "minors_label": "minors",
       "team": {
@@ -879,7 +879,9 @@
       "not_found_profile_text": "This profile is not visible on the site at the moment.",
       "not_found_page_title": "Page not found",
       "not_found_page_text": "This address does not exist (or no longer exists).",
-      "not_found_back": "Back to the gallery"
+      "not_found_back": "Back to the gallery",
+      "flagged_comments_author_open": "Find this account in the users table",
+      "admin_directory_group_all": "See all {count} ratings"
     },
     "support": {
       "title": "Messages",
@@ -1273,7 +1275,6 @@
       },
       "reports_tab": {
         "title": "Annonceurs signalés",
-        "subtitle": "Classement des utilisateurs par nombre de signalements reçus.",
         "col_advertiser": "Annonceur",
         "col_count": "Nombre de signalements",
         "btn_view_requests": "Voir les requêtes",
@@ -1440,7 +1441,8 @@
         "col_actions": "Actions",
         "open_profile": "Ouvrir le profil de l'auteur",
         "config_key_accepted": "Clé acceptée par l'annuaire",
-        "config_key_refused": "L'annuaire refuse la clé : appairer à nouveau"
+        "config_key_refused": "L'annuaire refuse la clé : appairer à nouveau",
+        "group_toggle": "Afficher ou masquer ses notes ici"
       },
       "minors_label": "mineurs",
       "team": {
@@ -1847,7 +1849,9 @@
       "not_found_profile_text": "Ce profil n'est pas visible sur le site pour le moment.",
       "not_found_page_title": "Page introuvable",
       "not_found_page_text": "Cette adresse n'existe pas (ou plus).",
-      "not_found_back": "Retour à la galerie"
+      "not_found_back": "Retour à la galerie",
+      "flagged_comments_author_open": "Retrouver ce compte dans la liste des utilisateurs",
+      "admin_directory_group_all": "Voir les {count} notes"
     },
     "support": {
       "title": "Messages",
@@ -2236,7 +2240,6 @@
       },
       "reports_tab": {
         "title": "Gemeldete Inserenten",
-        "subtitle": "Rangliste der Benutzer nach Anzahl der erhaltenen Meldungen.",
         "col_advertiser": "Inserent",
         "col_count": "Anzahl der Meldungen",
         "btn_view_requests": "Anfragen anzeigen",
@@ -2403,7 +2406,8 @@
         "col_actions": "Aktionen",
         "open_profile": "Profil des Autors öffnen",
         "config_key_accepted": "Schlüssel vom Verzeichnis akzeptiert",
-        "config_key_refused": "Das Verzeichnis lehnt den Schlüssel ab: neu koppeln"
+        "config_key_refused": "Das Verzeichnis lehnt den Schlüssel ab: neu koppeln",
+        "group_toggle": "Bewertungen hier ein- oder ausblenden"
       },
       "minors_label": "Minderjährige",
       "team": {
@@ -2810,7 +2814,9 @@
       "not_found_profile_text": "Dieses Profil ist derzeit nicht auf der Seite sichtbar.",
       "not_found_page_title": "Seite nicht gefunden",
       "not_found_page_text": "Diese Adresse existiert nicht (mehr).",
-      "not_found_back": "Zurück zur Galerie"
+      "not_found_back": "Zurück zur Galerie",
+      "flagged_comments_author_open": "Dieses Konto in der Benutzerliste anzeigen",
+      "admin_directory_group_all": "Alle {count} Bewertungen anzeigen"
     },
     "support": {
       "title": "Nachrichten",
@@ -3199,7 +3205,6 @@
       },
       "reports_tab": {
         "title": "Anunciantes denunciados",
-        "subtitle": "Clasificación de usuarios por número de denuncias recibidas.",
         "col_advertiser": "Anunciante",
         "col_count": "Número de denuncias",
         "btn_view_requests": "Ver solicitudes",
@@ -3366,7 +3371,8 @@
         "col_actions": "Acciones",
         "open_profile": "Abrir el perfil del autor",
         "config_key_accepted": "Clave aceptada por el directorio",
-        "config_key_refused": "El directorio rechaza la clave: volver a emparejar"
+        "config_key_refused": "El directorio rechaza la clave: volver a emparejar",
+        "group_toggle": "Mostrar u ocultar sus valoraciones aquí"
       },
       "minors_label": "menores",
       "team": {
@@ -3773,7 +3779,9 @@
       "not_found_profile_text": "Este perfil no está visible en el sitio por el momento.",
       "not_found_page_title": "Página no encontrada",
       "not_found_page_text": "Esta dirección no existe (o ya no existe).",
-      "not_found_back": "Volver a la galería"
+      "not_found_back": "Volver a la galería",
+      "flagged_comments_author_open": "Buscar esta cuenta en la lista de usuarios",
+      "admin_directory_group_all": "Ver las {count} valoraciones"
     },
     "support": {
       "title": "Mensajes",
@@ -4162,7 +4170,6 @@
       },
       "reports_tab": {
         "title": "Anunciantes denunciados",
-        "subtitle": "Classificação de utilizadores pelo número de denúncias recebidas.",
         "col_advertiser": "Anunciante",
         "col_count": "Número de denúncias",
         "btn_view_requests": "Ver pedidos",
@@ -4329,7 +4336,8 @@
         "col_actions": "Ações",
         "open_profile": "Abrir o perfil do autor",
         "config_key_accepted": "Chave aceite pelo diretório",
-        "config_key_refused": "O diretório recusa a chave: emparelhar de novo"
+        "config_key_refused": "O diretório recusa a chave: emparelhar de novo",
+        "group_toggle": "Mostrar ou ocultar as avaliações aqui"
       },
       "minors_label": "menores",
       "team": {
@@ -4736,7 +4744,9 @@
       "not_found_profile_text": "Este perfil não está visível no site de momento.",
       "not_found_page_title": "Página não encontrada",
       "not_found_page_text": "Este endereço não existe (ou já não existe).",
-      "not_found_back": "Voltar à galeria"
+      "not_found_back": "Voltar à galeria",
+      "flagged_comments_author_open": "Encontrar esta conta na lista de utilizadores",
+      "admin_directory_group_all": "Ver as {count} avaliações"
     },
     "support": {
       "title": "Mensagens",
@@ -5125,7 +5135,6 @@
       },
       "reports_tab": {
         "title": "Inserzionisti segnalati",
-        "subtitle": "Classifica degli utenti per numero di segnalazioni ricevute.",
         "col_advertiser": "Inserzionista",
         "col_count": "Numero di segnalazioni",
         "btn_view_requests": "Vedi richieste",
@@ -5292,7 +5301,8 @@
         "col_actions": "Azioni",
         "open_profile": "Apri il profilo dell'autore",
         "config_key_accepted": "Chiave accettata dall'elenco",
-        "config_key_refused": "L'elenco rifiuta la chiave: riassociare"
+        "config_key_refused": "L'elenco rifiuta la chiave: riassociare",
+        "group_toggle": "Mostra o nascondi qui le valutazioni"
       },
       "minors_label": "minorenni",
       "team": {
@@ -5699,7 +5709,9 @@
       "not_found_profile_text": "Questo profilo al momento non è visibile sul sito.",
       "not_found_page_title": "Pagina non trovata",
       "not_found_page_text": "Questo indirizzo non esiste (o non esiste più).",
-      "not_found_back": "Torna alla galleria"
+      "not_found_back": "Torna alla galleria",
+      "flagged_comments_author_open": "Trova questo account nell'elenco degli utenti",
+      "admin_directory_group_all": "Vedi tutte le {count} valutazioni"
     },
     "support": {
       "title": "Messaggi",
@@ -6088,7 +6100,6 @@
       },
       "reports_tab": {
         "title": "Рекламодатели с жалобами",
-        "subtitle": "Рейтинг пользователей по количеству полученных жалоб.",
         "col_advertiser": "Рекламодатель",
         "col_count": "Количество жалоб",
         "btn_view_requests": "Просмотреть жалобы",
@@ -6255,7 +6266,8 @@
         "col_actions": "Действия",
         "open_profile": "Открыть профиль автора",
         "config_key_accepted": "Ключ принят справочником",
-        "config_key_refused": "Справочник отклоняет ключ: выполните сопряжение заново"
+        "config_key_refused": "Справочник отклоняет ключ: выполните сопряжение заново",
+        "group_toggle": "Показать или скрыть оценки здесь"
       },
       "minors_label": "несовершеннолетние",
       "team": {
@@ -6662,7 +6674,9 @@
       "not_found_profile_text": "Этот профиль сейчас не отображается на сайте.",
       "not_found_page_title": "Страница не найдена",
       "not_found_page_text": "Этого адреса не существует (или больше нет).",
-      "not_found_back": "Вернуться в галерею"
+      "not_found_back": "Вернуться в галерею",
+      "flagged_comments_author_open": "Найти эту учётную запись в списке пользователей",
+      "admin_directory_group_all": "Показать все оценки ({count})"
     },
     "support": {
       "title": "Сообщения",
@@ -7051,7 +7065,6 @@
       },
       "reports_tab": {
         "title": "Рекламодавці зі скаргами",
-        "subtitle": "Рейтинг користувачів за кількістю отриманих скарг.",
         "col_advertiser": "Рекламодавець",
         "col_count": "Кількість скарг",
         "btn_view_requests": "Переглянути скарги",
@@ -7218,7 +7231,8 @@
         "col_actions": "Дії",
         "open_profile": "Відкрити профіль автора",
         "config_key_accepted": "Ключ прийнято довідником",
-        "config_key_refused": "Довідник відхиляє ключ: виконайте сполучення знову"
+        "config_key_refused": "Довідник відхиляє ключ: виконайте сполучення знову",
+        "group_toggle": "Показати або сховати оцінки тут"
       },
       "minors_label": "неповнолітні",
       "team": {
@@ -7625,7 +7639,9 @@
       "not_found_profile_text": "Цей профіль зараз не відображається на сайті.",
       "not_found_page_title": "Сторінку не знайдено",
       "not_found_page_text": "Цієї адреси не існує (або більше немає).",
-      "not_found_back": "Повернутися до галереї"
+      "not_found_back": "Повернутися до галереї",
+      "flagged_comments_author_open": "Знайти цей обліковий запис у списку користувачів",
+      "admin_directory_group_all": "Показати всі оцінки ({count})"
     },
     "support": {
       "title": "Повідомлення",
@@ -8014,7 +8030,6 @@
       },
       "reports_tab": {
         "title": "المعلنين المبلغ عنهم",
-        "subtitle": "تصنيف المستخدمين حسب عدد البلاغات المستلمة.",
         "col_advertiser": "المعلن",
         "col_count": "عدد البلاغات",
         "btn_view_requests": "عرض الطلبات",
@@ -8181,7 +8196,8 @@
         "col_actions": "الإجراءات",
         "open_profile": "فتح ملف الكاتب",
         "config_key_accepted": "المفتاح مقبول لدى الدليل",
-        "config_key_refused": "الدليل يرفض المفتاح: أعد الاقتران"
+        "config_key_refused": "الدليل يرفض المفتاح: أعد الاقتران",
+        "group_toggle": "إظهار التقييمات هنا أو إخفاؤها"
       },
       "minors_label": "القاصرون",
       "team": {
@@ -8588,7 +8604,9 @@
       "not_found_profile_text": "هذا الملف غير ظاهر على الموقع حالياً.",
       "not_found_page_title": "الصفحة غير موجودة",
       "not_found_page_text": "هذا العنوان غير موجود (أو لم يعد موجوداً).",
-      "not_found_back": "العودة إلى المعرض"
+      "not_found_back": "العودة إلى المعرض",
+      "flagged_comments_author_open": "العثور على هذا الحساب في قائمة المستخدمين",
+      "admin_directory_group_all": "عرض كل التقييمات ({count})"
     },
     "support": {
       "title": "الرسائل",

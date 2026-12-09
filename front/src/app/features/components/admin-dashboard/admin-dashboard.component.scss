@@ -463,7 +463,7 @@ ion-modal.image-preview-modal {
 
 .service-desc {
   min-width: 20rem;
-  max-width: 60ch;
+  width: 100%; // the description takes the rest of the row
   white-space: normal;
 }
 
@@ -613,6 +613,8 @@ th.sort-header[aria-sort="descending"] .sort-btn::after { content: '▼'; font-s
 
 // Action button at the end of a filter bar (Services, Zones: "Add")
 .filter-bar .bar-end { margin-left: auto; }
+// Short help next to the search field (services, zones): no line of its own
+.filter-hint { font-size: 0.8rem; color: var(--text-muted); }
 
 // Inline editing of services and zones (double click or Enter)
 .editable-cell {

@@ -533,12 +533,14 @@
               @if ((pendingCounts$ | async)?.comments; as n) { <span class="view-count">{{ n }}</span> }
             </button>
           </div>
-          <p class="reports-subtitle">{{ reportsView === 'comments' ? languageService.msg('flagged_comments_subtitle')
-            : (reportsView === 'all' ? t.admin?.reports_tab?.subtitle_all : t.admin?.reports_tab?.subtitle) }}</p>
+          <!-- No sentence over the advertisers view: the table says it, and its columns sort -->
+          @if (reportsView !== 'profiles') {
+            <p class="reports-subtitle">{{ reportsView === 'comments' ? languageService.msg('flagged_comments_subtitle') : t.admin?.reports_tab?.subtitle_all }}</p>
+          }
         </div>
         @if (reportsView === 'comments') {
           <!-- Comments flagged by the advertisers: hidden from the public until an admin deletes or restores them -->
-          <p-table [value]="(flaggedComments$ | async) || []" class="p-datatable-sm" dataKey="id">
+          <p-table [value]="(flaggedComments$ | async) || []" class="p-datatable-sm venus-table" dataKey="id">
             <ng-template #header>
               <tr>
                 <th>{{ languageService.msg('flagged_comments_col_flagged_at') }}</th>
@@ -559,7 +561,9 @@
                   </span>
                 </td>
                 <td>
-                  <strong>{{ c.authorUsername }}</strong>
+                  <!-- The author's account in the users table (ban, message…) -->
+                  <a class="cell-link" (click)="showUserInTable(c.authorEmail || c.authorUsername)"
+                     [title]="languageService.msg('flagged_comments_author_open')">{{ c.authorUsername }}</a>
                   <span class="cell-sub block">{{ c.authorEmail }}</span>
                 </td>
                 <td class="report-reason">
@@ -612,7 +616,7 @@
               </ion-button>
             }
           </div>
-          <p-table [value]="filteredReports(allReports$ | async)" class="p-datatable-sm" dataKey="reportId"
+          <p-table [value]="filteredReports(allReports$ | async)" class="p-datatable-sm venus-table" dataKey="reportId"
                    [paginator]="true" [rows]="50" [alwaysShowPaginator]="false">
             <ng-template #header>
               <tr>
@@ -649,7 +653,7 @@
           </p-table>
         } @else {
         <!-- One row per reported advertiser: a click on the row unfolds their reports, one per line -->
-        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm reported-table" dataKey="workerId">
+        <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm venus-table reported-table" dataKey="workerId">
           <ng-template #header>
             <tr>
               <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
@@ -773,12 +777,13 @@
                    [attr.aria-label]="t.admin?.services_tab?.search_placeholder"
                    [placeholder]="t.admin?.services_tab?.search_placeholder" />
           </div>
+          <span class="filter-hint">{{ t.admin?.inline_edit_hint }}</span>
           <ion-button class="bar-end" color="primary" size="small" (click)="openServiceModal()">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.services_tab?.btn_add }}
           </ion-button>
         </div>
-        <p-table [value]="(displayedServices$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
+        <p-table [value]="(displayedServices$ | async) || []" class="p-datatable-sm venus-table">
           <ng-template #header>
             <tr>
               <th class="actions-col">{{ t.common?.actions }}</th>
@@ -835,12 +840,13 @@
                    [attr.aria-label]="t.admin?.zones_tab?.search_placeholder"
                    [placeholder]="t.admin?.zones_tab?.search_placeholder" />
           </div>
+          <span class="filter-hint">{{ t.admin?.inline_edit_hint }}</span>
           <ion-button class="bar-end" color="primary" size="small" (click)="openZoneModal(null)">
             <ion-icon slot="start" name="add-outline"></ion-icon>
             {{ t.admin?.zones_tab?.btn_add_parent }}
           </ion-button>
         </div>
-        <p-table [value]="(visibleZones$ | async) || []" class="p-datatable-sm fit-table" [tableStyle]="{ width: 'auto' }">
+        <p-table [value]="(visibleZones$ | async) || []" class="p-datatable-sm venus-table">
           <ng-template #header>
             <tr>
               <th class="actions-col">{{ t.common?.actions }}</th>

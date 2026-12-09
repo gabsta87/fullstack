@@ -164,3 +164,39 @@ ion-modal.age-certification-modal {
   text-align: center;
   letter-spacing: 0;
 }
+
+/* ── Admin tables: two models only ──
+   - compact (users, logs): dense rows, many columns, their own styles in the admin dashboard;
+   - .venus-table (everything else): the certifications look — a rounded card, a light uppercase header,
+     the row lit on hover. Works on a plain <table> inside it and on a PrimeNG p-table carrying the class. */
+.venus-table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, #e7e1db);
+  border-radius: 10px;
+  background: var(--surface-card, #fff);
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+  table > thead > tr > th {
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ion-color-medium-shade, #6f6760);
+    background: #f6f2ee;
+    border-bottom: 1px solid var(--border-color, #e7e1db);
+    white-space: nowrap;
+  }
+
+  table > tbody > tr > td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color, #eee8e2);
+  }
+
+  table > tbody > tr:last-child > td { border-bottom: none; }
+  table > tbody > tr:hover > td { background: #faf7f4; }
+}
