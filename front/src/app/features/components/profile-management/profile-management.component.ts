@@ -69,6 +69,7 @@ import {siteLanguageTag} from "../../interceptors/jwt.interceptor";
 import {formatFileSize} from "../../utils/file-size";
 import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "../../utils/file-drag";
 
+import {InputLimits} from '../../utils/input-limits';
 @Component({
     selector: 'app-profile-management',
     imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent, SupportComponent,
@@ -78,6 +79,9 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "
     styleUrls: ['./profile-management.component.scss']
 })
 export class ProfileManagementComponent implements OnInit, OnDestroy {
+  /** Longest description the server accepts. */
+  readonly descriptionMax = InputLimits.DESCRIPTION_MAX;
+
 
   activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'messages' | 'subscription' = 'profile';
   /** Unread replies of the admins (badge on the Messages tab). */
@@ -265,27 +269,27 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     switch (certificationState(me)) {
       case 'valid':
         return { color: 'success', label: msg('cert_valid_until', { date: date(me.certificationExpiresAt) }),
-          buttonText: msg('cert_certified_btn'), icon: 'shield-checkmark-outline', isCert: true, hasNotification: false, isDisabled: true };
+          buttonText: msg('photo_cert_btn_done'), icon: 'shield-checkmark-outline', isCert: true, hasNotification: false, isDisabled: true };
       case 'renewal_open':
         return { color: 'warning', label: msg('cert_renew_open', { date: date(me.certificationExpiresAt) }),
-          buttonText: msg('cert_renew_btn'), icon: 'shield-outline', isCert: true, hasNotification: true, isDisabled: false };
+          buttonText: msg('photo_cert_btn_renew'), icon: 'shield-outline', isCert: true, hasNotification: true, isDisabled: false };
       case 'renewal_pending':
         return { color: 'success', label: msg('cert_renewal_pending'),
-          buttonText: msg('cert_certified_btn'), icon: 'time-outline', isCert: true, hasNotification: false, isDisabled: true };
+          buttonText: msg('photo_cert_btn_done'), icon: 'time-outline', isCert: true, hasNotification: false, isDisabled: true };
       case 'pending_approval':
         return { color: 'medium', label: msg('cert_pending'),
-          buttonText: t.admin?.certif_tab?.badge_pending || msg('cert_pending'), icon: 'time-outline', isCert: false, hasNotification: false, isDisabled: true };
+          buttonText: msg('photo_cert_btn_pending'), icon: 'time-outline', isCert: false, hasNotification: false, isDisabled: true };
       case 'revision':
         return { color: 'danger',
           label: me.adminCertificationFeedback
             ? msg('cert_rejected', { reason: me.adminCertificationFeedback })
             : msg('cert_revision_required'),
-          buttonText: title, icon: 'alert-circle-outline', isCert: false, hasNotification: true, isDisabled: false };
+          buttonText: msg('photo_cert_btn'), icon: 'alert-circle-outline', isCert: false, hasNotification: true, isDisabled: false };
       case 'expired':
         return { color: 'danger', label: msg('cert_expired'),
-          buttonText: title, icon: 'camera-outline', isCert: false, hasNotification: false, isDisabled: false };
+          buttonText: msg('photo_cert_btn_expired'), icon: 'camera-outline', isCert: false, hasNotification: false, isDisabled: false };
       default: // none, pending_photo
-        return { color: 'tertiary', label: title, buttonText: title, icon: 'camera-outline', isCert: false, hasNotification: false, isDisabled: false };
+        return { color: 'tertiary', label: title, buttonText: msg('photo_cert_btn'), icon: 'camera-outline', isCert: false, hasNotification: false, isDisabled: false };
     }
   }
 
@@ -345,23 +349,26 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
 
   // ── Age certification ────────────────────────────────────────────────────
 
-  /** Button next to the certification one, same colors as it: certified (green), waiting (grey), refused (red dot), not asked yet. */
-  ageBadge(me: WorkerPrivateProfile): { color: string; icon: string; text: string; hint: string; alert: boolean } {
+  /**
+   * Button next to the photo certification one, with the same logic: same colors, and disabled while there is
+   * nothing to do (certified, or waiting for the admins); open when there is something to send or to read.
+   */
+  ageBadge(me: WorkerPrivateProfile): { color: string; icon: string; text: string; hint: string; alert: boolean; disabled: boolean } {
     if (me.ageCertified) {
-      return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false};
+      return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false, disabled: true};
     }
     if (me.ageCertifiedBirthdate && me.ageVerification?.status === 'CERTIFIED') {
       // Certified, but the birthdate was changed since: hidden until the certified date is back
-      return {color: 'warning', icon: 'shield-outline', text: 'age_cert_btn_hidden', hint: 'age_cert_hidden', alert: true};
+      return {color: 'warning', icon: 'shield-outline', text: 'age_cert_btn_hidden', hint: 'age_cert_hidden', alert: true, disabled: false};
     }
     switch (me.ageVerification?.status) {
       case 'PENDING_APPROVAL':
-        return {color: 'medium', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false};
+        return {color: 'medium', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false, disabled: true};
       case 'REJECTED':
       case 'NOT_CERTIFIED':
-        return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true};
+        return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true, disabled: false};
       default:
-        return {color: 'tertiary', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false};
+        return {color: 'tertiary', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false, disabled: false};
     }
   }
 

@@ -105,7 +105,7 @@
               }
               <!-- Age certification: the same colors as the photo certification -->
               @if (currentUser$ | async; as me) {
-                <ion-button [color]="ageBadge(me).color"
+                <ion-button [color]="ageBadge(me).color" [disabled]="ageBadge(me).disabled"
                   class="status-badge age-badge" size="small"
                   [title]="languageService.msg(ageBadge(me).hint)"
                   (click)="openAgeCertification(me)">
@@ -194,7 +194,9 @@
                       <ion-item lines="none" class="description-container"
                         [class.invalid-item]="isFieldMissing('description', me)">
                         <ion-label position="stacked">{{ t.common?.description }} *</ion-label>
+                        <!-- Same limit as the server (InputLimits.DESCRIPTION_MAX); the counter shows it -->
                         <ion-textarea [(ngModel)]="profileForm.description"
+                          [maxlength]="descriptionMax" [counter]="true"
                           [debounce]="500"
                           [autoGrow]="true"
                           (ionChange)="updateProfileField('description', $event.detail.value)"
