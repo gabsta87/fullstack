@@ -298,7 +298,7 @@ class DirectoryTest extends IntegrationTest {
 
         mvc.perform(get("/admin/directory/ratings").param("workerId", worker.getId().toString())
                 .header("Authorization", bearer(admin))).andExpect(status().isOk());
-        verify(directoryClient).search(URL, mine, null, null, 0, 50);
+        verify(directoryClient).search(URL, List.of(mine), null, null, 0, 50);
 
         Worker never = createWorker("never@venus.test");
         mvc.perform(get("/admin/directory/ratings").param("workerId", never.getId().toString())
@@ -313,10 +313,10 @@ class DirectoryTest extends IntegrationTest {
         statusJson(worker);
         String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
         Instant now = Instant.now();
-        when(directoryClient.groups(eq(URL), eq(GroupBy.AUTHOR), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
+        when(directoryClient.groups(eq(URL), eq(GroupBy.AUTHOR), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
                 new RatingGroup(mine, null, 3, 1, 2.5, now),
                 new RatingGroup("deleted-account-ref-0000", null, 1, 0, 5.0, now)), 2, 0, 50, null));
-        when(directoryClient.groups(eq(URL), eq(GroupBy.NUMBER), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
+        when(directoryClient.groups(eq(URL), eq(GroupBy.NUMBER), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
                 new RatingGroup(null, 10L, 2, 0, 1.5, now)), 1, 0, 50, null));
 
         JsonNode page = json.readTree(mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR")
@@ -328,7 +328,7 @@ class DirectoryTest extends IntegrationTest {
         assertThat(page.get("items").get(0).get("hidden").asLong()).isEqualTo(1);
         assertThat(page.get("items").get(1).get("author").isNull()).isTrue();
         assertThat(page.toString()).doesNotContain(mine).doesNotContain("authorRef");
-        verify(directoryClient).groups(URL, GroupBy.AUTHOR, true, 0, 50);
+        verify(directoryClient).groups(URL, GroupBy.AUTHOR, null, null, true, GroupSort.LAST, true, 0, 50);
 
         mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").header("Authorization", bearer(admin)))
                 .andExpect(status().isOk())
@@ -336,14 +336,72 @@ class DirectoryTest extends IntegrationTest {
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items[0].author").isEmpty());
     }
 
+    @Test
+    @DisplayName("Search: \"#12\" or \"12\" is a number, other text finds advertisers by pseudo or e-mail (wildcards taken literally); no match: the directory is not asked")
+    void moderationSearch() throws Exception {
+        Admin admin = createAdmin("admin@venus.test");
+        Worker luna = createWorker("luna@venus.test");
+        luna.setUsername("Luna_Star");
+        workerRepository.save(luna);
+        statusJson(worker);
+        statusJson(luna);
+        String workerRef = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
+        String lunaRef = accessRepository.findById(luna.getId()).orElseThrow().getAuthorRef();
+        Worker never = createWorker("lunatic@venus.test"); // matches "luna" but never used the directory
+        Page<RatingGroup> none = new Page<>(List.of(), 0, 0, 50, null);
+        when(directoryClient.groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(none);
+        when(directoryClient.search(any(), any(), any(), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(), 0, 0, 50, null));
+        String token = bearer(admin);
+
+        // A number, with or without "#"
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", " #12 ")
+                .header("Authorization", token)).andExpect(status().isOk());
+        verify(directoryClient).groups(URL, GroupBy.AUTHOR, null, 12L, null, GroupSort.LAST, true, 0, 50);
+        mvc.perform(get("/admin/directory/ratings").param("q", "12").header("Authorization", token)).andExpect(status().isOk());
+        verify(directoryClient).search(URL, null, 12L, null, 0, 50);
+
+        // Pseudo (any case) or e-mail; the order is passed on
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").param("q", "LUNA").param("sort", "AVERAGE")
+                .param("desc", "false").header("Authorization", token)).andExpect(status().isOk());
+        verify(directoryClient).groups(URL, GroupBy.NUMBER, List.of(lunaRef), null, null, GroupSort.AVERAGE, false, 0, 50);
+        mvc.perform(get("/admin/directory/ratings").param("q", "worker@venus").header("Authorization", token))
+                .andExpect(status().isOk());
+        verify(directoryClient).search(URL, List.of(workerRef), null, null, 0, 50);
+        // "_" is taken literally: "a_s" finds "Luna_Star", "a_x" finds nobody (below)
+        mvc.perform(get("/admin/directory/ratings").param("q", "a_s").header("Authorization", token)).andExpect(status().isOk());
+        verify(directoryClient).search(URL, List.of(lunaRef), null, null, 0, 50);
+
+        // Nothing matches: an empty page, the directory is not asked
+        clearInvocations(directoryClient);
+        for (String q : new String[]{"%", "nobody", "lunax", "a_x", "w%r"}) {
+            mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", q)
+                            .header("Authorization", token))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.total").value(0));
+        }
+        // An account plus a number that is not the asked one
+        mvc.perform(get("/admin/directory/ratings").param("entryId", "3").param("q", "#4").header("Authorization", token))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.total").value(0));
+        verify(directoryClient, never()).groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt());
+        verify(directoryClient, never()).search(any(), any(), any(), any(), anyInt(), anyInt());
+        assertThat(never.getId()).isNotNull();
+
+        // Too long: 400
+        mvc.perform(get("/admin/directory/ratings").param("q", "x".repeat(101)).header("Authorization", token))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", "x".repeat(101))
+                .header("Authorization", token)).andExpect(status().isBadRequest());
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"", "by=PHONE", "by=author&size=1", "by=AUTHOR&page=-1", "by=AUTHOR&size=101", "by=NUMBER&hidden=maybe"})
+    @ValueSource(strings = {"", "by=PHONE", "by=author&size=1", "by=AUTHOR&page=-1", "by=AUTHOR&size=101", "by=NUMBER&hidden=maybe",
+            "by=AUTHOR&sort=PHONE", "by=AUTHOR&desc=maybe"})
     @DisplayName("Invalid grouping or page gives 400, the directory is not called")
     void invalidModerationGroups(String query) throws Exception {
         Admin admin = createAdmin("admin@venus.test");
         mvc.perform(get("/admin/directory/ratings/groups?" + query).header("Authorization", bearer(admin)))
                 .andExpect(status().isBadRequest());
-        verify(directoryClient, never()).groups(any(), any(), any(), anyInt(), anyInt());
+        verify(directoryClient, never()).groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt());
     }
 
     @ParameterizedTest

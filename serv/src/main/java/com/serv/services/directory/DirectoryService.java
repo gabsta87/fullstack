@@ -137,32 +137,81 @@ public class DirectoryService {
 
     // ── Admins ───────────────────────────────────────────────────────────────
 
-    /** Ratings with their author's account. Filters: one author (account id), one number (entry id), hidden. */
-    @Transactional(readOnly = true)
-    public Page<AdminRating> search(UUID workerId, Long entryId, Boolean hidden, int page, int size) {
+    /** What the admin filters on, for the directory: some authors (null: every one) and one number. */
+    private record Filter(List<String> authorRefs, Long entryId) {}
+
+    /** The most advertisers one search sends to the directory (the directory refuses more). */
+    static final int SEARCH_AUTHORS_MAX = 100;
+    private static final java.util.regex.Pattern NUMBER_QUERY = java.util.regex.Pattern.compile("#?\\s*(\\d{1,18})");
+
+    /**
+     * The admin's filters: one account (workerId), one number (entryId), and a search — "#12" or "12" is a number,
+     * anything else finds the advertisers whose pseudo or e-mail contains it. Empty when nothing can match (an
+     * account that never used the directory, no advertiser found, two different numbers): the directory is not asked.
+     */
+    private Optional<Filter> filter(UUID workerId, Long entryId, String query) {
+        List<String> refs = null;
+        if (workerId != null) {
+            Optional<DirectoryAccess> access = accessRepository.findById(workerId);
+            if (access.isEmpty()) return Optional.empty(); // never used the directory
+            refs = List.of(access.get().getAuthorRef());
+        }
+        String q = query == null ? "" : query.strip();
+        if (q.length() > InputLimits.SEARCH_MAX) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search too long.");
+        }
+        if (!q.isEmpty()) {
+            var number = NUMBER_QUERY.matcher(q);
+            if (number.matches()) {
+                long asked = Long.parseLong(number.group(1));
+                if (entryId != null && entryId != asked) return Optional.empty();
+                entryId = asked;
+            } else {
+                String pattern = "%" + q.toLowerCase(Locale.ROOT)
+                        .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+                List<String> found = accessRepository.findAuthorRefsByNameOrEmail(pattern,
+                        org.springframework.data.domain.PageRequest.of(0, SEARCH_AUTHORS_MAX));
+                if (refs != null) found = found.stream().filter(refs::contains).toList();
+                if (found.isEmpty()) return Optional.empty();
+                refs = found;
+            }
+        }
+        return Optional.of(new Filter(refs, entryId));
+    }
+
+    private static void checkPage(int page, int size) {
         if (page < 0 || size < 1 || size > InputLimits.DIRECTORY_PAGE_MAX) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
         }
+    }
+
+    /**
+     * Ratings with their author's account. Filters: one author (account id), one number (entry id), hidden, and a
+     * search (see filter).
+     */
+    @Transactional(readOnly = true)
+    public Page<AdminRating> search(UUID workerId, Long entryId, Boolean hidden, String query, int page, int size) {
+        checkPage(page, size);
         String url = requireUrl();
-        String authorRef = null;
-        if (workerId != null) {
-            Optional<DirectoryAccess> access = accessRepository.findById(workerId);
-            if (access.isEmpty()) return new Page<>(List.of(), 0, page, size, null); // never used the directory
-            authorRef = access.get().getAuthorRef();
-        }
-        Page<ModerationRating> result = client.search(url, authorRef, entryId, hidden, page, size);
+        Optional<Filter> filter = filter(workerId, entryId, query);
+        if (filter.isEmpty()) return new Page<>(List.of(), 0, page, size, null);
+        Page<ModerationRating> result = client.search(url, filter.get().authorRefs(), filter.get().entryId(), hidden, page, size);
         Map<String, Author> authors = authorsOf(result.items().stream().map(ModerationRating::authorRef).toList());
         return new Page<>(result.items().stream().map(r -> AdminRating.of(r, authors.get(r.authorRef()))).toList(),
                 result.total(), result.page(), result.size(), result.average());
     }
 
-    /** The ratings grouped by author (with their account) or by number, most recently changed first. */
+    /** The ratings grouped by author (with their account) or by number, with the same search, sorted on one column. */
     @Transactional(readOnly = true)
-    public Page<AdminRatingGroup> groups(GroupBy by, Boolean hidden, int page, int size) {
-        if (by == null || page < 0 || size < 1 || size > InputLimits.DIRECTORY_PAGE_MAX) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page.");
-        }
-        Page<RatingGroup> result = client.groups(requireUrl(), by, hidden, page, size);
+    public Page<AdminRatingGroup> groups(GroupBy by, Boolean hidden, String query, GroupSort sort, boolean descending,
+                                         int page, int size) {
+        if (by == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid grouping.");
+        checkPage(page, size);
+        String url = requireUrl();
+        Optional<Filter> filter = filter(null, null, query);
+        if (filter.isEmpty()) return new Page<>(List.of(), 0, page, size, null);
+        Page<RatingGroup> result = client.groups(url, by, filter.get().authorRefs(), filter.get().entryId(), hidden,
+                sort == null ? GroupSort.LAST : sort, descending, page, size);
         Map<String, Author> authors = authorsOf(result.items().stream().map(RatingGroup::authorRef).filter(Objects::nonNull).toList());
         return new Page<>(result.items().stream()
                 .map(g -> AdminRatingGroup.of(g, g.authorRef() == null ? null : authors.get(g.authorRef()))).toList(),

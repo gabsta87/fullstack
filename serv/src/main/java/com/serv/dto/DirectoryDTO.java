@@ -44,6 +44,9 @@ public final class DirectoryDTO {
     /** How the moderation list is grouped: one row per author, or per number. */
     public enum GroupBy { AUTHOR, NUMBER }
 
+    /** Column of the grouped list's order: last change (default), number of ratings, hidden ones, mean score. */
+    public enum GroupSort { LAST, RATINGS, HIDDEN, AVERAGE }
+
     /** Ratings of one author (authorRef) or of one number (entryId): count, hidden count, mean score, last change. */
     public record RatingGroup(String authorRef, Long entryId, long ratings, long hidden, Double average, Instant lastUpdate) {}
 

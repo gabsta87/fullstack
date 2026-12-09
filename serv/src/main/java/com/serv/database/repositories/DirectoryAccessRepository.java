@@ -20,4 +20,11 @@ public interface DirectoryAccessRepository extends JpaRepository<DirectoryAccess
     Optional<DirectoryAccess> lockByWorkerId(@Param("workerId") UUID workerId);
 
     List<DirectoryAccess> findByAuthorRefIn(Collection<String> authorRefs);
+
+    /** Pseudonyms of the advertisers whose pseudo or e-mail matches (lower-case LIKE pattern, "!" escapes). */
+    @Query("SELECT a.authorRef FROM DirectoryAccess a, Worker w WHERE w.id = a.workerId "
+            + "AND (LOWER(w.username) LIKE :pattern ESCAPE '!' OR LOWER(w.email.value) LIKE :pattern ESCAPE '!') "
+            + "ORDER BY a.authorRef")
+    List<String> findAuthorRefsByNameOrEmail(@Param("pattern") String pattern,
+                                             org.springframework.data.domain.Pageable pageable);
 }
