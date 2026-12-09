@@ -232,7 +232,7 @@ public class SupportService {
                 certificationRequestRepository.countByStatus(CertificationStatus.PENDING_APPROVAL),
                 reportRepository.countByStatus(ReportStatus.PENDING),
                 workerRepository.countMinorsNotBanned(java.time.LocalDate.now().minusYears(18)),
-                commentRepository.countByFlaggedAtIsNotNull(),
+                commentRepository.countByFlaggedAtIsNotNullAndRejectedFalse(),
                 ageVerificationRepository.countByStatus(CertificationStatus.PENDING_APPROVAL));
     }
 

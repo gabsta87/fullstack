@@ -21,7 +21,9 @@ public record CommentDTO(
         // advertiser and admins only)
         boolean flagged,
         // An admin kept it after a flag: it cannot be flagged again until its author edits it (no flag loop)
-        boolean kept
+        boolean kept,
+        // An admin upheld the flag: hidden for good, its author can neither edit nor delete it
+        boolean rejected
 ) {
 
     public static CommentDTO from(Comment c) {
@@ -36,7 +38,8 @@ public record CommentDTO(
                 w != null ? w.getUsername() : null,
                 w != null && w.getMainPhoto() != null ? w.getMainPhoto().getMainThumbUrl() : null,
                 c.isFlagged(),
-                c.isModerationCleared()
+                c.isModerationCleared(),
+                c.isRejected()
         );
     }
 }
