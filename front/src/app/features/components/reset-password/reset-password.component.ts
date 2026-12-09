@@ -44,6 +44,8 @@ export class ResetPasswordComponent implements OnInit {
 
   ngOnInit() {
     this.token = this.route.snapshot.queryParamMap.get('resetToken');
+    // /forgot-password (link of the "password changed" email): straight to the form that sends a new link
+    if (!this.token && this.route.snapshot.data['forgot']) this.goToForgotPassword();
 
     this.resetForm = this.fb.group({
       newPassword: ['', [Validators.required, Validators.minLength(InputLimits.PASSWORD_MIN), Validators.maxLength(InputLimits.PASSWORD_MAX)]],

@@ -45,6 +45,8 @@ export interface Comment {
   workerThumbUrl?: string;
   /** Flagged by the advertiser: hidden from the public until an admin decides (seen by its author, the advertiser, admins) */
   flagged?: boolean;
+  /** An admin kept it after a flag: it cannot be flagged again until its author edits it. */
+  kept?: boolean;
 }
 
 /** Matches FlaggedCommentDTO: a comment waiting for an admin (Reports tab). */

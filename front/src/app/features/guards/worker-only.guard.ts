@@ -27,7 +27,8 @@ export const workerOnlyGuard: CanActivateFn = (route, state) => {
         if (error.status === 401 || error.status === 403) {
           console.warn(`Access denied: not logged in or session expired (status ${error.status})`);
           authService.setRedirectUrl(state.url);
-          router.navigate(['/login']);
+          // Same as authGuard: the gallery, which asks to log in (there is no /login page)
+          router.navigate(['/']);
           return of(false);
         }
 

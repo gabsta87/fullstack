@@ -1,0 +1,13 @@
+.not-found-card {
+  max-width: 28rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  text-align: center;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+
+  ion-icon { font-size: 2.6rem; color: var(--ion-color-primary); }
+  h2 { margin: 0.4rem 0 0.6rem; }
+  p { color: var(--ion-color-medium-shade, #6f6760); }
+}

@@ -1,0 +1,9 @@
+<app-header></app-header>
+<ion-content class="ion-padding">
+  <div class="not-found-card" role="alert">
+    <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+    <h2>{{ languageService.msg('not_found_' + what + '_title') }}</h2>
+    <p>{{ languageService.msg('not_found_' + what + '_text') }}</p>
+    <ion-button expand="block" (click)="goHome()">{{ languageService.msg('not_found_back') }}</ion-button>
+  </div>
+</ion-content>

@@ -777,3 +777,6 @@
   font-size: 0.85rem;
   ion-icon { flex-shrink: 0; }
 }
+
+// A comment an admin kept after a flag: the flag is shown greyed, it cannot be used again
+.comment-flag.kept { opacity: 0.35; cursor: not-allowed; display: inline-flex; }
