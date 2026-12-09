@@ -58,11 +58,6 @@ button.photo-frame { width: 100%; border: 0; padding: 0; }
   &.danger { color: var(--ion-color-danger); }
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip {
-  font: inherit; font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--ion-color-medium-tint, #b9ada1); background: transparent; color: inherit;
-  &:hover { border-color: var(--accent, #8a6a52); }
-}
+
 
 .error { color: var(--ion-color-danger); }

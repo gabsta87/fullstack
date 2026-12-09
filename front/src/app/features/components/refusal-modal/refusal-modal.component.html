@@ -1,0 +1,17 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ title }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">{{ languageService.msg('age_review_close') }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <app-refusal-reasons [reasons]="reasons" [(reason)]="reason"></app-refusal-reasons>
+  <div class="actions">
+    <ion-button color="danger" [disabled]="!reason.trim()" (click)="refuse()">
+      <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+      {{ languageService.msg('admin_cert_refuse') }}
+    </ion-button>
+  </div>
+</ion-content>

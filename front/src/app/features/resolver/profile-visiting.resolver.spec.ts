@@ -18,10 +18,11 @@ describe('profileVisitingResolver', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: WorkerService, useValue: workerService }] });
   });
 
+  // Not a silent jump to the gallery any more: the error page says the profile is unavailable
   const isRedirectHome = (value: any) =>
-    value instanceof RedirectCommand && value.redirectTo.toString() === '/';
+    value instanceof RedirectCommand && value.redirectTo.toString() === '/not-found?what=profile';
 
-  it('sends the visitor home without an id', async () => {
+  it('shows the error page without an id', async () => {
     expect(isRedirectHome(await resolve(null))).toBeTrue();
     expect(workerService.getProfile).not.toHaveBeenCalled();
   });
@@ -32,7 +33,7 @@ describe('profileVisitingResolver', () => {
     expect(workerService.getProfile).not.toHaveBeenCalled();
   });
 
-  it('sends the visitor home when the profile is not public (banned, hidden: 404)', async () => {
+  it('shows the error page when the profile is not public (banned, hidden: 404)', async () => {
     workerService.getCachedProfile.and.returnValue(undefined as any);
     workerService.getProfile.and.returnValue(throwError(() => ({ status: 404 })));
     expect(isRedirectHome(await resolve('banned-id'))).toBeTrue();

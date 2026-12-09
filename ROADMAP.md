@@ -13,6 +13,18 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+- admin-dashboard/annuaire : quand on groupe par annonceur ou numéro, il faudrait avoir un menu déroulant pour pouvoir regarder la liste sans que cela applique le filtre, et garder la liste de base. Et du coup on peut ajouter un champ de recherche, pour pouvoir chercher soir le numéro de référence #x ou par annonceur (pseudo ou email)
+- account(client) : l'icone delete peut déjà être rouge sans besoin de hoover.
+- account(client) : l'onglet message (et commentaires) n'occupe pas toute la largeur. Autant utiliser tout l'espace disponible. 
+- account(client)/compte : les champs n'ont pas le fond plus clair, comme c'est le cas partout ailleurs. uniformise cela s'il te plait. ça rend le formulaire plus lisible. 
+- admin-dashboard/annuaire : on peut supprimer la phrase "Classement des utilisateurs par nombre de signalements reçus". elle est inutile, d'autant qu'on peut cliquer sur les colonnes pour trier. 
+- admin-dashboard/annuaire : le tableau ne permet pas de trier selon les colonnes
+- admin-dashboard/services et zones : on pourrait mettre un petit texte explicatif pour les admins (le double-clic pour modifier un champ.) à droite du champ de recherche pour ne pas gaspiller de place. 
+- admin-dashboard/signalement/commentaires : ne serait-il pas mieux d'utiliser l'icone bannissement ? vu que le commentaire ne sera pas vraiment supprimé, sachant que le client ne pourra pas en mettre un nouveau. D'ailleurs on pourrait faire en sorte qu'en cliquant sur l'auteur, on passe sur l'onglet users, avec les filtres nécessaires pour retrouver le client. Des fois qu'un admin souhaite bannir le client ou lui envoyer un message. 
+- admin-dashboard/services et zones : ces tables n'utilisent que peu de place. on pourrait utiliser le même modèle qu'une autre table plus jolie. Actuellement, tu as plein de tables différentes. essaye d'uniformiser cela. On en garde 2 au plus. L'un très optimisé comme pour users, l'autre comme pour certifications plus décoré (le surlignage de la ligne en hover me plait bien). Regarde si tu arrives à ne garder que deux modèles. En cas de soucis, fais le moi savoir. 
+
+
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord, puis celles déjà faites (barrées).
@@ -84,6 +96,7 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ## 4. Sécurité — suites de l'audit (`chore/tests`)
 
 - [ ] infra : limitation de débit par IP dans nginx (`limit_req`) pour inscription / login / reset, une fois la vraie IP client connue derrière le reverse proxy Synology
+- [ ] lien de vérification d'e-mail cassé : l'e-mail envoie vers `/verify-email?token=…`, mais le front n'a pas cette page (avant ce lot, le lien ramenait en silence à l'accueil ; maintenant, il affiche « Page introuvable »), donc le compte n'est jamais vérifié. Sans conséquence tant que `EMAIL_VERIFICATION_REQUIRED=false` — *trouvé avec `fix/batch-26`. À décider avant de faire la page : la vérification **déverrouille** le compte (`setLocked(false)`), y compris un compte verrouillé entre-temps par un admin ; il faudrait un indicateur « e-mail vérifié » séparé du verrouillage. La route GET a aussi un effet (les antivirus de messagerie qui ouvrent les liens valideraient l'adresse) : un bouton de confirmation, comme pour l'alerte de ville, l'éviterait*
 - [ ] infra : CSP sur l'application Angular et HSTS (au niveau du reverse proxy Synology, qui termine le HTTPS) — à tester page par page, Ionic et Stripe utilisant des styles inline
 
 - [x] visiteurs anonymes bloqués (401 partout, y compris la connexion) quand le navigateur gardait un jeton de l'ancien déploiement : sur les routes publiques un jeton invalide est désormais ignoré (`PublicAccessTest`)
@@ -153,6 +166,15 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du vingt-sixième lot : `fix/batch-26`.
+
+- [x] profile-management : limiter la taille de la description pour correspondre à la taille en BDD (écrire la limite, et limiter la saisie) — *la limite existait côté serveur (5 000 caractères, refus 400 testé ; la colonne est un TEXT, assez grande) mais pas dans la page : la saisie s'arrête à 5 000 et un compteur « 65 / 5000 » s'affiche sous le champ*
+- [x] profile-management : Âge en vérification, désactivé et gris comme la certification photo ; textes des statuts adaptés pour distinguer les deux boutons (demande en discussion) — *les deux boutons suivent la même logique : désactivés quand il n'y a rien à faire (en vérification, certifié), gris pendant la vérification, caramel à faire, vert certifié, rouge refusé. Textes en miroir : « Certifier mes photos / Photos : en vérification / Photos certifiées / Photos : renouveler / Photos : expirées » et « Certifier mon âge / Âge : en vérification / Âge certifié / Âge : date modifiée » (9 langues ; « À vérifier » et « Certification » ne sont plus utilisés)*
+- [x] admin-dashboard/certifications : 4 photos en carré (2 × 2) si on ajoute les selfies, colonne « Annonceur » plus étroite avec l'e-mail sous le nom, date de la demande sous la pastille du type, toute la place restante pour les photos du profil — *fait ainsi ; le serveur envoie l'e-mail de l'annonceur dans les listes admin des deux types de demande (jamais dans la copie de l'annonceur). La grille 2 × 2 s'active dès qu'une demande a plus de deux images (prête pour `feat/age-reference-selfie`)*
+- [x] admin-dashboard/certifications : refuser depuis la ligne avec les mêmes options que la grande modale, modale réutilisable avec les raisons en paramètre et une phrase libre — *composant `app-refusal-reasons` (raisons prêtes en un clic + texte libre, compteur, 1 000 caractères comme le serveur) utilisé par la modale de l'âge, la modale photo et une petite modale de refus ouverte par le bouton ✕ de la ligne, avec les raisons du bon type. Les raisons de la modale photo étaient écrites en dur en anglais : elles sont maintenant traduites (9 langues), dans la langue de l'admin comme pour l'âge*
+- [x] page d'erreur et favoris : un profil banni / masqué restait dans les favoris, et l'ouvrir renvoyait à l'accueil sans message — *les favoris ne montrent plus que les profils publics, avec le même filtre que la galerie (masqué, banni, verrouillé, mineur, incomplet, contrat non accepté après le délai : cas de Mira). Ils restent enregistrés et réapparaissent si le profil redevient public (test `AccessControlTest`). Nouvelle page d'erreur : « Profil indisponible » (sans dire pourquoi) pour un profil non public, « Page introuvable » pour une adresse inconnue (avant : retour silencieux à l'accueil). **Trouvé en route** : le lien de l'e-mail « mot de passe modifié » pointait vers `/forgot-password`, qui n'existait pas : il ouvre maintenant le formulaire « mot de passe oublié » ; un garde renvoyait vers `/login`, qui n'existe pas non plus : corrigé. Le lien de vérification d'e-mail est cassé aussi : rangé en §4 (une décision de sécurité à prendre)*
+- [x] un annonceur peut-il signaler un commentaire en boucle ? — *non, c'était déjà bloqué depuis `feat/comment-moderation` : une fois qu'un admin a gardé un commentaire, le signaler à nouveau est refusé (409, message « Un admin a déjà gardé ce commentaire ») jusqu'à ce que son auteur le modifie (testé). Ajouté : le drapeau de ce commentaire est grisé sur la page de l'annonceur, avec l'explication au survol, pour qu'il n'essaie même pas*
 
 Branche du vingt-cinquième lot : `fix/batch-25`.
 

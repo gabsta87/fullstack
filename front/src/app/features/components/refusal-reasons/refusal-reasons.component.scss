@@ -1,0 +1,12 @@
+.refusal-reasons { display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ion-color-medium-tint, #b9ada1); background: #fff;
+  font-size: 0.8rem; cursor: pointer; color: inherit;
+  &:hover { background: #f6f2ee; border-color: var(--ion-color-primary); }
+}
+textarea {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; resize: vertical; font: inherit;
+  border: 1px solid var(--border-color, #ddd4cb); background: #fff; color: inherit;
+}
+.count { align-self: flex-end; color: var(--ion-color-medium-shade, #6f6760); font-size: 0.72rem; }

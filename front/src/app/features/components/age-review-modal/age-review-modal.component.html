@@ -103,13 +103,7 @@
         </ion-button>
       </div>
       <div class="refusal">
-        <div class="chips">
-          @for (key of quickReasons; track key) {
-            <button type="button" class="chip" (click)="addReason(key)">{{ languageService.msg(key) }}</button>
-          }
-        </div>
-        <textarea [(ngModel)]="reason" rows="3" maxlength="1000"
-                  [placeholder]="languageService.msg('age_review_reason_placeholder')"></textarea>
+        <app-refusal-reasons [reasons]="quickReasons" [(reason)]="reason"></app-refusal-reasons>
         <ion-button color="danger" fill="outline" [disabled]="busy || !reason.trim()" (click)="refuse()">
           <ion-icon name="close-circle-outline" slot="start"></ion-icon>
           {{ languageService.msg('age_review_refuse') }}

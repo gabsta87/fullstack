@@ -10,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -58,6 +59,44 @@ class AccessControlTest extends IntegrationTest {
                 mvc.perform(get("/workers/" + w.getId()).header("Authorization", bearer(createClient(
                         "c" + UUID.randomUUID().toString().substring(0, 8) + "@venus.test")))).andExpect(status().isNotFound());
             }
+        }
+
+        @Test
+        @DisplayName("Favorites list only the profiles that are public now; one that is public again comes back")
+        void favoritesOnlyPublic() throws Exception {
+            Client c = createClient("fan@venus.test");
+            Worker stays = createVisibleWorker("stays@venus.test");
+            Worker[] leaving = {createVisibleWorker("hidden@venus.test"), createVisibleWorker("banned@venus.test"),
+                    createVisibleWorker("terms@venus.test")};
+            for (Worker w : new Worker[]{stays, leaving[0], leaving[1], leaving[2]}) {
+                mvc.perform(post("/account/client/favorites/" + w.getId()).header("Authorization", bearer(c)))
+                        .andExpect(status().isOk());
+            }
+            List<Consumer<Worker>> changes = List.of(
+                    x -> x.setHidden(true),
+                    x -> x.setBanned(true),
+                    // New worker terms not accepted, delay over (the case of the report)
+                    x -> { x.setTermsAccepted(false); x.setTermsGraceUntil(null); });
+            for (int i = 0; i < leaving.length; i++) {
+                Worker fresh = workerRepository.findById(leaving[i].getId()).orElseThrow();
+                changes.get(i).accept(fresh);
+                workerRepository.save(fresh);
+            }
+
+            for (String path : new String[]{"/account/client/me", "/account/client/favorites/" + stays.getId()}) {
+                var call = path.endsWith("me") ? get(path) : post(path);
+                mvc.perform(call.header("Authorization", bearer(c))).andExpect(status().isOk())
+                        .andExpect(jsonPath("$.favorites.length()").value(1))
+                        .andExpect(jsonPath("$.favorites[0].id").value(stays.getId().toString()));
+            }
+            mvc.perform(get("/account/client/favorites").header("Authorization", bearer(c)))
+                    .andExpect(jsonPath("$.length()").value(1));
+
+            Worker back = workerRepository.findById(leaving[0].getId()).orElseThrow();
+            back.setHidden(false);
+            workerRepository.save(back);
+            mvc.perform(get("/account/client/me").header("Authorization", bearer(c)))
+                    .andExpect(jsonPath("$.favorites.length()").value(2));
         }
 
         @Test

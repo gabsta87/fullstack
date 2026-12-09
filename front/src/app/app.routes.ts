@@ -50,6 +50,8 @@ export const routes: Routes = [
       locations:  geographicZonesResolver,
     }, canActivate: [authGuard, workerOnlyGuard] },
   { path: 'reset-password', component: ResetPasswordComponent },
+  // Link of the "password changed" email: opens the forgot password form at once
+  { path: 'forgot-password', component: ResetPasswordComponent, data: { forgot: true } },
   // Link of the city alert emails (no login)
   { path: 'city-alert/unsubscribe',
     loadComponent: () => import('./features/components/city-alert-unsubscribe/city-alert-unsubscribe.component').then(m => m.CityAlertUnsubscribeComponent) },
@@ -63,6 +65,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/components/admin-account/admin-account.component').then(m => m.AdminAccountComponent), canActivate: [authGuard, adminOnlyGuard],
   },
   { path: 'account-router', canActivate: [authGuard, accountRedirectGuard], children: []},
+  // Error page: a profile that is not public (?what=profile) or an unknown address
+  { path: 'not-found',
+    loadComponent: () => import('./features/components/not-found/not-found.component').then(m => m.NotFoundComponent) },
 
-  { path: '**', redirectTo: '', pathMatch: 'full' },
+  { path: '**',
+    loadComponent: () => import('./features/components/not-found/not-found.component').then(m => m.NotFoundComponent) },
 ];

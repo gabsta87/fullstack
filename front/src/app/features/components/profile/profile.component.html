@@ -252,10 +252,18 @@
                         <span class="date">{{ comment.date | date:'shortDate' }}</span>
                         <!-- The advertiser flags a comment of their own profile: hidden until an admin decides -->
                         @if (isOwner && !comment.flagged) {
-                          <button type="button" class="comment-flag" (click)="flagComment(comment)"
-                                  [title]="languageService.msg('comment_flag')" [attr.aria-label]="languageService.msg('comment_flag')">
-                            <ion-icon name="flag-outline"></ion-icon>
-                          </button>
+                          <!-- Kept by an admin after a flag: no new flag until its author edits it (the server refuses too) -->
+                          @if (comment.kept) {
+                            <span class="comment-flag kept" role="img" [title]="languageService.msg('comment_flag_kept')"
+                                  [attr.aria-label]="languageService.msg('comment_flag_kept')">
+                              <ion-icon name="flag-outline"></ion-icon>
+                            </span>
+                          } @else {
+                            <button type="button" class="comment-flag" (click)="flagComment(comment)"
+                                    [title]="languageService.msg('comment_flag')" [attr.aria-label]="languageService.msg('comment_flag')">
+                              <ion-icon name="flag-outline"></ion-icon>
+                            </button>
+                          }
                         }
                         @if (isAdmin) {
                           <button type="button" class="comment-delete" (click)="adminDeleteComment(comment)"

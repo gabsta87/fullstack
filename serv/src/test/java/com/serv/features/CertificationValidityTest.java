@@ -121,7 +121,13 @@ class CertificationValidityTest extends IntegrationTest {
         // The admins also get the current profile photos, to compare them with the certification photo
         mvc.perform(get("/admin/certification-requests").header("Authorization", bearer(admin)))
                 .andExpect(jsonPath("$[0].verificationCode").value(code))
-                .andExpect(jsonPath("$[0].profilePhotoUrls[0]").value("/media/" + w.getId() + "/originals/seed.jpg"));
+                .andExpect(jsonPath("$[0].profilePhotoUrls[0]").value("/media/" + w.getId() + "/originals/seed.jpg"))
+                .andExpect(jsonPath("$[0].workerEmail").value("luna@venus.test"));
+        // The advertiser's own copy of the request carries neither (they are for the admins' list)
+        mvc.perform(get("/account/worker/me").header("Authorization", bearer(w)))
+                .andExpect(jsonPath("$.certificationRequest.status").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.certificationRequest.workerEmail").isEmpty())
+                .andExpect(jsonPath("$.certificationRequest.profilePhotoUrls").isEmpty());
         review(admin, w, true).andExpect(status().isOk());
 
         // Renewal: a new code, on the page and for the admins
