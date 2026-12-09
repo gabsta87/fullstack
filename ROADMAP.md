@@ -13,6 +13,18 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+- admin-dashboard/annuaire : quand on groupe par annonceur ou numéro, il faudrait avoir un menu déroulant pour pouvoir regarder la liste sans que cela applique le filtre, et garder la liste de base. Et du coup on peut ajouter un champ de recherche, pour pouvoir chercher soir le numéro de référence #x ou par annonceur (pseudo ou email)
+- account(client) : l'icone delete peut déjà être rouge sans besoin de hoover.
+- account(client) : l'onglet message (et commentaires) n'occupe pas toute la largeur. Autant utiliser tout l'espace disponible. 
+- account(client)/compte : les champs n'ont pas le fond plus clair, comme c'est le cas partout ailleurs. uniformise cela s'il te plait. ça rend le formulaire plus lisible. 
+- admin-dashboard/annuaire : on peut supprimer la phrase "Classement des utilisateurs par nombre de signalements reçus". elle est inutile, d'autant qu'on peut cliquer sur les colonnes pour trier. 
+- admin-dashboard/annuaire : le tableau ne permet pas de trier selon les colonnes
+- admin-dashboard/services et zones : on pourrait mettre un petit texte explicatif pour les admins (le double-clic pour modifier un champ.) à droite du champ de recherche pour ne pas gaspiller de place. 
+- admin-dashboard/signalement/commentaires : ne serait-il pas mieux d'utiliser l'icone bannissement ? vu que le commentaire ne sera pas vraiment supprimé, sachant que le client ne pourra pas en mettre un nouveau. D'ailleurs on pourrait faire en sorte qu'en cliquant sur l'auteur, on passe sur l'onglet users, avec les filtres nécessaires pour retrouver le client. Des fois qu'un admin souhaite bannir le client ou lui envoyer un message. 
+- admin-dashboard/services et zones : ces tables n'utilisent que peu de place. on pourrait utiliser le même modèle qu'une autre table plus jolie. Actuellement, tu as plein de tables différentes. essaye d'uniformiser cela. On en garde 2 au plus. L'un très optimisé comme pour users, l'autre comme pour certifications plus décoré (le surlignage de la ligne en hover me plait bien). Regarde si tu arrives à ne garder que deux modèles. En cas de soucis, fais le moi savoir. 
+
+
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord, puis celles déjà faites (barrées).
