@@ -1,0 +1,65 @@
+hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid #ddd;
+}
+
+.profile-link {
+  cursor: pointer;
+  color: var(--ion-color-primary, #c8956c);
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.expected-code {
+  font-size: 1.2em;
+  color: var(--ion-color-primary);
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+// The whole photo (the code must be readable), on a light background
+.certification-photo {
+  display: block;
+  width: 100%;
+  height: 300px;
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 8px;
+
+  ::ng-deep img { object-fit: contain; }
+}
+
+.profile-photos {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.profile-photo img {
+  display: block;
+  height: 100px;
+  width: 100px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.no-photos {
+  color: #777;
+  font-style: italic;
+}
+
+.decision {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+
+  ion-button { flex: 1; }
+}

@@ -1,0 +1,59 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-header>
+    <ion-toolbar color="primary">
+      <ion-title>{{ t.admin?.certif_tab?.modal_title }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="close()">{{ t.common?.close }}</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <h3>{{ t.admin?.certif_tab?.advertiser_label }} <a class="profile-link" (click)="openProfile()">{{ details.username }}</a></h3>
+    <p><strong>{{ t.admin?.certif_tab?.expected_code_label }}</strong> <span class="expected-code">{{ request.verificationCode }}</span></p>
+    <hr />
+    <!-- Certification photo (private: downloaded with the admin token) -->
+    @if (request.certificationPhotoUrl; as photo) {
+      <button type="button" class="certification-photo" (click)="openImage(photo)">
+        <app-private-thumb [url]="photo" [alt]="languageService.msg('certification_photo')"></app-private-thumb>
+      </button>
+    }
+    <!-- Other photos of the profile -->
+    <h4>{{ t.admin?.certif_tab?.other_photos_title }}</h4>
+    @if (details.photos?.length) {
+      <div class="profile-photos">
+        @for (p of details.photos; track p.id) {
+          <button type="button" class="profile-photo" (click)="openImage(p.mainThumbUrl)">
+            <img [src]="p.mainThumbUrl || 'assets/images/default-avatar.jpg'" [alt]="languageService.msg('advertiser_photo')" />
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="no-photos">{{ t.admin?.certif_tab?.no_other_photos }}</p>
+    }
+    <hr />
+    @if (readOnly) {
+      <p><strong>{{ t.admin?.certif_tab?.status_label }}</strong> {{ request.status }}
+        @if (request.processedAt) {
+          — {{ t.admin?.certif_tab?.processed_on }} {{ request.processedAt | date:adminDateTime }}
+        }
+      </p>
+      @if (request.comment && request.status !== 'CERTIFIED') {
+        <p><strong>{{ t.admin?.certif_tab?.refusal_reason_label }}</strong> {{ request.comment }}</p>
+      }
+    } @else {
+      <div class="ion-margin-bottom">
+        <!-- Same ready-made reasons as the refuse button of the row; the text is shown to the advertiser -->
+        <app-refusal-reasons [reasons]="photoRefusalReasons" [(reason)]="comment"></app-refusal-reasons>
+      </div>
+      <div class="decision">
+        <ion-button expand="block" color="success" [disabled]="busy" (click)="decide(true)">
+          {{ t.admin?.certif_tab?.btn_approve }}
+        </ion-button>
+        <ion-button expand="block" color="warning" [disabled]="busy || !comment.trim()" (click)="decide(false)">
+          {{ t.admin?.certif_tab?.btn_reject }}
+        </ion-button>
+      </div>
+    }
+  </ion-content>
+  <app-image-viewer [urls]="viewerUrls" [index]="viewerIndex" (closed)="viewerUrls = null"></app-image-viewer>
+}
