@@ -1,0 +1,42 @@
+@use '../admin-dashboard/admin-tab';
+
+.log-snapshot {
+  font-family: monospace;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+// ── Audit log ──
+:host ::ng-deep .log-table {
+  table { table-layout: fixed; width: 100%; }
+
+  // Phones: one card per entry instead of squeezed columns
+  @media (max-width: 640px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: auto !important; }
+    tr { padding: 8px 0; border-bottom: 1px solid var(--ion-color-step-150, #e6e6e6); }
+    td { border: 0 !important; padding: 2px 8px !important; }
+  }
+}
+
+.log-row td { vertical-align: top; }
+
+.log-col-date { width: 9.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.log-col-admin { width: 12%; overflow-wrap: anywhere; }
+
+.log-admin-deleted { display: block; font-size: 0.8em; color: var(--text-muted); }
+
+.log-col-action { width: 13rem; overflow-wrap: anywhere; }
+
+td.log-col-action { font-size: 0.85rem; }
+
+.log-col-target { width: 12%; overflow-wrap: anywhere; }
+
+.log-col-details { overflow-wrap: break-word; }
+
+.log-target-type {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}

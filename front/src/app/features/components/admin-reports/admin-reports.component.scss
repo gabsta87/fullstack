@@ -1,0 +1,104 @@
+@use '../admin-dashboard/admin-tab';
+
+.dismissed-badge-text {
+  color: #e03131;
+  font-weight: bold;
+  margin-left: 10px;
+}
+
+.strike-reason {
+  text-decoration: line-through;
+}
+
+.cell-link { cursor: pointer; font-weight: 600; text-decoration: underline; }
+
+.flagged-content { margin: 0 0 2px; white-space: pre-line; }
+
+.flag-reason {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--ion-color-danger, #eb445a);
+  ion-icon { vertical-align: -2px; }
+}
+
+.report-reason { max-width: 40ch; white-space: normal; overflow-wrap: anywhere; }
+
+.dismissed-report-row td { color: var(--ion-color-medium); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Reports tab, by profile: the whole row unfolds the reports of the advertiser
+.reported-row {
+  cursor: pointer;
+
+  &:hover td, &.open td { background: var(--bg); }
+  &:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: -2px; }
+}
+
+.reported-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+
+  ion-icon { flex-shrink: 0; }
+}
+
+.report-count {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #fff;
+  background: var(--ion-color-danger);
+
+  &.zero { color: var(--text-muted); background: var(--bg); }
+}
+
+.reported-actions-col { width: 1%; white-space: nowrap; }
+
+.icon-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+
+  ion-button { margin: 0; }
+}
+
+.report-details-row > td { background: var(--bg); padding: 4px 8px 10px 28px !important; }
+
+// One report per line: date, author, content, actions
+.report-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th {
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding: 4px 8px;
+  }
+
+  td {
+    padding: 4px 8px;
+    border-top: 1px solid var(--border);
+    vertical-align: middle;
+    background: var(--surface);
+  }
+
+  .report-reason { white-space: pre-wrap; overflow-wrap: anywhere; width: 100%; }
+  .dismissed-badge-text { margin-left: 6px; }
+}

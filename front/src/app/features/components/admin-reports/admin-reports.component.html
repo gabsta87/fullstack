@@ -1,0 +1,238 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <div>
+    <!-- One line: the view (with what waits in each), then the search and status of the "all" view -->
+    @let pending = pendingCounts$ | async;
+    <div class="filter-bar ion-margin-bottom">
+      <div class="state-filter" role="group" [attr.aria-label]="t.admin?.reports_tab?.title">
+        <button type="button" [class.active]="ctx.reportsView === 'profiles'" [attr.aria-pressed]="ctx.reportsView === 'profiles'" (click)="ctx.reportsView = 'profiles'">
+          {{ t.admin?.reports_tab?.view_profiles }}
+          @if (pending?.reports; as n) { <span class="view-count">{{ n }}</span> }
+        </button>
+        <button type="button" [class.active]="ctx.reportsView === 'all'" [attr.aria-pressed]="ctx.reportsView === 'all'" (click)="ctx.reportsView = 'all'">{{ t.admin?.reports_tab?.view_all }}</button>
+        <button type="button" [class.active]="ctx.reportsView === 'comments'" [attr.aria-pressed]="ctx.reportsView === 'comments'" (click)="ctx.reportsView = 'comments'">
+          {{ languageService.msg('flagged_comments_view') }}
+          @if (pending?.comments; as n) { <span class="view-count">{{ n }}</span> }
+        </button>
+      </div>
+      @if (ctx.reportsView === 'all') {
+        <div class="filter-search">
+          <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+          <input pInputText type="search" [value]="ctx.reportFilter.text"
+                 (input)="ctx.reportFilter = { ...ctx.reportFilter, text: $any($event.target).value, reportId: null }"
+                 (keydown.escape)="ctx.reportFilter = { ...ctx.reportFilter, text: '' }"
+                 [attr.aria-label]="t.admin?.reports_tab?.search_placeholder"
+                 [placeholder]="t.admin?.reports_tab?.search_placeholder" />
+        </div>
+        <div class="state-filter" role="group">
+          @for (st of reportStatuses; track st) {
+            <button type="button" [class.active]="ctx.reportFilter.status === st" [attr.aria-pressed]="ctx.reportFilter.status === st"
+                    (click)="ctx.reportFilter = { ...ctx.reportFilter, status: st }">
+              {{ st === 'PENDING' ? t.admin?.reports_tab?.status_pending : (st === 'DISMISSED' ? t.admin?.reports_tab?.status_dismissed : t.admin?.reports_tab?.status_all) }}
+            </button>
+          }
+        </div>
+        @if (ctx.reportFilter.text || ctx.reportFilter.reportId !== null) {
+          <ion-button fill="clear" size="small" (click)="ctx.reportFilter = { ...ctx.reportFilter, reportId: null, text: '' }">
+            <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+            {{ t.common?.clear }}
+          </ion-button>
+        }
+      }
+      @if (ctx.reportsView === 'comments') {
+        <span class="filter-hint">{{ languageService.msg('flagged_comments_subtitle') }}</span>
+      }
+    </div>
+    @if (ctx.reportsView === 'comments') {
+      <!-- Comments flagged by the advertisers: hidden from the public until an admin deletes or restores them -->
+      <p-table [value]="(flaggedComments$ | async) || []" class="p-datatable-sm venus-table" dataKey="id">
+        <ng-template #header>
+          <tr>
+            <th>{{ languageService.msg('flagged_comments_col_flagged_at') }}</th>
+            <th>{{ t.admin?.reports_tab?.col_advertiser }}</th>
+            <th>{{ languageService.msg('flagged_comments_col_author') }}</th>
+            <th>{{ languageService.msg('flagged_comments_col_comment') }}</th>
+            <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-c>
+          <tr>
+            <td class="nowrap-cell">{{ c.flaggedAt | date:adminDateTime }}</td>
+            <td>
+              <a class="cell-link" (click)="ctx.viewProfile({ id: c.workerId, role: 'WORKER' })">{{ c.workerUsername }}</a>
+              <span class="cell-sub block" [class.flag-warning]="c.workerFlagsRejected > 0"
+                    [title]="languageService.msg('flagged_comments_history_hint')">
+                {{ languageService.msg('flagged_comments_history', { flagged: c.workerCommentsFlagged, rejected: c.workerFlagsRejected }) }}
+              </span>
+            </td>
+            <td>
+              <!-- The author's account in the users table (ban, message…) -->
+              <a class="cell-link" (click)="ctx.showUserInTable(c.authorEmail || c.authorUsername)"
+                 [title]="languageService.msg('flagged_comments_author_open')">{{ c.authorUsername }}</a>
+              <span class="cell-sub block">{{ c.authorEmail }}</span>
+            </td>
+            <td class="report-reason">
+              <p class="flagged-content">{{ c.content }}</p>
+              <span class="cell-sub block">{{ c.date | date:adminDateTime }}</span>
+              @if (c.flagReason) {
+                <p class="flag-reason"><ion-icon name="flag" aria-hidden="true"></ion-icon> {{ c.flagReason }}</p>
+              }
+            </td>
+            <td class="reported-actions-col">
+              <div class="icon-actions">
+                <ion-button size="small" fill="outline" color="success" (click)="restoreFlaggedComment(c)"
+                            [title]="languageService.msg('flagged_comments_restore')" [attr.aria-label]="languageService.msg('flagged_comments_restore')">
+                  <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+                </ion-button>
+                <ion-button size="small" fill="outline" color="danger" (click)="rejectFlaggedComment(c)"
+                            [title]="languageService.msg('flagged_comments_reject')" [attr.aria-label]="languageService.msg('flagged_comments_reject')">
+                  <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td colspan="5" class="ion-text-center ion-padding">{{ languageService.msg('flagged_comments_empty') }}</td></tr>
+        </ng-template>
+      </p-table>
+    } @else if (ctx.reportsView === 'all') {
+      <p-table [value]="filteredReports(allReports$ | async)" class="p-datatable-sm venus-table" dataKey="reportId"
+               [paginator]="true" [rows]="50" [alwaysShowPaginator]="false">
+        <ng-template #header>
+          <tr>
+            <th pSortableColumn="createdAt" class="sort-header"><span class="sort-btn">{{ t.admin?.logs_tab?.col_date }}</span></th>
+            <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
+            <th pSortableColumn="authorEmail" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.author_label }}</span></th>
+            <th pSortableColumn="reportStatus" class="sort-header"><span class="sort-btn">{{ t.common?.status }}</span></th>
+            <th>{{ t.admin?.reports_tab?.reason_label }}</th>
+            <th>{{ t.common?.actions }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-r>
+          <tr [class.dismissed-report-row]="r.reportStatus === 'DISMISSED'">
+            <td class="nowrap-cell">{{ r.createdAt | date:adminDateTime }}</td>
+            <td>
+              <a class="clickable-username" (click)="ctx.viewProfile({ id: r.workerId, role: 'WORKER' })">{{ r.workerUsername || r.workerEmail }}</a>
+              <div class="cell-sub">{{ r.workerEmail }}</div>
+            </td>
+            <td>{{ r.authorEmail }}</td>
+            <td>{{ r.reportStatus === 'DISMISSED' ? t.admin?.reports_tab?.status_dismissed : t.admin?.reports_tab?.status_pending }}</td>
+            <td class="report-reason">{{ r.reason }}</td>
+            <td>
+              @if (r.reportStatus === 'PENDING') {
+                <ion-button size="small" fill="outline" color="medium" (click)="dismissReport(r.reportId)">
+                  {{ t.admin?.reports_tab?.btn_dismiss }}
+                </ion-button>
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr><td colspan="6" class="ion-text-center ion-padding">{{ t.admin?.reports_tab?.empty_reports }}</td></tr>
+        </ng-template>
+      </p-table>
+    } @else {
+    <!-- One row per reported advertiser: a click on the row unfolds their reports, one per line -->
+    <p-table [value]="(reportedProfiles$ | async) || []" class="p-datatable-sm venus-table reported-table" dataKey="workerId">
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="workerUsername" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_advertiser }}</span></th>
+          <th pSortableColumn="reportCount" class="sort-header"><span class="sort-btn">{{ t.admin?.reports_tab?.col_count }}</span></th>
+          <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-item>
+        <tr class="reported-row" [class.open]="ctx.expandedReports.has(item.workerId)" tabindex="0" role="button"
+            [attr.aria-expanded]="ctx.expandedReports.has(item.workerId)" [title]="t.admin?.reports_tab?.toggle_hint"
+            (click)="toggleReports(item.workerId)"
+            (keydown.enter)="$event.target === $event.currentTarget && toggleReports(item.workerId)">
+          <td>
+            <span class="reported-name">
+              <ion-icon [name]="ctx.expandedReports.has(item.workerId) ? 'chevron-down-outline' : 'chevron-forward-outline'" aria-hidden="true"></ion-icon>
+              <strong>{{ item.workerUsername || item.workerEmail }}</strong>
+              @if (item.workerUsername) { <span class="cell-sub">{{ item.workerEmail }}</span> }
+            </span>
+          </td>
+          <td>
+            <span class="report-count" [class.zero]="!item.reportCount" [title]="t.admin?.reports_tab?.count_hint">{{ item.reportCount }}</span>
+          </td>
+          <!-- Actions on the advertiser: same icons and colours as everywhere in the dashboard -->
+          <td class="reported-actions-col" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+            <div class="icon-actions">
+              <ion-button size="small" fill="outline" (click)="ctx.viewProfile({ id: item.workerId, role: 'WORKER' })"
+                          [title]="t.admin?.reports_tab?.open_profile" [attr.aria-label]="t.admin?.reports_tab?.open_profile">
+                <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+              </ion-button>
+              <ion-button size="small" fill="outline" (click)="ctx.writeTo(item.workerId, 'admin_message_subject_profile')"
+                          [title]="t.admin?.reports_tab?.write_advertiser" [attr.aria-label]="t.admin?.reports_tab?.write_advertiser">
+                <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+              </ion-button>
+              <ion-button size="small" color="warning" [fill]="item.locked ? 'solid' : 'outline'" (click)="lockReportedWorker(item)"
+                          [title]="item.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock"
+                          [attr.aria-label]="item.locked ? t.admin?.users_tab?.btn_unlock : t.admin?.users_tab?.btn_lock">
+                <ion-icon slot="icon-only" [name]="item.locked ? 'lock-closed-outline' : 'lock-open-outline'"></ion-icon>
+              </ion-button>
+              <ion-button size="small" color="danger" [fill]="item.banned ? 'solid' : 'outline'" (click)="banReportedWorker(item)"
+                          [title]="item.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban"
+                          [attr.aria-label]="item.banned ? t.admin?.users_tab?.btn_unban : t.admin?.users_tab?.btn_ban">
+                <ion-icon slot="icon-only" name="ban-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </td>
+        </tr>
+        @if (ctx.expandedReports.has(item.workerId)) {
+          <tr class="report-details-row">
+            <td colspan="3">
+              <table class="report-lines">
+                <thead>
+                  <tr>
+                    <th>{{ t.admin?.logs_tab?.col_date }}</th>
+                    <th>{{ t.admin?.reports_tab?.author_label }}</th>
+                    <th>{{ t.admin?.directory?.col_content }}</th>
+                    <th class="reported-actions-col"><span class="sr-only">{{ t.common?.actions }}</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (rep of item.reports; track rep.reportId) {
+                    <tr [class.dismissed-report-row]="rep.reportStatus === 'DISMISSED'">
+                      <td class="nowrap-cell">{{ rep.createdAt | date:adminDateTime }}</td>
+                      <td>{{ rep.authorEmail }}</td>
+                      <td class="report-reason">
+                        <span [class.strike-reason]="rep.reportStatus === 'DISMISSED'">{{ rep.reason }}</span>
+                        @if (rep.reportStatus === 'DISMISSED') {
+                          <span class="dismissed-badge-text">{{ t.admin?.reports_tab?.dismissed_suffix }}</span>
+                        }
+                      </td>
+                      <td class="reported-actions-col">
+                        <div class="icon-actions">
+                          @if (rep.reportStatus === 'PENDING') {
+                            <ion-button size="small" fill="outline" color="medium" (click)="dismissReport(rep.reportId)"
+                                        [title]="t.admin?.reports_tab?.btn_dismiss" [attr.aria-label]="t.admin?.reports_tab?.btn_dismiss">
+                              <ion-icon slot="icon-only" name="checkmark-done-outline"></ion-icon>
+                            </ion-button>
+                          }
+                          @if (rep.authorId) {
+                            <ion-button size="small" fill="outline" (click)="ctx.writeTo(rep.authorId, 'admin_message_subject_report')"
+                                        [title]="t.admin?.reports_tab?.write_author" [attr.aria-label]="t.admin?.reports_tab?.write_author">
+                              <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+                            </ion-button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        }
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="3" class="ion-text-center ion-padding">{{ t.admin?.reports_tab?.empty_reports }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+    }
+  </div>
+}
