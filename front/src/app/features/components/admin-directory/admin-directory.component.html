@@ -21,9 +21,9 @@
                 </td>
                 <td>
                   @if (entryId === r.entryId) {
-                    <strong>#{{ r.entryId }}</strong>
+                    <strong class="dm-phone">{{ formatPhone(r.phone) }}</strong>
                   } @else {
-                    <button type="button" class="dm-link" (click)="byNumber(r.entryId)" [title]="t.admin?.directory?.by_number">#{{ r.entryId }}</button>
+                    <button type="button" class="dm-link dm-phone" (click)="byNumber(r.entryId, r.phone)" [title]="t.admin?.directory?.by_number">{{ formatPhone(r.phone) }}</button>
                   }
                 </td>
                 <td class="dm-date">{{ formatDate(r.updatedAt) }}</td>
@@ -114,7 +114,7 @@
       }
       @if (entryId !== null) {
         <span class="dm-filter-chip">
-          {{ t.admin?.directory?.target_label }} #{{ entryId }}
+          {{ t.admin?.directory?.target_label }} {{ entryPhone ? formatPhone(entryPhone) : '#' + entryId }}
           <button type="button" (click)="clearNumber()" [attr.aria-label]="t.admin?.directory?.clear_filter" [title]="t.admin?.directory?.clear_filter">
             <ion-icon name="close-outline"></ion-icon>
           </button>
@@ -171,7 +171,7 @@
                       }
                       <div>
                         @if (view === 'NUMBER') {
-                          <strong>#{{ g.entryId }}</strong>
+                          <strong class="dm-phone">{{ formatPhone(g.phone) }}</strong>
                         } @else if (g.author; as a) {
                           <strong>{{ a.username || a.email }}</strong>
                           @if (a.username) { <div class="dm-muted">{{ a.email }}</div> }

@@ -13,7 +13,7 @@ import {
   DIRECTORY_CATEGORIES, DirectoryCategory, DirectoryLookup, DirectoryMyRating, DirectoryStatus
 } from '../../models/directory.model';
 import {
-  categoriesAllowed, DIRECTORY_COMMENT_MAX, directoryErrorKey, directoryPhoneHash, DirectoryAction,
+  categoriesAllowed, DIRECTORY_COMMENT_MAX, directoryErrorKey, DirectoryAction,
   normalizeDirectoryPhone, positiveShare, ratingFormError, scoreTone
 } from '../../utils/directory';
 import {sanitizePhoneTyping} from '../../utils/input-limits';
@@ -22,7 +22,7 @@ import {siteLanguageTag} from '../../interceptors/jwt.interceptor';
 
 /**
  * "Directory" tab of the advertiser's profile management: look up a phone number and rate it.
- * The number is normalized and hashed in the browser; only the hash is sent (never the number).
+ * The number is normalized to E.164 in the browser (any country) and checked again by the backend.
  */
 @Component({
   selector: 'app-directory',
@@ -43,7 +43,7 @@ export class DirectoryComponent implements OnInit {
 
   phoneInput = '';
   /** The number the result and the rating form are about (E.164), set by "Search" or "Rate". */
-  current: { e164: string; hash: string } | null = null;
+  current: { e164: string } | null = null;
   lookup: DirectoryLookup | null = null;
   mine: DirectoryMyRating | null = null;
   ratingOpen = false;
@@ -102,7 +102,7 @@ export class DirectoryComponent implements OnInit {
     const e164 = this.normalized;
     if (!e164) return false;
     if (this.current?.e164 !== e164) {
-      this.current = { e164, hash: await directoryPhoneHash(e164) };
+      this.current = { e164 };
       this.lookup = null;
       this.mine = null;
       this.ratingOpen = false;
@@ -117,7 +117,7 @@ export class DirectoryComponent implements OnInit {
     this.errorKey = this.successKey = null;
     this.ratingOpen = false;
     try {
-      this.lookup = await this.directory.lookup(this.current.hash);
+      this.lookup = await this.directory.lookup(this.current.e164);
       this.mine = this.lookup.mine;
       this.resetForm(this.mine);
     } catch (err) {
@@ -171,7 +171,7 @@ export class DirectoryComponent implements OnInit {
     const comment = this.comment.trim() || null;
     try {
       this.status = await this.directory.rate({
-        phoneHash: this.current.hash, score: this.score, categories: this.selected, comment,
+        phone: this.current.e164, score: this.score, categories: this.selected, comment,
       });
       this.mine = { score: this.score, categories: [...this.selected], comment, date: new Date().toISOString(), hidden: false };
       this.successKey = 'directory_saved';
@@ -190,7 +190,7 @@ export class DirectoryComponent implements OnInit {
     this.busy = true;
     this.errorKey = this.successKey = null;
     try {
-      await this.directory.remove(this.current.hash);
+      await this.directory.remove(this.current.e164);
       this.mine = null;
       this.resetForm(null);
       this.successKey = 'directory_removed';
@@ -206,7 +206,7 @@ export class DirectoryComponent implements OnInit {
   private async refreshResult(): Promise<void> {
     if (!this.lookup || !this.current) return;
     try {
-      this.lookup = await this.directory.lookup(this.current.hash);
+      this.lookup = await this.directory.lookup(this.current.e164);
     } catch {
       this.lookup = null; // outdated: better hidden than wrong
     }

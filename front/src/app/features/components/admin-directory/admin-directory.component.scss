@@ -212,3 +212,8 @@ tr.dm-sub:hover > td { background: #fbf8f5 !important; }
 .dm-num { text-align: center; white-space: nowrap; }
 .dm-groups tr.dm-clickable { cursor: pointer; }
 .dm-groups tr.dm-clickable:hover td, .dm-groups tr.dm-clickable:focus-visible td { background: #faf7f4; }
+
+.dm-phone {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

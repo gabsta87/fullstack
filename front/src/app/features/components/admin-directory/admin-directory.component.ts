@@ -7,6 +7,7 @@ import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {arrowDownOutline, arrowUpOutline, chevronDownOutline, chevronForwardOutline, closeOutline, eyeOffOutline, eyeOutline, personCircleOutline, searchOutline, trashOutline} from 'ionicons/icons';
 import {DirectoryService} from '../../services/directory.service';
+import {formatPhone} from '../../utils/phone';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryAuthor, DirectoryGroupBy, DirectoryGroupSort, DirectoryRatingFilter} from '../../models/directory.model';
 import {DIRECTORY_HIDE_REASON_MAX, scoreTone} from '../../utils/directory';
@@ -52,6 +53,8 @@ export class AdminDirectoryComponent implements OnInit {
   counts: Record<HiddenFilter, number> | null = null;
   author: DirectoryAuthor | null = null;
   entryId: number | null = null;
+  /** The number filtered on (shown in the filter chip), E.164. */
+  entryPhone: string | null = null;
   page = 0;
 
   items: DirectoryAdminRating[] | null = null;
@@ -167,6 +170,7 @@ export class AdminDirectoryComponent implements OnInit {
     this.items = null;
     this.author = null;
     this.entryId = null;
+    this.entryPhone = null;
     this.page = 0;
     this.load();
   }
@@ -209,6 +213,7 @@ export class AdminDirectoryComponent implements OnInit {
     this.groups = null;
     this.author = group.author;
     this.entryId = group.author ? null : group.entryId;
+    this.entryPhone = group.author ? null : group.phone;
     this.page = 0;
     this.load();
   }
@@ -227,9 +232,10 @@ export class AdminDirectoryComponent implements OnInit {
     this.load();
   }
 
-  byNumber(entryId: number): void {
+  byNumber(entryId: number, phone: string): void {
     this.leaveGroups();
     this.entryId = entryId;
+    this.entryPhone = phone;
     this.page = 0;
     this.load();
   }
@@ -240,6 +246,7 @@ export class AdminDirectoryComponent implements OnInit {
     this.groups = null;
     this.author = null;
     this.entryId = null;
+    this.entryPhone = null;
   }
 
   clearAuthor(): void {
@@ -250,6 +257,7 @@ export class AdminDirectoryComponent implements OnInit {
 
   clearNumber(): void {
     this.entryId = null;
+    this.entryPhone = null;
     this.page = 0;
     this.load();
   }
@@ -311,6 +319,10 @@ export class AdminDirectoryComponent implements OnInit {
   /** Color of a mean score: the tone of the nearest whole score. */
   averageTone(value: number): string {
     return scoreTone(Math.round(value));
+  }
+
+  formatPhone(phone: string | null | undefined): string {
+    return formatPhone(phone);
   }
 
   formatAverage(value: number): string {

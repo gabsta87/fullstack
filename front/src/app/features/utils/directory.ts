@@ -9,8 +9,8 @@ export const DIRECTORY_COMMENT_MAX = 1000;
 export const DIRECTORY_HIDE_REASON_MAX = 500;
 
 /**
- * The number in E.164 form ("+41791234567"), or null when it is not a valid phone number.
- * Every way of typing the same number gives the same string, hence the same hash.
+ * The number in E.164 form ("+41791234567"), or null when it is not a valid phone number (any country).
+ * Every way of typing the same number gives the same string; the backend checks and normalizes it again.
  */
 export function normalizeDirectoryPhone(input: string | null | undefined): string | null {
   if (!input?.trim()) return null;
@@ -18,18 +18,7 @@ export function normalizeDirectoryPhone(input: string | null | undefined): strin
   return parsed?.isValid() ? parsed.number : null;
 }
 
-/** Lowercase hex SHA-256 of a text (64 characters), as expected by the backend (PHONE_HASH_PATTERN). */
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-}
-
-/** The only thing sent about a number: the hash of its E.164 form. The number itself never leaves the browser. */
-export async function directoryPhoneHash(e164: string): Promise<string> {
-  return sha256Hex(e164);
-}
-
-/** Reasons are only for ratings of 3 or less (same rule as the directory service). */
+/** Reasons are only for ratings of 3 or less (same rule as the backend). */
 export function categoriesAllowed(score: number | null): boolean {
   return score !== null && score <= 3;
 }
@@ -68,27 +57,4 @@ export function scoreTone(score: number): 'positive' | 'neutral' | 'negative' {
 /** Share of positive ratings among the shown ones, in percent (null without ratings). */
 export function positiveShare(positive: number, total: number): number | null {
   return total > 0 ? Math.round(positive * 100 / total) : null;
-}
-
-/** Mirror of InputLimits.DIRECTORY_PAIRING_CODE_PATTERN: 12 letters or digits; dashes, spaces and case do not matter. */
-export function pairingCodeValid(code: string | null | undefined): boolean {
-  const value = code ?? '';
-  return value.length <= 32 && /^[ -]*([A-Za-z0-9][ -]*){12}$/.test(value);
-}
-
-/** Message key for a failed pairing or key renewal (data.json, messages.*). */
-export function pairingErrorKey(status: number | undefined): string {
-  switch (status) {
-    case 400: return 'admin_directory_pair_invalid';
-    case 403: return 'admin_directory_config_forbidden';
-    case 409: return 'admin_directory_pair_conflict';
-    case 410: return 'admin_directory_pair_expired';
-    case 422: return 'admin_directory_pair_wrong_code';
-    case 429: return 'admin_directory_pair_too_many';
-    case 0:
-    case 502:
-    case 503:
-    case 504: return 'admin_directory_pair_unreachable';
-    default: return 'admin_request_error';
-  }
 }

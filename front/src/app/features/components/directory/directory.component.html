@@ -10,8 +10,6 @@
       <p class="dir-banner error">{{ languageService.msg(statusError) }}</p>
     } @else if (!status) {
       <div class="dir-loading"><ion-spinner name="crescent"></ion-spinner></div>
-    } @else if (!status.available) {
-      <p class="dir-banner muted">{{ t.directory?.unavailable }}</p>
     } @else {
       <div class="dir-banner" [class.ok]="status.hasAccess" [class.locked]="!status.hasAccess">
         <ion-icon [name]="status.hasAccess ? 'checkmark-circle-outline' : 'lock-closed-outline'"></ion-icon>
@@ -55,7 +53,7 @@
         } @else if (normalized) {
           <span class="dir-hint">{{ formatPhone(normalized) }}</span>
         } @else {
-          <span class="dir-hint">{{ t.directory?.privacy }}</span>
+          <span class="dir-hint">{{ t.directory?.phone_hint }}</span>
         }
       </form>
 
