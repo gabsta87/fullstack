@@ -1,6 +1,6 @@
 package com.serv.common;
 
-/** Reasons given with a rating of 3 or less in the phone directory. Same values as the directory service. */
+/** Reasons given with a rating of 3 or less in the phone directory.  */
 public enum DirectoryCategory {
     HYGIENE,
     NEGOTIATION,

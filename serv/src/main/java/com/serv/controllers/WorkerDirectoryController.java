@@ -11,8 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Phone directory, advertiser side (workers only, see {@code SecurityConfig}). The browser sends the hash
- * of the number, never the number. Phone hashes travel in request bodies, never in URLs (which end up in logs).
+ * Phone directory, advertiser side (workers only, see {@code SecurityConfig}). Numbers travel in request bodies,
+ * never in URLs (which end up in logs).
  */
 @RestController
 @RequestMapping("/account/worker/directory")
@@ -27,8 +27,8 @@ public class WorkerDirectoryController {
     }
 
     @PostMapping("/lookup")
-    public LookupResult lookup(@Valid @RequestBody DirectoryRequests.PhoneHash body, Worker worker) {
-        return directoryService.lookup(worker, body.phoneHash());
+    public LookupResult lookup(@Valid @RequestBody DirectoryRequests.Phone body, Worker worker) {
+        return directoryService.lookup(worker, body.phone());
     }
 
     /** Rates a number, or changes one's rating of it. Returns the new status (access, next rating). */
@@ -38,8 +38,8 @@ public class WorkerDirectoryController {
     }
 
     @PostMapping("/rating/remove")
-    public ResponseEntity<Void> remove(@Valid @RequestBody DirectoryRequests.PhoneHash body, Worker worker) {
-        directoryService.remove(worker, body.phoneHash());
+    public ResponseEntity<Void> remove(@Valid @RequestBody DirectoryRequests.Phone body, Worker worker) {
+        directoryService.remove(worker, body.phone());
         return ResponseEntity.noContent().build();
     }
 }

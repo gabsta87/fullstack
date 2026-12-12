@@ -49,15 +49,12 @@ public final class InputLimits {
 
     public static final int MAX_CREDIT_DAYS = 3650;
 
-    // Phone directory (same limits as the directory service)
-    /** SHA-256 of the normalized phone number, computed in the browser, lower-case hex. */
-    public static final String PHONE_HASH_PATTERN = "^[0-9a-f]{64}$";
+    // Phone directory
+    /** A phone number as typed (normalized to E.164 by PhoneNumbers); E.164 itself is at most 16 characters. */
+    public static final int DIRECTORY_PHONE_INPUT_MAX = 32;
+    public static final int DIRECTORY_PHONE_E164_MAX = 16;
     public static final int DIRECTORY_COMMENT_MAX = 1000;
     public static final int DIRECTORY_HIDE_REASON_MAX = 500;
     public static final int DIRECTORY_CATEGORIES_MAX = 10;
     public static final int DIRECTORY_PAGE_MAX = 100;
-    public static final int DIRECTORY_URL_MAX = 255;
-    /** Pairing code of the directory, as typed (dashes, spaces and case do not matter): 12 letters or digits. */
-    public static final int DIRECTORY_PAIRING_CODE_MAX = 32;
-    public static final String DIRECTORY_PAIRING_CODE_PATTERN = "^[ -]*([A-Za-z0-9][ -]*){12}$";
 }

@@ -44,7 +44,9 @@ public final class TableNames {
 
     // Phone directory (the ratings themselves live in the separate directory service)
     public static final String DIRECTORY_ACCESS = "directory_access";
-    public static final String DIRECTORY_CONFIG = "directory_config";
+    public static final String DIRECTORY_PHONE_ENTRIES = "directory_phone_entries";
+    public static final String DIRECTORY_RATINGS = "directory_ratings";
+    public static final String DIRECTORY_RATING_CATEGORIES = "directory_rating_categories";
 
     // Reference data
     public static final String SERVICES = "services";

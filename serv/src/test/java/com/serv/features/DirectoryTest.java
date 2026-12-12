@@ -1,12 +1,12 @@
 package com.serv.features;
 
-import com.serv.common.DirectoryCategory;
 import com.serv.common.SettingKey;
 import com.serv.database.entities.*;
 import com.serv.database.repositories.AppSettingRepository;
 import com.serv.database.repositories.DirectoryAccessRepository;
-import com.serv.database.repositories.DirectoryConfigRepository;
-import com.serv.dto.DirectoryDTO.*;
+import com.serv.database.repositories.DirectoryPhoneEntryRepository;
+import com.serv.database.repositories.DirectoryRatingRepository;
+import com.serv.services.AbuseProtectionService;
 import com.serv.services.UserCleanupService;
 import com.serv.support.IntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,10 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
@@ -27,23 +25,25 @@ import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Venus side of the phone directory: access rules, pseudonyms, input checks and moderation.
- * The directory service itself is replaced by a mock ({@code directoryClient}).
+ * The phone directory: access rules, numbers (any country, stored in E.164 form), the rating rules (one per author,
+ * negatives only from two, reasons), the lookup limit, moderation and account deletion.
  */
 class DirectoryTest extends IntegrationTest {
 
-    private static final String URL = "https://directory.example.org";
-    private static final String HASH = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    private static final String HASH_UPPER = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    /** The same Swiss mobile number, typed in several ways. */
+    private static final String PHONE = "+41791234567";
+    private static final String PHONE_LOCAL = "079 123 45 67";
+    private static final String OTHER_PHONE = "+41 78 765 43 21";
+    private static final String FRENCH_PHONE = "+33 6 12 34 56 78";
 
     @Autowired private DirectoryAccessRepository accessRepository;
-    @Autowired private DirectoryConfigRepository configRepository;
+    @Autowired private DirectoryPhoneEntryRepository entryRepository;
+    @Autowired private DirectoryRatingRepository ratingRepository;
     @Autowired private AppSettingRepository settingRepository;
     @Autowired private UserCleanupService userCleanupService;
 
@@ -51,10 +51,6 @@ class DirectoryTest extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
-        DirectoryConfig config = new DirectoryConfig();
-        config.setUrl(URL);
-        configRepository.save(config);
-        when(directoryClient.hasKey()).thenReturn(true);
         worker = createWorker("worker@venus.test");
     }
 
@@ -66,17 +62,23 @@ class DirectoryTest extends IntegrationTest {
         settingRepository.save(setting);
     }
 
-    private ResultActions statusCall(Worker w) throws Exception {
-        return mvc.perform(get("/account/worker/directory/status").header("Authorization", bearer(w)));
+    /** Several ratings in a row by the same advertiser. */
+    private void noWaitBetweenRatings() {
+        setting(SettingKey.DIRECTORY_RATING_INTERVAL_MINUTES, 0);
     }
 
     private JsonNode statusJson(Worker w) throws Exception {
-        return json.readTree(statusCall(w).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        return read(mvc.perform(get("/account/worker/directory/status").header("Authorization", bearer(w)))
+                .andExpect(status().isOk()));
     }
 
-    private ResultActions lookup(Worker w, String hash) throws Exception {
+    private ResultActions lookup(Worker w, String phone) throws Exception {
         return mvc.perform(post("/account/worker/directory/lookup").header("Authorization", bearer(w))
-                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("phoneHash", hash))));
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("phone", phone))));
+    }
+
+    private JsonNode lookupJson(Worker w, String phone) throws Exception {
+        return read(lookup(w, phone).andExpect(status().isOk()));
     }
 
     private ResultActions rate(Worker w, String body) throws Exception {
@@ -84,17 +86,23 @@ class DirectoryTest extends IntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
-    private ResultActions rate(Worker w, int score) throws Exception {
-        return rate(w, toJson(Map.of("phoneHash", HASH, "score", score)));
+    private ResultActions rate(Worker w, String phone, int score) throws Exception {
+        return rate(w, toJson(Map.of("phone", phone, "score", score)));
     }
 
-    private void directoryRates(boolean created) {
-        when(directoryClient.rate(any(), any(), any(), anyInt(), any(), any()))
-                .thenReturn(new Saved(new MyRating(5, Set.of(), null, Instant.now(), false), created));
+    private ResultActions rate(Worker w, String phone, int score, List<String> categories, String comment) throws Exception {
+        Map<String, Object> body = new HashMap<>(Map.of("phone", phone, "score", score, "categories", categories));
+        if (comment != null) body.put("comment", comment);
+        return rate(w, toJson(body));
     }
 
-    private static LookupResult emptyLookup() {
-        return new LookupResult(false, 0, 0, 0, 0, null, Map.of(), List.of(), null);
+    private ResultActions remove(Worker w, String phone) throws Exception {
+        return mvc.perform(post("/account/worker/directory/rating/remove").header("Authorization", bearer(w))
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("phone", phone))));
+    }
+
+    private JsonNode read(ResultActions result) throws Exception {
+        return json.readTree(result.andReturn().getResponse().getContentAsString());
     }
 
     private void movePreviousRatingBack(Worker w, Duration by) {
@@ -103,40 +111,24 @@ class DirectoryTest extends IntegrationTest {
         accessRepository.save(access);
     }
 
+    private long entryId(String e164) {
+        return entryRepository.findByPhone(e164).orElseThrow().getId();
+    }
+
     private static Instant instant(JsonNode node) {
         return Instant.parse(node.asString());
     }
 
-    // ── Availability and pseudonyms ──────────────────────────────────────────
+    // ── Access ───────────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("Without an address the directory is unavailable: status says so, lookups get 503")
-    void unavailableWithoutAddress() throws Exception {
-        configRepository.deleteAll();
-        assertThat(statusJson(worker).get("available").asBoolean()).isFalse();
-        lookup(worker, HASH).andExpect(status().isServiceUnavailable());
-        rate(worker, 5).andExpect(status().isServiceUnavailable());
-        verify(directoryClient, never()).lookup(any(), any(), any());
-    }
-
-    @Test
-    @DisplayName("The first visit opens the initial access; the directory only gets a pseudonym, different per account")
-    void firstVisitAndPseudonyms() throws Exception {
+    @DisplayName("The first visit opens the initial access (7 days by default)")
+    void firstVisit() throws Exception {
         JsonNode s = statusJson(worker);
-        assertThat(s.get("available").asBoolean()).isTrue();
         assertThat(s.get("hasAccess").asBoolean()).isTrue();
         assertThat(instant(s.get("accessUntil"))).isCloseTo(Instant.now().plus(Duration.ofDays(7)), within(Duration.ofMinutes(1)));
         assertThat(s.get("nextRatingAt").isNull()).isTrue();
-
-        Worker other = createWorker("other@venus.test");
-        statusJson(other);
-        String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
-        String theirs = accessRepository.findById(other.getId()).orElseThrow().getAuthorRef();
-        assertThat(mine).matches("[A-Za-z0-9_-]{43}").isNotEqualTo(theirs).doesNotContain(worker.getId().toString());
-
-        when(directoryClient.lookup(any(), any(), any())).thenReturn(emptyLookup());
-        lookup(worker, HASH).andExpect(status().isOk());
-        verify(directoryClient).lookup(URL, HASH, mine);
+        assertThat(accessRepository.existsById(worker.getId())).isTrue();
     }
 
     @Test
@@ -144,60 +136,64 @@ class DirectoryTest extends IntegrationTest {
     void ratingOpensAccess() throws Exception {
         setting(SettingKey.DIRECTORY_INITIAL_ACCESS_DAYS, 0);
         assertThat(statusJson(worker).get("hasAccess").asBoolean()).isFalse();
-        lookup(worker, HASH).andExpect(status().isForbidden());
-        verify(directoryClient, never()).lookup(any(), any(), any());
+        lookup(worker, PHONE).andExpect(status().isForbidden());
 
-        directoryRates(true);
-        JsonNode after = json.readTree(rate(worker, 5).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode after = read(rate(worker, PHONE, 5).andExpect(status().isOk()));
         assertThat(after.get("hasAccess").asBoolean()).isTrue();
         assertThat(instant(after.get("accessUntil"))).isCloseTo(Instant.now().plus(Duration.ofDays(5)), within(Duration.ofMinutes(1)));
-        when(directoryClient.lookup(any(), any(), any())).thenReturn(emptyLookup());
-        lookup(worker, HASH).andExpect(status().isOk());
+        lookup(worker, PHONE).andExpect(status().isOk());
     }
 
     @Test
     @DisplayName("Access is not added up: a second new rating counts 5 days from itself")
     void accessNotCumulative() throws Exception {
         setting(SettingKey.DIRECTORY_INITIAL_ACCESS_DAYS, 0);
-        directoryRates(true);
-        rate(worker, 5).andExpect(status().isOk());
+        rate(worker, PHONE, 5).andExpect(status().isOk());
         movePreviousRatingBack(worker, Duration.ofHours(1));
-        JsonNode after = json.readTree(rate(worker, 4).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        JsonNode after = read(rate(worker, OTHER_PHONE, 4).andExpect(status().isOk()));
         assertThat(instant(after.get("accessUntil"))).isCloseTo(Instant.now().plus(Duration.ofDays(5)), within(Duration.ofMinutes(1)));
     }
 
     @Test
     @DisplayName("Changing an existing rating does not open access")
     void changeDoesNotOpenAccess() throws Exception {
-        setting(SettingKey.DIRECTORY_INITIAL_ACCESS_DAYS, 0);
-        directoryRates(false);
-        JsonNode after = json.readTree(rate(worker, 5).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        noWaitBetweenRatings();
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        // The first rating opened access: take it back, then change the rating
+        DirectoryAccess access = accessRepository.findById(worker.getId()).orElseThrow();
+        access.setFirstUseAt(Instant.now().minus(Duration.ofDays(30)));
+        access.setLastPublicationAt(Instant.now().minus(Duration.ofDays(30)));
+        accessRepository.save(access);
+
+        JsonNode after = read(rate(worker, PHONE, 4).andExpect(status().isOk()));
         assertThat(after.get("hasAccess").asBoolean()).isFalse();
-        lookup(worker, HASH).andExpect(status().isForbidden());
+        lookup(worker, PHONE).andExpect(status().isForbidden());
     }
 
     @Test
     @DisplayName("One rating every 45 minutes (new or changed): the next one is refused (429) until then")
     void waitBetweenRatings() throws Exception {
-        directoryRates(true);
-        rate(worker, 5).andExpect(status().isOk());
-        rate(worker, 4).andExpect(status().isTooManyRequests());
-        verify(directoryClient, times(1)).rate(any(), any(), any(), anyInt(), any(), any());
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(worker, OTHER_PHONE, 4).andExpect(status().isTooManyRequests());
+        assertThat(ratingRepository.count()).isEqualTo(1);
         assertThat(instant(statusJson(worker).get("nextRatingAt")))
                 .isCloseTo(Instant.now().plus(Duration.ofMinutes(45)), within(Duration.ofMinutes(1)));
 
         movePreviousRatingBack(worker, Duration.ofMinutes(46));
-        rate(worker, 4).andExpect(status().isOk());
+        rate(worker, OTHER_PHONE, 4).andExpect(status().isOk());
     }
 
     @Test
     @DisplayName("Withdrawing one's rating needs no access")
     void removeWithoutAccess() throws Exception {
-        setting(SettingKey.DIRECTORY_INITIAL_ACCESS_DAYS, 0);
-        mvc.perform(post("/account/worker/directory/rating/remove").header("Authorization", bearer(worker))
-                        .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("phoneHash", HASH))))
-                .andExpect(status().isNoContent());
-        verify(directoryClient).remove(eq(URL), eq(HASH), any());
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        DirectoryAccess access = accessRepository.findById(worker.getId()).orElseThrow();
+        access.setFirstUseAt(Instant.now().minus(Duration.ofDays(30)));
+        access.setLastPublicationAt(Instant.now().minus(Duration.ofDays(30)));
+        accessRepository.save(access);
+
+        remove(worker, PHONE).andExpect(status().isNoContent());
+        assertThat(ratingRepository.count()).isZero();
     }
 
     @Test
@@ -205,317 +201,343 @@ class DirectoryTest extends IntegrationTest {
     void lockedWorker() throws Exception {
         worker.setLocked(true);
         workerRepository.save(worker);
-        lookup(worker, HASH).andExpect(status().isForbidden());
-        rate(worker, 5).andExpect(status().isForbidden());
-        verify(directoryClient, never()).lookup(any(), any(), any());
-        verify(directoryClient, never()).rate(any(), any(), any(), anyInt(), any(), any());
+        lookup(worker, PHONE).andExpect(status().isForbidden());
+        rate(worker, PHONE, 5).andExpect(status().isForbidden());
+        remove(worker, PHONE).andExpect(status().isForbidden());
+        assertThat(ratingRepository.count()).isZero();
+    }
+
+    // ── Numbers ──────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Numbers are stored in E.164 form: every way of typing one number gives one entry; any country")
+    void numbersNormalized() throws Exception {
+        noWaitBetweenRatings();
+        Worker other = createWorker("other@venus.test");
+        rate(worker, PHONE_LOCAL, 5).andExpect(status().isOk());
+        rate(other, "+41 (0)79 123 45 67", 4).andExpect(status().isOk());
+        rate(worker, FRENCH_PHONE, 4).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForList("SELECT phone FROM directory_phone_entries ORDER BY phone", String.class))
+                .containsExactly("+33612345678", PHONE);
+        assertThat(lookupJson(worker, "0041791234567").get("ratings").asInt()).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "123", "abc", "+41 12", "+999 1234567", "079 123 45 67 89 01 23 45 67 89 01 23 45 6"})
+    @DisplayName("Invalid or too long numbers are refused (400), nothing is stored")
+    void invalidNumbers(String phone) throws Exception {
+        lookup(worker, phone).andExpect(status().isBadRequest());
+        rate(worker, phone, 5).andExpect(status().isBadRequest());
+        remove(worker, phone).andExpect(status().isBadRequest());
+        assertThat(entryRepository.count()).isZero();
     }
 
     @Test
-    @DisplayName("Errors of the directory are passed on (429), never as a 500")
-    void directoryErrors() throws Exception {
-        when(directoryClient.lookup(any(), any(), any()))
-                .thenThrow(new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many lookups today."));
-        lookup(worker, HASH).andExpect(status().isTooManyRequests());
-        doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The directory is unavailable."))
-                .when(directoryClient).lookup(any(), any(), any());
-        lookup(worker, HASH).andExpect(status().isServiceUnavailable());
+    @DisplayName("A missing number, or another type, gives 400")
+    void missingNumber() throws Exception {
+        rate(worker, "{\"score\":5}").andExpect(status().isBadRequest());
+        rate(worker, "{\"phone\":[\"+41791234567\"],\"score\":5}").andExpect(status().isBadRequest());
+        mvc.perform(post("/account/worker/directory/lookup").header("Authorization", bearer(worker))
+                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
     }
 
-    // ── Input checks ─────────────────────────────────────────────────────────
+    // ── Rating rules ─────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Unknown number: nothing known, no rating")
+    void unknownNumber() throws Exception {
+        JsonNode result = lookupJson(worker, PHONE);
+        assertThat(result.get("known").asBoolean()).isFalse();
+        assertThat(result.get("ratings").asInt()).isZero();
+        assertThat(result.get("mine").isNull()).isTrue();
+        assertThat(entryRepository.count()).as("a lookup stores nothing").isZero();
+    }
+
+    @Test
+    @DisplayName("One rating per author and number: rating again replaces it")
+    void oneRatingPerAuthor() throws Exception {
+        noWaitBetweenRatings();
+        rate(worker, PHONE, 2).andExpect(status().isOk());
+        rate(worker, PHONE_LOCAL, 5).andExpect(status().isOk());
+        assertThat(ratingRepository.count()).isEqualTo(1);
+        JsonNode result = lookupJson(worker, PHONE);
+        assertThat(result.get("ratings").asInt()).isEqualTo(1);
+        assertThat(result.get("mine").get("score").asInt()).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("A single negative rating is not shown (nor counted); from two different authors, negatives appear")
+    void negativesFromTwo() throws Exception {
+        Worker second = createWorker("second@venus.test");
+        Worker third = createWorker("third@venus.test");
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(second, PHONE, 1).andExpect(status().isOk());
+
+        JsonNode one = lookupJson(third, PHONE);
+        assertThat(one.get("ratings").asInt()).isEqualTo(1);
+        assertThat(one.get("negative").asInt()).isZero();
+        assertThat(one.get("averageScore").asDouble()).isEqualTo(5.0);
+
+        rate(third, PHONE, 2, List.of("HYGIENE"), null).andExpect(status().isOk());
+        JsonNode two = lookupJson(worker, PHONE);
+        assertThat(two.get("ratings").asInt()).isEqualTo(3);
+        assertThat(two.get("positive").asInt()).isEqualTo(1);
+        assertThat(two.get("negative").asInt()).isEqualTo(2);
+        assertThat(two.get("averageScore").asDouble()).isEqualTo(2.7);
+        assertThat(two.get("categories").get("HYGIENE").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("The author always sees their own rating, even when it is not shown to others yet")
+    void mineAlwaysVisible() throws Exception {
+        rate(worker, PHONE, 1).andExpect(status().isOk());
+        JsonNode result = lookupJson(worker, PHONE);
+        assertThat(result.get("known").asBoolean()).isFalse();
+        assertThat(result.get("mine").get("score").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Reviews never say who wrote them nor carry the number")
+    void reviewsAnonymous() throws Exception {
+        rate(worker, PHONE, 4, List.of(), "Punctual").andExpect(status().isOk());
+        String body = lookup(createWorker("reader@venus.test"), PHONE).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).contains("Punctual")
+                .doesNotContain(worker.getId().toString(), "worker@venus.test", "author", PHONE, "791234567");
+    }
+
+    @Test
+    @DisplayName("The author can withdraw their rating; a number without ratings is forgotten")
+    void removeRating() throws Exception {
+        Worker other = createWorker("other@venus.test");
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(other, PHONE, 4).andExpect(status().isOk());
+
+        remove(worker, PHONE_LOCAL).andExpect(status().isNoContent());
+        remove(worker, PHONE).andExpect(status().isNotFound());
+        assertThat(entryRepository.count()).isEqualTo(1);
+        remove(other, PHONE).andExpect(status().isNoContent());
+        assertThat(entryRepository.count()).isZero();
+        remove(other, OTHER_PHONE).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Reasons only on ratings of 3 or less; \"other\" needs a comment")
+    void reasonsRules() throws Exception {
+        noWaitBetweenRatings();
+        rate(worker, PHONE, 4, List.of("HYGIENE"), null).andExpect(status().isBadRequest());
+        rate(worker, PHONE, 3, List.of("OTHER"), null).andExpect(status().isBadRequest());
+        rate(worker, PHONE, 3, List.of("OTHER"), "   ").andExpect(status().isBadRequest());
+        assertThat(ratingRepository.count()).isZero();
+        rate(worker, PHONE, 3, List.of("OTHER", "NEGOTIATION"), "  Late payment ").andExpect(status().isOk());
+        DirectoryRating saved = ratingRepository.findAll().getFirst();
+        assertThat(saved.getComment()).isEqualTo("Late payment");
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "{}",
-            "{\"phoneHash\":\"+41790000000\",\"score\":5}",
-            "{\"phoneHash\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"score\":5}",
-            "{\"phoneHash\":\"aaaa\",\"score\":5}",
-            "{\"phoneHash\":\"" + HASH + "\"}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":0}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":6}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":4,\"categories\":[\"HYGIENE\"]}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":2,\"categories\":[\"OTHER\"]}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":2,\"categories\":[\"OTHER\"],\"comment\":\"   \"}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":2,\"categories\":[\"NOT_A_REASON\"]}",
-            "{\"phoneHash\":\"" + HASH + "\",\"score\":2,\"categories\":[null]}",
-            "not json"
-    })
-    @DisplayName("Invalid ratings are refused (400) before reaching the directory")
+            "{\"phone\":\"+41791234567\"}",
+            "{\"phone\":\"+41791234567\",\"score\":0}",
+            "{\"phone\":\"+41791234567\",\"score\":6}",
+            "{\"phone\":\"+41791234567\",\"score\":\"five\"}",
+            "{\"phone\":\"+41791234567\",\"score\":2,\"categories\":[\"STEALING\"]}",
+            "{\"phone\":\"+41791234567\",\"score\":2,\"categories\":[null]}",
+            "not json"})
+    @DisplayName("Invalid ratings are refused (400), nothing stored")
     void invalidRatings(String body) throws Exception {
         rate(worker, body).andExpect(status().isBadRequest());
-        verify(directoryClient, never()).rate(any(), any(), any(), anyInt(), any(), any());
+        assertThat(ratingRepository.count()).isZero();
     }
 
     @Test
     @DisplayName("A comment longer than 1000 characters is refused")
     void commentTooLong() throws Exception {
-        Map<String, Object> body = new HashMap<>();
-        body.put("phoneHash", HASH);
-        body.put("score", 2);
-        body.put("categories", List.of("OTHER"));
-        body.put("comment", "x".repeat(1001));
-        rate(worker, toJson(body)).andExpect(status().isBadRequest());
-        body.put("comment", "x".repeat(1000));
-        directoryRates(true);
-        rate(worker, toJson(body)).andExpect(status().isOk());
-        verify(directoryClient).rate(eq(URL), eq(HASH), any(), eq(2), eq(Set.of(DirectoryCategory.OTHER)), eq("x".repeat(1000)));
+        rate(worker, PHONE, 2, List.of("OTHER"), "x".repeat(1001)).andExpect(status().isBadRequest());
+        rate(worker, PHONE, 2, List.of("OTHER"), "x".repeat(1000)).andExpect(status().isOk());
     }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", "abc", "+41790000000", HASH_UPPER})
-    @DisplayName("Lookups need a lower-case SHA-256 hash, never a number")
-    void invalidLookups(String hash) throws Exception {
-        lookup(worker, hash).andExpect(status().isBadRequest());
-        verify(directoryClient, never()).lookup(any(), any(), any());
-    }
-
-    // ── Admins ───────────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("Admins see who wrote each rating, and can list all the ratings of one advertiser")
-    void adminSeesAuthors() throws Exception {
+    @DisplayName("Lookups are limited per advertiser per day: then 429, other advertisers unaffected")
+    void lookupLimit() throws Exception {
+        for (int i = 0; i < AbuseProtectionService.DIRECTORY_LOOKUPS_PER_DAY; i++) {
+            lookup(worker, PHONE).andExpect(status().isOk());
+        }
+        lookup(worker, PHONE).andExpect(status().isTooManyRequests());
+        lookup(createWorker("other@venus.test"), PHONE).andExpect(status().isOk());
+    }
+
+    // ── Moderation ───────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Admins see each rating with its number and its author's account, and filter on one advertiser")
+    void adminSeesAuthorsAndNumbers() throws Exception {
         Admin admin = createAdmin("admin@venus.test");
         Worker other = createWorker("other@venus.test");
-        statusJson(worker);
-        statusJson(other);
-        String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
-        String theirs = accessRepository.findById(other.getId()).orElseThrow().getAuthorRef();
-        Instant now = Instant.now();
-        when(directoryClient.search(eq(URL), any(), any(), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
-                new ModerationRating(1L, 10L, mine, 1, Set.of(DirectoryCategory.THEFT), "Stole", now, now, false, null, null),
-                new ModerationRating(2L, 10L, theirs, 2, Set.of(), null, now, now, false, null, null),
-                new ModerationRating(3L, 11L, "deleted-account-ref-0000", 5, Set.of(), null, now, now, false, null, null)),
-                3, 0, 50, 2.67));
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(other, OTHER_PHONE, 2, List.of("DANGEROUS"), null).andExpect(status().isOk());
 
-        JsonNode page = json.readTree(mvc.perform(get("/admin/directory/ratings").header("Authorization", bearer(admin)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(page.get("items").get(0).get("author").get("id").asString()).isEqualTo(worker.getId().toString());
-        assertThat(page.get("items").get(0).get("author").get("email").asString()).isEqualTo("worker@venus.test");
-        assertThat(page.get("items").get(1).get("author").get("id").asString()).isEqualTo(other.getId().toString());
-        assertThat(page.get("items").get(2).get("author").isNull()).isTrue();
-        assertThat(page.toString()).doesNotContain(mine).doesNotContain("authorRef");
-        assertThat(page.get("average").asDouble()).isEqualTo(2.67);
+        JsonNode all = read(mvc.perform(get("/admin/directory/ratings").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()));
+        assertThat(all.get("total").asInt()).isEqualTo(2);
+        assertThat(all.get("average").asDouble()).isEqualTo(3.5);
+        JsonNode newest = all.get("items").get(0);
+        assertThat(newest.get("phone").asString()).isEqualTo("+41787654321");
+        assertThat(newest.get("author").get("email").asString()).isEqualTo("other@venus.test");
 
-        mvc.perform(get("/admin/directory/ratings").param("workerId", worker.getId().toString())
-                .header("Authorization", bearer(admin))).andExpect(status().isOk());
-        verify(directoryClient).search(URL, List.of(mine), null, null, 0, 50);
-
-        Worker never = createWorker("never@venus.test");
-        mvc.perform(get("/admin/directory/ratings").param("workerId", never.getId().toString())
-                .header("Authorization", bearer(admin))).andExpect(status().isOk());
-        verify(directoryClient, times(2)).search(any(), any(), any(), any(), anyInt(), anyInt());
+        JsonNode mine = read(mvc.perform(get("/admin/directory/ratings").param("workerId", worker.getId().toString())
+                .header("Authorization", bearer(admin))).andExpect(status().isOk()));
+        assertThat(mine.get("total").asInt()).isEqualTo(1);
+        assertThat(mine.get("items").get(0).get("phone").asString()).isEqualTo(PHONE);
     }
 
     @Test
-    @DisplayName("Ratings grouped by author: each pseudonym becomes its account (null when deleted), never sent to the dashboard")
+    @DisplayName("Grouped by author or by number: counts, hidden counts, mean score; sorted on any column; hidden filter")
     void moderationGroups() throws Exception {
         Admin admin = createAdmin("admin@venus.test");
-        statusJson(worker);
-        String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
-        Instant now = Instant.now();
-        when(directoryClient.groups(eq(URL), eq(GroupBy.AUTHOR), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
-                new RatingGroup(mine, null, 3, 1, 2.5, now),
-                new RatingGroup("deleted-account-ref-0000", null, 1, 0, 5.0, now)), 2, 0, 50, null));
-        when(directoryClient.groups(eq(URL), eq(GroupBy.NUMBER), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(
-                new RatingGroup(null, 10L, 2, 0, 1.5, now)), 1, 0, 50, null));
+        noWaitBetweenRatings();
+        Worker other = createWorker("other@venus.test");
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(worker, OTHER_PHONE, 3).andExpect(status().isOk());
+        rate(other, PHONE, 1).andExpect(status().isOk());
+        long hiddenId = ratingRepository.findAll().stream().filter(r -> r.getScore() == 1).findFirst().orElseThrow().getId();
+        mvc.perform(post("/admin/directory/ratings/" + hiddenId + "/hide").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk());
 
-        JsonNode page = json.readTree(mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR")
-                        .param("hidden", "true").header("Authorization", bearer(admin)))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(page.get("total").asLong()).isEqualTo(2);
-        assertThat(page.get("items").get(0).get("author").get("id").asString()).isEqualTo(worker.getId().toString());
-        assertThat(page.get("items").get(0).get("ratings").asLong()).isEqualTo(3);
-        assertThat(page.get("items").get(0).get("hidden").asLong()).isEqualTo(1);
-        assertThat(page.get("items").get(1).get("author").isNull()).isTrue();
-        assertThat(page.toString()).doesNotContain(mine).doesNotContain("authorRef");
-        verify(directoryClient).groups(URL, GroupBy.AUTHOR, null, null, true, GroupSort.LAST, true, 0, 50);
+        JsonNode byAuthor = read(mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR")
+                .param("sort", "RATINGS").header("Authorization", bearer(admin))).andExpect(status().isOk()));
+        assertThat(byAuthor.get("total").asInt()).isEqualTo(2);
+        JsonNode first = byAuthor.get("items").get(0);
+        assertThat(first.get("author").get("email").asString()).isEqualTo("worker@venus.test");
+        assertThat(first.get("ratings").asInt()).isEqualTo(2);
+        assertThat(first.get("average").asDouble()).isEqualTo(4.0);
+        assertThat(byAuthor.get("items").get(1).get("hidden").asInt()).isEqualTo(1);
 
-        mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").header("Authorization", bearer(admin)))
-                .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items[0].entryId").value(10))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items[0].author").isEmpty());
+        JsonNode byNumber = read(mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER")
+                .param("sort", "AVERAGE").param("desc", "false").header("Authorization", bearer(admin)))
+                .andExpect(status().isOk()));
+        assertThat(byNumber.get("items").get(0).get("phone").asString()).isEqualTo(PHONE);
+        assertThat(byNumber.get("items").get(0).get("average").asDouble()).isEqualTo(3.0);
+        assertThat(byNumber.get("items").get(1).get("phone").asString()).isEqualTo("+41787654321");
+
+        JsonNode hiddenOnly = read(mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER")
+                .param("hidden", "true").header("Authorization", bearer(admin))).andExpect(status().isOk()));
+        assertThat(hiddenOnly.get("total").asInt()).isEqualTo(1);
+        assertThat(hiddenOnly.get("items").get(0).get("entryId").asLong()).isEqualTo(entryId(PHONE));
     }
 
     @Test
-    @DisplayName("Search: \"#12\" or \"12\" is a number, other text finds advertisers by pseudo or e-mail (wildcards taken literally); no match: the directory is not asked")
+    @DisplayName("Search: a phone number, \"#12\" or \"12\" (an entry), other text finds advertisers by pseudo or e-mail (wildcards literal)")
     void moderationSearch() throws Exception {
         Admin admin = createAdmin("admin@venus.test");
         Worker luna = createWorker("luna@venus.test");
         luna.setUsername("Luna_Star");
         workerRepository.save(luna);
-        statusJson(worker);
-        statusJson(luna);
-        String workerRef = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
-        String lunaRef = accessRepository.findById(luna.getId()).orElseThrow().getAuthorRef();
-        Worker never = createWorker("lunatic@venus.test"); // matches "luna" but never used the directory
-        Page<RatingGroup> none = new Page<>(List.of(), 0, 0, 50, null);
-        when(directoryClient.groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt())).thenReturn(none);
-        when(directoryClient.search(any(), any(), any(), any(), anyInt(), anyInt())).thenReturn(new Page<>(List.of(), 0, 0, 50, null));
+        createWorker("lunatic@venus.test"); // matches "luna" but never rated
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        rate(luna, OTHER_PHONE, 4).andExpect(status().isOk());
         String token = bearer(admin);
+        long otherEntry = entryId("+41787654321");
 
-        // A number, with or without "#"
-        mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", " #12 ")
-                .header("Authorization", token)).andExpect(status().isOk());
-        verify(directoryClient).groups(URL, GroupBy.AUTHOR, null, 12L, null, GroupSort.LAST, true, 0, 50);
-        mvc.perform(get("/admin/directory/ratings").param("q", "12").header("Authorization", token)).andExpect(status().isOk());
-        verify(directoryClient).search(URL, null, 12L, null, 0, 50);
-
-        // Pseudo (any case) or e-mail; the order is passed on
-        mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").param("q", "LUNA").param("sort", "AVERAGE")
-                .param("desc", "false").header("Authorization", token)).andExpect(status().isOk());
-        verify(directoryClient).groups(URL, GroupBy.NUMBER, List.of(lunaRef), null, null, GroupSort.AVERAGE, false, 0, 50);
+        for (String q : new String[]{"078 765 43 21", "+41787654321", "#" + otherEntry, " " + otherEntry + " ", "LUNA", "a_s"}) {
+            mvc.perform(get("/admin/directory/ratings").param("q", q).header("Authorization", token))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.total").value(1))
+                    .andExpect(jsonPath("$.items[0].author.email").value("luna@venus.test"));
+        }
         mvc.perform(get("/admin/directory/ratings").param("q", "worker@venus").header("Authorization", token))
-                .andExpect(status().isOk());
-        verify(directoryClient).search(URL, List.of(workerRef), null, null, 0, 50);
-        // "_" is taken literally: "a_s" finds "Luna_Star", "a_x" finds nobody (below)
-        mvc.perform(get("/admin/directory/ratings").param("q", "a_s").header("Authorization", token)).andExpect(status().isOk());
-        verify(directoryClient).search(URL, List.of(lunaRef), null, null, 0, 50);
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].phone").value(PHONE));
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "NUMBER").param("q", "luna")
+                        .header("Authorization", token))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].phone").value("+41787654321"));
 
-        // Nothing matches: an empty page, the directory is not asked
-        clearInvocations(directoryClient);
-        for (String q : new String[]{"%", "nobody", "lunax", "a_x", "w%r"}) {
+        // Nothing matches: an empty page
+        for (String q : new String[]{"%", "nobody", "lunax", "a_x", "w%r", "+41 79 999 99 99", "#999"}) {
             mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", q)
                             .header("Authorization", token))
                     .andExpect(status().isOk())
-                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.total").value(0));
+                    .andExpect(jsonPath("$.total").value(0));
         }
-        // An account plus a number that is not the asked one
-        mvc.perform(get("/admin/directory/ratings").param("entryId", "3").param("q", "#4").header("Authorization", token))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.total").value(0));
-        verify(directoryClient, never()).groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt());
-        verify(directoryClient, never()).search(any(), any(), any(), any(), anyInt(), anyInt());
-        assertThat(never.getId()).isNotNull();
+        // An entry plus a search naming another one
+        mvc.perform(get("/admin/directory/ratings").param("entryId", String.valueOf(otherEntry)).param("q", "#" + entryId(PHONE))
+                .header("Authorization", token)).andExpect(jsonPath("$.total").value(0));
 
-        // Too long: 400
         mvc.perform(get("/admin/directory/ratings").param("q", "x".repeat(101)).header("Authorization", token))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").param("q", "x".repeat(101))
-                .header("Authorization", token)).andExpect(status().isBadRequest());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "by=PHONE", "by=author&size=1", "by=AUTHOR&page=-1", "by=AUTHOR&size=101", "by=NUMBER&hidden=maybe",
-            "by=AUTHOR&sort=PHONE", "by=AUTHOR&desc=maybe"})
-    @DisplayName("Invalid grouping or page gives 400, the directory is not called")
-    void invalidModerationGroups(String query) throws Exception {
-        Admin admin = createAdmin("admin@venus.test");
-        mvc.perform(get("/admin/directory/ratings/groups?" + query).header("Authorization", bearer(admin)))
+    @ValueSource(strings = {"", "by=PHONE", "by=author&size=1", "by=AUTHOR&page=-1", "by=AUTHOR&size=101",
+            "by=NUMBER&hidden=maybe", "by=AUTHOR&sort=PHONE", "by=AUTHOR&desc=maybe"})
+    @DisplayName("Invalid grouping or page gives 400")
+    void badGroups(String query) throws Exception {
+        mvc.perform(get("/admin/directory/ratings/groups?" + query).header("Authorization", bearer(createAdmin("admin@venus.test"))))
                 .andExpect(status().isBadRequest());
-        verify(directoryClient, never()).groups(any(), any(), any(), any(), any(), any(), anyBoolean(), anyInt(), anyInt());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"page=-1", "size=0", "size=101", "workerId=not-a-uuid", "entryId=abc", "hidden=maybe"})
+    @ValueSource(strings = {"page=-1", "size=0", "size=101", "workerId=not-a-uuid", "entryId=x", "hidden=maybe"})
     @DisplayName("Invalid moderation filters give 400")
-    void invalidModerationFilters(String query) throws Exception {
-        Admin admin = createAdmin("admin@venus.test");
-        mvc.perform(get("/admin/directory/ratings?" + query).header("Authorization", bearer(admin)))
+    void badFilters(String query) throws Exception {
+        mvc.perform(get("/admin/directory/ratings?" + query).header("Authorization", bearer(createAdmin("admin@venus.test"))))
                 .andExpect(status().isBadRequest());
-        verify(directoryClient, never()).search(any(), any(), any(), any(), anyInt(), anyInt());
     }
 
     @Test
-    @DisplayName("Hiding, showing again and deleting a rating are written in the admin log")
-    void moderationIsLogged() throws Exception {
+    @DisplayName("Hide (not counted any more, still seen by its author), show again, delete: all in the admin log")
+    void moderationActions() throws Exception {
         Admin admin = createAdmin("admin@venus.test");
-        statusJson(worker);
-        String mine = accessRepository.findById(worker.getId()).orElseThrow().getAuthorRef();
-        Instant now = Instant.now();
-        when(directoryClient.hide(URL, 7L, "False accusation")).thenReturn(
-                new ModerationRating(7L, 1L, mine, 1, Set.of(), null, now, now, true, "False accusation", now));
-        when(directoryClient.unhide(URL, 7L)).thenReturn(
-                new ModerationRating(7L, 1L, mine, 1, Set.of(), null, now, now, false, null, null));
+        Worker reader = createWorker("reader@venus.test");
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        long id = ratingRepository.findAll().getFirst().getId();
 
-        mvc.perform(post("/admin/directory/ratings/7/hide").header("Authorization", bearer(admin))
+        mvc.perform(post("/admin/directory/ratings/" + id + "/hide").header("Authorization", bearer(admin))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"  False accusation \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hidden").value(true))
+                .andExpect(jsonPath("$.hiddenReason").value("False accusation"));
+        assertThat(lookupJson(reader, PHONE).get("ratings").asInt()).isZero();
+        assertThat(lookupJson(worker, PHONE).get("mine").get("hidden").asBoolean()).isTrue();
+
+        mvc.perform(post("/admin/directory/ratings/" + id + "/unhide").header("Authorization", bearer(admin)))
                 .andExpect(status().isOk());
-        mvc.perform(post("/admin/directory/ratings/7/unhide").header("Authorization", bearer(admin)))
-                .andExpect(status().isOk());
-        mvc.perform(delete("/admin/directory/ratings/7").header("Authorization", bearer(admin)))
+        assertThat(lookupJson(reader, PHONE).get("ratings").asInt()).isEqualTo(1);
+
+        mvc.perform(post("/admin/directory/ratings/" + id + "/hide").header("Authorization", bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("reason", "x".repeat(501)))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(delete("/admin/directory/ratings/" + id).header("Authorization", bearer(admin)))
                 .andExpect(status().isNoContent());
+        assertThat(entryRepository.count()).isZero();
+        mvc.perform(delete("/admin/directory/ratings/" + id).header("Authorization", bearer(admin)))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/admin/directory/ratings/999/hide").header("Authorization", bearer(admin)))
+                .andExpect(status().isNotFound());
 
         assertThat(jdbc.queryForList("SELECT action_type FROM admin_audit_logs ORDER BY id", String.class))
                 .containsExactly("DIRECTORY_RATING_HIDDEN", "DIRECTORY_RATING_SHOWN", "DIRECTORY_RATING_DELETED");
-        mvc.perform(post("/admin/directory/ratings/7/hide").header("Authorization", bearer(admin))
-                        .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("reason", "x".repeat(501)))))
-                .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForList("SELECT details FROM admin_audit_logs", String.class))
+                .as("the number never goes in the log").noneMatch(d -> d.contains("791234567"));
     }
+
+    // ── Accounts ─────────────────────────────────────────────────────────────
 
     @Test
-    @DisplayName("With DIRECTORY_API_KEY set, only a super admin can change the directory's address; it is logged")
-    void addressFixedForAdminsWithEnvironmentKey() throws Exception {
-        Admin admin = createAdmin("admin@venus.test");
-        SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
-        String body = toJson(Map.of("url", "https://Other.Example.org:8443/dir/"));
-
-        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(admin))
-                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
-        JsonNode config = json.readTree(mvc.perform(put("/admin/directory/config").header("Authorization", bearer(superAdmin))
-                        .contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(config.get("url").asString()).isEqualTo("https://other.example.org:8443/dir");
-        assertThat(config.get("keysConfigured").asBoolean()).isTrue();
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM admin_audit_logs WHERE action_type = 'DIRECTORY_URL_UPDATED'",
-                Integer.class)).isEqualTo(1);
-
-        mvc.perform(get("/admin/directory/config").header("Authorization", bearer(admin))).andExpect(status().isOk());
-
-        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(superAdmin))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"url\":\"\"}")).andExpect(status().isOk());
-        assertThat(statusJson(worker).get("available").asBoolean()).isFalse();
-    }
-
-    @Test
-    @DisplayName("With DIRECTORY_API_KEY set: no pairing nor renewal from the dashboard")
-    void noPairingWithEnvironmentKey() throws Exception {
-        SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
-        mvc.perform(post("/admin/directory/pair").header("Authorization", bearer(superAdmin))
-                        .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", URL, "code", "ABCD-EFGH-JKMN"))))
-                .andExpect(status().isConflict());
-        mvc.perform(post("/admin/directory/renew-key").header("Authorization", bearer(superAdmin))).andExpect(status().isConflict());
-        verify(directoryClient, never()).pair(any(), any(), any());
-        verify(directoryClient, never()).changeKey(any(), any());
-        JsonNode config = json.readTree(mvc.perform(get("/admin/directory/config").header("Authorization", bearer(superAdmin)))
-                .andReturn().getResponse().getContentAsString());
-        assertThat(config.get("keyFromEnvironment").asBoolean()).isTrue();
-        assertThat(config.get("pairedAt").isNull()).isTrue();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {
-            "http://directory.example.org",
-            "ftp://directory.example.org",
-            "https://user:secret@directory.example.org",
-            "https://directory.example.org/?next=http://evil.example",
-            "https://directory.example.org/#x",
-            "https:///no-host",
-            "not a url",
-            "javascript:alert(1)"
-    })
-    @DisplayName("The address must be https, without credentials, parameters or fragment")
-    void invalidAddresses(String url) throws Exception {
-        SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
-        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(superAdmin))
-                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("url", url)))).andExpect(status().isBadRequest());
-        assertThat(configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElseThrow().getUrl()).isEqualTo(URL);
-    }
-
-    @Test
-    @DisplayName("An address longer than 255 characters is refused")
-    void addressTooLong() throws Exception {
-        SuperAdmin superAdmin = createSuperAdmin("super@venus.test");
-        mvc.perform(put("/admin/directory/config").header("Authorization", bearer(superAdmin))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(Map.of("url", "https://example.org/" + "a".repeat(250)))))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @DisplayName("Deleting an account removes the link between it and its pseudonym")
+    @DisplayName("Deleting an account keeps its ratings, without an author, and removes its access")
     void accountDeletion() throws Exception {
-        statusJson(worker);
-        assertThat(accessRepository.existsById(worker.getId())).isTrue();
-        tx.executeWithoutResult(t -> userCleanupService.deleteUserCompletely(reload(worker)));
+        Admin admin = createAdmin("admin@venus.test");
+        rate(worker, PHONE, 5).andExpect(status().isOk());
+        tx.executeWithoutResult(t -> userCleanupService.deleteUserCompletely(workerRepository.findById(worker.getId()).orElseThrow()));
+
         assertThat(accessRepository.existsById(worker.getId())).isFalse();
+        assertThat(lookupJson(createWorker("reader@venus.test"), PHONE).get("ratings").asInt()).isEqualTo(1);
+        mvc.perform(get("/admin/directory/ratings").header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].author").isEmpty());
+        mvc.perform(get("/admin/directory/ratings/groups").param("by", "AUTHOR").header("Authorization", bearer(admin)))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].author").isEmpty());
     }
 }

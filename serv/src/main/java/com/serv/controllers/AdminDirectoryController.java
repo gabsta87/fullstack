@@ -5,7 +5,6 @@ import com.serv.dto.DirectoryDTO.AdminRating;
 import com.serv.dto.DirectoryDTO.AdminRatingGroup;
 import com.serv.dto.DirectoryDTO.GroupBy;
 import com.serv.dto.DirectoryDTO.GroupSort;
-import com.serv.dto.DirectoryDTO.Config;
 import com.serv.dto.DirectoryDTO.Page;
 import com.serv.requests.DirectoryRequests;
 import com.serv.services.directory.DirectoryService;
@@ -17,9 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 /**
- * Phone directory moderation: ratings with their author's account, hide / show / delete (all in the
- * admin log), and the directory's address with its pairing. A new address drops the paired key, so the
- * key never follows it to another server (see DirectoryService.updateConfig).
+ * Phone directory moderation: ratings with their number and their author's account, hide / show / delete (all in the
+ * admin log).
  */
 @RestController
 @RequestMapping("/admin/directory")
@@ -39,7 +37,7 @@ public class AdminDirectoryController {
     }
 
     /**
-     * The same ratings grouped by author or by number (by=AUTHOR|NUMBER), searched (q: "#12", or a pseudo / e-mail)
+     * The same ratings grouped by author or by number (by=AUTHOR|NUMBER), searched (q: a phone number, "#12", or a pseudo / e-mail)
      * and sorted on one column (sort=LAST|RATINGS|HIDDEN|AVERAGE, highest first unless desc=false).
      */
     @GetMapping("/ratings/groups")
@@ -68,27 +66,5 @@ public class AdminDirectoryController {
     public ResponseEntity<Void> delete(@PathVariable long ratingId, Admin admin) {
         directoryService.delete(admin, ratingId);
         return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping("/config")
-    public Config config() {
-        return directoryService.config();
-    }
-
-    @PutMapping("/config")
-    public Config updateConfig(@Valid @RequestBody DirectoryRequests.Config body, Admin admin) {
-        return directoryService.updateConfig(admin, body.url());
-    }
-
-    /** Pairs with the directory at this address, with the code of its logs. */
-    @PostMapping("/pair")
-    public Config pair(@Valid @RequestBody DirectoryRequests.Pair body, Admin admin) {
-        return directoryService.pair(admin, body.url(), body.code());
-    }
-
-    /** Replaces the paired key by a new one. */
-    @PostMapping("/renew-key")
-    public Config renewKey(Admin admin) {
-        return directoryService.renewKey(admin);
     }
 }
