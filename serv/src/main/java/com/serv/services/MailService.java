@@ -19,6 +19,9 @@ import java.time.LocalDateTime;
 
 // TODO Handle failed deliveries of emails (no exception thrown sadly). See https://www.baeldung.com/spring-email#handling-send-errors
 
+/**
+ * Sends the emails over SMTP (plain text or HTML). Failures are logged without the address.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

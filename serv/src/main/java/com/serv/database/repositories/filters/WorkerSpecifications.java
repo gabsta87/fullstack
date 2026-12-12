@@ -5,6 +5,10 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 
+/**
+ * Criteria for the public gallery: which advertisers a visitor may see (adult, not locked, banned, expired, hidden
+ * or invalid, terms accepted or still in the grace period).
+ */
 public class WorkerSpecifications {
 
     public static Specification<Worker> isValidProfile() {

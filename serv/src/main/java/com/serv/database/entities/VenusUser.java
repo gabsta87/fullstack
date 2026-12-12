@@ -16,6 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Base of every account (visitor, advertiser, admin): email, password hash, pseudonym, status (banned, locked),
+ * token version and zone. One table per subclass.
+ */
 @Data
 @Entity
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)

@@ -22,6 +22,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Stripe payment endpoints, kept from an earlier prototype. The site is free for now: not used by the front
+ * (see ROADMAP, payment is out of scope).
+ */
 @Slf4j
 @RequiredArgsConstructor
 @RestController

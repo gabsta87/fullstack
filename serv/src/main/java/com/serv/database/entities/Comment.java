@@ -8,6 +8,10 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.Date;
 
+/**
+ * A visitor's comment on an advertiser (one per visitor and advertiser), with its moderation state: flagged by the
+ * advertiser, refused or restored by an admin.
+ */
 @Data
 @Entity
 @NoArgsConstructor

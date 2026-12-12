@@ -12,6 +12,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+/**
+ * A language an advertiser speaks, with the level.
+ */
 @Data
 @Embeddable
 @NoArgsConstructor

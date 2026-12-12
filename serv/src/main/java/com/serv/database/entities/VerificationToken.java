@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * An email verification link, valid until its expiry date.
+ */
 @Data
 @Entity
 @NoArgsConstructor

@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * The logged-in admin's own account ({@code /account/admin}).
+ */
 @RestController
 @RequestMapping("/account/admin")
 @PreAuthorize("hasRole('ADMIN')")

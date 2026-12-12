@@ -8,6 +8,9 @@ import jakarta.persistence.PreRemove;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+/**
+ * JPA listener: deleting a certification request also deletes its private photo from disk.
+ */
 @Component
 public class CertificationRequestEventListener {
 

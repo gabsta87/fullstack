@@ -13,6 +13,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.List;
 
+/**
+ * An admin holding every right, whom no other admin can modify.
+ */
 @Entity
 @Table(name = TableNames.SUPER_ADMINS)
 @DiscriminatorValue("SUPER_ADMIN")

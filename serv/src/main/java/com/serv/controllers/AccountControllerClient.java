@@ -24,6 +24,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * The logged-in visitor's own space ({@code /account/client}): favourites, saved gallery filters, availability and
+ * city alerts, comments and reports they wrote.
+ */
 @RestController
 @RequestMapping("/account/client")
 @PreAuthorize("hasRole('CLIENT')")

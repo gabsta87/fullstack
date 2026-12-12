@@ -9,6 +9,9 @@ import lombok.ToString;
 import java.util.ArrayList;
 import java.util.Collection;
 
+/**
+ * A zone of the site: a region (no parent) or a city inside a region.
+ */
 @Data
 @Entity
 @Table(name = TableNames.GEOGRAPHIC_ZONES)

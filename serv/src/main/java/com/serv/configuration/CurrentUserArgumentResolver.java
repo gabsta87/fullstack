@@ -16,6 +16,10 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Injects the logged-in account into controller methods: a parameter typed VenusUser, Client, Worker or Admin
+ * receives the user of the JWT, loaded from the database (401 if missing, 403 if the account is of another kind).
+ */
 @Component
 @RequiredArgsConstructor
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {

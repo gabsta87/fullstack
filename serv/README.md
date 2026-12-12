@@ -11,9 +11,9 @@ Spring Boot 4.1 (Java 25, Gradle 9.9 Kotlin DSL), package `com.serv`.
 
 | Package | Content |
 |---|---|
-| `controllers` | REST endpoints, one class per audience: `AuthController` (`/auth`), `CommonController` and `WorkerController` (public), `AccountController*` (`/account`, `/account/client`, `/account/worker`), `AdminController` (`/admin`) |
+| `controllers` | REST endpoints, one class per audience: `AuthController` (`/auth`), `CommonController` and `WorkerController` (public), `AccountController*` (`/account`, `/account/client`, `/account/worker`), `Admin*Controller` (`/admin`, one class per dashboard tab) |
 | `configuration` | Security (`SecurityConfig`, JWT), request logging, startup seeders |
-| `services` | Business logic: media storage, emails, SSE streams, abuse protection |
+| `services` | Business logic: media storage, emails, SSE streams, abuse protection; `services/admin` for the admin dashboard, `services/directory` for the phone directory, `services/video` for video processing |
 | `database` | JPA entities, repositories, `filters` (gallery specifications) |
 | `dto`, `requests` | Response and request records (requests carry Bean Validation annotations) |
 | `common` | Enums, `InputLimits`, `PasswordPolicy`, `TableNames` |

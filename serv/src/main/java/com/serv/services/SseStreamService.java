@@ -13,6 +13,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Live updates over Server-Sent Events: one stream per logged-in account (account events, forced logout) and one
+ * per admin page (admin events broadcast to every connected admin, online status of the admins).
+ */
 @Service
 public class SseStreamService {
     // Several active connections per user UUID (one per tab/device)

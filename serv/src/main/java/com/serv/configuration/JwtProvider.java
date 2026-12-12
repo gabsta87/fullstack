@@ -9,6 +9,10 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+/**
+ * Issues the HS256 session tokens: subject = email, plus the user id and the token version (raising the version
+ * logs every session of the account out). Lifetime: {@code app.jwt.expiration}.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtProvider {

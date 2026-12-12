@@ -7,6 +7,9 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+/**
+ * Entry point of the Venus backend (Spring Boot).
+ */
 @SpringBootApplication
 @EnableScheduling
 @ComponentScan({"com.serv.controllers", "com.serv.services","com.serv.configuration"})

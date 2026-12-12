@@ -17,6 +17,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
+/**
+ * The public gallery: pages of the visible advertisers with the visitor's filters, ordered by gallery position.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

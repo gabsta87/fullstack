@@ -7,6 +7,9 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Dev profile only: serves the uploaded media from the local media folder (nginx does it in Docker).
+ */
 @Configuration
 @Profile("dev") // Active ONLY with the dev profile
 public class DevMediaWebConfig implements WebMvcConfigurer {

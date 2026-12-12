@@ -11,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
+/**
+ * Email address verification: creates the token, sends the link, and purges the expired tokens.
+ */
 @Service
 @RequiredArgsConstructor
 public class EmailVerificationService {

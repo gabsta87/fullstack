@@ -7,6 +7,9 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * A phone number: country code and number.
+ */
 @Data
 @Embeddable
 public class PhoneNumber {

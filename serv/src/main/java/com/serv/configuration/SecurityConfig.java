@@ -33,6 +33,11 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * The security chain: stateless JWT sessions, the rule per URL and per role or admin right (the single place where
+ * admin rights are checked by URL), CORS, and the password encoder (bcrypt). Every new endpoint goes in
+ * AuthorizationMatrixTest.
+ */
 @Configuration
 @RequiredArgsConstructor
 @EnableWebSecurity

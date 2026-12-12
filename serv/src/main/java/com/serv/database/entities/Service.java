@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * A service an advertiser can offer, from the list kept by the admins.
+ */
 @Data
 @Entity
 @NoArgsConstructor

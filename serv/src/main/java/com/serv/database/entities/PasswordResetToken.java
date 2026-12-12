@@ -9,6 +9,9 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * A password reset (or admin invitation) link, valid until its expiry date.
+ */
 @Entity
 @Table(name = TableNames.PASSWORD_RESET_TOKENS)
 @Data

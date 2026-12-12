@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 
+/**
+ * Deletes an account and its personal data (media files, collections, requests, support tickets, tokens), in the
+ * order the foreign keys need. An admin's audit entries stay, signed with the id and name they had.
+ */
 @Slf4j
 @RequiredArgsConstructor
 @Service
