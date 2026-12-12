@@ -13,7 +13,9 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-
+- [ ] front : les onglets Message chez les visiteurs et annonceurs doivent avoir la pastille rouge en cas de message de la part des admins (aussi le titre "mon compte" doit avoir la pastille)
+- [ ] front : profile-management/annuaire : les numéros de téléphone ne sont pas forcément des numéros suisses. Il faut être moins strict sur le format et permettre des numéros du monde entier. les clients peuvent être des voyageurs.
+- [ ] front : possibilité pour un annonceur de supprimer son compte (ou du moins toutes ses photos simplement.)
 
 ## 2. Fonctionnalités (une branche chacune)
 
