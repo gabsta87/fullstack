@@ -29,6 +29,12 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    /** A request refused by a service, with a message meant for the client. */
+    @ExceptionHandler(com.serv.common.ApiException.class)
+    public ResponseEntity<Map<String, Object>> handleApiException(com.serv.common.ApiException ex) {
+        return error(ex.getStatus(), ex.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getClass().getSimpleName());

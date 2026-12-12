@@ -54,4 +54,10 @@ public class AdminAuditService {
         auditLogRepository.save(entry);
         sseStreamService.broadcastAdminEvent(AUDIT_LOG_UPDATED_EVENT, actionType);
     }
+
+    /** Start of a text kept in the audit log (enough to understand the action, not a full copy). */
+    public static String excerpt(String text) {
+        if (text == null) return "";
+        return text.length() <= 200 ? text : text.substring(0, 200) + "…";
+    }
 }
