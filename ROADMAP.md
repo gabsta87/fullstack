@@ -13,6 +13,8 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
+
+
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord (pour les visiteurs et annonceurs, puis l'admin, puis le travail technique ; **[à discuter]** : des décisions avant de commencer), puis celles déjà faites (barrées, les plus récentes en haut).
@@ -172,6 +174,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du vingt-neuvième lot : `fix/batch-29`.
+
+- [x] front : pour les comptes visiteur et annonceur, si on a la pastille sur le bouton "nous contacter", pas besoin de le doubler sur "mon compte". — *fait : la pastille des réponses des admins n'est plus que sur « Nous contacter » (et l'onglet Messages) ; « Mon compte » ne la garde que pour les admins, où elle compte autre chose (messages d'un autre admin). Annule l'ajout du lot 28*
 
 Branche du vingt-huitième lot : `fix/batch-28`.
 
