@@ -22,6 +22,8 @@ import {ImageViewerComponent} from '../image-viewer/image-viewer.component';
  */
 import {AGE_REFUSAL_REASONS} from '../../utils/refusal-reasons';
 import {RefusalReasonsComponent} from '../refusal-reasons/refusal-reasons.component';
+type AgeSlot = 'document' | 'documentBack' | 'selfie';
+
 @Component({
   selector: 'app-age-review-modal',
   templateUrl: './age-review-modal.component.html',
@@ -32,10 +34,12 @@ import {RefusalReasonsComponent} from '../refusal-reasons/refusal-reasons.compon
 export class AgeReviewModalComponent implements OnInit, OnDestroy {
   @Input({required: true}) request!: AgeVerificationRequest;
 
-  readonly slots: ('document' | 'selfie')[] = ['document', 'selfie'];
-  documentSrc = '';
-  selfieSrc = '';
-  adjust: Record<'document' | 'selfie', ImageAdjust> = {document: {...NEUTRAL_ADJUST}, selfie: {...NEUTRAL_ADJUST}};
+  readonly slots: AgeSlot[] = ['document', 'documentBack', 'selfie'];
+  src: Record<AgeSlot, string> = {document: '', documentBack: '', selfie: ''};
+  adjust: Record<AgeSlot, ImageAdjust> = {document: {...NEUTRAL_ADJUST}, documentBack: {...NEUTRAL_ADJUST}, selfie: {...NEUTRAL_ADJUST}};
+  /** Title (message key) of each image. */
+  readonly slotTitles: Record<AgeSlot, string> = {
+    document: 'age_cert_document', documentBack: 'age_cert_document_back', selfie: 'age_cert_selfie'};
   /** Profile photo shown next to the selfie (index in request.profilePhotoUrls). */
   photoIndex = 0;
 
@@ -59,10 +63,12 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     try {
-      [this.documentSrc, this.selfieSrc] = await Promise.all([
+      const [front, back, selfie] = await Promise.all([
         this.adminService.loadCertificationPhoto(this.request.documentUrl),
+        this.adminService.loadCertificationPhoto(this.request.documentBackUrl),
         this.adminService.loadCertificationPhoto(this.request.selfieUrl)
       ]);
+      this.src = {document: front, documentBack: back, selfie};
     } catch (err) {
       console.error('Could not load the age verification images', err);
       this.errorKey = 'age_review_images_error';
@@ -70,23 +76,23 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  styleOf(slot: 'document' | 'selfie') {
+  styleOf(slot: AgeSlot) {
     return imageStyle(this.adjust[slot]);
   }
 
-  zoom(slot: 'document' | 'selfie', step: number) {
+  zoom(slot: AgeSlot, step: number) {
     this.adjust[slot] = zoomBy(this.adjust[slot], step);
   }
 
-  onWheel(slot: 'document' | 'selfie', event: WheelEvent) {
+  onWheel(slot: AgeSlot, event: WheelEvent) {
     event.preventDefault();
     this.zoom(slot, event.deltaY < 0 ? 0.25 : -0.25);
   }
 
   // A zoomed image moves with the mouse (or a finger); a click without moving opens it full size
-  protected drag: { slot: 'document' | 'selfie'; x: number; y: number; moved: boolean } | null = null;
+  protected drag: { slot: AgeSlot; x: number; y: number; moved: boolean } | null = null;
 
-  onPointerDown(slot: 'document' | 'selfie', event: PointerEvent) {
+  onPointerDown(slot: AgeSlot, event: PointerEvent) {
     (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
     this.drag = {slot, x: event.clientX, y: event.clientY, moved: false};
   }
@@ -104,20 +110,20 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
   onPointerUp() {
     const d = this.drag;
     this.drag = null;
-    if (d && !d.moved) this.openViewer(d.slot === 'document' ? 0 : 1);
+    if (d && !d.moved) this.openViewer(this.slots.indexOf(d.slot));
   }
 
-  /** Full-size view: document, selfie, then the profile photos. */
+  /** Full-size view: document front and back, selfie, then the profile photos. */
   viewerUrls: string[] | null = null;
   viewerIndex = 0;
 
   get allImages(): string[] {
-    return [this.request.documentUrl, this.request.selfieUrl, ...this.request.profilePhotoUrls];
+    return [this.request.documentUrl, this.request.documentBackUrl, this.request.selfieUrl, ...this.request.profilePhotoUrls];
   }
 
   get allCaptions(): string[] {
     const photo = this.languageService.msg('age_review_profile_photos');
-    return [this.languageService.msg('age_cert_document'), this.languageService.msg('age_cert_selfie'),
+    return [...this.slots.map(slot => this.languageService.msg(this.slotTitles[slot])),
       ...this.request.profilePhotoUrls.map(() => photo)];
   }
 
@@ -139,11 +145,11 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
     await this.decide({approved: true, documentBirthdate: declared});
   }
 
-  rotate(slot: 'document' | 'selfie') {
+  rotate(slot: AgeSlot) {
     this.adjust[slot].rotation = (this.adjust[slot].rotation + 90) % 360;
   }
 
-  reset(slot: 'document' | 'selfie') {
+  reset(slot: AgeSlot) {
     this.adjust[slot] = {...NEUTRAL_ADJUST};
   }
 
@@ -187,7 +193,7 @@ export class AgeReviewModalComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    [this.documentSrc, this.selfieSrc].filter(u => u.startsWith('blob:')).forEach(u => URL.revokeObjectURL(u));
+    Object.values(this.src).filter(u => u.startsWith('blob:')).forEach(u => URL.revokeObjectURL(u));
     // Back to the other admins when closed without a decision
     if (!this.decided) this.adminService.unlockAgeVerification(this.request.id).catch(() => undefined);
   }

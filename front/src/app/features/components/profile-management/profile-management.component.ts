@@ -36,7 +36,7 @@ import {HeaderComponent} from "../header/header.component";
 import {filter, firstValueFrom, map, Observable} from "rxjs";
 import {BODY_TYPES_LIST, EYES_COLOR_LIST, HAIR_COLOR_LIST, PhotoItem, VideoItem} from "../../models/items.model";
 import {ActivatedRoute, Router} from "@angular/router";
-import {WorkerPrivateProfile, WorkerProfileUpdate} from "../../models/user.model";
+import {AgeDisplay, WorkerPrivateProfile, WorkerProfileUpdate} from "../../models/user.model";
 import {RefreshStatus, StorageUsage, WorkerAccountService} from "../../services/worker-account.service";
 import {tap} from "rxjs/operators";
 import {addIcons} from "ionicons";
@@ -196,7 +196,9 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
           description: user.description,
           shortDescription : user.shortDescription,
           phone: user.phone,
-          birthdate: cleanBirthdate
+          birthdate: cleanBirthdate,
+          ageDisplay: user.ageDisplay ?? 'REAL',
+          chosenAge: user.chosenAge ?? null
         };
 
         // The phone is stored without spaces but shown grouped ("+41 79 123 45 67").
@@ -357,10 +359,6 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     if (me.ageCertified) {
       return {color: 'success', icon: 'shield-checkmark', text: 'age_cert_btn_done', hint: 'age_cert_done', alert: false, disabled: true};
     }
-    if (me.ageCertifiedBirthdate && me.ageVerification?.status === 'CERTIFIED') {
-      // Certified, but the birthdate was changed since: hidden until the certified date is back
-      return {color: 'warning', icon: 'shield-outline', text: 'age_cert_btn_hidden', hint: 'age_cert_hidden', alert: true, disabled: false};
-    }
     switch (me.ageVerification?.status) {
       case 'PENDING_APPROVAL':
         return {color: 'medium', icon: 'time-outline', text: 'age_cert_btn_pending', hint: 'age_cert_pending', alert: false, disabled: true};
@@ -368,14 +366,44 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       case 'NOT_CERTIFIED':
         return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true, disabled: false};
       default:
-        return {color: 'tertiary', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: false, disabled: false};
+        // Required to publish the profile
+        return {color: 'warning', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: true, disabled: false};
+    }
+  }
+
+  readonly ageDisplays: AgeDisplay[] = ['REAL', 'CHOSEN', 'HIDDEN'];
+  readonly chosenAgeBounds = {min: 18, max: 99};
+  chosenAgeErrorKey: string | null = null;
+
+  /** Real, chosen or hidden age. A chosen age is asked first (the server refuses CHOSEN without one). */
+  async setAgeDisplay(display: AgeDisplay) {
+    this.profileForm.ageDisplay = display;
+    if (display === 'CHOSEN' && this.profileForm.chosenAge == null) return;
+    await this.updateProfileField('ageDisplay', display);
+  }
+
+  async saveChosenAge(value: string | number | null | undefined) {
+    const age = Number(value);
+    if (!Number.isInteger(age) || age < this.chosenAgeBounds.min || age > this.chosenAgeBounds.max) {
+      this.chosenAgeErrorKey = 'age_chosen_invalid';
+      return;
+    }
+    this.chosenAgeErrorKey = null;
+    this.profileForm.chosenAge = age;
+    try {
+      await this.workerAccountService.updateProfile({chosenAge: age, ageDisplay: 'CHOSEN'});
+      this.lastServerState.chosenAge = age;
+      this.lastServerState.ageDisplay = 'CHOSEN';
+    } catch (error) {
+      console.error('Update failed for chosenAge', error);
+      this.chosenAgeErrorKey = 'age_chosen_invalid';
     }
   }
 
   async openAgeCertification(me: WorkerPrivateProfile) {
     const modal = await this.modalController.create({
       component: AgeCertificationModalComponent,
-      componentProps: {state: me.ageVerification ?? null, certified: !!me.ageCertified, certifiedBirthdate: me.ageCertifiedBirthdate ?? null},
+      componentProps: {state: me.ageVerification ?? null, certified: !!me.ageCertified},
       cssClass: 'age-certification-modal'
     });
     await modal.present();

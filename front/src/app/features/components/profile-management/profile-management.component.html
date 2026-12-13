@@ -23,6 +23,16 @@
             </div>
           </div>
         }
+        <!-- Identity documents required: the profile is published only once an admin certified the age -->
+        @if (!me.ageCertified) {
+          <div class="terms-deadline-banner age-required-banner" role="status">
+            <ion-icon name="id-card-outline"></ion-icon>
+            <p>{{ languageService.msg(me.ageVerification?.status === 'PENDING_APPROVAL' ? 'age_required_pending' : 'age_required_notice') }}</p>
+            @if (me.ageVerification?.status !== 'PENDING_APPROVAL') {
+              <ion-button size="small" (click)="openAgeCertification(me)">{{ languageService.msg('age_cert_btn') }}</ion-button>
+            }
+          </div>
+        }
         <!-- New version of the terms: still public until the deadline, then hidden until accepted -->
         @if (workerTerms.deadline; as deadline) {
           <div class="terms-deadline-banner" role="status">
@@ -249,8 +259,8 @@
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('birthday', me)">
                         <ion-label position="stacked">{{ t.common?.birthdate }} *</ion-label>
                         <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet);
-                             locked once an admin certified it from an identity document -->
-                        <ion-input type="date"
+                             locked once an admin certified it from the identity documents -->
+                        <ion-input type="date" [readonly]="me.ageCertified"
                           [(ngModel)]="profileForm.birthdate"
                           [min]="birthdateBounds.min" [max]="birthdateBounds.max"
                           (ionFocus)="birthdateErrorKey = null"
@@ -258,15 +268,40 @@
                           (keyup.enter)="saveBirthdate($event)">
                         </ion-input>
                       </ion-item>
-                      <!-- The certification only shows with the birthdate read on the document -->
                       @if (me.ageCertified) {
                         <p class="field-message">{{ languageService.msg('age_cert_date_hint') }}</p>
-                      } @else if (me.ageCertifiedBirthdate) {
-                        <p class="field-message warning">{{ languageService.msg('age_cert_date_changed', { date: (me.ageCertifiedBirthdate | date:'dd.MM.yyyy') ?? '' }) }}</p>
                       }
                       @if (birthdateErrorKey) {
                         <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>
                       }
+                    </ion-col>
+                  </ion-row>
+                  <!-- Age shown on the profile: certified (badge), chosen (no badge) or none -->
+                  <ion-row>
+                    <ion-col size="12">
+                      <div class="age-display" role="radiogroup" [attr.aria-label]="languageService.msg('age_display_title')">
+                        <span class="age-display-title">{{ languageService.msg('age_display_title') }}</span>
+                        <div class="age-display-options">
+                          @for (display of ageDisplays; track display) {
+                            <label class="age-display-option" [class.selected]="profileForm.ageDisplay === display">
+                              <input type="radio" name="ageDisplay" [value]="display"
+                                     [checked]="profileForm.ageDisplay === display" (change)="setAgeDisplay(display)" />
+                              {{ languageService.msg('age_display_' + display) }}
+                            </label>
+                          }
+                          @if (profileForm.ageDisplay === 'CHOSEN') {
+                            <input class="chosen-age" type="number" inputmode="numeric"
+                                   [min]="chosenAgeBounds.min" [max]="chosenAgeBounds.max"
+                                   [value]="profileForm.chosenAge ?? ''" [attr.aria-label]="languageService.msg('age_chosen_label')"
+                                   [placeholder]="languageService.msg('age_chosen_label')"
+                                   (change)="saveChosenAge($any($event.target).value)" />
+                          }
+                        </div>
+                        <p class="field-message">{{ languageService.msg('age_display_hint_' + (profileForm.ageDisplay ?? 'REAL')) }}</p>
+                        @if (chosenAgeErrorKey) {
+                          <p class="field-message error">{{ languageService.msg(chosenAgeErrorKey) }}</p>
+                        }
+                      </div>
                     </ion-col>
                   </ion-row>
                   <ion-row>

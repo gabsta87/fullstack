@@ -11,12 +11,25 @@
     <h3>{{ t.admin?.certif_tab?.advertiser_label }} <a class="profile-link" (click)="openProfile()">{{ details.username }}</a></h3>
     <p><strong>{{ t.admin?.certif_tab?.expected_code_label }}</strong> <span class="expected-code">{{ request.verificationCode }}</span></p>
     <hr />
-    <!-- Certification photo (private: downloaded with the admin token) -->
-    @if (request.certificationPhotoUrl; as photo) {
-      <button type="button" class="certification-photo" (click)="openImage(photo)">
-        <app-private-thumb [url]="photo" [alt]="languageService.msg('certification_photo')"></app-private-thumb>
-      </button>
-    }
+    <!-- Certification photo and, to check it is the same person, the selfie of the certified age (private images) -->
+    <div class="reference-photos" [class.pair]="!!request.ageReferenceUrl">
+      @if (request.certificationPhotoUrl; as photo) {
+        <figure>
+          <button type="button" class="certification-photo" (click)="openImage(photo)">
+            <app-private-thumb [url]="photo" [alt]="languageService.msg('certification_photo')"></app-private-thumb>
+          </button>
+          <figcaption>{{ languageService.msg('certification_photo') }}</figcaption>
+        </figure>
+      }
+      @if (request.ageReferenceUrl; as reference) {
+        <figure>
+          <button type="button" class="certification-photo" (click)="openImage(reference)">
+            <app-private-thumb [url]="reference" [alt]="languageService.msg('age_reference')"></app-private-thumb>
+          </button>
+          <figcaption>{{ languageService.msg('age_reference') }}</figcaption>
+        </figure>
+      }
+    </div>
     <!-- Other photos of the profile -->
     <h4>{{ t.admin?.certif_tab?.other_photos_title }}</h4>
     @if (details.photos?.length) {

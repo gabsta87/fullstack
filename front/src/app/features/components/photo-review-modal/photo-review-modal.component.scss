@@ -63,3 +63,19 @@ button {
 
   ion-button { flex: 1; }
 }
+
+.reference-photos {
+  display: grid;
+  gap: 12px;
+
+  &.pair { grid-template-columns: 1fr 1fr; }
+
+  figure { margin: 0; }
+
+  figcaption {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    text-align: center;
+  }
+}

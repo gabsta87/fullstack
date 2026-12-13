@@ -129,15 +129,18 @@
             <section class="profile-card details-card">
               <h3>{{ t.worker_profile?.details }}</h3>
               <dl class="details-grid">
-                <dt>{{ t.common?.age }}</dt>
-                <dd>
-                  {{ worker.age }} {{ t.common?.years }}
-                  @if (worker.ageCertified) {
-                    <span class="age-certified" [title]="languageService.msg('age_cert_public_hint')">
-                      <ion-icon name="shield-checkmark" [attr.aria-label]="languageService.msg('age_cert_public')"></ion-icon>
-                    </span>
-                  }
-                </dd>
+                <!-- No age when the advertiser hides it; the shield only with the certified (real) age -->
+                @if (worker.age != null) {
+                  <dt>{{ t.common?.age }}</dt>
+                  <dd>
+                    {{ worker.age }} {{ t.common?.years }}
+                    @if (worker.ageCertified) {
+                      <span class="age-certified" [title]="languageService.msg('age_cert_public_hint')">
+                        <ion-icon name="shield-checkmark" [attr.aria-label]="languageService.msg('age_cert_public')"></ion-icon>
+                      </span>
+                    }
+                  </dd>
+                }
                 @if (worker.bodyType) {
                   <dt>{{ t.worker_profile?.body_type }}</dt>
                   <dd>{{ languageService.getBodyTypeLabel(worker.bodyType, t) }}</dd>

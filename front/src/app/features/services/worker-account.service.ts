@@ -188,9 +188,11 @@ export class WorkerAccountService {
   }
 
   /** Sends the identity document and the selfie holding it (age certification). */
-  async sendAgeVerification(document: File, selfie: File): Promise<WorkerPrivateProfile> {
+  /** The identity document's front and back and a selfie holding it (age certification). */
+  async sendAgeVerification(document: File, documentBack: File, selfie: File): Promise<WorkerPrivateProfile> {
     const formData = new FormData();
     formData.append('document', document);
+    formData.append('documentBack', documentBack);
     formData.append('selfie', selfie);
     const updatedAccount = await firstValueFrom(
       this.http.post<WorkerPrivateProfile>(`${this.base}/age-verification`, formData)

@@ -10,16 +10,16 @@
   <ion-content class="ion-padding">
     <p class="hint">{{ languageService.msg('age_review_hint') }}</p>
 
-    <!-- Document and selfie side by side, each with its reading tools -->
+    <!-- Document front and back and selfie side by side, each with its reading tools -->
     <div class="viewers">
       @for (s of slots; track s) {
         <section class="viewer">
-          <h3>{{ languageService.msg(s === 'document' ? 'age_cert_document' : 'age_cert_selfie') }}</h3>
+          <h3>{{ languageService.msg(slotTitles[s]) }}</h3>
           <div #frame class="frame" [class.zoomed]="adjust[s].zoom > 1" [title]="languageService.msg('age_review_frame_hint')"
                (wheel)="onWheel(s, $event)" (pointerdown)="onPointerDown(s, $event)"
                (pointermove)="onPointerMove($event, frame)" (pointerup)="onPointerUp()" (pointercancel)="drag = null">
-            @if (s === 'document' ? documentSrc : selfieSrc; as src) {
-              <img [src]="src" [ngStyle]="styleOf(s)" alt="" draggable="false" />
+            @if (src[s]; as image) {
+              <img [src]="image" [ngStyle]="styleOf(s)" alt="" draggable="false" />
             }
           </div>
           <div class="tools">

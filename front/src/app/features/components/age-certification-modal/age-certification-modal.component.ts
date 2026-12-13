@@ -10,11 +10,11 @@ import {WorkerAccountService} from '../../services/worker-account.service';
 import {AgeVerificationState} from '../../models/user.model';
 import {isFileDrag} from '../../utils/file-drag';
 
-type Slot = 'document' | 'selfie';
+type Slot = 'document' | 'documentBack' | 'selfie';
 
 /**
- * Age certification of an advertiser: a scan of an identity document and a selfie holding it, both seen only by
- * the admins and deleted once they have decided.
+ * Age certification of an advertiser, required to publish the profile: the identity document (front and back) and a
+ * selfie holding it, seen only by the admins and kept (legal obligation).
  */
 @Component({
   selector: 'app-age-certification-modal',
@@ -26,17 +26,19 @@ type Slot = 'document' | 'selfie';
 export class AgeCertificationModalComponent implements OnDestroy {
   @Input() state: AgeVerificationState | null = null;
   @Input() certified = false;
-  /** Birthdate read on the document of a past certification (hidden while the profile has another date). */
-  @Input() certifiedBirthdate: string | null = null;
+  readonly slots: Slot[] = ['document', 'documentBack', 'selfie'];
+  /** Title and rules (message keys) of each image. */
+  readonly slotTexts: Record<Slot, { title: string; icon: string; rules: string[] }> = {
+    document: {title: 'age_cert_document', icon: 'card-outline', rules: ['age_cert_doc_rule1', 'age_cert_doc_rule2', 'age_cert_doc_rule3']},
+    documentBack: {title: 'age_cert_document_back', icon: 'card-outline', rules: ['age_cert_back_rule1']},
+    selfie: {title: 'age_cert_selfie', icon: 'person-circle-outline', rules: ['age_cert_selfie_rule1', 'age_cert_selfie_rule2']},
+  };
+  files: Record<Slot, File | null> = {document: null, documentBack: null, selfie: null};
+  previews: Record<Slot, string | null> = {document: null, documentBack: null, selfie: null};
 
-  /** Certified once, but the birthdate was changed since. */
-  get hidden(): boolean {
-    return !this.certified && !!this.certifiedBirthdate && this.state?.status === 'CERTIFIED';
+  get complete(): boolean {
+    return this.slots.every(slot => !!this.files[slot]);
   }
-
-  readonly slots: Slot[] = ['document', 'selfie'];
-  files: Record<Slot, File | null> = {document: null, selfie: null};
-  previews: Record<Slot, string | null> = {document: null, selfie: null};
   dragOver: Slot | null = null;
   wrongFile: Slot | null = null;
   sending = false;
@@ -107,12 +109,12 @@ export class AgeCertificationModalComponent implements OnDestroy {
   }
 
   async send() {
-    const {document, selfie} = this.files;
-    if (!document || !selfie || this.sending) return;
+    const {document, documentBack, selfie} = this.files;
+    if (!document || !documentBack || !selfie || this.sending) return;
     this.sending = true;
     this.errorKey = null;
     try {
-      await this.workerAccountService.sendAgeVerification(document, selfie);
+      await this.workerAccountService.sendAgeVerification(document, documentBack, selfie);
       await this.modalController.dismiss(null, 'submitted');
     } catch (err) {
       const status = (err as HttpErrorResponse)?.status;

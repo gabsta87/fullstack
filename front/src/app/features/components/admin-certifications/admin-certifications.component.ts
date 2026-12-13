@@ -61,8 +61,8 @@ export class AdminCertificationsComponent {
   rowCaption(row: CertificationRow, i: number): string {
     const references = referenceImages(row).length;
     if (i >= references) return this.languageService.msg('age_review_profile_photos');
-    if (row.kind === 'photo') return this.languageService.msg('certification_photo');
-    return this.languageService.msg(i === 0 ? 'age_cert_document' : 'age_cert_selfie');
+    if (row.kind === 'photo') return this.languageService.msg(i === 0 ? 'certification_photo' : 'age_reference');
+    return this.languageService.msg(['age_cert_document', 'age_cert_document_back', 'age_cert_selfie'][i] ?? 'age_cert_selfie');
   }
 
   /** Arrows of the profile photos strip: one view further or back. */
