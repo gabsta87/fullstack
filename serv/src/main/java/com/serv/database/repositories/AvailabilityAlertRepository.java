@@ -19,4 +19,9 @@ public interface AvailabilityAlertRepository extends JpaRepository<AvailabilityA
 
     @Query("SELECT a FROM AvailabilityAlert a JOIN FETCH a.client WHERE a.worker.id = :workerId")
     List<AvailabilityAlert> findAllWithClientByWorkerId(UUID workerId);
+
+    /** The alerts set on an advertiser whose account is closed. */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("DELETE FROM AvailabilityAlert a WHERE a.worker.id = :workerId")
+    void deleteByWorkerIdBulk(UUID workerId);
 }

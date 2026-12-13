@@ -70,7 +70,11 @@ public class AdminAccountService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker not found")));
     }
 
-    /** Deletes the account and all its data; its sessions end at once. Never the admin's own account. */
+    /**
+     * Deletes the account and all its data; its sessions end at once. Never the admin's own account. An advertiser's
+     * account is closed instead (identity documents kept, see UserCleanupService.closeWorker); closing it again
+     * changes nothing.
+     */
     @Transactional
     public void delete(UUID id, Admin admin) {
         VenusUser user = userRepository.findById(id)
@@ -80,6 +84,14 @@ public class AdminAccountService {
         }
         requireAuthorityOver(admin, user);
 
+        if (user instanceof Worker worker) {
+            if (worker.isClosed()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Account already closed.");
+            userCleanupService.closeWorker(worker);
+            audit.log(admin, "CLOSE_USER", worker, "Advertiser account closed (identity documents kept)", null);
+            sse.broadcastAdminEvent("USERS_UPDATED", id);
+            sse.endSession(id);
+            return;
+        }
         userCleanupService.deleteUserCompletely(user);
 
         audit.log(admin, "DELETE_USER", Map.of("userId", id.toString(), "role", user.getRole().name(),
@@ -97,6 +109,9 @@ public class AdminAccountService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An admin cannot change his own status.");
         }
         requireAuthorityOver(admin, target);
+        if (target instanceof Worker w && w.isClosed()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Closed account.");
+        }
 
         StringBuilder changes = new StringBuilder();
         if (req.locked() != null) {

@@ -82,6 +82,13 @@ public class AuthController {
                     .body(Map.of("error", "Your account has been banned.", "reason", "BANNED"));
         }
 
+        // A closed advertiser account only keeps its identity documents (legal retention): no login
+        if (user instanceof com.serv.database.entities.Worker w && w.isClosed()) {
+            log.info("SECURITY login refused for closed account {}", user.getId());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "This account is closed.", "reason", "CLOSED"));
+        }
+
         // A locked admin (invitation not activated, or locked by a staff manager) cannot log in.
         // Clients and advertisers keep logging in while locked (e.g. email not verified yet).
         if (user.isAdmin() && user.isLocked()) {
@@ -203,6 +210,7 @@ public class AuthController {
 
         userRepository.findByEmail(email)
                 .filter(user -> !user.isBanned())
+                .filter(user -> !(user instanceof com.serv.database.entities.Worker w && w.isClosed()))
                 .ifPresent(user -> {
                     log.info("Password reset requested for account {}", user.getId());
                     passwordResetService.createTokenAndSendEmail(user, false);

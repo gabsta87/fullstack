@@ -162,17 +162,17 @@ public class WorkerService {
                 int ageVal = Integer.parseInt(rawValue);
                 LocalDate today = LocalDate.now();
 
+                // On the age the profile shows: the real one, or the chosen one; a hidden age matches no age filter
                 Path<LocalDate> birthDateAttribute = root.get("birthdate");
-
-                if (isMin) {
-                    LocalDate maxBirthDateForMinAge = today.minusYears(ageVal);
-
-                    predicates.add(cb.lessThanOrEqualTo(birthDateAttribute, maxBirthDateForMinAge));
-                } else {
-                    LocalDate minBirthDateForMaxAge = today.minusYears(ageVal + 1);
-
-                    predicates.add(cb.greaterThan(birthDateAttribute, minBirthDateForMaxAge));
-                }
+                Path<Integer> chosenAge = root.get("chosenAge");
+                Path<Object> display = root.get("ageDisplay");
+                Predicate real = isMin
+                        ? cb.lessThanOrEqualTo(birthDateAttribute, today.minusYears(ageVal))
+                        : cb.greaterThan(birthDateAttribute, today.minusYears(ageVal + 1));
+                Predicate chosen = isMin ? cb.greaterThanOrEqualTo(chosenAge, ageVal) : cb.lessThanOrEqualTo(chosenAge, ageVal);
+                predicates.add(cb.or(
+                        cb.and(cb.equal(display, com.serv.common.AgeDisplay.REAL), real),
+                        cb.and(cb.equal(display, com.serv.common.AgeDisplay.CHOSEN), chosen)));
 
             } catch (Exception e) {
                 // Invalid age filter from the query string: ignored, the gallery is returned unfiltered.

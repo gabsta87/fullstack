@@ -63,7 +63,7 @@ public record WorkerPublicFullProfileDTO(
                 w.getShortDescription(),
                 w.getDescription(),
                 mainThumb,
-                w.getAge(),
+                w.getDisplayedAge(),
                 w.getPhotos() != null ? w.getPhotos().stream().map(PhotoDTO::from).toList() : List.of(),
                 w.getVideos() != null ? w.getVideos().stream().filter(com.serv.database.entities.Video::isReady).map(VideoDTO::from).toList() : List.of(),
                 w.getSpokenLanguages().stream().map(WorkerLanguage::toString).toList(),
@@ -75,7 +75,7 @@ public record WorkerPublicFullProfileDTO(
                         .sorted(Comparator.comparingInt(SpokenLanguageDTO::level).reversed())
                         .toList(),
                 w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
-                w.isAgeCertified()
+                w.isAgeBadgeShown()
         );
     }
 }

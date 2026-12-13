@@ -33,6 +33,9 @@ public class AuthService implements UserDetailsService{
         if (venusUser.isBanned()) {
             throw new DisabledException("This account has been banned.");
         }
+        if (venusUser instanceof com.serv.database.entities.Worker w && w.isClosed()) {
+            throw new DisabledException("This account is closed.");
+        }
 
         return User.builder()
                 .username(venusUser.getEmail().getValue())

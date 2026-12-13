@@ -176,15 +176,34 @@ public class Worker extends VenusUser {
     private CertificationRequest lastCertificationRequest;
 
     /**
-     * Age certified by an admin from an identity document (does not expire), with the birthdate read on it. The
-     * certification only shows while the profile's birthdate is that one: changing it hides the certification,
-     * setting it back shows it again (no admin needed).
+     * Age certified by an admin from identity documents (does not expire), with the birthdate read on them. Required
+     * to publish the profile; the birthdate cannot be changed afterwards (the advertiser may show a chosen age).
      */
     @Column(name = "age_certified_at")
     private LocalDateTime ageCertifiedAt;
 
     @Column(name = "age_certified_birthdate")
     private java.time.LocalDate ageCertifiedBirthdate;
+
+    /** What the profile says about the age: the certified one (badge), a chosen one, or nothing. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "age_display", length = 16, nullable = false, columnDefinition = "varchar(16) default 'REAL'")
+    private com.serv.common.AgeDisplay ageDisplay = com.serv.common.AgeDisplay.REAL;
+
+    /** The age shown with {@link com.serv.common.AgeDisplay#CHOSEN} (18 to 99). */
+    @Column(name = "chosen_age")
+    private Integer chosenAge;
+
+    /**
+     * When an admin closed the account. A closed account is never deleted at once: its identity documents are kept
+     * for {@link #IDENTITY_RETENTION} after the closure (legal obligation); everything else is erased at closure.
+     */
+    @Column(name = "closed_at")
+    private Instant closedAt;
+
+    public static final java.time.Period IDENTITY_RETENTION = java.time.Period.ofYears(10);
+    public static final int CHOSEN_AGE_MIN = 18;
+    public static final int CHOSEN_AGE_MAX = 99;
 
     /** The advertiser's age verification request, if any (one per advertiser, reused). */
     @ToString.Exclude
@@ -246,10 +265,12 @@ public class Worker extends VenusUser {
      *                                  a date in the future, or an age above {@value #MAX_AGE}
      */
     public void parseAndSetBirthdate(String birthdate) {
-        if (birthdate == null || birthdate.isBlank()) {
-            this.birthdate = null;
-            return;
-        }
+        this.birthdate = parseBirthdate(birthdate);
+    }
+
+    /** The date of {@link #parseAndSetBirthdate}, without setting it (null when blank). */
+    public static java.time.LocalDate parseBirthdate(String birthdate) {
+        if (birthdate == null || birthdate.isBlank()) return null;
         String value = birthdate.trim();
         java.time.LocalDate date;
         try {
@@ -263,7 +284,7 @@ public class Worker extends VenusUser {
         if (date.isAfter(today) || date.isBefore(today.minusYears(MAX_AGE))) {
             throw new IllegalArgumentException("Invalid birthdate.");
         }
-        this.birthdate = date;
+        return date;
     }
 
 
@@ -306,8 +327,28 @@ public class Worker extends VenusUser {
         return baseLimit + extra;
     }
 
+    /** Published: adult with a certified age, not closed, and none of the hiding states. */
     public boolean isValid(){
-        return getAge() >= 18 && !isInvalid() && !isBanned() && !isExpired() && !isHidden() && !isLocked() && termsAllowPublic();
+        return getAge() >= 18 && hasAgeCertificationOnRecord() && !isClosed() && !isInvalid() && !isBanned()
+                && !isExpired() && !isHidden() && !isLocked() && termsAllowPublic();
+    }
+
+    public boolean isClosed() {
+        return closedAt != null;
+    }
+
+    /** The age shown on the profile and the gallery card (null: hidden), as chosen by the advertiser. */
+    public Integer getDisplayedAge() {
+        return switch (ageDisplay == null ? com.serv.common.AgeDisplay.REAL : ageDisplay) {
+            case REAL -> birthdate == null ? null : getAge();
+            case CHOSEN -> chosenAge;
+            case HIDDEN -> null;
+        };
+    }
+
+    /** The "age certified" badge: only with the real age. */
+    public boolean isAgeBadgeShown() {
+        return (ageDisplay == null || ageDisplay == com.serv.common.AgeDisplay.REAL) && isAgeCertified();
     }
 
     /** The current terms are accepted, or a new version was published less than the allowed delay ago. */
@@ -340,6 +381,8 @@ public class Worker extends VenusUser {
         if (isHidden) issues.add("HIDDEN");
         if (isExpired) issues.add("EXPIRED");
         if (!termsAllowPublic()) issues.add("TERMS");
+        if (!hasAgeCertificationOnRecord()) issues.add("AGE_NOT_CERTIFIED");
+        if (isClosed()) issues.add("CLOSED");
         return issues;
     }
 
@@ -357,7 +400,7 @@ public class Worker extends VenusUser {
         return ageCertifiedAt != null && ageCertifiedBirthdate != null && ageCertifiedBirthdate.equals(birthdate);
     }
 
-    /** An admin certified the age once (it may be hidden now: the birthdate was changed since). */
+    /** An admin certified the age (from identity documents). */
     public boolean hasAgeCertificationOnRecord() {
         return ageCertifiedAt != null;
     }

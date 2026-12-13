@@ -358,6 +358,24 @@ public class MediaStorageService {
         deleteUserDir(privateBaseDir(), userId);
     }
 
+    /**
+     * A closed advertiser account: every file goes (public media, certification photos, uploads in progress) except
+     * the identity documents of the age certification, kept for the legal retention period.
+     */
+    public void deleteAllExceptIdentityDocuments(UUID userId) throws IOException {
+        deleteUserDir(baseDir(), userId);
+        Path privateDir = privateBaseDir().resolve(String.valueOf(userId)).normalize();
+        if (!privateDir.startsWith(privateBaseDir()) || !Files.isDirectory(privateDir)) return;
+        try (var children = Files.list(privateDir)) {
+            for (Path child : children.toList()) {
+                if (child.getFileName().toString().equals(AGE_SUBDIR)) continue;
+                try (var paths = Files.walk(child)) {
+                    paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(java.io.File::delete);
+                }
+            }
+        }
+    }
+
     private static void deleteUserDir(Path baseDir, UUID userId) throws IOException {
         Path userDir = baseDir.resolve(String.valueOf(userId)).normalize();
 
@@ -465,6 +483,13 @@ public class MediaStorageService {
     /** Stores an age verification image in the private directory, re-encoded (metadata removed). @return its URL */
     public String saveAgeDocument(MultipartFile file, UUID workerId) throws IOException {
         BufferedImage image = readValidatedImage(file);
+        String baseName = UUID.randomUUID() + ".jpg";
+        writeJpeg(image, resolvePrivateDir(workerId, AGE_SUBDIR).resolve(baseName), MAX_STORED_SIDE);
+        return AGE_DOCUMENT_URL_PREFIX + workerId + "/" + baseName;
+    }
+
+    /** Test data only: stores a generated image as an age verification image. @return its URL */
+    public String saveGeneratedAgeDocument(BufferedImage image, UUID workerId) throws IOException {
         String baseName = UUID.randomUUID() + ".jpg";
         writeJpeg(image, resolvePrivateDir(workerId, AGE_SUBDIR).resolve(baseName), MAX_STORED_SIDE);
         return AGE_DOCUMENT_URL_PREFIX + workerId + "/" + baseName;

@@ -122,7 +122,7 @@ class AvailabilityAlertTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Deleting an account deletes its alerts")
+    @DisplayName("Closing an advertiser account deletes the alerts set on it")
     void deletedWithAccounts() throws Exception {
         Client c = createClient("client@venus.test");
         Worker w = unavailableWorker("luna@venus.test");

@@ -299,16 +299,24 @@ public class AccountControllerWorker {
             }
         }
 
+        AgeDisplay ageDisplay = parseEnum(AgeDisplay.class, req.ageDisplay());
+        Integer chosenAge = req.chosenAge() != null ? req.chosenAge() : worker.getChosenAge();
+        if (ageDisplay == AgeDisplay.CHOSEN && chosenAge == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A chosen age is required.");
+        }
+
         boolean wasMinor = worker.isMinor();
         if (req.birthdate() != null) {
-            boolean wasAgeCertified = worker.isAgeCertified();
-            worker.parseAndSetBirthdate(req.birthdate()); // IllegalArgumentException -> 400
-            // A certified age only shows with the birthdate read on the document: another date hides it
-            if (wasAgeCertified != worker.isAgeCertified()) {
-                log.info("Age certification of worker {} {} (birthdate changed)", worker.getId(),
-                        wasAgeCertified ? "hidden" : "shown again");
+            // The birthdate is the one read on the identity documents once certified: another age is shown with
+            // the "chosen age" display instead
+            java.time.LocalDate asked = Worker.parseBirthdate(req.birthdate()); // IllegalArgumentException -> 400
+            if (worker.hasAgeCertificationOnRecord() && !java.util.Objects.equals(asked, worker.getBirthdate())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "The birthdate is certified and cannot be changed.");
             }
+            worker.setBirthdate(asked);
         }
+        if (ageDisplay != null) worker.setAgeDisplay(ageDisplay);
+        if (req.chosenAge() != null) worker.setChosenAge(req.chosenAge());
 
         // 2. Apply.
         if (req.geographicZoneId() != null) worker.setGeographicZone(zone);

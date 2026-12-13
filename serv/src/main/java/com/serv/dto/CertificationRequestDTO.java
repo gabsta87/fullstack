@@ -23,20 +23,26 @@ public record CertificationRequestDTO(
         // Current photos of the profile (admin list only, to compare with the certification photo); empty elsewhere
         List<String> profilePhotoUrls,
         // The advertiser's email (admin list only); null elsewhere
-        String workerEmail
+        String workerEmail,
+        // Reference for the photo certification (admin list only): the selfie with the identity document of the
+        // certified age, to check that the person is the same; null elsewhere or when the age is not certified
+        String ageReferenceUrl
 ) {
     public static CertificationRequestDTO from(CertificationRequest req) {
-        return of(req, List.of(), null);
+        return of(req, List.of(), null, null);
     }
 
     /** For the admins' list of pending requests: with the profile photos (to be called inside a transaction). */
     public static CertificationRequestDTO forReview(CertificationRequest req) {
         Worker w = req.getWorker();
+        var age = w.getAgeVerification();
+        String reference = age != null && age.getStatus() == com.serv.common.CertificationStatus.CERTIFIED ? age.getSelfieUrl() : null;
         return of(req, w.getPhotos() == null ? List.of() : w.getPhotos().stream().map(Photo::getUrl).toList(),
-                w.getEmail() != null ? w.getEmail().getValue() : null);
+                w.getEmail() != null ? w.getEmail().getValue() : null, reference);
     }
 
-    private static CertificationRequestDTO of(CertificationRequest req, List<String> profilePhotoUrls, String workerEmail) {
+    private static CertificationRequestDTO of(CertificationRequest req, List<String> profilePhotoUrls, String workerEmail,
+                                              String ageReferenceUrl) {
         return new CertificationRequestDTO(
                 req.getId(),
                 req.getWorker().getId().toString(),
@@ -50,7 +56,8 @@ public record CertificationRequestDTO(
                 req.getLockedAt(),
                 req.getComment(),
                 profilePhotoUrls,
-                workerEmail
+                workerEmail,
+                ageReferenceUrl
         );
     }
 }
