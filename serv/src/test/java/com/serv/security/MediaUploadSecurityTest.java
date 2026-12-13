@@ -223,6 +223,23 @@ class MediaUploadSecurityTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Deleting all media removes every own photo and its files, never another worker's")
+    void deleteAllMedia() throws Exception {
+        upload(file("a.jpg", "image/jpeg", TestImages.jpeg(200, 200))).andExpect(status().isOk());
+        upload(file("b.jpg", "image/jpeg", TestImages.jpeg(200, 200))).andExpect(status().isOk());
+        Worker other = createVisibleWorker("other@venus.test");
+        assertThat(photoRepository.findByWorker(worker)).hasSize(2);
+
+        mvc.perform(delete("/account/worker/media").header("Authorization", bearer(worker)))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.photos").isEmpty());
+
+        assertThat(photoRepository.findByWorker(worker)).isEmpty();
+        assertThat(storedFiles()).isEmpty();
+        assertThat(photoRepository.findByWorker(other)).isNotEmpty();
+    }
+
+    @Test
     @DisplayName("A worker cannot delete another worker's photo")
     void cannotDeleteOthersPhoto() throws Exception {
         Worker other = createVisibleWorker("other@venus.test");
