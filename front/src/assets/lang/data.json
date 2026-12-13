@@ -849,7 +849,9 @@
       "comment_rejected_notice": "Refused by an admin: hidden from visitors for good. It can no longer be changed or deleted.",
       "comment_rejected_short": "Refused by an admin",
       "admin_directory_search": "Phone number, #entry, or advertiser pseudo / e-mail",
-      "admin_directory_sort": "Sort on this column (again: the other way)"
+      "admin_directory_sort": "Sort on this column (again: the other way)",
+      "directory_phone_swiss": "Read as a Swiss number: {phone}. From another country? Type its prefix (+33…).",
+      "directory_phone_unknown_country": "Country unknown, the number is kept as typed ({phone}). Type its prefix (+33…) so that it is recognized."
     },
     "support": {
       "title": "Messages",
@@ -1786,7 +1788,9 @@
       "comment_rejected_notice": "Refusé par un admin : masqué définitivement aux visiteurs. Il ne peut plus être modifié ni supprimé.",
       "comment_rejected_short": "Refusé par un admin",
       "admin_directory_search": "Numéro de téléphone, #fiche, ou pseudo / e-mail de l'annonceur",
-      "admin_directory_sort": "Trier sur cette colonne (encore : dans l'autre sens)"
+      "admin_directory_sort": "Trier sur cette colonne (encore : dans l'autre sens)",
+      "directory_phone_swiss": "Lu comme un numéro suisse : {phone}. D'un autre pays ? Tapez son indicatif (+33…).",
+      "directory_phone_unknown_country": "Pays inconnu, le numéro est gardé tel quel ({phone}). Tapez son indicatif (+33…) pour qu'il soit reconnu."
     },
     "support": {
       "title": "Messages",
@@ -2718,7 +2722,9 @@
       "comment_rejected_notice": "Von einem Admin abgelehnt: dauerhaft für Besucher verborgen. Er kann nicht mehr geändert oder gelöscht werden.",
       "comment_rejected_short": "Von einem Admin abgelehnt",
       "admin_directory_search": "Telefonnummer, #Eintrag, oder Pseudonym / E-Mail des Inserenten",
-      "admin_directory_sort": "Nach dieser Spalte sortieren (erneut: umgekehrt)"
+      "admin_directory_sort": "Nach dieser Spalte sortieren (erneut: umgekehrt)",
+      "directory_phone_swiss": "Als Schweizer Nummer gelesen: {phone}. Aus einem anderen Land? Geben Sie die Vorwahl ein (+33…).",
+      "directory_phone_unknown_country": "Land unbekannt, die Nummer wird so gespeichert ({phone}). Geben Sie die Vorwahl ein (+33…), damit sie erkannt wird."
     },
     "support": {
       "title": "Nachrichten",
@@ -3650,7 +3656,9 @@
       "comment_rejected_notice": "Rechazado por un admin: oculto definitivamente a los visitantes. Ya no se puede modificar ni eliminar.",
       "comment_rejected_short": "Rechazado por un admin",
       "admin_directory_search": "Número de teléfono, #ficha, o seudónimo / e-mail del anunciante",
-      "admin_directory_sort": "Ordenar por esta columna (otra vez: al revés)"
+      "admin_directory_sort": "Ordenar por esta columna (otra vez: al revés)",
+      "directory_phone_swiss": "Leído como número suizo: {phone}. ¿De otro país? Escriba su prefijo (+33…).",
+      "directory_phone_unknown_country": "País desconocido, el número se guarda tal cual ({phone}). Escriba su prefijo (+33…) para que se reconozca."
     },
     "support": {
       "title": "Mensajes",
@@ -4582,7 +4590,9 @@
       "comment_rejected_notice": "Recusado por um admin: oculto definitivamente aos visitantes. Já não pode ser alterado nem apagado.",
       "comment_rejected_short": "Recusado por um admin",
       "admin_directory_search": "Número de telefone, #ficha, ou pseudónimo / e-mail do anunciante",
-      "admin_directory_sort": "Ordenar por esta coluna (de novo: ao contrário)"
+      "admin_directory_sort": "Ordenar por esta coluna (de novo: ao contrário)",
+      "directory_phone_swiss": "Lido como número suíço: {phone}. De outro país? Escreva o indicativo (+33…).",
+      "directory_phone_unknown_country": "País desconhecido, o número é guardado tal como está ({phone}). Escreva o indicativo (+33…) para ser reconhecido."
     },
     "support": {
       "title": "Mensagens",
@@ -5514,7 +5524,9 @@
       "comment_rejected_notice": "Rifiutato da un admin: nascosto per sempre ai visitatori. Non può più essere modificato né eliminato.",
       "comment_rejected_short": "Rifiutato da un admin",
       "admin_directory_search": "Numero di telefono, #scheda, o pseudonimo / e-mail dell'inserzionista",
-      "admin_directory_sort": "Ordina per questa colonna (di nuovo: al contrario)"
+      "admin_directory_sort": "Ordina per questa colonna (di nuovo: al contrario)",
+      "directory_phone_swiss": "Letto come numero svizzero: {phone}. Di un altro paese? Digita il prefisso (+33…).",
+      "directory_phone_unknown_country": "Paese sconosciuto, il numero viene salvato così ({phone}). Digita il prefisso (+33…) perché sia riconosciuto."
     },
     "support": {
       "title": "Messaggi",
@@ -6446,7 +6458,9 @@
       "comment_rejected_notice": "Отклонён администратором: скрыт от посетителей навсегда. Его больше нельзя изменить или удалить.",
       "comment_rejected_short": "Отклонён администратором",
       "admin_directory_search": "Номер телефона, #запись или псевдоним / e-mail рекламодателя",
-      "admin_directory_sort": "Сортировать по этому столбцу (ещё раз: в обратном порядке)"
+      "admin_directory_sort": "Сортировать по этому столбцу (ещё раз: в обратном порядке)",
+      "directory_phone_swiss": "Распознан как швейцарский номер: {phone}. Из другой страны? Введите код страны (+33…).",
+      "directory_phone_unknown_country": "Страна неизвестна, номер сохраняется как есть ({phone}). Введите код страны (+33…), чтобы его распознать."
     },
     "support": {
       "title": "Сообщения",
@@ -7378,7 +7392,9 @@
       "comment_rejected_notice": "Відхилено адміністратором: приховано від відвідувачів назавжди. Його більше не можна змінити чи видалити.",
       "comment_rejected_short": "Відхилено адміністратором",
       "admin_directory_search": "Номер телефону, #запис або псевдонім / e-mail рекламодавця",
-      "admin_directory_sort": "Сортувати за цим стовпцем (ще раз: у зворотному порядку)"
+      "admin_directory_sort": "Сортувати за цим стовпцем (ще раз: у зворотному порядку)",
+      "directory_phone_swiss": "Розпізнано як швейцарський номер: {phone}. З іншої країни? Введіть код країни (+33…).",
+      "directory_phone_unknown_country": "Країна невідома, номер зберігається як є ({phone}). Введіть код країни (+33…), щоб його розпізнати."
     },
     "support": {
       "title": "Повідомлення",
@@ -8310,7 +8326,9 @@
       "comment_rejected_notice": "رفضه أحد المشرفين: مخفي عن الزوار نهائيًا. لم يعد بالإمكان تعديله أو حذفه.",
       "comment_rejected_short": "رفضه أحد المشرفين",
       "admin_directory_search": "رقم الهاتف، #السجل، أو اسم المعلن المستعار / بريده",
-      "admin_directory_sort": "الترتيب حسب هذا العمود (مرة أخرى: بالعكس)"
+      "admin_directory_sort": "الترتيب حسب هذا العمود (مرة أخرى: بالعكس)",
+      "directory_phone_swiss": "قُرئ كرقم سويسري: {phone}. من بلد آخر؟ اكتب رمزه الدولي (+33…).",
+      "directory_phone_unknown_country": "البلد غير معروف، يُحفظ الرقم كما هو ({phone}). اكتب رمزه الدولي (+33…) ليتم التعرف عليه."
     },
     "support": {
       "title": "الرسائل",

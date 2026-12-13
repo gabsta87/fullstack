@@ -14,7 +14,7 @@ import {
 } from '../../models/directory.model';
 import {
   categoriesAllowed, DIRECTORY_COMMENT_MAX, directoryErrorKey, DirectoryAction,
-  normalizeDirectoryPhone, positiveShare, ratingFormError, scoreTone
+  normalizeDirectoryPhone, parseDirectoryPhone, positiveShare, ratingFormError, scoreTone
 } from '../../utils/directory';
 import {sanitizePhoneTyping} from '../../utils/input-limits';
 import {formatPhone} from '../../utils/phone';
@@ -22,7 +22,7 @@ import {siteLanguageTag} from '../../interceptors/jwt.interceptor';
 
 /**
  * "Directory" tab of the advertiser's profile management: look up a phone number and rate it.
- * The number is normalized to E.164 in the browser (any country) and checked again by the backend.
+ * The number is normalized in the browser (parseDirectoryPhone) and checked again by the backend.
  */
 @Component({
   selector: 'app-directory',
@@ -83,6 +83,14 @@ export class DirectoryComponent implements OnInit {
 
   get normalized(): string | null {
     return normalizeDirectoryPhone(this.phoneInput);
+  }
+
+  /** Message under the field saying how the number is read (Swiss, unknown country), null for a prefixed one. */
+  get phoneReading(): string | null {
+    const phone = parseDirectoryPhone(this.phoneInput);
+    if (phone?.kind === 'swiss') return this.languageService.msg('directory_phone_swiss', { phone: formatPhone(phone.value) });
+    if (phone?.kind === 'unknown_country') return this.languageService.msg('directory_phone_unknown_country', { phone: phone.value });
+    return null;
   }
 
   get phoneInvalid(): boolean {

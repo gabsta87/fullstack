@@ -1,5 +1,5 @@
 import {
-  categoriesAllowed, directoryErrorKey, normalizeDirectoryPhone, positiveShare,
+  categoriesAllowed, directoryErrorKey, normalizeDirectoryPhone, parseDirectoryPhone, positiveShare,
   ratingFormError, scoreTone
 } from './directory';
 import languageData from '../../../assets/lang/data.json';
@@ -15,6 +15,18 @@ describe('directory utils', () => {
 
     it('keeps foreign numbers typed with their prefix', () => {
       expect(normalizeDirectoryPhone('+33 6 12 34 56 78')).toBe('+33612345678');
+    });
+
+    it('reads a number without prefix as Swiss when it is valid there, else keeps its digits (like the backend)', () => {
+      expect(parseDirectoryPhone('079 123 45 67')).toEqual({ value: '+41791234567', kind: 'swiss' });
+      expect(parseDirectoryPhone('06 12 34 56 78')).toEqual({ value: '+41612345678', kind: 'swiss' });
+      expect(parseDirectoryPhone('+33 6 12 34 56 78')).toEqual({ value: '+33612345678', kind: 'international' });
+      expect(parseDirectoryPhone('0033 6 12 34 56 78')).toEqual({ value: '+33612345678', kind: 'international' });
+      expect(parseDirectoryPhone('0151 234 567 89')).toEqual({ value: '015123456789', kind: 'unknown_country' });
+      expect(normalizeDirectoryPhone('0151.234.567.89')).toBe('015123456789');
+      for (const typed of ['12345', '0612345678901234', '06 12 34 56 7a', '+33 06', '0033 1']) {
+        expect(parseDirectoryPhone(typed)).withContext(typed).toBeNull();
+      }
     });
 
     it('refuses empty, too short and nonsense input', () => {

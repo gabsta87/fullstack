@@ -40,7 +40,7 @@ export interface DirectoryLookup {
 }
 
 export interface DirectoryRatingRequest {
-  /** E.164 form (normalizeDirectoryPhone). */
+  /** Stored form (normalizeDirectoryPhone): E.164, or digits only when the country is unknown. */
   phone: string;
   score: number;
   categories: DirectoryCategory[];
@@ -59,7 +59,7 @@ export interface DirectoryAuthor {
 export interface DirectoryAdminRating {
   id: number;
   entryId: number;
-  /** E.164 form. */
+  /** E.164, or digits only when the country is unknown. */
   phone: string;
   author: DirectoryAuthor | null;
   score: number;

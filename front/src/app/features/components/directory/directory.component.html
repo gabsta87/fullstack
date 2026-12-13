@@ -50,6 +50,8 @@
         </div>
         @if (phoneInvalid) {
           <span class="dir-hint error">{{ t.directory?.phone_invalid }}</span>
+        } @else if (phoneReading; as reading) {
+          <span class="dir-hint">{{ reading }}</span>
         } @else if (normalized) {
           <span class="dir-hint">{{ formatPhone(normalized) }}</span>
         } @else {
