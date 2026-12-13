@@ -240,6 +240,9 @@
                           (ionChange)="onPhoneChange($event.detail.value)"
                         [placeholder]="$safeNavigationMigration(t.profile_management?.form?.phone_placeholder)"></ion-input>
                       </ion-item>
+                      @if (phoneReading; as reading) {
+                        <p class="field-hint">{{ reading }}</p>
+                      }
                     </ion-col>
                     <!-- Date de Naissance -->
                     <ion-col size="12" size-sm="6">
@@ -456,6 +459,14 @@
                         </ion-progress-bar>
                         <p>{{ storageLabel(usage) }}</p>
                       </div>
+                    }
+                    <!-- The account itself is never deleted (identity documents are kept): the media can be -->
+                    @if (photos.length || me.videos?.length) {
+                      <ion-button fill="clear" color="danger" size="small" class="delete-all-media"
+                                  [disabled]="deletingAllMedia" (click)="deleteAllMedia()">
+                        <ion-icon slot="start" name="trash-outline"></ion-icon>
+                        {{ languageService.msg('media_delete_all') }}
+                      </ion-button>
                     }
                   </div>
                 </div>

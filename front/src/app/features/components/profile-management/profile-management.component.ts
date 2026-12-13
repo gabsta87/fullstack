@@ -59,7 +59,7 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 import {WorkerTermsService} from "../../services/worker-terms.service";
 import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
-import {formatPhone} from "../../utils/phone";
+import {formatPhone, parsePhone, phoneReading} from "../../utils/phone";
 import {birthdateBounds, birthdateError} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
@@ -551,8 +551,15 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** How the number typed is read (Swiss, unknown country), shown under the field; null for a prefixed one. */
+  get phoneReading(): string | null {
+    const reading = phoneReading(parsePhone(this.profileForm.phone));
+    return reading ? this.languageService.msg(reading.key, { phone: reading.phone }) : null;
+  }
+
+  /** Saved in the common stored form (E.164, or digits only for an unknown country); the backend checks it again. */
   async onPhoneChange(value: string | null | undefined): Promise<void> {
-    const phone = sanitizePhone(value ?? '');
+    const phone = parsePhone(value)?.value ?? sanitizePhone(value ?? '');
     await this.updateProfileField('phone', phone);
     this.profileForm.phone = formatPhone(this.lastServerState.phone);
   }
@@ -657,6 +664,22 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
 
   async deleteVideo(video: VideoItem){
     await this.workerAccountService.deleteVideo(video.id);
+  }
+
+  deletingAllMedia = false;
+
+  /** Every published photo and video at once, after a confirmation (the account itself cannot be deleted). */
+  async deleteAllMedia(): Promise<void> {
+    if (this.deletingAllMedia || !confirm(this.languageService.msg('media_delete_all_confirm'))) return;
+    this.deletingAllMedia = true;
+    try {
+      await this.workerAccountService.deleteAllMedia();
+    } catch (err) {
+      console.warn('Could not delete all media', err);
+      alert(this.languageService.msg('media_delete_all_error'));
+    } finally {
+      this.deletingAllMedia = false;
+    }
   }
 
   // Photos moved inside the page (CDK drag and drop: mouse and touch)

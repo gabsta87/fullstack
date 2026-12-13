@@ -580,6 +580,11 @@
   color: var(--ion-color-danger);
 }
 
+.delete-all-media {
+  display: block;
+  margin: 8px auto 0;
+}
+
 .storage-usage {
   margin: 12px 0 0;
 
@@ -741,3 +746,9 @@
 }
 
 .video-state-failed { color: var(--ion-color-danger); }
+
+.field-hint {
+  margin: 4px 4px 0;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+}

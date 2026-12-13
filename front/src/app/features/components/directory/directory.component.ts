@@ -17,7 +17,7 @@ import {
   normalizeDirectoryPhone, parseDirectoryPhone, positiveShare, ratingFormError, scoreTone
 } from '../../utils/directory';
 import {sanitizePhoneTyping} from '../../utils/input-limits';
-import {formatPhone} from '../../utils/phone';
+import {formatPhone, phoneReading} from '../../utils/phone';
 import {siteLanguageTag} from '../../interceptors/jwt.interceptor';
 
 /**
@@ -87,10 +87,8 @@ export class DirectoryComponent implements OnInit {
 
   /** Message under the field saying how the number is read (Swiss, unknown country), null for a prefixed one. */
   get phoneReading(): string | null {
-    const phone = parseDirectoryPhone(this.phoneInput);
-    if (phone?.kind === 'swiss') return this.languageService.msg('directory_phone_swiss', { phone: formatPhone(phone.value) });
-    if (phone?.kind === 'unknown_country') return this.languageService.msg('directory_phone_unknown_country', { phone: phone.value });
-    return null;
+    const reading = phoneReading(parseDirectoryPhone(this.phoneInput));
+    return reading ? this.languageService.msg(reading.key, { phone: reading.phone }) : null;
   }
 
   get phoneInvalid(): boolean {
