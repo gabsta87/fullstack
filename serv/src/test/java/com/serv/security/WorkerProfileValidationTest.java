@@ -63,8 +63,21 @@ class WorkerProfileValidationTest extends IntegrationTest {
         patchProfile(Map.of(field, "'; DROP TABLE users; --")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName("Phone numbers are stored like the directory's: Swiss without prefix when valid, otherwise digits as typed")
+    void phoneStoredForm() throws Exception {
+        patchProfile(Map.of("phone", "0791234567")).andExpect(status().isOk());
+        assertThat(fresh().getPhone()).isEqualTo("+41791234567");
+        patchProfile(Map.of("phone", "0033612345678")).andExpect(status().isOk());
+        assertThat(fresh().getPhone()).isEqualTo("+33612345678");
+        patchProfile(Map.of("phone", "015123456789")).andExpect(status().isOk());
+        assertThat(fresh().getPhone()).isEqualTo("015123456789");
+        patchProfile(Map.of("phone", "")).andExpect(status().isOk());
+        assertThat(fresh().getPhone()).isNull();
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"12345", "phone", "+41 79 123", "0041-79-123", "+123456789012345678901", "<script>"})
+    @ValueSource(strings = {"+99912345678", "+4112345", "12345", "phone", "+41 79 123", "0041-79-123", "+123456789012345678901", "<script>"})
     @DisplayName("Invalid phone numbers are rejected")
     void invalidPhone(String phone) throws Exception {
         patchProfile(Map.of("phone", phone)).andExpect(status().isBadRequest());

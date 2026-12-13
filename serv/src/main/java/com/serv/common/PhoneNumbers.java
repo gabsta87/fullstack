@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Phone numbers of the directory, as stored, so that every way of typing the same number gives the same entry
- * (same rules as front/.../utils/directory.ts):
+ * Phone numbers as stored (directory entries, advertisers' numbers), so that every way of typing the same number
+ * gives the same value (same rules as front/.../utils/phone.ts):
  * <ul>
  *   <li>with an international prefix ("+33 6…", "0033 6…"): any country, must be a valid number, E.164 form
  *       ("+33612345678");</li>

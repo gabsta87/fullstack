@@ -850,8 +850,11 @@
       "comment_rejected_short": "Refused by an admin",
       "admin_directory_search": "Phone number, #entry, or advertiser pseudo / e-mail",
       "admin_directory_sort": "Sort on this column (again: the other way)",
-      "directory_phone_swiss": "Read as a Swiss number: {phone}. From another country? Type its prefix (+33…).",
-      "directory_phone_unknown_country": "Country unknown, the number is kept as typed ({phone}). Type its prefix (+33…) so that it is recognized."
+      "phone_read_swiss": "Read as a Swiss number: {phone}. From another country? Type its prefix (+33…).",
+      "phone_read_unknown_country": "Country unknown, the number is kept as typed ({phone}). Type its prefix (+33…) so that it is recognized.",
+      "media_delete_all": "Delete all my photos and videos",
+      "media_delete_all_confirm": "Delete all your published photos and videos? This cannot be undone. Your profile will no longer appear in the gallery until you add photos again.",
+      "media_delete_all_error": "Your photos could not be deleted. Please try again."
     },
     "support": {
       "title": "Messages",
@@ -1789,8 +1792,11 @@
       "comment_rejected_short": "Refusé par un admin",
       "admin_directory_search": "Numéro de téléphone, #fiche, ou pseudo / e-mail de l'annonceur",
       "admin_directory_sort": "Trier sur cette colonne (encore : dans l'autre sens)",
-      "directory_phone_swiss": "Lu comme un numéro suisse : {phone}. D'un autre pays ? Tapez son indicatif (+33…).",
-      "directory_phone_unknown_country": "Pays inconnu, le numéro est gardé tel quel ({phone}). Tapez son indicatif (+33…) pour qu'il soit reconnu."
+      "phone_read_swiss": "Lu comme un numéro suisse : {phone}. D'un autre pays ? Tapez son indicatif (+33…).",
+      "phone_read_unknown_country": "Pays inconnu, le numéro est gardé tel quel ({phone}). Tapez son indicatif (+33…) pour qu'il soit reconnu.",
+      "media_delete_all": "Supprimer toutes mes photos et vidéos",
+      "media_delete_all_confirm": "Supprimer toutes vos photos et vidéos publiées ? C'est définitif. Votre profil n'apparaîtra plus dans la galerie tant que vous n'aurez pas remis de photos.",
+      "media_delete_all_error": "Vos photos n'ont pas pu être supprimées. Réessayez."
     },
     "support": {
       "title": "Messages",
@@ -2723,8 +2729,11 @@
       "comment_rejected_short": "Von einem Admin abgelehnt",
       "admin_directory_search": "Telefonnummer, #Eintrag, oder Pseudonym / E-Mail des Inserenten",
       "admin_directory_sort": "Nach dieser Spalte sortieren (erneut: umgekehrt)",
-      "directory_phone_swiss": "Als Schweizer Nummer gelesen: {phone}. Aus einem anderen Land? Geben Sie die Vorwahl ein (+33…).",
-      "directory_phone_unknown_country": "Land unbekannt, die Nummer wird so gespeichert ({phone}). Geben Sie die Vorwahl ein (+33…), damit sie erkannt wird."
+      "phone_read_swiss": "Als Schweizer Nummer gelesen: {phone}. Aus einem anderen Land? Geben Sie die Vorwahl ein (+33…).",
+      "phone_read_unknown_country": "Land unbekannt, die Nummer wird so gespeichert ({phone}). Geben Sie die Vorwahl ein (+33…), damit sie erkannt wird.",
+      "media_delete_all": "Alle meine Fotos und Videos löschen",
+      "media_delete_all_confirm": "Alle veröffentlichten Fotos und Videos löschen? Dies ist endgültig. Ihr Profil erscheint erst wieder in der Galerie, wenn Sie neue Fotos hinzufügen.",
+      "media_delete_all_error": "Ihre Fotos konnten nicht gelöscht werden. Bitte erneut versuchen."
     },
     "support": {
       "title": "Nachrichten",
@@ -3657,8 +3666,11 @@
       "comment_rejected_short": "Rechazado por un admin",
       "admin_directory_search": "Número de teléfono, #ficha, o seudónimo / e-mail del anunciante",
       "admin_directory_sort": "Ordenar por esta columna (otra vez: al revés)",
-      "directory_phone_swiss": "Leído como número suizo: {phone}. ¿De otro país? Escriba su prefijo (+33…).",
-      "directory_phone_unknown_country": "País desconocido, el número se guarda tal cual ({phone}). Escriba su prefijo (+33…) para que se reconozca."
+      "phone_read_swiss": "Leído como número suizo: {phone}. ¿De otro país? Escriba su prefijo (+33…).",
+      "phone_read_unknown_country": "País desconocido, el número se guarda tal cual ({phone}). Escriba su prefijo (+33…) para que se reconozca.",
+      "media_delete_all": "Eliminar todas mis fotos y vídeos",
+      "media_delete_all_confirm": "¿Eliminar todas sus fotos y vídeos publicados? Es definitivo. Su perfil no aparecerá en la galería hasta que vuelva a añadir fotos.",
+      "media_delete_all_error": "No se pudieron eliminar sus fotos. Inténtelo de nuevo."
     },
     "support": {
       "title": "Mensajes",
@@ -4591,8 +4603,11 @@
       "comment_rejected_short": "Recusado por um admin",
       "admin_directory_search": "Número de telefone, #ficha, ou pseudónimo / e-mail do anunciante",
       "admin_directory_sort": "Ordenar por esta coluna (de novo: ao contrário)",
-      "directory_phone_swiss": "Lido como número suíço: {phone}. De outro país? Escreva o indicativo (+33…).",
-      "directory_phone_unknown_country": "País desconhecido, o número é guardado tal como está ({phone}). Escreva o indicativo (+33…) para ser reconhecido."
+      "phone_read_swiss": "Lido como número suíço: {phone}. De outro país? Escreva o indicativo (+33…).",
+      "phone_read_unknown_country": "País desconhecido, o número é guardado tal como está ({phone}). Escreva o indicativo (+33…) para ser reconhecido.",
+      "media_delete_all": "Eliminar todas as minhas fotos e vídeos",
+      "media_delete_all_confirm": "Eliminar todas as suas fotos e vídeos publicados? É definitivo. O seu perfil deixará de aparecer na galeria até voltar a adicionar fotos.",
+      "media_delete_all_error": "Não foi possível eliminar as suas fotos. Tente novamente."
     },
     "support": {
       "title": "Mensagens",
@@ -5525,8 +5540,11 @@
       "comment_rejected_short": "Rifiutato da un admin",
       "admin_directory_search": "Numero di telefono, #scheda, o pseudonimo / e-mail dell'inserzionista",
       "admin_directory_sort": "Ordina per questa colonna (di nuovo: al contrario)",
-      "directory_phone_swiss": "Letto come numero svizzero: {phone}. Di un altro paese? Digita il prefisso (+33…).",
-      "directory_phone_unknown_country": "Paese sconosciuto, il numero viene salvato così ({phone}). Digita il prefisso (+33…) perché sia riconosciuto."
+      "phone_read_swiss": "Letto come numero svizzero: {phone}. Di un altro paese? Digita il prefisso (+33…).",
+      "phone_read_unknown_country": "Paese sconosciuto, il numero viene salvato così ({phone}). Digita il prefisso (+33…) perché sia riconosciuto.",
+      "media_delete_all": "Elimina tutte le mie foto e i miei video",
+      "media_delete_all_confirm": "Eliminare tutte le foto e i video pubblicati? È definitivo. Il profilo non apparirà più nella galleria finché non aggiungerai di nuovo delle foto.",
+      "media_delete_all_error": "Impossibile eliminare le foto. Riprova."
     },
     "support": {
       "title": "Messaggi",
@@ -6459,8 +6477,11 @@
       "comment_rejected_short": "Отклонён администратором",
       "admin_directory_search": "Номер телефона, #запись или псевдоним / e-mail рекламодателя",
       "admin_directory_sort": "Сортировать по этому столбцу (ещё раз: в обратном порядке)",
-      "directory_phone_swiss": "Распознан как швейцарский номер: {phone}. Из другой страны? Введите код страны (+33…).",
-      "directory_phone_unknown_country": "Страна неизвестна, номер сохраняется как есть ({phone}). Введите код страны (+33…), чтобы его распознать."
+      "phone_read_swiss": "Распознан как швейцарский номер: {phone}. Из другой страны? Введите код страны (+33…).",
+      "phone_read_unknown_country": "Страна неизвестна, номер сохраняется как есть ({phone}). Введите код страны (+33…), чтобы его распознать.",
+      "media_delete_all": "Удалить все мои фото и видео",
+      "media_delete_all_confirm": "Удалить все опубликованные фото и видео? Это необратимо. Профиль не будет показан в галерее, пока вы снова не добавите фото.",
+      "media_delete_all_error": "Не удалось удалить фото. Попробуйте ещё раз."
     },
     "support": {
       "title": "Сообщения",
@@ -7393,8 +7414,11 @@
       "comment_rejected_short": "Відхилено адміністратором",
       "admin_directory_search": "Номер телефону, #запис або псевдонім / e-mail рекламодавця",
       "admin_directory_sort": "Сортувати за цим стовпцем (ще раз: у зворотному порядку)",
-      "directory_phone_swiss": "Розпізнано як швейцарський номер: {phone}. З іншої країни? Введіть код країни (+33…).",
-      "directory_phone_unknown_country": "Країна невідома, номер зберігається як є ({phone}). Введіть код країни (+33…), щоб його розпізнати."
+      "phone_read_swiss": "Розпізнано як швейцарський номер: {phone}. З іншої країни? Введіть код країни (+33…).",
+      "phone_read_unknown_country": "Країна невідома, номер зберігається як є ({phone}). Введіть код країни (+33…), щоб його розпізнати.",
+      "media_delete_all": "Видалити всі мої фото та відео",
+      "media_delete_all_confirm": "Видалити всі опубліковані фото та відео? Це остаточно. Профіль не показуватиметься в галереї, доки ви знову не додасте фото.",
+      "media_delete_all_error": "Не вдалося видалити фото. Спробуйте ще раз."
     },
     "support": {
       "title": "Повідомлення",
@@ -8327,8 +8351,11 @@
       "comment_rejected_short": "رفضه أحد المشرفين",
       "admin_directory_search": "رقم الهاتف، #السجل، أو اسم المعلن المستعار / بريده",
       "admin_directory_sort": "الترتيب حسب هذا العمود (مرة أخرى: بالعكس)",
-      "directory_phone_swiss": "قُرئ كرقم سويسري: {phone}. من بلد آخر؟ اكتب رمزه الدولي (+33…).",
-      "directory_phone_unknown_country": "البلد غير معروف، يُحفظ الرقم كما هو ({phone}). اكتب رمزه الدولي (+33…) ليتم التعرف عليه."
+      "phone_read_swiss": "قُرئ كرقم سويسري: {phone}. من بلد آخر؟ اكتب رمزه الدولي (+33…).",
+      "phone_read_unknown_country": "البلد غير معروف، يُحفظ الرقم كما هو ({phone}). اكتب رمزه الدولي (+33…) ليتم التعرف عليه.",
+      "media_delete_all": "حذف كل صوري ومقاطع الفيديو",
+      "media_delete_all_confirm": "حذف كل الصور ومقاطع الفيديو المنشورة؟ لا يمكن التراجع. لن يظهر ملفك في المعرض حتى تضيف صورًا من جديد.",
+      "media_delete_all_error": "تعذّر حذف صورك. حاول مرة أخرى."
     },
     "support": {
       "title": "الرسائل",

@@ -270,6 +270,10 @@ public class AccountControllerWorker {
         Worker worker = getWorkerWithPhotos(workerArg);
 
         // 1. Validate and resolve everything first: an invalid field must not leave a half-updated profile.
+        // Phone: same stored form as the directory (E.164, or digits only when the country is unknown)
+        String phone = req.phone() == null || req.phone().isBlank() ? null
+                : com.serv.common.PhoneNumbers.normalize(req.phone())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number."));
         BodyType bodyType = parseEnum(BodyType.class, req.bodyType());
         EyeColor eyeColor = parseEnum(EyeColor.class, req.eyeColor());
         HairColor hairColor = parseEnum(HairColor.class, req.hairColor());
@@ -314,7 +318,7 @@ public class AccountControllerWorker {
         if (req.bodyType() != null) worker.setBodyType(bodyType);
         if (req.eyeColor() != null) worker.setEyeColor(eyeColor);
         if (req.hairColor() != null) worker.setHairColor(hairColor);
-        if (req.phone() != null) worker.setPhone(blankToNull(req.phone()));
+        if (req.phone() != null) worker.setPhone(phone);
         if (mainPhoto != null) worker.setMainPhoto(mainPhoto);
         if (services != null) worker.setServices(services);
 
@@ -472,6 +476,30 @@ public class AccountControllerWorker {
 
         Worker savedWorker = workerRepository.save(worker);
 
+        return ResponseEntity.ok(WorkerFullProfileDTO.from(savedWorker));
+    }
+
+    /**
+     * DELETE /account/worker/media: every published photo and video of the advertiser, files included (the account
+     * itself is never deleted: its identity documents are kept). Certification photos are not published, they stay.
+     */
+    @DeleteMapping("/media")
+    public ResponseEntity<WorkerFullProfileDTO> deleteAllMedia(Worker workerArg) {
+        Worker worker = getWorkerWithPhotos(workerArg);
+        List<Photo> photos = worker.getPhotos().stream().filter(p -> p.getType() == PhotoType.GALLERY).toList();
+        List<Video> videos = List.copyOf(worker.getVideos());
+        for (Photo photo : photos) {
+            mediaStorageService.deletePhotoFiles(worker.getId(), photo);
+            worker.removePhoto(photo);
+        }
+        for (Video video : videos) {
+            mediaStorageService.deleteVideo(worker.getId(), video);
+            worker.removeVideo(video);
+        }
+        worker.setMainPhoto(null);
+        this.setWorkerProfileCompleteness(worker);
+        Worker savedWorker = workerRepository.save(worker);
+        log.info("Worker {} deleted all their media ({} photos, {} videos)", worker.getId(), photos.size(), videos.size());
         return ResponseEntity.ok(WorkerFullProfileDTO.from(savedWorker));
     }
 

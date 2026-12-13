@@ -156,6 +156,14 @@ export class WorkerAccountService {
     return updatedAccount;
   }
 
+  /** Every published photo and video (certification photos stay). */
+  async deleteAllMedia(): Promise<WorkerPrivateProfile> {
+    const updatedAccount = await firstValueFrom(this.http.delete<WorkerPrivateProfile>(`${this.base}/media`));
+    this.accountSubject.next(updatedAccount);
+    void this.refreshStorage();
+    return updatedAccount;
+  }
+
   async deleteVideo(videoId: string): Promise<WorkerPrivateProfile> {
     const updatedAccount = await firstValueFrom(this.http.delete<WorkerPrivateProfile>(`${this.base}/videos/${videoId}`));
     this.accountSubject.next(updatedAccount);
