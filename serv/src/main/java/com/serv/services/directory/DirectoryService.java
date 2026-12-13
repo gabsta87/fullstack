@@ -2,107 +2,136 @@ package com.serv.services.directory;
 
 import com.serv.common.DirectoryCategory;
 import com.serv.common.InputLimits;
+import com.serv.common.PhoneNumbers;
 import com.serv.common.SettingKey;
-import com.serv.database.entities.*;
+import com.serv.database.entities.Admin;
+import com.serv.database.entities.DirectoryAccess;
+import com.serv.database.entities.DirectoryPhoneEntry;
+import com.serv.database.entities.DirectoryRating;
+import com.serv.database.entities.Worker;
 import com.serv.database.repositories.DirectoryAccessRepository;
-import com.serv.database.repositories.DirectoryConfigRepository;
+import com.serv.database.repositories.DirectoryPhoneEntryRepository;
+import com.serv.database.repositories.DirectoryRatingRepository;
 import com.serv.database.repositories.UserRepository;
 import com.serv.dto.DirectoryDTO.*;
 import com.serv.requests.DirectoryRequests;
+import com.serv.services.AbuseProtectionService;
 import com.serv.services.AdminAuditService;
 import com.serv.services.SettingsService;
-import com.serv.services.SseStreamService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Venus side of the phone directory: who may use it and when, and the link between the advertisers'
- * accounts and their pseudonyms there.
+ * The phone directory: advertisers rate the phone numbers of their clients and look a number up before meeting
+ * someone.
  * <ul>
- *   <li>Access: from the first visit, the initial period set by the admins; then each new rating (a number
- *       not rated before) opens a few days, counted from that rating (not added up).</li>
- *   <li>Ratings, new or changed, are spaced by a waiting time set by the admins. Rating needs no access:
- *       it is how access is earned. Withdrawing one's rating is always allowed.</li>
- *   <li>Authors are sent as a pseudonym (keyed hash of the account id): the directory never sees an
- *       account; the admins see who wrote what through Venus.</li>
+ *   <li>One rating per author and number; rating again replaces it, the author can withdraw it.</li>
+ *   <li>Positive (4-5), neutral (3) and negative (1-2) ratings. Negative ones are shown only once a number has
+ *       {@link #MIN_NEGATIVES_SHOWN} of them (different authors): one person alone cannot brand a number.</li>
+ *   <li>Reasons only on ratings of 3 or less; "other" needs a comment. Ratings hidden by an admin are neither
+ *       shown nor counted.</li>
+ *   <li>Access: from the first visit, the initial period set by the admins; then each new rating (a number not rated
+ *       before) opens a few days, counted from that rating (not added up). Ratings, new or changed, are spaced by a
+ *       waiting time set by the admins. Rating needs no access: it is how access is earned. Lookups are limited per
+ *       day (AbuseProtectionService).</li>
+ *   <li>Lookups never say who wrote a rating; the admins see the author's account.</li>
  * </ul>
- * Logs never contain phone hashes, pseudonyms or comments: only account ids.
+ * Logs never contain phone numbers or comments: only account, rating and entry ids.
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DirectoryService {
 
-    static final String CONFIG_UPDATED_EVENT = "SETTINGS_UPDATED";
+    /** Highest score counted as negative. */
+    static final int NEGATIVE_MAX_SCORE = 2;
+    /** Negative ratings of a number are shown (and counted) only from this many. */
+    static final int MIN_NEGATIVES_SHOWN = 2;
+    /** The most advertisers one moderation search matches. */
+    static final int SEARCH_AUTHORS_MAX = 100;
+    private static final Pattern ENTRY_QUERY = Pattern.compile("#?\\s*(\\d{1,18})");
+    /** Placeholder for the "in" list when no author is asked (an empty list is not valid SQL everywhere). */
+    private static final List<UUID> NO_AUTHORS = List.of(new UUID(0, 0));
 
-    private final DirectoryClient client;
     private final DirectoryAccessRepository accessRepository;
-    private final DirectoryConfigRepository configRepository;
+    private final DirectoryPhoneEntryRepository entryRepository;
+    private final DirectoryRatingRepository ratingRepository;
     private final UserRepository userRepository;
     private final SettingsService settings;
+    private final AbuseProtectionService abuse;
     private final AdminAuditService audit;
-    private final SseStreamService sse;
-    private final DirectoryKeys keys;
-    private final boolean allowHttp;
-
-    public DirectoryService(DirectoryClient client, DirectoryAccessRepository accessRepository,
-                            DirectoryConfigRepository configRepository, UserRepository userRepository,
-                            SettingsService settings, AdminAuditService audit, SseStreamService sse,
-                            DirectoryKeys keys, @Value("${app.directory.allow-http:false}") boolean allowHttp) {
-        this.client = client;
-        this.accessRepository = accessRepository;
-        this.configRepository = configRepository;
-        this.userRepository = userRepository;
-        this.settings = settings;
-        this.audit = audit;
-        this.sse = sse;
-        this.keys = keys;
-        this.allowHttp = allowHttp;
-    }
 
     // ── Advertisers ──────────────────────────────────────────────────────────
 
     /** Also starts the initial access on the advertiser's first visit. */
     @Transactional
     public Status status(Worker worker) {
-        if (!isAvailable()) {
-            return new Status(false, false, null, null,
-                    settings.get(SettingKey.DIRECTORY_ACCESS_DAYS_PER_RATING),
-                    settings.get(SettingKey.DIRECTORY_RATING_INTERVAL_MINUTES));
-        }
         return statusOf(accessOf(worker), Instant.now());
     }
 
     @Transactional
-    public LookupResult lookup(Worker worker, String phoneHash) {
-        String url = requireAvailable(worker);
+    public LookupResult lookup(Worker worker, String rawPhone) {
+        requireUnlocked(worker);
+        String phone = phoneOf(rawPhone);
         DirectoryAccess access = accessOf(worker);
         Instant now = Instant.now();
         if (!now.isBefore(accessUntil(access))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Rate a number to open the directory again.");
         }
+        if (!abuse.tryDirectoryLookup(worker.getId())) {
+            log.warn("SECURITY directory lookup limit reached by worker {}", worker.getId());
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many lookups today.");
+        }
         log.info("DIRECTORY lookup by worker {}", worker.getId());
-        return client.lookup(url, phoneHash, access.getAuthorRef());
+
+        Optional<DirectoryPhoneEntry> entry = entryRepository.findByPhone(phone);
+        if (entry.isEmpty()) return empty(null);
+        List<DirectoryRating> all = ratingRepository.findByEntry(entry.get());
+        DirectoryRating mine = all.stream()
+                .filter(r -> r.getAuthor() != null && r.getAuthor().getId().equals(worker.getId()))
+                .findFirst().orElse(null);
+        List<DirectoryRating> visible = all.stream().filter(r -> !r.isHidden()).toList();
+
+        long negatives = visible.stream().filter(r -> r.getScore() <= NEGATIVE_MAX_SCORE).count();
+        boolean showNegatives = negatives >= MIN_NEGATIVES_SHOWN;
+        List<DirectoryRating> shown = visible.stream()
+                .filter(r -> showNegatives || r.getScore() > NEGATIVE_MAX_SCORE)
+                .sorted(Comparator.comparing(DirectoryRating::getUpdatedAt).reversed())
+                .toList();
+        if (shown.isEmpty()) return empty(mine);
+
+        int positive = (int) shown.stream().filter(r -> r.getScore() >= 4).count();
+        int negative = (int) shown.stream().filter(r -> r.getScore() <= NEGATIVE_MAX_SCORE).count();
+        int neutral = shown.size() - positive - negative;
+        double average = shown.stream().mapToInt(DirectoryRating::getScore).average().orElse(0);
+        Map<DirectoryCategory, Integer> categories = new EnumMap<>(DirectoryCategory.class);
+        shown.forEach(r -> r.getCategories().forEach(c -> categories.merge(c, 1, Integer::sum)));
+
+        return new LookupResult(true, shown.size(), positive, neutral, negative, Math.round(average * 10) / 10.0,
+                categories, shown.stream().map(Review::of).toList(), MyRating.of(mine));
+    }
+
+    private static LookupResult empty(DirectoryRating mine) {
+        return new LookupResult(false, 0, 0, 0, 0, null, Map.of(), List.of(), MyRating.of(mine));
     }
 
     @Transactional
     public Status rate(Worker worker, DirectoryRequests.Rating request) {
-        String url = requireAvailable(worker);
+        requireUnlocked(worker);
+        String phone = phoneOf(request.phone());
         Set<DirectoryCategory> categories = request.categories() == null ? Set.of() : request.categories();
         String comment = request.comment() == null || request.comment().isBlank() ? null : request.comment().trim();
         if (request.score() >= 4 && !categories.isEmpty()) {
@@ -120,63 +149,72 @@ public class DirectoryService {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Please wait before rating again.");
         }
 
-        Saved saved = client.rate(url, request.phoneHash(), access.getAuthorRef(), request.score(), categories, comment);
+        DirectoryPhoneEntry entry = entryRepository.findByPhone(phone)
+                .orElseGet(() -> entryRepository.save(new DirectoryPhoneEntry(phone)));
+        DirectoryRating rating = ratingRepository.findByEntryAndAuthorId(entry, worker.getId())
+                .orElseGet(() -> new DirectoryRating(entry, worker));
+        boolean created = rating.getId() == null;
+        rating.update(request.score(), categories, comment);
+        ratingRepository.save(rating);
+
         access.setLastRatingAt(now);
-        if (saved.created()) access.setLastPublicationAt(now);
+        if (created) access.setLastPublicationAt(now);
         accessRepository.save(access);
-        log.info("DIRECTORY rating {} by worker {}", saved.created() ? "added" : "changed", worker.getId());
+        log.info("DIRECTORY rating {} {} by worker {} on entry {}", rating.getId(), created ? "added" : "changed",
+                worker.getId(), entry.getId());
         return statusOf(access, now);
     }
 
+    /** The author withdraws their rating (always allowed). A number left without any rating is forgotten. */
     @Transactional
-    public void remove(Worker worker, String phoneHash) {
-        String url = requireAvailable(worker);
-        client.remove(url, phoneHash, accessOf(worker).getAuthorRef());
-        log.info("DIRECTORY rating withdrawn by worker {}", worker.getId());
+    public void remove(Worker worker, String rawPhone) {
+        requireUnlocked(worker);
+        DirectoryPhoneEntry entry = entryRepository.findByPhone(phoneOf(rawPhone))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No rating."));
+        DirectoryRating rating = ratingRepository.findByEntryAndAuthorId(entry, worker.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No rating."));
+        deleteRating(rating);
+        log.info("DIRECTORY rating {} withdrawn by worker {}", rating.getId(), worker.getId());
     }
 
     // ── Admins ───────────────────────────────────────────────────────────────
 
-    /** What the admin filters on, for the directory: some authors (null: every one) and one number. */
-    private record Filter(List<String> authorRefs, Long entryId) {}
-
-    /** The most advertisers one search sends to the directory (the directory refuses more). */
-    static final int SEARCH_AUTHORS_MAX = 100;
-    private static final java.util.regex.Pattern NUMBER_QUERY = java.util.regex.Pattern.compile("#?\\s*(\\d{1,18})");
+    /** What the admin filters on: some authors (null: every one) and one number. */
+    private record Filter(List<UUID> authorIds, Long entryId) {}
 
     /**
-     * The admin's filters: one account (workerId), one number (entryId), and a search — "#12" or "12" is a number,
-     * anything else finds the advertisers whose pseudo or e-mail contains it. Empty when nothing can match (an
-     * account that never used the directory, no advertiser found, two different numbers): the directory is not asked.
+     * The admin's filters: one account (workerId), one number (entryId), and a search: a phone number (PhoneNumbers: 6 digits
+     * or more), "#12" or "12" (an entry), anything else finds the advertisers whose pseudo or e-mail contains it. Empty when nothing can
+     * match (unknown number, no advertiser found, two different numbers).
      */
     private Optional<Filter> filter(UUID workerId, Long entryId, String query) {
-        List<String> refs = null;
-        if (workerId != null) {
-            Optional<DirectoryAccess> access = accessRepository.findById(workerId);
-            if (access.isEmpty()) return Optional.empty(); // never used the directory
-            refs = List.of(access.get().getAuthorRef());
-        }
+        List<UUID> authors = workerId == null ? null : List.of(workerId);
         String q = query == null ? "" : query.strip();
         if (q.length() > InputLimits.SEARCH_MAX) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search too long.");
         }
-        if (!q.isEmpty()) {
-            var number = NUMBER_QUERY.matcher(q);
-            if (number.matches()) {
-                long asked = Long.parseLong(number.group(1));
-                if (entryId != null && entryId != asked) return Optional.empty();
-                entryId = asked;
-            } else {
-                String pattern = "%" + q.toLowerCase(Locale.ROOT)
-                        .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
-                List<String> found = accessRepository.findAuthorRefsByNameOrEmail(pattern,
-                        org.springframework.data.domain.PageRequest.of(0, SEARCH_AUTHORS_MAX));
-                if (refs != null) found = found.stream().filter(refs::contains).toList();
-                if (found.isEmpty()) return Optional.empty();
-                refs = found;
-            }
+        if (q.isEmpty()) return Optional.of(new Filter(authors, entryId));
+
+        Optional<String> phone = PhoneNumbers.normalize(q);
+        var entryQuery = ENTRY_QUERY.matcher(q);
+        Long asked = null;
+        if (phone.isPresent()) {
+            Optional<DirectoryPhoneEntry> entry = entryRepository.findByPhone(phone.get());
+            if (entry.isEmpty()) return Optional.empty();
+            asked = entry.get().getId();
+        } else if (entryQuery.matches()) {
+            asked = Long.parseLong(entryQuery.group(1));
         }
-        return Optional.of(new Filter(refs, entryId));
+        if (asked != null) {
+            if (entryId != null && !entryId.equals(asked)) return Optional.empty();
+            return Optional.of(new Filter(authors, asked));
+        }
+
+        String pattern = "%" + q.toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        List<UUID> found = accessRepository.findWorkerIdsByNameOrEmail(pattern, PageRequest.of(0, SEARCH_AUTHORS_MAX));
+        if (authors != null) found = found.stream().filter(authors::contains).toList();
+        if (found.isEmpty()) return Optional.empty();
+        return Optional.of(new Filter(found, entryId));
     }
 
     private static void checkPage(int page, int size) {
@@ -185,20 +223,17 @@ public class DirectoryService {
         }
     }
 
-    /**
-     * Ratings with their author's account. Filters: one author (account id), one number (entry id), hidden, and a
-     * search (see filter).
-     */
+    /** Ratings with their number and their author's account, newest change first (see filter). */
     @Transactional(readOnly = true)
     public Page<AdminRating> search(UUID workerId, Long entryId, Boolean hidden, String query, int page, int size) {
         checkPage(page, size);
-        String url = requireUrl();
         Optional<Filter> filter = filter(workerId, entryId, query);
         if (filter.isEmpty()) return new Page<>(List.of(), 0, page, size, null);
-        Page<ModerationRating> result = client.search(url, filter.get().authorRefs(), filter.get().entryId(), hidden, page, size);
-        Map<String, Author> authors = authorsOf(result.items().stream().map(ModerationRating::authorRef).toList());
-        return new Page<>(result.items().stream().map(r -> AdminRating.of(r, authors.get(r.authorRef()))).toList(),
-                result.total(), result.page(), result.size(), result.average());
+        boolean anyAuthor = filter.get().authorIds() == null;
+        List<UUID> authors = anyAuthor ? NO_AUTHORS : filter.get().authorIds();
+        var result = ratingRepository.search(anyAuthor, authors, filter.get().entryId(), hidden, PageRequest.of(page, size));
+        return new Page<>(result.getContent().stream().map(AdminRating::of).toList(), result.getTotalElements(), page, size,
+                ratingRepository.averageScore(anyAuthor, authors, filter.get().entryId(), hidden));
     }
 
     /** The ratings grouped by author (with their account) or by number, with the same search, sorted on one column. */
@@ -207,135 +242,72 @@ public class DirectoryService {
                                          int page, int size) {
         if (by == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid grouping.");
         checkPage(page, size);
-        String url = requireUrl();
         Optional<Filter> filter = filter(null, null, query);
         if (filter.isEmpty()) return new Page<>(List.of(), 0, page, size, null);
-        Page<RatingGroup> result = client.groups(url, by, filter.get().authorRefs(), filter.get().entryId(), hidden,
-                sort == null ? GroupSort.LAST : sort, descending, page, size);
-        Map<String, Author> authors = authorsOf(result.items().stream().map(RatingGroup::authorRef).filter(Objects::nonNull).toList());
-        return new Page<>(result.items().stream()
-                .map(g -> AdminRatingGroup.of(g, g.authorRef() == null ? null : authors.get(g.authorRef()))).toList(),
-                result.total(), result.page(), result.size(), null);
+        boolean anyAuthor = filter.get().authorIds() == null;
+        List<UUID> authors = anyAuthor ? NO_AUTHORS : filter.get().authorIds();
+
+        // Sorted on an aggregate, then on the group key so that pages never overlap
+        String column = switch (sort == null ? GroupSort.LAST : sort) {
+            case LAST -> "max(r.updatedAt)";
+            case RATINGS -> "count(r)";
+            case HIDDEN -> "sum(case when r.hidden = true then 1 else 0 end)";
+            case AVERAGE -> "avg(r.score)";
+        };
+        Sort order = JpaSort.unsafe(descending ? Sort.Direction.DESC : Sort.Direction.ASC, column)
+                .andUnsafe(Sort.Direction.ASC, by == GroupBy.AUTHOR ? "r.author.id" : "r.entry.id");
+        PageRequest request = PageRequest.of(page, size, order);
+
+        if (by == GroupBy.AUTHOR) {
+            var result = ratingRepository.groupByAuthor(anyAuthor, authors, filter.get().entryId(), hidden, request);
+            Set<UUID> ids = result.getContent().stream().map(row -> (UUID) row[0]).filter(Objects::nonNull).collect(Collectors.toSet());
+            Map<UUID, Author> accounts = new HashMap<>();
+            userRepository.findAllById(ids).forEach(u -> accounts.put(u.getId(), Author.of(u)));
+            return new Page<>(result.getContent().stream().map(row -> new AdminRatingGroup(
+                    row[0] == null ? null : accounts.get((UUID) row[0]), null, null,
+                    count(row[1]), count(row[2]), average(row[3]), (Instant) row[4])).toList(),
+                    result.getTotalElements(), page, size, null);
+        }
+        var result = ratingRepository.groupByNumber(anyAuthor, authors, filter.get().entryId(), hidden, request);
+        return new Page<>(result.getContent().stream().map(row -> new AdminRatingGroup(
+                null, ((Number) row[0]).longValue(), (String) row[1],
+                count(row[2]), count(row[3]), average(row[4]), (Instant) row[5])).toList(),
+                result.getTotalElements(), page, size, null);
+    }
+
+    private static long count(Object value) {
+        return value == null ? 0 : ((Number) value).longValue();
+    }
+
+    private static Double average(Object value) {
+        return value == null ? null : ((Number) value).doubleValue();
     }
 
     @Transactional
     public AdminRating hide(Admin admin, long ratingId, String reason) {
         String cleanReason = reason == null || reason.isBlank() ? null : reason.trim();
-        ModerationRating rating = client.hide(requireUrl(), ratingId, cleanReason);
-        Author author = authorsOf(List.of(rating.authorRef())).get(rating.authorRef());
-        logModeration(admin, "DIRECTORY_RATING_HIDDEN", ratingId, author,
+        DirectoryRating rating = find(ratingId);
+        rating.hide(cleanReason);
+        ratingRepository.save(rating);
+        logModeration(admin, "DIRECTORY_RATING_HIDDEN", rating,
                 "Directory rating #" + ratingId + " hidden" + (cleanReason == null ? "" : ": " + cleanReason));
-        return AdminRating.of(rating, author);
+        return AdminRating.of(rating);
     }
 
     @Transactional
     public AdminRating unhide(Admin admin, long ratingId) {
-        ModerationRating rating = client.unhide(requireUrl(), ratingId);
-        Author author = authorsOf(List.of(rating.authorRef())).get(rating.authorRef());
-        logModeration(admin, "DIRECTORY_RATING_SHOWN", ratingId, author, "Directory rating #" + ratingId + " shown again");
-        return AdminRating.of(rating, author);
+        DirectoryRating rating = find(ratingId);
+        rating.unhide();
+        ratingRepository.save(rating);
+        logModeration(admin, "DIRECTORY_RATING_SHOWN", rating, "Directory rating #" + ratingId + " shown again");
+        return AdminRating.of(rating);
     }
 
     @Transactional
     public void delete(Admin admin, long ratingId) {
-        client.delete(requireUrl(), ratingId);
-        logModeration(admin, "DIRECTORY_RATING_DELETED", ratingId, null, "Directory rating #" + ratingId + " deleted");
-    }
-
-    @Transactional(readOnly = true)
-    public Config config() {
-        Optional<DirectoryConfig> stored = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID);
-        String url = stored.map(DirectoryConfig::getUrl).orElse(null);
-        LocalDateTime pairedAt = keys.apiKeyFromEnvironment() ? null : stored.map(DirectoryConfig::getPairedAt).orElse(null);
-        // Rows paired before keyChangedAt existed: pairedAt was moved forward by each renewal
-        LocalDateTime keyChangedAt = pairedAt == null ? null : stored.map(DirectoryConfig::getKeyChangedAt).orElse(pairedAt);
-        Boolean reachable = url == null ? null : client.isHealthy(url);
-        Boolean keyAccepted = Boolean.TRUE.equals(reachable) ? client.keyAccepted(url) : null;
-        return new Config(url, client.hasKey() && hasAuthorKey(), reachable, keyAccepted,
-                keys.apiKeyFromEnvironment(), pairedAt, keyChangedAt, allowHttp);
-    }
-
-    /**
-     * Admins. Pairs with the directory at this address: the code is the one written in its logs,
-     * the key is drawn here and stored once the directory accepted it (never logged nor returned).
-     */
-    @Transactional
-    public Config pair(Admin admin, String rawUrl, String code) {
-        String url = normalizeUrl(rawUrl, allowHttp);
-        if (url == null) throw invalidUrl();
-        if (keys.apiKeyFromEnvironment()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The key is set by DIRECTORY_API_KEY: no pairing.");
-        }
-        String key = DirectoryKeys.newKey();
-        client.pair(url, code, key);
-
-        DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElseGet(DirectoryConfig::new);
-        String previous = config.getUrl();
-        config.setUrl(url);
-        config.setApiKey(key);
-        config.setPairedAt(LocalDateTime.now());
-        config.setKeyChangedAt(config.getPairedAt());
-        config.setUpdatedAt(config.getPairedAt());
-        config.setUpdatedBy(admin.getId());
-        ensureAuthorKey(config);
-        configRepository.save(config);
-        audit.log(admin, "DIRECTORY_PAIRED", Map.of("type", "DIRECTORY", "url", url),
-                "Paired with the directory " + url + (Objects.equals(previous, url) ? "" : " (was " + previous + ")"), null);
-        sse.broadcastAdminEvent(CONFIG_UPDATED_EVENT, "");
-        return config();
-    }
-
-    /** Admins: a new key replaces the paired one (the current one authenticates the change). */
-    @Transactional
-    public Config renewKey(Admin admin) {
-        DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElse(null);
-        if (keys.apiKeyFromEnvironment() || config == null || config.getUrl() == null || config.getApiKey() == null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "No paired directory.");
-        }
-        String key = DirectoryKeys.newKey();
-        client.changeKey(config.getUrl(), key);
-        config.setApiKey(key);
-        config.setKeyChangedAt(LocalDateTime.now());
-        config.setUpdatedAt(config.getKeyChangedAt());
-        config.setUpdatedBy(admin.getId());
-        configRepository.save(config);
-        audit.log(admin, "DIRECTORY_KEY_RENEWED", Map.of("type", "DIRECTORY", "url", config.getUrl()),
-                "Directory key renewed", null);
-        sse.broadcastAdminEvent(CONFIG_UPDATED_EVENT, "");
-        return config();
-    }
-
-    /**
-     * Admins. Empty removes the address. A new address drops the paired key (it is never sent to another
-     * server): that directory must be paired. With DIRECTORY_API_KEY set, that fixed key would follow the
-     * address to any server: only super admins may change it then.
-     */
-    @Transactional
-    public Config updateConfig(Admin admin, String rawUrl) {
-        String url = normalizeUrl(rawUrl, allowHttp);
-        DirectoryConfig config = configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).orElseGet(DirectoryConfig::new);
-        String previous = config.getUrl();
-        if (!Objects.equals(previous, url)) {
-            if (keys.apiKeyFromEnvironment() && !admin.isSuperAdmin()) {
-                log.warn("SECURITY admin {} tried to change the directory address while DIRECTORY_API_KEY is set", admin.getId());
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "The address is fixed while DIRECTORY_API_KEY is set.");
-            }
-            config.setUrl(url);
-            config.setApiKey(null);
-            config.setPairedAt(null);
-            config.setKeyChangedAt(null);
-            if (url != null) ensureAuthorKey(config);
-            config.setUpdatedAt(LocalDateTime.now());
-            config.setUpdatedBy(admin.getId());
-            configRepository.save(config);
-            Map<String, Object> change = new LinkedHashMap<>();
-            change.put("from", previous);
-            change.put("to", url);
-            audit.log(admin, "DIRECTORY_URL_UPDATED", Map.of("type", "DIRECTORY", "changes", Map.of("DIRECTORY_URL", change)),
-                    "Directory address: " + previous + " -> " + url, null);
-            sse.broadcastAdminEvent(CONFIG_UPDATED_EVENT, "");
-        }
-        return config();
+        DirectoryRating rating = find(ratingId);
+        logModeration(admin, "DIRECTORY_RATING_DELETED", rating, "Directory rating #" + ratingId + " deleted");
+        deleteRating(rating);
     }
 
     // ── Rules ────────────────────────────────────────────────────────────────
@@ -343,7 +315,7 @@ public class DirectoryService {
     private Status statusOf(DirectoryAccess access, Instant now) {
         Instant until = accessUntil(access);
         Instant next = nextRatingAt(access);
-        return new Status(true, now.isBefore(until), until, next != null && now.isBefore(next) ? next : null,
+        return new Status(now.isBefore(until), until, next != null && now.isBefore(next) ? next : null,
                 settings.get(SettingKey.DIRECTORY_ACCESS_DAYS_PER_RATING),
                 settings.get(SettingKey.DIRECTORY_RATING_INTERVAL_MINUTES));
     }
@@ -364,99 +336,35 @@ public class DirectoryService {
     private DirectoryAccess accessOf(Worker worker) {
         return accessRepository.findById(worker.getId()).orElseGet(() -> {
             log.info("DIRECTORY first visit of worker {}", worker.getId());
-            return accessRepository.save(new DirectoryAccess(worker.getId(), authorRefOf(worker.getId()), Instant.now()));
+            return accessRepository.save(new DirectoryAccess(worker.getId(), Instant.now()));
         });
     }
 
-    /** Pseudonym of an account in the directory: HMAC-SHA256 of its id with a key only Venus has. */
-    String authorRefOf(UUID accountId) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(keys.authorKey().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] digest = mac.doFinal(accountId.toString().getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
-        } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("HmacSHA256 unavailable", e);
-        }
+    private static String phoneOf(String raw) {
+        return PhoneNumbers.normalize(raw)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number."));
     }
 
-    private Map<String, Author> authorsOf(Collection<String> authorRefs) {
-        Set<String> refs = authorRefs.stream().filter(Objects::nonNull).collect(Collectors.toSet());
-        if (refs.isEmpty()) return Map.of();
-        Map<UUID, String> refByAccount = accessRepository.findByAuthorRefIn(refs).stream()
-                .collect(Collectors.toMap(DirectoryAccess::getWorkerId, DirectoryAccess::getAuthorRef));
-        Map<String, Author> authors = new HashMap<>();
-        userRepository.findAllById(refByAccount.keySet()).forEach(user -> authors.put(refByAccount.get(user.getId()),
-                new Author(user.getId().toString(), user.getUsername(),
-                        user.getEmail() != null ? user.getEmail().toString() : null, user.isBanned(), user.isLocked())));
-        return authors;
-    }
-
-    private void logModeration(Admin admin, String action, long ratingId, Author author, String details) {
-        // The author's account when it still exists, otherwise a snapshot naming the rating
-        Optional<VenusUser> user = author == null ? Optional.empty() : userRepository.findById(UUID.fromString(author.id()));
-        Object target = user.<Object>map(u -> u).orElse(Map.of("type", "DIRECTORY_RATING", "ratingId", ratingId));
-        audit.log(admin, action, target, details, null);
-    }
-
-    // ── Configuration ────────────────────────────────────────────────────────
-
-    public boolean isAvailable() {
-        return currentUrl() != null && client.hasKey() && hasAuthorKey();
-    }
-
-    private boolean hasAuthorKey() {
-        return keys.hasAuthorKey();
-    }
-
-    /** Without DIRECTORY_AUTHOR_KEY, the pseudonyms' key is drawn once and kept (changing it would orphan the ratings). */
-    private void ensureAuthorKey(DirectoryConfig config) {
-        if (config.getAuthorKey() == null) config.setAuthorKey(DirectoryKeys.newKey());
-    }
-
-    private String currentUrl() {
-        return configRepository.findById(DirectoryConfig.SINGLE_ROW_ID).map(DirectoryConfig::getUrl).orElse(null);
-    }
-
-    private String requireUrl() {
-        String url = currentUrl();
-        if (url == null || !client.hasKey()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The directory is unavailable.");
-        }
-        return url;
-    }
-
-    private String requireAvailable(Worker worker) {
+    private static void requireUnlocked(Worker worker) {
         if (worker.isLocked()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account locked.");
-        if (!hasAuthorKey()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The directory is unavailable.");
-        return requireUrl();
     }
 
-    /**
-     * Address of the directory: https only (http only if the server allows it, for a local test stack),
-     * no user name, password, query or fragment, which could hide another destination. Null when empty.
-     */
-    static String normalizeUrl(String raw, boolean allowHttp) {
-        if (raw == null || raw.isBlank()) return null;
-        String trimmed = raw.trim();
-        if (trimmed.length() > InputLimits.DIRECTORY_URL_MAX) throw invalidUrl();
-        URI uri;
-        try {
-            uri = new URI(trimmed);
-        } catch (URISyntaxException e) {
-            throw invalidUrl();
-        }
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-        boolean schemeOk = scheme.equals("https") || (allowHttp && scheme.equals("http"));
-        if (!schemeOk || uri.getHost() == null || uri.getRawUserInfo() != null
-                || uri.getRawQuery() != null || uri.getRawFragment() != null) {
-            throw invalidUrl();
-        }
-        String path = uri.getRawPath() == null ? "" : uri.getRawPath().replaceAll("/+$", "");
-        return scheme + "://" + uri.getHost().toLowerCase(Locale.ROOT) + (uri.getPort() == -1 ? "" : ":" + uri.getPort()) + path;
+    private DirectoryRating find(long ratingId) {
+        return ratingRepository.findById(ratingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rating not found."));
     }
 
-    private static ResponseStatusException invalidUrl() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "The address must be an https URL without parameters.");
+    private void deleteRating(DirectoryRating rating) {
+        DirectoryPhoneEntry entry = rating.getEntry();
+        ratingRepository.delete(rating);
+        ratingRepository.flush();
+        if (ratingRepository.countByEntry(entry) == 0) entryRepository.delete(entry);
+    }
+
+    /** The author's account when it still exists, otherwise a snapshot naming the rating (never the number). */
+    private void logModeration(Admin admin, String action, DirectoryRating rating, String details) {
+        Object target = rating.getAuthor() != null ? rating.getAuthor()
+                : Map.of("type", "DIRECTORY_RATING", "ratingId", rating.getId(), "entryId", rating.getEntry().getId());
+        audit.log(admin, action, target, details, null);
     }
 }

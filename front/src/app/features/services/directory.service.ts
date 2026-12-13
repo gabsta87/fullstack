@@ -3,12 +3,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryConfig, DirectoryGroupBy, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
+  DirectoryAdminRating, DirectoryAdminRatingGroup, DirectoryGroupBy, DirectoryLookup, DirectoryPage, DirectoryRatingFilter,
   DirectoryRatingRequest, DirectoryStatus, DirectoryGroupSort} from '../models/directory.model';
 
 /**
- * Phone directory, through the Venus backend (the browser never talks to the directory itself).
- * Phone hashes always travel in request bodies, never in URLs.
+ * Phone directory (served by the Venus backend). Phone numbers always travel in request bodies, never in URLs
+ * (which end up in logs).
  */
 @Injectable({ providedIn: 'root' })
 export class DirectoryService {
@@ -23,8 +23,8 @@ export class DirectoryService {
     return firstValueFrom(this.http.get<DirectoryStatus>(`${this.workerBase}/status`));
   }
 
-  lookup(phoneHash: string): Promise<DirectoryLookup> {
-    return firstValueFrom(this.http.post<DirectoryLookup>(`${this.workerBase}/lookup`, { phoneHash }));
+  lookup(phone: string): Promise<DirectoryLookup> {
+    return firstValueFrom(this.http.post<DirectoryLookup>(`${this.workerBase}/lookup`, { phone }));
   }
 
   /** Rates a number or changes one's rating; returns the new status (access, next rating). */
@@ -32,8 +32,8 @@ export class DirectoryService {
     return firstValueFrom(this.http.put<DirectoryStatus>(`${this.workerBase}/rating`, request));
   }
 
-  remove(phoneHash: string): Promise<void> {
-    return firstValueFrom(this.http.post<void>(`${this.workerBase}/rating/remove`, { phoneHash }));
+  remove(phone: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`${this.workerBase}/rating/remove`, { phone }));
   }
 
   // ── Admins ──
@@ -66,24 +66,5 @@ export class DirectoryService {
 
   delete(ratingId: number): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${this.adminBase}/ratings/${ratingId}`));
-  }
-
-  config(): Promise<DirectoryConfig> {
-    return firstValueFrom(this.http.get<DirectoryConfig>(`${this.adminBase}/config`));
-  }
-
-  /** Super admins only (the backend refuses the others). Empty removes the address. */
-  updateConfig(url: string | null): Promise<DirectoryConfig> {
-    return firstValueFrom(this.http.put<DirectoryConfig>(`${this.adminBase}/config`, { url }));
-  }
-
-  /** Super admins: pairs with the directory at this address, with the one-time code of its logs. */
-  pair(url: string, code: string): Promise<DirectoryConfig> {
-    return firstValueFrom(this.http.post<DirectoryConfig>(`${this.adminBase}/pair`, { url, code }));
-  }
-
-  /** Super admins: replaces the paired key by a new one. */
-  renewKey(): Promise<DirectoryConfig> {
-    return firstValueFrom(this.http.post<DirectoryConfig>(`${this.adminBase}/renew-key`, {}));
   }
 }

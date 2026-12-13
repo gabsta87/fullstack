@@ -61,8 +61,6 @@ class AdminRightsTest extends IntegrationTest {
         assertThat(statusOf(post("/admin/region").header("Authorization", auth)
                 .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
         assertThat(statusOf(delete("/admin/services/1").header("Authorization", auth))).isEqualTo(403);
-        assertThat(statusOf(put("/admin/directory/config").header("Authorization", auth)
-                .contentType(MediaType.APPLICATION_JSON).content("{}"))).isEqualTo(403);
         assertThat(statusOf(post("/admin/invite").header("Authorization", auth)
                 .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("email", "x@venus.test"))))).isEqualTo(403);
         Admin other = createAdmin("other@venus.test", AdminRight.MODERATION);

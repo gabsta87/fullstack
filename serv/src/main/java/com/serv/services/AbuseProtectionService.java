@@ -25,10 +25,13 @@ public class AbuseProtectionService {
     public static final Duration LOGIN_WINDOW = Duration.ofMinutes(15);
     public static final int MAX_RESET_REQUESTS = 3;
     public static final Duration RESET_WINDOW = Duration.ofHours(1);
+    /** Phone directory lookups per advertiser and day, against scraping. */
+    public static final int DIRECTORY_LOOKUPS_PER_DAY = 100;
 
     private final RateLimiter loginFailures;
     private final RateLimiter resetRequests;
     private final RateLimiter supportMessages;
+    private final RateLimiter directoryLookups;
 
     public AbuseProtectionService() {
         this(Clock.systemUTC());
@@ -38,6 +41,7 @@ public class AbuseProtectionService {
         this.loginFailures = new RateLimiter(MAX_LOGIN_FAILURES, LOGIN_WINDOW, clock);
         this.resetRequests = new RateLimiter(MAX_RESET_REQUESTS, RESET_WINDOW, clock);
         this.supportMessages = new RateLimiter(InputLimits.SUPPORT_MESSAGES_PER_HOUR, Duration.ofHours(1), clock);
+        this.directoryLookups = new RateLimiter(DIRECTORY_LOOKUPS_PER_DAY, Duration.ofDays(1), clock);
     }
 
     public boolean isLoginBlocked(String email) {
@@ -62,10 +66,16 @@ public class AbuseProtectionService {
         return supportMessages.tryAcquire(userId.toString());
     }
 
+    /** @return false if this advertiser looked up too many numbers in the last 24 hours */
+    public boolean tryDirectoryLookup(UUID workerId) {
+        return directoryLookups.tryAcquire(workerId.toString());
+    }
+
     public void clearAll() {
         loginFailures.clear();
         resetRequests.clear();
         supportMessages.clear();
+        directoryLookups.clear();
     }
 
     @Scheduled(fixedRate = 10 * 60 * 1000L)
@@ -73,6 +83,7 @@ public class AbuseProtectionService {
         loginFailures.evictExpired();
         resetRequests.evictExpired();
         supportMessages.evictExpired();
+        directoryLookups.evictExpired();
     }
 
     private static String key(String email) {

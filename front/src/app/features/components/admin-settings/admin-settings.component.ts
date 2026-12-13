@@ -8,16 +8,15 @@ import {AdminService} from '../../services/admin-service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {AdminSetting} from '../../models/common.model';
 import {changedSettings, settingsError} from '../../utils/settings-form';
-import {AdminDirectoryConfigComponent} from '../admin-directory-config/admin-directory-config.component';
 import {AdminDashboardContext} from '../admin-dashboard/admin-dashboard.context';
 
-/** Settings tab of the admin dashboard: the site's variables (read by every admin, changed with the SITE right) and the directory's address. */
+/** Settings tab of the admin dashboard: the site's variables (read by every admin, changed with the SITE right) */
 @Component({
   selector: 'admin-settings',
   templateUrl: './admin-settings.component.html',
   styleUrls: ['./admin-settings.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, FormsModule, IonButton, InputTextModule, AdminDirectoryConfigComponent]
+  imports: [CommonModule, FormsModule, IonButton, InputTextModule]
 })
 export class AdminSettingsComponent {
   readonly settings$: Observable<AdminSetting[]>;

@@ -1,35 +1,51 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { DirectoryCategory } from '../models/directory.model';
 
-/** Same default as utils/phone.ts: numbers typed without an international prefix are read as Swiss numbers. */
+/** Numbers typed without an international prefix are read as Swiss numbers when they are valid ones. */
 const DEFAULT_COUNTRY = 'CH';
+/** Mirror of PhoneNumbers (backend): what may be typed, and the digits of a number kept without a country. */
+const TYPED = /^\+?[0-9 .\-/()]+$/;
+const NATIONAL_DIGITS_MIN = 6;
+const NATIONAL_DIGITS_MAX = 15;
+const DIRECTORY_PHONE_INPUT_MAX = 32;
 
 /** Mirror of InputLimits.DIRECTORY_COMMENT_MAX (backend). */
 export const DIRECTORY_COMMENT_MAX = 1000;
 export const DIRECTORY_HIDE_REASON_MAX = 500;
 
 /**
- * The number in E.164 form ("+41791234567"), or null when it is not a valid phone number.
- * Every way of typing the same number gives the same string, hence the same hash.
+ * How a number is read: with its international prefix (any country), Swiss (no prefix, valid in Switzerland),
+ * or of an unknown country (no prefix, not Swiss: kept as typed, digits only).
  */
+export type DirectoryPhoneKind = 'international' | 'swiss' | 'unknown_country';
+
+export interface DirectoryPhone {
+  /** Stored form: E.164 ("+41791234567"), or digits only for an unknown country ("015123456789"). */
+  value: string;
+  kind: DirectoryPhoneKind;
+}
+
+/**
+ * Same rules as PhoneNumbers (backend), which checks and normalizes the number again: every way of typing the
+ * same number gives the same value. Null when it cannot be a phone number.
+ */
+export function parseDirectoryPhone(input: string | null | undefined): DirectoryPhone | null {
+  const typed = input?.trim() ?? '';
+  if (!typed || typed.length > DIRECTORY_PHONE_INPUT_MAX || !TYPED.test(typed)) return null;
+  const digits = typed.replace(/[^0-9]/g, '');
+  const international = typed.startsWith('+') || digits.startsWith('00');
+  const parsed = parsePhoneNumberFromString(typed, DEFAULT_COUNTRY);
+  if (parsed?.isValid()) return { value: parsed.number, kind: international ? 'international' : 'swiss' };
+  if (international || digits.length < NATIONAL_DIGITS_MIN || digits.length > NATIONAL_DIGITS_MAX) return null;
+  return { value: digits, kind: 'unknown_country' };
+}
+
+/** The stored form of a number (see parseDirectoryPhone), or null when it cannot be a phone number. */
 export function normalizeDirectoryPhone(input: string | null | undefined): string | null {
-  if (!input?.trim()) return null;
-  const parsed = parsePhoneNumberFromString(input.trim(), DEFAULT_COUNTRY);
-  return parsed?.isValid() ? parsed.number : null;
+  return parseDirectoryPhone(input)?.value ?? null;
 }
 
-/** Lowercase hex SHA-256 of a text (64 characters), as expected by the backend (PHONE_HASH_PATTERN). */
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-}
-
-/** The only thing sent about a number: the hash of its E.164 form. The number itself never leaves the browser. */
-export async function directoryPhoneHash(e164: string): Promise<string> {
-  return sha256Hex(e164);
-}
-
-/** Reasons are only for ratings of 3 or less (same rule as the directory service). */
+/** Reasons are only for ratings of 3 or less (same rule as the backend). */
 export function categoriesAllowed(score: number | null): boolean {
   return score !== null && score <= 3;
 }
@@ -68,27 +84,4 @@ export function scoreTone(score: number): 'positive' | 'neutral' | 'negative' {
 /** Share of positive ratings among the shown ones, in percent (null without ratings). */
 export function positiveShare(positive: number, total: number): number | null {
   return total > 0 ? Math.round(positive * 100 / total) : null;
-}
-
-/** Mirror of InputLimits.DIRECTORY_PAIRING_CODE_PATTERN: 12 letters or digits; dashes, spaces and case do not matter. */
-export function pairingCodeValid(code: string | null | undefined): boolean {
-  const value = code ?? '';
-  return value.length <= 32 && /^[ -]*([A-Za-z0-9][ -]*){12}$/.test(value);
-}
-
-/** Message key for a failed pairing or key renewal (data.json, messages.*). */
-export function pairingErrorKey(status: number | undefined): string {
-  switch (status) {
-    case 400: return 'admin_directory_pair_invalid';
-    case 403: return 'admin_directory_config_forbidden';
-    case 409: return 'admin_directory_pair_conflict';
-    case 410: return 'admin_directory_pair_expired';
-    case 422: return 'admin_directory_pair_wrong_code';
-    case 429: return 'admin_directory_pair_too_many';
-    case 0:
-    case 502:
-    case 503:
-    case 504: return 'admin_directory_pair_unreachable';
-    default: return 'admin_request_error';
-  }
 }

@@ -9,7 +9,6 @@ export type DirectoryCategory = typeof DIRECTORY_CATEGORIES[number];
 
 /** Where the advertiser stands: access period and next possible rating. */
 export interface DirectoryStatus {
-  available: boolean;
   hasAccess: boolean;
   accessUntil: string | null;
   nextRatingAt: string | null;
@@ -41,7 +40,8 @@ export interface DirectoryLookup {
 }
 
 export interface DirectoryRatingRequest {
-  phoneHash: string;
+  /** Stored form (normalizeDirectoryPhone): E.164, or digits only when the country is unknown. */
+  phone: string;
   score: number;
   categories: DirectoryCategory[];
   comment: string | null;
@@ -59,6 +59,8 @@ export interface DirectoryAuthor {
 export interface DirectoryAdminRating {
   id: number;
   entryId: number;
+  /** E.164, or digits only when the country is unknown. */
+  phone: string;
   author: DirectoryAuthor | null;
   score: number;
   categories: DirectoryCategory[];
@@ -75,10 +77,11 @@ export type DirectoryGroupBy = 'AUTHOR' | 'NUMBER';
 /** Column the grouped list is sorted on (server side: the list is paged). */
 export type DirectoryGroupSort = 'LAST' | 'RATINGS' | 'HIDDEN' | 'AVERAGE';
 
-/** Ratings of one author (author set; null if the account was deleted) or of one number (entryId set). */
+/** Ratings of one author (author set; null if the account was deleted) or of one number (entryId and phone set). */
 export interface DirectoryAdminRatingGroup {
   author: DirectoryAuthor | null;
   entryId: number | null;
+  phone: string | null;
   ratings: number;
   hidden: number;
   average: number | null;
@@ -94,26 +97,10 @@ export interface DirectoryPage<T> {
   average?: number | null;
 }
 
-export interface DirectoryConfig {
-  url: string | null;
-  keysConfigured: boolean;
-  reachable: boolean | null;
-  /** The directory accepts our key (true), refuses it (false: it was reset, pair again), unknown (null). */
-  keyAccepted: boolean | null;
-  /** DIRECTORY_API_KEY is set on the server: no pairing, no renewal. */
-  keyFromEnvironment: boolean;
-  /** When Venus paired with this address (null: not paired). */
-  pairedAt: string | null;
-  /** When the current key was drawn: the pairing or the last renewal (null: not paired). */
-  keyChangedAt: string | null;
-  /** DIRECTORY_ALLOW_HTTP: a local test stack may use an http address. */
-  httpAllowed: boolean;
-}
-
 export interface DirectoryRatingFilter {
   workerId?: string;
   entryId?: number;
   hidden?: boolean;
-  /** Search: "#12" (a number), or part of an advertiser's pseudo or e-mail. */
+  /** Search: a phone number, "#12" (an entry), or part of an advertiser's pseudo or e-mail. */
   q?: string;
 }

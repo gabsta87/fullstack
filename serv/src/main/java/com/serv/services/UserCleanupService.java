@@ -32,6 +32,7 @@ public class UserCleanupService {
     private final SupportTicketRepository supportTicketRepository;
     private final SupportMessageRepository supportMessageRepository;
     private final DirectoryAccessRepository directoryAccessRepository;
+    private final com.serv.database.repositories.DirectoryRatingRepository directoryRatingRepository;
     private final LegalTextRepository legalTextRepository;
     private final AdminConversationService adminConversationService;
 
@@ -67,7 +68,8 @@ public class UserCleanupService {
             worker.getServices().clear();
             userRepository.save(worker);
             certificationRequestRepository.deleteByWorkerId(worker.getId());
-            // Phone directory: the ratings stay in the directory, but nothing links them to the account any more
+            // Phone directory: the ratings stay, without an author
+            directoryRatingRepository.clearAuthor(worker.getId());
             directoryAccessRepository.deleteById(worker.getId());
         }
 

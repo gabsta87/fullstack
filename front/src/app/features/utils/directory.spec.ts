@@ -1,6 +1,6 @@
 import {
-  categoriesAllowed, directoryErrorKey, pairingCodeValid, pairingErrorKey, directoryPhoneHash, normalizeDirectoryPhone, positiveShare,
-  ratingFormError, scoreTone, sha256Hex
+  categoriesAllowed, directoryErrorKey, normalizeDirectoryPhone, parseDirectoryPhone, positiveShare,
+  ratingFormError, scoreTone
 } from './directory';
 import languageData from '../../../assets/lang/data.json';
 
@@ -17,27 +17,22 @@ describe('directory utils', () => {
       expect(normalizeDirectoryPhone('+33 6 12 34 56 78')).toBe('+33612345678');
     });
 
+    it('reads a number without prefix as Swiss when it is valid there, else keeps its digits (like the backend)', () => {
+      expect(parseDirectoryPhone('079 123 45 67')).toEqual({ value: '+41791234567', kind: 'swiss' });
+      expect(parseDirectoryPhone('06 12 34 56 78')).toEqual({ value: '+41612345678', kind: 'swiss' });
+      expect(parseDirectoryPhone('+33 6 12 34 56 78')).toEqual({ value: '+33612345678', kind: 'international' });
+      expect(parseDirectoryPhone('0033 6 12 34 56 78')).toEqual({ value: '+33612345678', kind: 'international' });
+      expect(parseDirectoryPhone('0151 234 567 89')).toEqual({ value: '015123456789', kind: 'unknown_country' });
+      expect(normalizeDirectoryPhone('0151.234.567.89')).toBe('015123456789');
+      for (const typed of ['12345', '0612345678901234', '06 12 34 56 7a', '+33 06', '0033 1']) {
+        expect(parseDirectoryPhone(typed)).withContext(typed).toBeNull();
+      }
+    });
+
     it('refuses empty, too short and nonsense input', () => {
       for (const typed of [null, undefined, '', '   ', '123', 'abc', '+41 12', '+999 123456789']) {
         expect(normalizeDirectoryPhone(typed as any)).withContext(String(typed)).toBeNull();
       }
-    });
-  });
-
-  describe('hash', () => {
-    it('is the lowercase hex SHA-256 expected by the backend', async () => {
-      // Known vector: SHA-256("abc")
-      expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-      const hash = await directoryPhoneHash('+41791234567');
-      expect(hash).toMatch(/^[0-9a-f]{64}$/);
-    });
-
-    it('is identical for the same number typed differently, different for another number', async () => {
-      const a = await directoryPhoneHash(normalizeDirectoryPhone('079 123 45 67')!);
-      const b = await directoryPhoneHash(normalizeDirectoryPhone('+41791234567')!);
-      const c = await directoryPhoneHash(normalizeDirectoryPhone('+41791234568')!);
-      expect(a).toBe(b);
-      expect(a).not.toBe(c);
     });
   });
 
@@ -49,7 +44,7 @@ describe('directory utils', () => {
       expect(categoriesAllowed(4)).toBeFalse();
     });
 
-    it('applies the same rules as the directory service', () => {
+    it('applies the same rules as the backend', () => {
       expect(ratingFormError(null, [], '')).toBe('directory_score_required');
       expect(ratingFormError(0, [], '')).toBe('directory_score_required');
       expect(ratingFormError(6, [], '')).toBe('directory_score_required');
@@ -77,23 +72,6 @@ describe('directory utils', () => {
     expect(positiveShare(2, 3)).toBe(67);
   });
 
-  it('checks pairing codes like the backend', () => {
-    for (const code of ['ABCD-EFGH-JKMN', 'abcdefghjkmn', ' ABCD EFGH JKMN ', 'A-B-C-D-E-F-G-H-J-K-M-N']) {
-      expect(pairingCodeValid(code)).withContext(code).toBeTrue();
-    }
-    for (const code of ['', null, 'ABCD-EFGH-JKM', 'ABCD-EFGH-JKMNP', 'ABCD_EFGH_JKMN', 'ABCD-EFGH-JKM!', 'ABCD-EFGH-JKMN' + '-'.repeat(20)]) {
-      expect(pairingCodeValid(code as any)).withContext(String(code)).toBeFalse();
-    }
-  });
-
-  it('maps pairing errors to messages', () => {
-    expect(pairingErrorKey(410)).toBe('admin_directory_pair_expired');
-    expect(pairingErrorKey(422)).toBe('admin_directory_pair_wrong_code');
-    expect(pairingErrorKey(409)).toBe('admin_directory_pair_conflict');
-    expect(pairingErrorKey(429)).toBe('admin_directory_pair_too_many');
-    expect(pairingErrorKey(503)).toBe('admin_directory_pair_unreachable');
-    expect(pairingErrorKey(500)).toBe('admin_request_error');
-  });
 
   it('has every directory text in every language', () => {
     const languages = languageData as Record<string, any>;

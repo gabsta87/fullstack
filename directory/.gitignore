@@ -1,7 +1,0 @@
-.gradle/
-build/
-.idea/
-.vscode/
-*.iml
-/src/main/resources/application-dev.properties
-.env

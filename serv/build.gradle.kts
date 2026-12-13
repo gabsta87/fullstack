@@ -48,6 +48,8 @@ dependencies {
 	// Stripe's classes carry Gson annotations: needed on the compile classpath to avoid javac warnings
 	compileOnly("com.google.code.gson:gson")
 	implementation("net.coobird:thumbnailator:0.4.21")
+	// Phone numbers of the directory: validation and E.164 form (same rules as libphonenumber-js in the front)
+	implementation("com.googlecode.libphonenumber:libphonenumber:9.0.45")
 	// WebP decoding for ImageIO (uploaded WebP photos are re-encoded as JPEG)
 	implementation("com.twelvemonkeys.imageio:imageio-webp:3.15.3")
 

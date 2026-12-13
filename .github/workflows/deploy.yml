@@ -83,9 +83,6 @@ jobs:
           MAIL_SENDER: ${{ secrets.MAIL_SENDER }}
           # Staging profile (docker-compose.yml default): the first super admin is admin@test.com
           # (application-staging.properties), no SUPER_ADMIN_EMAIL needed here
-          # Phone directory; empty secrets = directory unavailable
-          DIRECTORY_API_KEY: ${{ secrets.DIRECTORY_API_KEY }}
-          DIRECTORY_AUTHOR_KEY: ${{ secrets.DIRECTORY_AUTHOR_KEY }}
         run: |
           if [ "${#JWT_SECRET}" -lt 32 ]; then echo "JWT_SECRET secret is missing or shorter than 32 characters" >&2; exit 1; fi
           cd /volume1/docker/venus

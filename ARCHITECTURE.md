@@ -11,7 +11,6 @@ browser ── nginx (front container, :8888 → :8081)
              ├── /api/**   → backend :8080 (REST + SSE)
              └── /media/** → public media volume (served with a sandbox CSP)
 backend ── MySQL (venus-db), media volumes (public / private certification photos)
-        └── phone directory (separate service, other server and country, HTTPS + server key)
 phpMyAdmin :8082 (local network only)
 ```
 
@@ -19,9 +18,8 @@ phpMyAdmin :8082 (local network only)
 |---|---|
 | `front/` | Angular + Ionic single-page app. Talks only to `/api` (JWT in the `Authorization` header) and reads `/media`. |
 | nginx | Serves the app, proxies `/api` to the backend (buffering off for SSE), serves the public media read-only. Its access log keeps the path only (no query string, no referrer). |
-| `serv/` | Spring Boot REST backend: accounts, profiles, gallery, moderation, admin. Runs as an unprivileged user (`docker-entrypoint.sh`). |
+| `serv/` | Spring Boot REST backend: accounts, profiles, gallery, phone directory, moderation, admin. Runs as an unprivileged user (`docker-entrypoint.sh`). |
 | MySQL | All data; schema kept by Hibernate (`ddl-auto: update`). Table names are fixed in `TableNames`. |
-| `directory/` | Phone directory where advertisers rate their clients' numbers. Holds no phone number and no account identity: only hashes and pseudonyms (see [directory/README.md](directory/README.md)). Only the backend calls it. |
 
 ## A request, end to end
 
@@ -51,10 +49,19 @@ Admin endpoints are grouped per dashboard tab (`AdminAccountController`, `AdminC
 
 ## Phone directory
 
-- Paired once from the admin settings: the directory prints a one-time code in its logs, Venus sends it with the
-  key it will use from then on (`DirectoryClient`). The URL and key are stored in `DirectoryConfig`.
-- The browser sends a SHA-256 of the normalised number to Venus, Venus forwards it; authors are pseudonyms computed
-  by Venus with `DIRECTORY_AUTHOR_KEY`. Nothing in the directory leads back to a Venus account without Venus.
+Advertisers rate the phone numbers of their clients and look a number up before meeting someone
+(`services/directory/DirectoryService`, tables `directory_*`). It used to be a separate service; it is now part of
+the backend (a lawyer confirmed that a number alone does not identify a person).
+
+- Numbers are stored in E.164 form (`PhoneNumbers`, libphonenumber; any country, Swiss by default when typed
+  without a prefix). They travel in request bodies, never in URLs, and are never logged (logs use entry ids).
+- One rating per advertiser and number (rating again replaces it, the author can withdraw it). Positive 4-5, neutral 3,
+  negative 1-2; negative ratings are shown, and counted, only from two of them, against a single false accusation.
+  Reasons only on ratings of 3 or less, "other" needs a comment.
+- Lookups never say who wrote a rating; admins see the number and the author's account, hide, show again or delete
+  (audit log). Deleting an account keeps its ratings without an author.
+- Access: an initial period from the first visit, then a few days per new rating; a waiting time between ratings
+  (admin settings); 100 lookups per advertiser and day (`AbuseProtectionService`).
 
 ## Background work
 

@@ -68,10 +68,6 @@ services:
       APP_FRONTEND_URL: ${FRONTEND_URL:-https://venustest.synology.me}
       # First super admin of the production (prod profile only; the staging uses admin@test.com)
       SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
-      # Phone directory (separate service): address and pairing in the dashboard; these keys are optional (manual setup).
-      DIRECTORY_API_KEY: ${DIRECTORY_API_KEY:-}
-      DIRECTORY_AUTHOR_KEY: ${DIRECTORY_AUTHOR_KEY:-}
-      DIRECTORY_ALLOW_HTTP: ${DIRECTORY_ALLOW_HTTP:-false}
       
       # Configuration pour la stabilité au démarrage
       SPRING_DATASOURCE_TESTONBORROW: "true"
