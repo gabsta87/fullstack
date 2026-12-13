@@ -58,4 +58,7 @@ public interface WorkerRepository extends JpaRepository<Worker, UUID>, JpaSpecif
     @Query("UPDATE Worker w SET w.termsAccepted = false, w.termsGraceUntil = :graceUntil "
             + "WHERE w.termsLanguage = :language AND w.termsAccepted = true")
     int clearTermsAcceptance(@Param("language") String language, @Param("graceUntil") java.time.Instant graceUntil);
+
+    /** Closed accounts whose closure is older than the given instant (identity retention period over). */
+    List<Worker> findByClosedAtBefore(java.time.Instant limit);
 }

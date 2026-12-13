@@ -30,8 +30,10 @@ export function certificationRows(photo: CertificationRequest[], age: AgeVerific
  * or the identity document and the selfie holding it.
  */
 export function referenceImages(row: CertificationRow): string[] {
-  if (row.kind === 'photo') return row.request.certificationPhotoUrl ? [row.request.certificationPhotoUrl] : [];
-  return [row.request.documentUrl, row.request.selfieUrl].filter(Boolean);
+  if (row.kind === 'photo') {
+    return [row.request.certificationPhotoUrl, row.request.ageReferenceUrl].filter((u): u is string => !!u);
+  }
+  return [row.request.documentUrl, row.request.documentBackUrl, row.request.selfieUrl].filter(Boolean);
 }
 
 /** Current photos of the profile, to compare with the reference images. */

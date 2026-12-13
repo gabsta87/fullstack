@@ -159,7 +159,9 @@
           <!-- Hidden profiles: just that; otherwise workers: their availability, admins: connected right now -->
           @if (col('status')) {
           <td>
-            @if (user.hidden) {
+            @if (user.closedAt) {
+              <span class="hidden-user-label" [title]="(user.closedAt | date:adminDate) ?? ''">{{ languageService.msg('admin_user_closed') }}</span>
+            } @else if (user.hidden) {
               <span class="hidden-user-label">{{ t.common?.hidden }}</span>
             } @else if (user.role !== 'CLIENT') {
               <span class="status-dot" [class.on]="user.available">
@@ -220,9 +222,19 @@
                 <ion-icon name="mail-outline" slot="icon-only"></ion-icon>
               </ion-button>
             }
-            @if (canManage(user)) {
-              <ion-button size="small" fill="clear" color="danger" (click)="deleteUser(user)" [title]="$safeNavigationMigration(t.common?.delete)">
-                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+            @if (ctx.canModerate && user.role === 'WORKER') {
+              <ion-button size="small" fill="clear" (click)="openIdentityDocuments(user)"
+                [title]="languageService.msg('identity_docs_open')" [attr.aria-label]="languageService.msg('identity_docs_open')">
+                <ion-icon name="id-card-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            }
+            <!-- An advertiser's account is closed, not deleted (identity documents kept) -->
+            @if (canManage(user) && !user.closedAt) {
+              @let closes = user.role === 'WORKER';
+              <ion-button size="small" fill="clear" color="danger" (click)="deleteUser(user)"
+                [title]="closes ? languageService.msg('admin_close_user') : $safeNavigationMigration(t.common?.delete)"
+                [attr.aria-label]="closes ? languageService.msg('admin_close_user') : $safeNavigationMigration(t.common?.delete)">
+                <ion-icon [name]="closes ? 'archive-outline' : 'trash-outline'" slot="icon-only"></ion-icon>
               </ion-button>
             }
           </td>

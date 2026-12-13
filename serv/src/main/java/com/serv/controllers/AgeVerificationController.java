@@ -4,6 +4,7 @@ import com.serv.common.InputLimits;
 import com.serv.database.entities.Admin;
 import com.serv.database.entities.Worker;
 import com.serv.dto.AgeVerificationDTO;
+import com.serv.dto.IdentityDocumentDTO;
 import com.serv.services.AgeVerificationService;
 import com.serv.services.MediaStorageService;
 import jakarta.validation.Valid;
@@ -27,7 +28,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Age certification: the advertiser sends an identity document and a selfie; an admin (Moderation right) decides. */
+/**
+ * Age certification: the advertiser sends the identity document (front and back) and a selfie holding it; an admin
+ * (Moderation right) decides. The images are kept (legal obligation) and served to admins only.
+ */
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -46,9 +50,10 @@ public class AgeVerificationController {
 
     @PostMapping("/account/worker/age-verification")
     public ResponseEntity<?> submit(@RequestParam("document") MultipartFile document,
+                                    @RequestParam("documentBack") MultipartFile documentBack,
                                     @RequestParam("selfie") MultipartFile selfie, Worker worker) {
         try {
-            return ResponseEntity.ok(service.submit(worker.getId(), document, selfie));
+            return ResponseEntity.ok(service.submit(worker.getId(), document, documentBack, selfie));
         } catch (IllegalArgumentException e) {
             log.warn("SECURITY age verification image refused for worker {}: {}", worker.getId(), e.getMessage());
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
@@ -87,7 +92,13 @@ public class AgeVerificationController {
         return ResponseEntity.noContent().build();
     }
 
-    /** The images are private: served only here, to admins, never cached; gone once the request is decided. */
+    /** Every sending of an advertiser's identity documents, most recent first (closed accounts included). */
+    @GetMapping("/admin/workers/{workerId}/identity-documents")
+    public List<IdentityDocumentDTO> documents(@PathVariable UUID workerId) {
+        return service.documentsOf(workerId);
+    }
+
+    /** The images are private: served only here, to admins, never cached. */
     @GetMapping("/admin/age-documents/{workerId}/{fileName}")
     public ResponseEntity<Resource> image(@PathVariable UUID workerId, @PathVariable String fileName) {
         return storage.findAgeDocument(workerId, fileName)

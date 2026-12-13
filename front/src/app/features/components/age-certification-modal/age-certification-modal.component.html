@@ -11,9 +11,6 @@
     @if (certified) {
       <p class="state ok"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_done') }}</p>
     } @else {
-      @if (hidden) {
-        <p class="state wait"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('age_cert_date_changed', { date: (certifiedBirthdate | date:'dd.MM.yyyy') ?? '' }) }}</p>
-      }
       @if (refusal) {
         <div class="refusal" role="alert">
           <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -33,16 +30,16 @@
           <section class="slot" [class.drag-over]="dragOver === slot"
                    (dragover)="onDragOver(slot, $event)" (dragleave)="onDragLeave($event)" (drop)="onDrop(slot, $event)">
             <h3>
-              <ion-icon [name]="slot === 'document' ? 'card-outline' : 'person-circle-outline'" aria-hidden="true"></ion-icon>
-              {{ languageService.msg(slot === 'document' ? 'age_cert_document' : 'age_cert_selfie') }}
+              <ion-icon [name]="slotTexts[slot].icon" aria-hidden="true"></ion-icon>
+              {{ languageService.msg(slotTexts[slot].title) }}
             </h3>
             <ul class="rules">
-              @for (rule of (slot === 'document' ? ['age_cert_doc_rule1', 'age_cert_doc_rule2', 'age_cert_doc_rule3'] : ['age_cert_selfie_rule1', 'age_cert_selfie_rule2']); track rule) {
+              @for (rule of slotTexts[slot].rules; track rule) {
                 <li>{{ languageService.msg(rule) }}</li>
               }
             </ul>
             <button type="button" class="drop-zone" (click)="input.click()"
-                    [attr.aria-label]="languageService.msg(slot === 'document' ? 'age_cert_document' : 'age_cert_selfie')">
+                    [attr.aria-label]="languageService.msg(slotTexts[slot].title)">
               @if (previews[slot]; as src) {
                 <img [src]="src" alt="" />
               } @else {
@@ -62,7 +59,7 @@
       @if (errorKey) {
         <p class="error" role="alert">{{ languageService.msg(errorKey) }}</p>
       }
-      <ion-button expand="block" [disabled]="!files.document || !files.selfie || sending" (click)="send()">
+      <ion-button expand="block" [disabled]="!complete || sending" (click)="send()">
         @if (sending) { <ion-spinner name="crescent" slot="start"></ion-spinner> }
         @else { <ion-icon name="send-outline" slot="start"></ion-icon> }
         {{ languageService.msg(pending ? 'age_cert_send_again' : 'age_cert_send') }}

@@ -44,6 +44,8 @@ export interface CertificationRequest {
   profilePhotoUrls?: string[];
   /** The advertiser's email: only in the admins' list of pending requests. */
   workerEmail?: string | null;
+  /** Admins' list only: the selfie with the identity document of the certified age (same person?). */
+  ageReferenceUrl?: string | null;
 }
 
 export interface AdminLog {
@@ -84,12 +86,26 @@ export interface AgeVerificationRequest {
   workerEmail?: string | null;
   /** Birthdate the advertiser declared (yyyy-MM-dd), to compare with the document. */
   declaredBirthdate: string | null;
-  /** Private images (identity document, selfie holding it), loaded with the admin token. */
+  /** Private images (identity document front and back, selfie holding it), loaded with the admin token. */
   documentUrl: string;
+  documentBackUrl: string;
   selfieUrl: string;
   /** Public profile photos, to compare the face with the selfie. */
   profilePhotoUrls: string[];
   createdAt: string;
   underReview: boolean;
   lockedByAdminId: string | null;
+}
+
+/** One sending of an advertiser's identity documents (IdentityDocumentDTO), admins only; private image URLs. */
+export interface IdentityDocumentSet {
+  id: number;
+  frontUrl: string;
+  backUrl: string;
+  selfieUrl: string;
+  submittedAt: string;
+  status: 'PENDING_APPROVAL' | 'CERTIFIED' | 'REJECTED' | 'NOT_CERTIFIED';
+  decidedAt: string | null;
+  /** Generated test data (dev and staging), not a real document. */
+  specimen: boolean;
 }

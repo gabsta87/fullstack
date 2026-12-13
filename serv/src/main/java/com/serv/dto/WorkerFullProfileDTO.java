@@ -40,10 +40,15 @@ public record WorkerFullProfileDTO(
         List<SpokenLanguageDTO> spokenLanguages,
         List<CommentDTO> reviews,
         Boolean       ageCertified,
-        // Birthdate read on the identity document: the certification shows while the profile has this date
+        // Birthdate read on the identity documents (the profile's birthdate, locked once certified)
         String        ageCertifiedBirthdate,
         // The age verification request (status, refusal reason), null if none was ever sent
-        AgeVerificationStateDTO ageVerification
+        AgeVerificationStateDTO ageVerification,
+        // What the profile shows: REAL (certified age, badge), CHOSEN (chosenAge, no badge) or HIDDEN
+        String        ageDisplay,
+        Integer       chosenAge,
+        // The age shown to visitors (null: hidden)
+        Integer       displayedAge
 ) {
     public record AgeVerificationStateDTO(String status, String comment, String sentAt) {
         static AgeVerificationStateDTO from(com.serv.database.entities.AgeVerification v) {
@@ -94,7 +99,10 @@ public record WorkerFullProfileDTO(
                 w.getComments().stream().map(CommentDTO::from).toList(),
                 w.isAgeCertified(),
                 w.getAgeCertifiedBirthdate() != null ? w.getAgeCertifiedBirthdate().toString() : null,
-                AgeVerificationStateDTO.from(w.getAgeVerification())
+                AgeVerificationStateDTO.from(w.getAgeVerification()),
+                (w.getAgeDisplay() != null ? w.getAgeDisplay() : com.serv.common.AgeDisplay.REAL).name(),
+                w.getChosenAge(),
+                w.getDisplayedAge()
         );
     }
 }

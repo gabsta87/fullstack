@@ -147,6 +147,8 @@ public abstract class IntegrationTest {
         worker.setGeographicZone(zone);
         worker.setServices(new java.util.ArrayList<>(List.of(service)));
         worker.setBirthdate(LocalDate.now().minusYears(25));
+        // Published profiles need an age certified from identity documents
+        worker.certifyAge(worker.getBirthdate(), java.time.LocalDateTime.now());
         worker.setInvalid(false);
         worker.setTermsAccepted(true);
         worker.setTermsLanguage("en");

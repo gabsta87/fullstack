@@ -24,6 +24,7 @@ public final class TableNames {
     public static final String WORKER_GALLERY_REFRESHES = "worker_gallery_refreshes";
     public static final String CERTIFICATION_REQUESTS = "certification_requests";
     public static final String AGE_VERIFICATIONS = "age_verifications";
+    public static final String IDENTITY_DOCUMENTS = "identity_documents";
 
     // Client data
     public static final String CLIENT_FAVORITES = "client_favorites";

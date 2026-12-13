@@ -30,7 +30,7 @@ public record WorkerMinimalProfileDTO (
         return new WorkerMinimalProfileDTO(
                 w.getId().toString(),
                 w.getUsername(),
-                w.getAge(),
+                w.getDisplayedAge(),
                 w.getGeographicZone() != null ? new ZoneLightDTO(w.getGeographicZone().getId(), w.getGeographicZone().getName()) : null,
                 w.getBodyType() != null ? w.getBodyType().toString() : null,
                 w.getHairColor() != null ? w.getHairColor().toString() : null,

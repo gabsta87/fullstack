@@ -17,12 +17,12 @@ describe('certificationRows', () => {
     expect(certificationRows([], [], 'all')).toEqual([]);
   });
 
-  it('lists the images of a row: photo, or document, selfie and profile photos', () => {
+  it('lists the images of a row: photo, or document front and back, selfie and profile photos', () => {
     const photoRow = certificationRows([{...photo[0], certificationPhotoUrl: '/admin/certification-photos/a/b.jpg'} as CertificationRequest], [], 'all')[0];
     expect(rowImages(photoRow)).toEqual(['/admin/certification-photos/a/b.jpg']);
-    const ageRow = certificationRows([], [{...age[0], documentUrl: 'd', selfieUrl: 's', profilePhotoUrls: ['p1', 'p2']} as AgeVerificationRequest], 'all')[0];
-    expect(rowImages(ageRow)).toEqual(['d', 's', 'p1', 'p2']);
-    expect(referenceImages(ageRow)).toEqual(['d', 's']);
+    const ageRow = certificationRows([], [{...age[0], documentUrl: 'd', documentBackUrl: 'b', selfieUrl: 's', profilePhotoUrls: ['p1', 'p2']} as AgeVerificationRequest], 'all')[0];
+    expect(rowImages(ageRow)).toEqual(['d', 'b', 's', 'p1', 'p2']);
+    expect(referenceImages(ageRow)).toEqual(['d', 'b', 's']);
     expect(profileImages(ageRow)).toEqual(['p1', 'p2']);
   });
 
@@ -31,6 +31,9 @@ describe('certificationRows', () => {
     expect(referenceImages(row)).toEqual(['c']);
     expect(profileImages(row)).toEqual(['p1']);
     expect(rowImages(row)).toEqual(['c', 'p1']);
+    // With a certified age: its selfie as reference, after the certification photo
+    const withReference = certificationRows([{...photo[0], certificationPhotoUrl: 'c', ageReferenceUrl: 'r', profilePhotoUrls: ['p1']} as CertificationRequest], [], 'all')[0];
+    expect(rowImages(withReference)).toEqual(['c', 'r', 'p1']);
     // Older answers without the field: only the certification photo
     expect(profileImages(certificationRows([{...photo[0], certificationPhotoUrl: 'c'} as CertificationRequest], [], 'all')[0])).toEqual([]);
   });

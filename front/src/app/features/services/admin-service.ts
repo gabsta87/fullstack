@@ -5,7 +5,7 @@ import {auditTime, shareReplay, startWith, switchMap, tap} from 'rxjs/operators'
 import {environment} from "../../../environments/environment";
 import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
-import {AdminLog, AdminSetting, AgeVerificationRequest, CertificationRequest, Service} from "../models/common.model";
+import {AdminLog, AdminSetting, AgeVerificationRequest, CertificationRequest, IdentityDocumentSet, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
 import {AdminRight} from "../models/roles";
 import {AdminWorkerReport, FlaggedComment} from "../models/items.model";
@@ -382,6 +382,12 @@ export class AdminService {
       .finally(() => this.flaggedCommentsRefresh$.next());
   }
 
+  /** Every sending of an advertiser's identity documents, most recent first (closed accounts included). */
+  identityDocuments(workerId: string): Observable<IdentityDocumentSet[]> {
+    return this.http.get<IdentityDocumentSet[]>(`${this.apiUrl}/workers/${workerId}/identity-documents`);
+  }
+
+  /** Deletes an account; an advertiser's is closed instead (identity documents kept, see the backend). */
   deleteUser(userId:string):Observable<any>{
     return this.http.delete(`${this.apiUrl}/users/${userId}`).pipe(
       tap(() => this.refreshUsers())

@@ -1,6 +1,8 @@
 package com.serv.requests;
 
 import com.serv.common.InputLimits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -20,6 +22,9 @@ public record UpdateWorkerProfile(
         @Size(max = 32) String bodyType,
         UUID mainPhotoId,
         @Size(max = InputLimits.LIST_MAX) List<@NotBlank @Size(max = InputLimits.NAME_MAX) String> services,
-        @Size(max = 10) String birthdate
+        @Size(max = 10) String birthdate,
+        // REAL, CHOSEN or HIDDEN (com.serv.common.AgeDisplay); CHOSEN needs chosenAge (sent now or already saved)
+        @Size(max = 16) String ageDisplay,
+        @Min(com.serv.database.entities.Worker.CHOSEN_AGE_MIN) @Max(com.serv.database.entities.Worker.CHOSEN_AGE_MAX) Integer chosenAge
 ) {
 }

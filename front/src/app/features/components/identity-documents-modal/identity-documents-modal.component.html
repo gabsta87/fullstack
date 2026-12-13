@@ -1,0 +1,43 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>{{ languageService.msg('identity_docs_title', { name: name }) }}</ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="close()">{{ t.common?.close }}</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <p class="hint">{{ languageService.msg('identity_docs_hint') }}</p>
+    @if (errorKey) {
+      <p class="error" role="alert">{{ languageService.msg(errorKey) }}</p>
+    } @else if (!sets) {
+      <ion-spinner name="crescent"></ion-spinner>
+    } @else if (!sets.length) {
+      <p>{{ languageService.msg('identity_docs_none') }}</p>
+    } @else {
+      @for (set of sets; track set.id) {
+        <section class="sending">
+          <h3>
+            {{ set.submittedAt | date:adminDateTime }}
+            <span class="status" [attr.data-status]="set.status">{{ languageService.msg('identity_docs_status_' + set.status) }}</span>
+            @if (set.specimen) {
+              <span class="specimen">{{ languageService.msg('identity_docs_specimen') }}</span>
+            }
+          </h3>
+          <div class="images">
+            @for (url of images(set); track url; let i = $index) {
+              <figure>
+                <button type="button" (click)="open(set, i)" [title]="languageService.msg(captions[i])">
+                  <app-private-thumb [url]="url" [alt]="languageService.msg(captions[i])"></app-private-thumb>
+                </button>
+                <figcaption>{{ languageService.msg(captions[i]) }}</figcaption>
+              </figure>
+            }
+          </div>
+        </section>
+      }
+    }
+  </ion-content>
+  <app-image-viewer [urls]="viewerUrls" [index]="viewerIndex" [captions]="viewerCaptions" (closed)="viewerUrls = null"></app-image-viewer>
+}

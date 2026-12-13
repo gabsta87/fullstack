@@ -37,6 +37,7 @@ public class TestDataInitializer implements ApplicationRunner {
     private final WorkerRepository  workerRepository;
     private final GeographicZoneRepository zoneRepository;
     private final PasswordEncoder   passwordEncoder;
+    private final TestIdentityDocuments identityDocuments;
 
     @Value("${media.public.base-url}")
     private String mediaBase;
@@ -207,6 +208,14 @@ public class TestDataInitializer implements ApplicationRunner {
         w.setActive(remainingDays > 0 && available);
 
         workerRepository.save(w);
+        // Published profiles need a certified age: generated specimen documents (test data)
+        if (!w.isMinor()) {
+            try {
+                identityDocuments.certifyWithSpecimens(w);
+            } catch (java.io.IOException e) {
+                log.warn("Could not create the specimen identity documents of test worker {}", w.getId());
+            }
+        }
     }
 
     private LocalDate date(int year, int month, int day) {

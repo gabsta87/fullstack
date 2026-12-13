@@ -43,10 +43,10 @@ export class PhotoReviewModalComponent implements OnDestroy {
   constructor(private adminService: AdminService, private modalController: ModalController,
               private cdr: ChangeDetectorRef, protected languageService: LanguageManagerService) {}
 
-  /** The certification photo first, then the profile photos (order of the full-size viewer). */
+  /** The certification photo first, the reference of the certified age, then the profile photos (viewer order). */
   get images(): string[] {
-    const photo = this.request.certificationPhotoUrl;
-    return [...(photo ? [photo] : []), ...(this.details.photos ?? []).map(p => p.mainThumbUrl)];
+    const references = [this.request.certificationPhotoUrl, this.request.ageReferenceUrl].filter((u): u is string => !!u);
+    return [...references, ...(this.details.photos ?? []).map(p => p.mainThumbUrl)];
   }
 
   openImage(url: string | undefined) {

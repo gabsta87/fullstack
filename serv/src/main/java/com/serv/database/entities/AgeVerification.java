@@ -15,9 +15,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * An advertiser's age verification: a scan of an identity document and a selfie holding it, reviewed by an admin.
- * The two images are private and deleted as soon as an admin decides; only the decision, its date, the admin and
- * the birthdate read on the document are kept. One row per advertiser, reused by a new request after a refusal.
+ * An advertiser's age verification: the identity document (front and back) and a selfie holding it, reviewed by an
+ * admin. The images are private and kept (every sending also has its {@link IdentityDocument} row); this row holds
+ * the latest sending and its decision. One row per advertiser, reused by a new request after a refusal.
  */
 @Entity
 @Getter
@@ -43,9 +43,12 @@ public class AgeVerification {
     @Column(name = "status", nullable = false, length = 24)
     private CertificationStatus status;
 
-    /** Private URLs of the identity document and the selfie; null once the request has been decided. */
+    /** Private URLs of the latest sending: the document's front and back, and the selfie holding it. */
     @Column(name = "document_url")
     private String documentUrl;
+
+    @Column(name = "document_back_url")
+    private String documentBackUrl;
 
     @Column(name = "selfie_url")
     private String selfieUrl;
@@ -84,9 +87,10 @@ public class AgeVerification {
         return lockedByAdmin != null;
     }
 
-    /** A new pair of images: back to the admins' queue. */
-    public void submit(String documentUrl, String selfieUrl) {
+    /** New images: back to the admins' queue. */
+    public void submit(String documentUrl, String documentBackUrl, String selfieUrl) {
         this.documentUrl = documentUrl;
+        this.documentBackUrl = documentBackUrl;
         this.selfieUrl = selfieUrl;
         this.status = CertificationStatus.PENDING_APPROVAL;
         this.createdAt = LocalDateTime.now();

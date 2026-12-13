@@ -74,7 +74,7 @@ class GalleryRefreshTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Only advertisers refresh; a deleted account takes its refreshes with it")
+    @DisplayName("Only advertisers refresh; a closed account loses its refreshes")
     void othersAndDeletion() throws Exception {
         String client = bearer(createClient("c@venus.test"));
         mvc.perform(post("/account/worker/refresh").header("Authorization", client)).andExpect(status().isForbidden());
@@ -83,7 +83,7 @@ class GalleryRefreshTest extends IntegrationTest {
         mvc.perform(post("/account/worker/refresh").header("Authorization", bearer(me))).andExpect(status().isOk());
         mvc.perform(delete("/admin/users/" + me.getId()).header("Authorization", bearer(createSuperAdmin("boss@venus.test"))))
                 .andExpect(status().is2xxSuccessful());
-        assertThat(userRepository.findById(me.getId())).isEmpty();
+        assertThat(workerRepository.findById(me.getId())).get().matches(Worker::isClosed);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM worker_gallery_refreshes", Integer.class)).isZero();
     }
 }

@@ -8,9 +8,11 @@ import {Select} from 'primeng/select';
 import {TagModule} from 'primeng/tag';
 import {addIcons} from 'ionicons';
 import {
-  alertCircleOutline, banOutline, closeCircleOutline, lockClosedOutline, lockOpenOutline, mailOutline, optionsOutline,
-  searchOutline, trashOutline
+  alertCircleOutline, archiveOutline, banOutline, closeCircleOutline, idCardOutline, lockClosedOutline, lockOpenOutline,
+  mailOutline, optionsOutline, searchOutline, trashOutline
 } from 'ionicons/icons';
+import {ModalController} from '@ionic/angular';
+import {IdentityDocumentsModalComponent} from '../identity-documents-modal/identity-documents-modal.component';
 import {combineLatest, firstValueFrom, map, Observable, startWith} from 'rxjs';
 import {AdminService} from '../../services/admin-service';
 import {AuthService} from '../../services/auth.service';
@@ -47,9 +49,9 @@ export class AdminUsersComponent {
   userColumns: UserColumn[] = loadUserColumns();
 
   constructor(protected ctx: AdminDashboardContext, private adminService: AdminService, private authService: AuthService,
-              protected languageService: LanguageManagerService) {
-    addIcons({ alertCircleOutline, banOutline, closeCircleOutline, lockClosedOutline, lockOpenOutline, mailOutline,
-      optionsOutline, searchOutline, trashOutline });
+              protected languageService: LanguageManagerService, private modalController: ModalController) {
+    addIcons({ alertCircleOutline, archiveOutline, banOutline, closeCircleOutline, idCardOutline, lockClosedOutline,
+      lockOpenOutline, mailOutline, optionsOutline, searchOutline, trashOutline });
     const reportedIds$ = this.adminService.reportsSummary$.pipe(
       map(list => new Set((list || []).filter(w => w.reportCount > 0).map(w => w.workerId))),
       startWith(new Set<string>())
@@ -125,13 +127,24 @@ export class AdminUsersComponent {
     return profileIssueKeys(user.profileIssues).map(key => this.languageService.msg(key));
   }
 
+  /** Deletes the account; an advertiser's is closed instead (identity documents kept 10 years). */
   async deleteUser(user: AdminUser) {
-    if (!confirm(this.languageService.msg('admin_delete_user_confirm', { name: user.username }))) return;
+    const key = user.role === 'WORKER' ? 'admin_close_user_confirm' : 'admin_delete_user_confirm';
+    if (!confirm(this.languageService.msg(key, { name: user.username || user.email }))) return;
     try {
       await firstValueFrom(this.adminService.deleteUser(user.id));
     } catch (err) {
       console.error('User deletion failed', user.id, err);
     }
+  }
+
+  async openIdentityDocuments(user: AdminUser) {
+    const modal = await this.modalController.create({
+      component: IdentityDocumentsModalComponent,
+      componentProps: {workerId: user.id, name: user.username || user.email},
+      cssClass: 'identity-documents-modal'
+    });
+    await modal.present();
   }
 
   async revokeCertification(user: AdminUser) {

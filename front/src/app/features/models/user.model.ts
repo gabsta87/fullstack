@@ -84,8 +84,12 @@ export interface WorkerPrivateProfile extends WorkerPublicFullProfile {
   spokenLanguages: SpokenLanguage[];
   reviews: Comment[];
   ageVerification?: AgeVerificationState | null;
-  /** Birthdate read on the identity document: the age shows as certified while the profile has this date. */
+  /** Birthdate read on the identity documents (the profile's birthdate, locked once certified). */
   ageCertifiedBirthdate?: string | null;
+  ageDisplay?: AgeDisplay;
+  chosenAge?: number | null;
+  /** The age shown to visitors (null: hidden). */
+  displayedAge?: number | null;
 }
 
 // ==========================================
@@ -128,6 +132,8 @@ export interface AdminUser {
   profileIssues?: string[];
   /** Registration (ISO instant). */
   createdAt?: string;
+  /** Advertisers: when the account was closed (identity documents kept), null otherwise. */
+  closedAt?: string | null;
 }
 
 // ==========================================
@@ -146,7 +152,12 @@ export interface WorkerProfileUpdate {
   phone?: string;
   mainPhotoId?: string;
   birthdate?: string;
+  ageDisplay?: AgeDisplay;
+  chosenAge?: number | null;
 }
+
+/** What the profile says about the age (mirror of common/AgeDisplay): certified age with badge, chosen age, nothing. */
+export type AgeDisplay = 'REAL' | 'CHOSEN' | 'HIDDEN';
 
 /** An admin in the team table (Administration tab), mirror of AdminDTO. */
 export interface TeamAdmin {

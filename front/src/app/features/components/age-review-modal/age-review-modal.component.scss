@@ -4,7 +4,7 @@
 
 .viewers {
   display: grid; gap: 12px;
-  grid-template-columns: 1.3fr 1fr 0.8fr;
+  grid-template-columns: 1fr 1fr; // front and back, then selfie and profile photos
   @media (max-width: 900px) { grid-template-columns: 1fr; }
 }
 

@@ -3,10 +3,13 @@ package com.serv.services;
 import com.serv.common.CertificationStatus;
 import com.serv.database.entities.Admin;
 import com.serv.database.entities.AgeVerification;
+import com.serv.database.entities.IdentityDocument;
 import com.serv.database.entities.Worker;
 import com.serv.database.repositories.AgeVerificationRepository;
+import com.serv.database.repositories.IdentityDocumentRepository;
 import com.serv.database.repositories.WorkerRepository;
 import com.serv.dto.AgeVerificationDTO;
+import com.serv.dto.IdentityDocumentDTO;
 import com.serv.dto.WorkerFullProfileDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,9 +29,10 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Age certification: the advertiser sends a scan of an identity document and a selfie holding it; an admin compares
- * them with the profile, reads the birthdate on the document and decides. The images are deleted right after the
- * decision. A certified age does not expire and locks the birthdate.
+ * Age certification: the advertiser sends the identity document (front and back) and a selfie holding it; an admin
+ * compares them with the profile, reads the birthdate on the document and decides. Required to publish the profile.
+ * Every sending is kept (legal obligation, see {@link IdentityDocument}). A certified age does not expire and locks
+ * the birthdate.
  */
 @Slf4j
 @Service
@@ -44,10 +48,12 @@ public class AgeVerificationService {
     private final MediaStorageService storage;
     private final SseStreamService sse;
     private final AdminAuditService audit;
+    private final IdentityDocumentRepository documents;
 
-    /** The advertiser sends (or sends again after a refusal) their document and selfie. */
+    /** The advertiser sends (or sends again after a refusal) the document's front and back and the selfie. */
     @Transactional
-    public WorkerFullProfileDTO submit(UUID workerId, MultipartFile document, MultipartFile selfie) throws IOException {
+    public WorkerFullProfileDTO submit(UUID workerId, MultipartFile front, MultipartFile back, MultipartFile selfie)
+            throws IOException {
         Worker worker = workerRepository.findById(workerId).orElseThrow();
         if (worker.isAgeCertified()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Age already certified.");
@@ -56,24 +62,25 @@ public class AgeVerificationService {
         if (v.getStatus() == CertificationStatus.PENDING_APPROVAL && v.isUnderReview() && !lockExpired(v)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Age verification is being reviewed.");
         }
-        String documentUrl = storage.saveAgeDocument(document, workerId); // IllegalArgumentException -> 400
-        String selfieUrl;
+        List<String> saved = new java.util.ArrayList<>();
         try {
-            selfieUrl = storage.saveAgeDocument(selfie, workerId);
+            for (MultipartFile file : List.of(front, back, selfie)) {
+                saved.add(storage.saveAgeDocument(file, workerId)); // IllegalArgumentException -> 400
+            }
         } catch (IOException | RuntimeException e) {
-            storage.deleteAgeDocument(workerId, documentUrl);
+            saved.forEach(url -> storage.deleteAgeDocument(workerId, url));
             throw e;
         }
-        String oldDocument = v.getDocumentUrl();
-        String oldSelfie = v.getSelfieUrl();
-        v.submit(documentUrl, selfieUrl);
+        LocalDateTime now = LocalDateTime.now();
+        v.submit(saved.get(0), saved.get(1), saved.get(2));
         repository.save(v);
+        // A previous sending still waiting (sent again before any decision) is kept, as replaced
+        documents.findFirstByWorkerIdOrderBySubmittedAtDesc(workerId)
+                .filter(d -> d.getStatus() == CertificationStatus.PENDING_APPROVAL)
+                .ifPresent(d -> d.setStatus(CertificationStatus.NOT_CERTIFIED));
+        documents.save(new IdentityDocument(worker, saved.get(0), saved.get(1), saved.get(2), now));
         worker.setAgeVerification(v);
-        afterCommit(() -> {
-            storage.deleteAgeDocument(workerId, oldDocument);
-            storage.deleteAgeDocument(workerId, oldSelfie);
-            sse.broadcastAdminEvent(EVENT, v.getId());
-        });
+        afterCommit(() -> sse.broadcastAdminEvent(EVENT, v.getId()));
         log.info("Age verification sent by worker {}", workerId);
         return WorkerFullProfileDTO.from(worker);
     }
@@ -109,8 +116,7 @@ public class AgeVerificationService {
 
     /**
      * Approves (with the birthdate read on the document: the declared one when it is right, otherwise the corrected
-     * one, which replaces it on the profile) or refuses (with a reason).
-     * Either way the two images are deleted.
+     * one, which replaces it on the profile) or refuses (with a reason). Either way the images are kept.
      */
     @Transactional
     public AgeVerification decide(Long id, boolean approved, LocalDate documentBirthdate, String comment, Admin admin) {
@@ -175,20 +181,28 @@ public class AgeVerificationService {
 
     private void finish(AgeVerification v, Admin admin) {
         UUID workerId = v.getWorker().getId();
-        String document = v.getDocumentUrl();
-        String selfie = v.getSelfieUrl();
-        v.setDocumentUrl(null);
-        v.setSelfieUrl(null);
-        v.setProcessedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        v.setProcessedAt(now);
         v.setProcessedByAdminId(admin.getId());
         v.release();
+        documents.findFirstByWorkerIdOrderBySubmittedAtDesc(workerId).ifPresent(d -> {
+            d.setStatus(v.getStatus());
+            d.setDecidedAt(now);
+        });
         WorkerFullProfileDTO dto = WorkerFullProfileDTO.from(v.getWorker());
         afterCommit(() -> {
-            storage.deleteAgeDocument(workerId, document);
-            storage.deleteAgeDocument(workerId, selfie);
             sse.broadcastAdminEvent(EVENT, v.getId());
             sse.emitEvent(workerId, "account-update", dto);
         });
+    }
+
+    /** Every sending of an advertiser's identity documents, most recent first (admins). */
+    @Transactional(readOnly = true)
+    public List<IdentityDocumentDTO> documentsOf(UUID workerId) {
+        if (!workerRepository.existsById(workerId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker not found");
+        }
+        return documents.findByWorkerIdOrderBySubmittedAtDesc(workerId).stream().map(IdentityDocumentDTO::from).toList();
     }
 
     private AgeVerification pendingOrThrow(Long id) {

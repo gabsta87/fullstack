@@ -32,7 +32,9 @@ public record AdminUserDTO(
         // Why a worker profile is not public (see {@link Worker#profileIssues()}); empty otherwise
         List<String> profileIssues,
         // Registration date (ISO-8601 instant), searchable in the users table
-        String createdAt
+        String createdAt,
+        // Advertisers: when the account was closed (identity documents kept), null otherwise
+        String closedAt
 ) {
     /**
      * @param online for admins: whether they are connected right now (shown in the "available" column);
@@ -102,7 +104,8 @@ public record AdminUserDTO(
                 servicesId,
                 zoneDto,
                 profileIssues,
-                user.getCreatedAt() != null ? user.getCreatedAt().toString() : null
+                user.getCreatedAt() != null ? user.getCreatedAt().toString() : null,
+                user instanceof Worker w && w.getClosedAt() != null ? w.getClosedAt().toString() : null
         );
     }
 
