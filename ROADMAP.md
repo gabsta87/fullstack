@@ -13,10 +13,6 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-- [ ] front : les onglets Message chez les visiteurs et annonceurs doivent avoir la pastille rouge en cas de message de la part des admins (aussi le titre "mon compte" doit avoir la pastille)
-- [ ] front : profile-management/annuaire : les numéros de téléphone ne sont pas forcément des numéros suisses. Il faut être moins strict sur le format et permettre des numéros du monde entier. les clients peuvent être des voyageurs.
-- [ ] front : possibilité pour un annonceur de supprimer son compte (ou du moins toutes ses photos simplement.)
-
 ## 2. Fonctionnalités (une branche chacune)
 
 À faire d'abord (pour les visiteurs et annonceurs, puis l'admin, puis le travail technique ; **[à discuter]** : des décisions avant de commencer), puis celles déjà faites (barrées, les plus récentes en haut).
@@ -176,6 +172,12 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du vingt-huitième lot : `fix/batch-28`.
+
+- [x] front : les onglets Message chez les visiteurs et annonceurs doivent avoir la pastille rouge en cas de message de la part des admins (aussi le titre "mon compte" doit avoir la pastille) — *les onglets Messages l'avaient déjà (réponses et messages des admins non lus, vérifié dans le navigateur) ; le bouton « Mon compte » de l'en-tête l'a maintenant aussi pour les visiteurs et annonceurs (il ne l'avait que pour les admins)*
+- [x] front : profile-management/annuaire : les numéros de téléphone ne sont pas forcément des numéros suisses. Il faut être moins strict sur le format et permettre des numéros du monde entier. les clients peuvent être des voyageurs. — *annuaire : fait dans `feat/directory-in-backend`. Profil de l'annonceur : même règle, décidée par le propriétaire (avec indicatif : tous pays ; sans indicatif : suisse s'il est valide en Suisse, sinon gardé tel quel, chiffres seulement), appliquée par le serveur (`PhoneNumbers`) et le front (`utils/phone.ts`), avec sous le champ la façon dont le numéro est lu. Sans pays connu, le bouton WhatsApp du profil n'est pas affiché (WhatsApp exige l'indicatif)*
+- [x] front : possibilité pour un annonceur de supprimer son compte (ou du moins toutes ses photos simplement.) — *décidé par le propriétaire : le compte d'un annonceur ne peut pas être supprimé (les pièces d'identité doivent être gardées, voir `feat/age-reference-selfie`) ; bouton « Supprimer toutes mes photos et vidéos » dans l'onglet Médias, avec confirmation (`DELETE /account/worker/media`, fichiers effacés ; les photos de certification restent)*
 
 Branche du vingt-septième lot : `fix/batch-27`.
 
