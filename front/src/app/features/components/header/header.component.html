@@ -66,10 +66,7 @@
               @if (authService.isAdmin && (unreadAdminConversations$ | async); as unread) {
                 <span class="badge" [attr.aria-label]="unread + ' ' + t.admin_messages?.new_message">{{ unread }}</span>
               }
-              <!-- Visitors and advertisers: admin replies not read yet (Messages tab of their account page) -->
-              @if (canContactSupport && (unreadSupport$ | async); as unread) {
-                <span class="badge" [attr.aria-label]="unread + ' ' + t.support?.new_reply">{{ unread }}</span>
-              }
+              <!-- Visitors and advertisers: admin replies are counted on « Contact us » only, not here too -->
             </span>
             <span class="btn-label">{{ t.header?.account }}</span>
           </ion-button>
