@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 /**
- * A phone number of the directory, in E.164 form (see PhoneNumbers). Forgotten once its last rating is gone.
+ * A phone number of the directory, in its stored form (E.164, or digits only when the country is unknown: see PhoneNumbers). Forgotten once its last rating is gone.
  * Never logged: logs name the entry by its id.
  */
 @Getter
@@ -23,7 +23,7 @@ public class DirectoryPhoneEntry {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = InputLimits.DIRECTORY_PHONE_E164_MAX, updatable = false)
+    @Column(nullable = false, unique = true, length = InputLimits.DIRECTORY_PHONE_STORED_MAX, updatable = false)
     private String phone;
 
     @Column(name = "created_at", nullable = false, updatable = false)

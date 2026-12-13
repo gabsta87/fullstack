@@ -183,8 +183,8 @@ public class DirectoryService {
     private record Filter(List<UUID> authorIds, Long entryId) {}
 
     /**
-     * The admin's filters: one account (workerId), one number (entryId), and a search: a phone number, "#12" or "12"
-     * (an entry), anything else finds the advertisers whose pseudo or e-mail contains it. Empty when nothing can
+     * The admin's filters: one account (workerId), one number (entryId), and a search: a phone number (PhoneNumbers: 6 digits
+     * or more), "#12" or "12" (an entry), anything else finds the advertisers whose pseudo or e-mail contains it. Empty when nothing can
      * match (unknown number, no advertiser found, two different numbers).
      */
     private Optional<Filter> filter(UUID workerId, Long entryId, String query) {
@@ -195,7 +195,7 @@ public class DirectoryService {
         }
         if (q.isEmpty()) return Optional.of(new Filter(authors, entryId));
 
-        Optional<String> phone = PhoneNumbers.toE164(q);
+        Optional<String> phone = PhoneNumbers.normalize(q);
         var entryQuery = ENTRY_QUERY.matcher(q);
         Long asked = null;
         if (phone.isPresent()) {
@@ -341,7 +341,7 @@ public class DirectoryService {
     }
 
     private static String phoneOf(String raw) {
-        return PhoneNumbers.toE164(raw)
+        return PhoneNumbers.normalize(raw)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number."));
     }
 

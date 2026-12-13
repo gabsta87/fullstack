@@ -40,6 +40,8 @@ class DirectoryTest extends IntegrationTest {
     private static final String PHONE_LOCAL = "079 123 45 67";
     private static final String OTHER_PHONE = "+41 78 765 43 21";
     private static final String FRENCH_PHONE = "+33 6 12 34 56 78";
+    /** No prefix and not a Swiss number: kept as typed, digits only. */
+    private static final String UNKNOWN_COUNTRY = "0151 234 567 89";
 
     @Autowired private DirectoryAccessRepository accessRepository;
     @Autowired private DirectoryPhoneEntryRepository entryRepository;
@@ -223,8 +225,27 @@ class DirectoryTest extends IntegrationTest {
         assertThat(lookupJson(worker, "0041791234567").get("ratings").asInt()).isEqualTo(2);
     }
 
+    @Test
+    @DisplayName("Without a prefix: a Swiss number when it is one, otherwise kept as typed (digits only)")
+    void numbersWithoutPrefix() throws Exception {
+        noWaitBetweenRatings();
+        Worker other = createWorker("other@venus.test");
+        rate(worker, UNKNOWN_COUNTRY, 5).andExpect(status().isOk());
+        rate(other, "0151.234.567.89", 4).andExpect(status().isOk());
+        rate(other, PHONE_LOCAL, 5).andExpect(status().isOk());
+
+        assertThat(jdbc.queryForList("SELECT phone FROM directory_phone_entries ORDER BY phone", String.class))
+                .containsExactly(PHONE, "015123456789");
+        assertThat(lookupJson(worker, "0151-23456789").path("ratings").asInt()).isEqualTo(2);
+        // The same number with its prefix is another entry: the country of the other one is unknown
+        assertThat(lookupJson(worker, "+49 151 23456789").path("known").asBoolean()).isFalse();
+        // Same length as a Swiss number and valid in Switzerland (Basel): read as Swiss, even if it was French
+        rate(other, "06 12 34 56 78", 3).andExpect(status().isOk());
+        assertThat(entryRepository.findByPhone("+41612345678")).isPresent();
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"", "   ", "123", "abc", "+41 12", "+999 1234567", "079 123 45 67 89 01 23 45 67 89 01 23 45 6"})
+    @ValueSource(strings = {"", "   ", "123", "abc", "+41 12", "+999 1234567", "12345", "0612345678901234", "06 12 34 56 7a", "+33 06", "0033 1", "079 123 45 67 89 01 23 45 67 89 01 23 45 6"})
     @DisplayName("Invalid or too long numbers are refused (400), nothing is stored")
     void invalidNumbers(String phone) throws Exception {
         lookup(worker, phone).andExpect(status().isBadRequest());

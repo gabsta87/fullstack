@@ -50,9 +50,9 @@ public final class InputLimits {
     public static final int MAX_CREDIT_DAYS = 3650;
 
     // Phone directory
-    /** A phone number as typed (normalized to E.164 by PhoneNumbers); E.164 itself is at most 16 characters. */
+    /** A phone number as typed (normalized by PhoneNumbers); stored forms are at most 16 characters (E.164, or 15 digits). */
     public static final int DIRECTORY_PHONE_INPUT_MAX = 32;
-    public static final int DIRECTORY_PHONE_E164_MAX = 16;
+    public static final int DIRECTORY_PHONE_STORED_MAX = 16;
     public static final int DIRECTORY_COMMENT_MAX = 1000;
     public static final int DIRECTORY_HIDE_REASON_MAX = 500;
     public static final int DIRECTORY_CATEGORIES_MAX = 10;

@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Phone directory request bodies. Numbers travel in bodies, never in URLs (which end up in logs); they are checked
- * and put in E.164 form by PhoneNumbers (an invalid number: 400).
+ * and normalized by PhoneNumbers (an invalid number: 400).
  */
 public final class DirectoryRequests {
 
