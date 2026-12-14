@@ -55,59 +55,12 @@
   color: var(--text-muted);
 }
 
-// One line per request
-.ticket-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.ticket-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
+// The conversations, in a drop-down (same field as the account pages)
+.venus-input {
   border-radius: var(--radius-sm);
-  background: var(--bg);
-  font: inherit;
-  text-align: left;
-  color: var(--text);
-  cursor: pointer;
-
-  &:hover { border-color: var(--border-dashed); }
-  &.active { border-color: var(--accent-2); background: var(--accent-light); }
-  &.unread .row-subject { font-weight: 700; }
-}
-
-.row-subject {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  font-size: 0.9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.row-date {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.unread-pill {
-  flex-shrink: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #fff;
-  background: var(--ion-color-danger, #eb445a);
-  border-radius: 999px;
-  padding: 2px 8px;
+  border: 1px solid var(--border);
+  box-shadow: none;
+  height: 58px;
 }
 
 .status {
@@ -263,5 +216,4 @@
   .support-page { padding: 12px; }
   .thread { max-height: none; }
   .bubble { max-width: 92%; }
-  .row-date { display: none; }
 }

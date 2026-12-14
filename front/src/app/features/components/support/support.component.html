@@ -19,23 +19,18 @@
       @if (tickets === null) {
         <div class="loading"><ion-spinner name="crescent"></ion-spinner></div>
       } @else if (tickets.length > 1) {
-        <ul class="ticket-list">
-          @for (ticket of tickets; track ticket.id) {
-            <li>
-              <button type="button" class="ticket-row" [class.active]="selected?.id === ticket.id"
-                      [class.unread]="ticket.unread" (click)="open(ticket.id)">
-                <span class="row-subject">{{ ticket.subject }}</span>
-                @if (ticket.unread) {
-                  <span class="unread-pill">{{ t.support?.new_reply }}</span>
-                }
-                <span [class]="'status status-' + ticket.status.toLowerCase()">
-                  {{ t.support?.[statusKey(ticket.status)] }}
-                </span>
-                <span class="row-date">{{ ticket.lastMessageAt | date:'dd.MM.yyyy' }}</span>
-              </button>
-            </li>
-          }
-        </ul>
+        <!-- Most recent first; closed conversations greyed -->
+        <ion-item lines="none" class="venus-input ticket-select">
+          <ion-select [label]="t.support?.conversation" label-placement="stacked" interface="popover"
+                      [interfaceOptions]="{cssClass: 'support-ticket-popover'}"
+                      [value]="selected?.id" (ionChange)="choose($event.detail.value)">
+            @for (ticket of tickets; track ticket.id) {
+              <ion-select-option [value]="ticket.id" [class.ticket-closed]="ticket.status === 'CLOSED'">
+                {{ ticket.unread ? '● ' : '' }}{{ ticket.subject }} · {{ t.support?.[statusKey(ticket.status)] }} · {{ ticket.lastMessageAt | date:'dd.MM.yyyy' }}
+              </ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
       }
 
       <!-- ── New request / open conversation ────────────────────────────── -->

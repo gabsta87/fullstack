@@ -971,7 +971,8 @@
       "error_open_limit": "You already have 5 requests waiting for an answer. Wait for a reply before opening a new one.",
       "error_rate_limit": "Too many messages sent. Try again in a while.",
       "error_full": "This conversation is full: open a new request.",
-      "error_generic": "The message could not be sent. Please try again."
+      "error_generic": "The message could not be sent. Please try again.",
+      "conversation": "Conversation"
     },
     "directory": {
       "title": "Phone directory",
@@ -2005,7 +2006,8 @@
       "error_open_limit": "Vous avez déjà 5 demandes en attente de réponse. Attendez une réponse avant d'en ouvrir une nouvelle.",
       "error_rate_limit": "Trop de messages envoyés. Réessayez dans un moment.",
       "error_full": "Cette conversation est pleine : ouvrez une nouvelle demande.",
-      "error_generic": "Le message n'a pas pu être envoyé. Réessayez."
+      "error_generic": "Le message n'a pas pu être envoyé. Réessayez.",
+      "conversation": "Discussion"
     },
     "directory": {
       "title": "Annuaire téléphonique",
@@ -3034,7 +3036,8 @@
       "error_open_limit": "Sie haben bereits 5 Anfragen, die auf eine Antwort warten. Warten Sie auf eine Antwort, bevor Sie eine neue stellen.",
       "error_rate_limit": "Zu viele Nachrichten gesendet. Versuchen Sie es später erneut.",
       "error_full": "Diese Unterhaltung ist voll: Stellen Sie eine neue Anfrage.",
-      "error_generic": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen."
+      "error_generic": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
+      "conversation": "Unterhaltung"
     },
     "directory": {
       "title": "Telefonverzeichnis",
@@ -4063,7 +4066,8 @@
       "error_open_limit": "Ya tienes 5 solicitudes esperando respuesta. Espera una respuesta antes de abrir otra.",
       "error_rate_limit": "Demasiados mensajes enviados. Inténtalo de nuevo más tarde.",
       "error_full": "Esta conversación está llena: abre una nueva solicitud.",
-      "error_generic": "No se pudo enviar el mensaje. Inténtalo de nuevo."
+      "error_generic": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+      "conversation": "Conversación"
     },
     "directory": {
       "title": "Directorio telefónico",
@@ -5092,7 +5096,8 @@
       "error_open_limit": "Já tem 5 pedidos a aguardar resposta. Aguarde uma resposta antes de abrir outro.",
       "error_rate_limit": "Demasiadas mensagens enviadas. Tente novamente daqui a pouco.",
       "error_full": "Esta conversa está cheia: abra um novo pedido.",
-      "error_generic": "Não foi possível enviar a mensagem. Tente novamente."
+      "error_generic": "Não foi possível enviar a mensagem. Tente novamente.",
+      "conversation": "Conversa"
     },
     "directory": {
       "title": "Diretório telefónico",
@@ -6121,7 +6126,8 @@
       "error_open_limit": "Hai già 5 richieste in attesa di risposta. Attendi una risposta prima di aprirne un'altra.",
       "error_rate_limit": "Troppi messaggi inviati. Riprova tra poco.",
       "error_full": "Questa conversazione è piena: apri una nuova richiesta.",
-      "error_generic": "Impossibile inviare il messaggio. Riprova."
+      "error_generic": "Impossibile inviare il messaggio. Riprova.",
+      "conversation": "Conversazione"
     },
     "directory": {
       "title": "Elenco telefonico",
@@ -7150,7 +7156,8 @@
       "error_open_limit": "У вас уже 5 запросов, ожидающих ответа. Дождитесь ответа, прежде чем открыть новый.",
       "error_rate_limit": "Слишком много сообщений. Повторите попытку позже.",
       "error_full": "Этот диалог заполнен: откройте новый запрос.",
-      "error_generic": "Не удалось отправить сообщение. Повторите попытку."
+      "error_generic": "Не удалось отправить сообщение. Повторите попытку.",
+      "conversation": "Обсуждение"
     },
     "directory": {
       "title": "Телефонный справочник",
@@ -8179,7 +8186,8 @@
       "error_open_limit": "У вас уже 5 запитів, що очікують відповіді. Дочекайтеся відповіді, перш ніж відкрити новий.",
       "error_rate_limit": "Забагато повідомлень. Спробуйте пізніше.",
       "error_full": "Ця розмова заповнена: відкрийте новий запит.",
-      "error_generic": "Не вдалося надіслати повідомлення. Спробуйте ще раз."
+      "error_generic": "Не вдалося надіслати повідомлення. Спробуйте ще раз.",
+      "conversation": "Обговорення"
     },
     "directory": {
       "title": "Телефонний довідник",
@@ -9208,7 +9216,8 @@
       "error_open_limit": "لديك بالفعل 5 طلبات بانتظار الرد. انتظر ردًا قبل فتح طلب جديد.",
       "error_rate_limit": "تم إرسال رسائل كثيرة جدًا. حاول مرة أخرى بعد قليل.",
       "error_full": "هذه المحادثة ممتلئة: افتح طلبًا جديدًا.",
-      "error_generic": "تعذر إرسال الرسالة. حاول مرة أخرى."
+      "error_generic": "تعذر إرسال الرسالة. حاول مرة أخرى.",
+      "conversation": "المحادثة"
     },
     "directory": {
       "title": "دليل الهاتف",
