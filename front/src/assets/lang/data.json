@@ -928,7 +928,8 @@
       "presence_short_last_day": "In {city} today (last day)",
       "presence_short_then": "then {city} {dates}",
       "presence_short_next": "Next: {city} {dates}",
-      "presence_see_calendar": "See the presence calendar"
+      "presence_see_calendar": "See the presence calendar",
+      "presence_worker_available_notice": "The calendar never puts you \"{online}\" by itself: when a stay begins, switch to \"{online}\" yourself (badge under your name). That is when the visitors following the city or your profile are notified; otherwise, nothing happens."
     },
     "support": {
       "title": "Messages",
@@ -1944,7 +1945,8 @@
       "presence_short_last_day": "À {city} aujourd'hui (dernier jour)",
       "presence_short_then": "puis {city} {dates}",
       "presence_short_next": "Prochainement : {city} {dates}",
-      "presence_see_calendar": "Voir le calendrier de présence"
+      "presence_see_calendar": "Voir le calendrier de présence",
+      "presence_worker_available_notice": "Le calendrier ne vous met jamais « {online} » automatiquement : au début d'un séjour, passez vous-même sur « {online} » (pastille sous votre nom). C'est à ce moment que les visiteurs qui suivent la ville ou votre profil sont prévenus ; sinon, rien ne se passe."
     },
     "support": {
       "title": "Messages",
@@ -2955,7 +2957,8 @@
       "presence_short_last_day": "In {city} heute (letzter Tag)",
       "presence_short_then": "dann {city} {dates}",
       "presence_short_next": "Demnächst: {city} {dates}",
-      "presence_see_calendar": "Anwesenheitskalender ansehen"
+      "presence_see_calendar": "Anwesenheitskalender ansehen",
+      "presence_worker_available_notice": "Der Kalender schaltet Sie nie automatisch auf „{online}“: Schalten Sie sich zu Beginn eines Aufenthalts selbst auf „{online}“ (Plakette unter Ihrem Namen). Erst dann werden die Besucher benachrichtigt, die der Stadt oder Ihrem Profil folgen; sonst passiert nichts."
     },
     "support": {
       "title": "Nachrichten",
@@ -3966,7 +3969,8 @@
       "presence_short_last_day": "En {city} hoy (último día)",
       "presence_short_then": "luego {city} {dates}",
       "presence_short_next": "Próximamente: {city} {dates}",
-      "presence_see_calendar": "Ver el calendario de presencia"
+      "presence_see_calendar": "Ver el calendario de presencia",
+      "presence_worker_available_notice": "El calendario nunca te pone «{online}» automáticamente: al comenzar una estancia, pásate tú mismo/a a «{online}» (insignia bajo tu nombre). En ese momento se avisa a los visitantes que siguen la ciudad o tu perfil; si no, no pasa nada."
     },
     "support": {
       "title": "Mensajes",
@@ -4977,7 +4981,8 @@
       "presence_short_last_day": "Em {city} hoje (último dia)",
       "presence_short_then": "depois {city} {dates}",
       "presence_short_next": "Em breve: {city} {dates}",
-      "presence_see_calendar": "Ver o calendário de presença"
+      "presence_see_calendar": "Ver o calendário de presença",
+      "presence_worker_available_notice": "O calendário nunca o coloca «{online}» automaticamente: no início de uma estadia, passe você mesmo/a para «{online}» (distintivo sob o seu nome). É nesse momento que os visitantes que seguem a cidade ou o seu perfil são avisados; caso contrário, nada acontece."
     },
     "support": {
       "title": "Mensagens",
@@ -5988,7 +5993,8 @@
       "presence_short_last_day": "A {city} oggi (ultimo giorno)",
       "presence_short_then": "poi {city} {dates}",
       "presence_short_next": "Prossimamente: {city} {dates}",
-      "presence_see_calendar": "Vedi il calendario di presenza"
+      "presence_see_calendar": "Vedi il calendario di presenza",
+      "presence_worker_available_notice": "Il calendario non ti mette mai «{online}» automaticamente: all'inizio di un soggiorno, passa tu stesso/a su «{online}» (badge sotto il tuo nome). È in quel momento che i visitatori che seguono la città o il tuo profilo vengono avvisati; altrimenti non succede nulla."
     },
     "support": {
       "title": "Messaggi",
@@ -6999,7 +7005,8 @@
       "presence_short_last_day": "{city} сегодня (последний день)",
       "presence_short_then": "затем {city} {dates}",
       "presence_short_next": "Скоро: {city} {dates}",
-      "presence_see_calendar": "Посмотреть календарь присутствия"
+      "presence_see_calendar": "Посмотреть календарь присутствия",
+      "presence_worker_available_notice": "Календарь никогда не переводит вас в статус «{online}» автоматически: в начале пребывания включите «{online}» сами (значок под вашим именем). Именно тогда посетители, следящие за городом или вашим профилем, получат уведомление; иначе ничего не происходит."
     },
     "support": {
       "title": "Сообщения",
@@ -8010,7 +8017,8 @@
       "presence_short_last_day": "{city} сьогодні (останній день)",
       "presence_short_then": "потім {city} {dates}",
       "presence_short_next": "Незабаром: {city} {dates}",
-      "presence_see_calendar": "Переглянути календар присутності"
+      "presence_see_calendar": "Переглянути календар присутності",
+      "presence_worker_available_notice": "Календар ніколи не переводить вас у статус «{online}» автоматично: на початку перебування увімкніть «{online}» самі (значок під вашим ім'ям). Саме тоді відвідувачі, які стежать за містом або вашим профілем, отримають сповіщення; інакше нічого не відбувається."
     },
     "support": {
       "title": "Повідомлення",
@@ -9021,7 +9029,8 @@
       "presence_short_last_day": "في {city} اليوم (آخر يوم)",
       "presence_short_then": "ثم {city} {dates}",
       "presence_short_next": "قريبًا: {city} {dates}",
-      "presence_see_calendar": "عرض تقويم الحضور"
+      "presence_see_calendar": "عرض تقويم الحضور",
+      "presence_worker_available_notice": "لا يضعك التقويم في حالة «{online}» تلقائيًا أبدًا: عند بداية الإقامة، انتقل بنفسك إلى «{online}» (الشارة تحت اسمك). عندها فقط يُبلَّغ الزوار الذين يتابعون المدينة أو ملفك؛ وإلا فلا يحدث شيء."
     },
     "support": {
       "title": "الرسائل",

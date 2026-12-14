@@ -620,6 +620,7 @@
                     <div>
                       <p>{{ languageService.msg('presence_worker_notice') }}</p>
                       <p>{{ languageService.msg('presence_worker_city_notice') }}</p>
+                      <p class="presence-available-notice">{{ languageService.msg('presence_worker_available_notice', {online: t.common?.online ?? ''}) }}</p>
                     </div>
                   </div>
                   <app-presence-calendar [editable]="true" [stays]="me.presence" [zones]="allLocations"
