@@ -264,3 +264,15 @@ ion-modal.age-certification-modal {
 .support-ticket-popover .ticket-closed {
   opacity: 0.5;
 }
+
+// A field reached from the red banner of the advertiser's page: flashes yellow twice
+@keyframes venus-field-flash {
+  0%, 50%, 100% { background-color: transparent; box-shadow: none; }
+  25%, 75% { background-color: #fff3b0; box-shadow: 0 0 0 4px #ffe066; }
+}
+
+.field-flash {
+  animation: venus-field-flash 1.6s ease-in-out;
+  --background: transparent;
+  border-radius: var(--radius-sm, 8px);
+}

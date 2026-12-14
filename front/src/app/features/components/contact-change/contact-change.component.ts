@@ -35,6 +35,8 @@ export class ContactChangeComponent {
   @Input() current: string | null = null;
   /** The current value was confirmed with a code (the phone; an email address always was). */
   @Input() verified = true;
+  /** Required (the advertisers' phone, to publish): shown in red while there is none. */
+  @Input() required = false;
   /** The new value waiting for its code. */
   @Input() pending: string | null = null;
   @Input({required: true}) actions!: ContactChangeActions;
@@ -55,6 +57,11 @@ export class ContactChangeComponent {
 
   constructor(protected languageService: LanguageManagerService) {
     addIcons({alertCircleOutline, shieldCheckmark, timeOutline});
+  }
+
+  /** Nothing yet and nothing waiting, though required. */
+  get missing(): boolean {
+    return this.required && !this.current && !this.pending;
   }
 
   get needsPassword(): boolean {

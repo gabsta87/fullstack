@@ -16,7 +16,7 @@
   }
   <!-- Email and phone are changed the same way: a code to the new value, which replaces the current one only then -->
   <h3 class="section-title">{{ t.account_settings?.email_label || t.common?.email }}</h3>
-  <app-contact-change kind="email" [current]="email" [pending]="pendingEmail" [actions]="emailActions"
+  <app-contact-change kind="email" data-field="email" [current]="email" [pending]="pendingEmail" [actions]="emailActions"
                       (changed)="contactMessage = languageService.msg('email_changed')"></app-contact-change>
   @if (contactMessage) {
     <div class="feedback-banner success contact-message">{{ contactMessage }}</div>
@@ -24,7 +24,7 @@
 
   @if (worker) {
     <h3 class="section-title">{{ t.common?.phone }}</h3>
-    <app-contact-change kind="phone" [current]="worker.phone || null" [verified]="!!worker.phoneVerified"
+    <app-contact-change kind="phone" data-field="phone" [required]="true" [current]="worker.phone || null" [verified]="!!worker.phoneVerified"
                         [pending]="worker.pendingPhone || null" [actions]="phoneActions"></app-contact-change>
   }
 

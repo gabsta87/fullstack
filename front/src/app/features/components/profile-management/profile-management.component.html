@@ -13,13 +13,11 @@
               <h3>{{ t.profile_management?.warning_title }}</h3>
               <p>{{ t.profile_management?.warning_subtitle }}</p>
               <div class="missing-tags">
-                @for (label of getMissingFieldsList(me); track label) {
-                  <span class="tag">{{ label }}</span>
+                <!-- Each pill leads to what is missing (tab + field, or the window to open) -->
+                @for (item of getMissingFieldsList(me); track item.label) {
+                  <button type="button" class="tag" (click)="goToMissing(item)">{{ item.label }}</button>
                 }
               </div>
-              @if (workerTerms.pending) {
-                <ion-button size="small" class="terms-btn" (click)="workerTerms.show()">{{ languageService.msg('terms_read') }}</ion-button>
-              }
             </div>
           </div>
         }
@@ -179,7 +177,7 @@
                   <ion-row>
                     <!-- Username -->
                     <ion-col size="12">
-                      <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('username', me)">
+                      <ion-item lines="none" class="venus-input" data-field="username" [class.invalid-item]="isFieldMissing('username', me)">
                         <ion-label position="stacked">{{ t.profile_management?.form?.display_name }}</ion-label>
                         <ion-input type="text"
                           name="username"
@@ -194,7 +192,7 @@
                   <ion-row>
                     <!-- Description -->
                     <ion-col size="12">
-                      <ion-item lines="none" class="description-container"
+                      <ion-item lines="none" class="description-container" data-field="description"
                         [class.invalid-item]="isFieldMissing('description', me)">
                         <ion-label position="stacked">{{ t.common?.description }} *</ion-label>
                         <!-- Same limit as the server (InputLimits.DESCRIPTION_MAX); the counter shows it -->
@@ -211,7 +209,7 @@
                   <ion-row>
                     <!-- Localisation -->
                     <ion-col size="12">
-                      <zone-selector
+                      <zone-selector data-field="geographicZoneId"
                         [invalid]="isFieldMissing('geographicZoneId', me)"
                         [zones]="allLocations"
                         [allowAllOption]="true"
@@ -246,7 +244,7 @@
                   <ion-row>
                     <!-- Date de Naissance -->
                     <ion-col size="12" size-sm="4">
-                      <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('birthday', me)">
+                      <ion-item lines="none" class="venus-input" data-field="birthday" [class.invalid-item]="isFieldMissing('birthday', me)">
                         <ion-label position="stacked">{{ t.common?.birthdate }} *</ion-label>
                         <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet);
                              locked once an admin certified it from the identity documents -->
@@ -296,7 +294,7 @@
                   <ion-row>
                     <!-- Services -->
                     <ion-col size="12">
-                      <div class="services-container" [class.invalid-container]="isFieldMissing('services', me)">
+                      <div class="services-container" data-field="services" [class.invalid-container]="isFieldMissing('services', me)">
                         <ion-grid class="services-grid">
                           <ion-label class="section-box-title">{{ t.profile_management?.form?.services_title }}</ion-label>
                           <div class="services-list">
@@ -496,7 +494,7 @@
                 </div>
 
                 <!-- Photo gallery: drag to reorder, or onto the profile photo slot -->
-                <div class="media-section-title">
+                <div class="media-section-title" data-field="photos">
                   <h3 [class.tab-error]="isFieldMissing('photos', me)">{{ t.common?.photos }} <span class="required-asterisk">*</span></h3>
                   @if (photos.length > 1) {
                     <span class="media-hint">{{ t.profile_management?.media?.reorder_hint }}</span>
