@@ -62,7 +62,9 @@
 .months {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  // As many columns as months shown (the component picks 1 or 2 from its width): never stacked
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 16px;
 }
 

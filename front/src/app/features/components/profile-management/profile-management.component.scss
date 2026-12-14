@@ -154,6 +154,11 @@
   padding-bottom: 10px;
 }
 
+// No line between the text and the character counter (Ionic draws one above its bottom row)
+:host ::ng-deep .description-input .textarea-bottom {
+  border-top: none;
+}
+
 // ── MAIN CARD (.pm-card) ────────────────────────────────
 .pm-card {
   --background: var(--surface-card);
