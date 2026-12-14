@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, OnChanges, Output} from '@angular/core';
+import {AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {IonButton, IonIcon, IonSelect, IonSelectOption} from '@ionic/angular';
 import {addIcons} from 'ionicons';
@@ -42,15 +42,20 @@ const ZONE_COLORS = ['#8b6f5c', '#4f7cac', '#4e8f62', '#b0605e', '#7d64a8', '#b0
   styleUrls: ['./presence-calendar.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class PresenceCalendarComponent implements OnChanges {
+export class PresenceCalendarComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() stays: PresenceStay[] | null | undefined = [];
   @Input() editable = false;
   /** Zones offered for a stay (editable mode): regions and their cities. */
   @Input() zones: GeographicZone[] = [];
   /** The profile's zone: the city chosen at first. */
   @Input() homeZoneId: number | null = null;
-  /** Months shown side by side. */
+  /** Months shown side by side at most: only one when there is no room for two (never stacked). */
   @Input() months = 2;
+  /** Months actually shown, from the width available. */
+  shownMonths = 1;
+  private resizeObserver?: ResizeObserver;
+  /** Width a month needs (its grid, the gap and the arrows), in pixels. */
+  private static readonly MONTH_WIDTH = 260;
   @Input() busy = false;
 
   @Output() staysChange = new EventEmitter<PresenceStay[]>();
@@ -72,8 +77,29 @@ export class PresenceCalendarComponent implements OnChanges {
   private zoneNames = new Map<number, string>();
   private colorOf = new Map<number, string>();
 
-  constructor(protected languageService: LanguageManagerService) {
+  constructor(protected languageService: LanguageManagerService, private host: ElementRef<HTMLElement>,
+              private changes: ChangeDetectorRef) {
     addIcons({chevronBackOutline, chevronForwardOutline, locationOutline, todayOutline, trashOutline});
+  }
+
+  ngAfterViewInit(): void {
+    this.fitMonths(this.host.nativeElement.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(entries => this.fitMonths(entries[0].contentRect.width));
+    this.resizeObserver.observe(this.host.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  /** One month, or as many side by side as the width allows (up to `months`). */
+  private fitMonths(width: number): void {
+    const fit = Math.max(1, Math.min(this.months, Math.floor(width / PresenceCalendarComponent.MONTH_WIDTH)));
+    if (fit === this.shownMonths && this.view.length === fit) return;
+    this.shownMonths = fit;
+    this.build();
+    this.changes.detectChanges();
   }
 
   ngOnChanges(): void {
@@ -122,7 +148,7 @@ export class PresenceCalendarComponent implements OnChanges {
     const titleFormat = new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric', timeZone: 'UTC'});
     this.view = [];
     let month = this.firstMonth;
-    for (let m = 0; m < this.months; m++) {
+    for (let m = 0; m < this.shownMonths; m++) {
       const [y, mo] = month.split('-').map(Number);
       const first = new Date(Date.UTC(y, mo - 1, 1));
       const length = new Date(Date.UTC(y, mo, 0)).getUTCDate();
@@ -148,7 +174,7 @@ export class PresenceCalendarComponent implements OnChanges {
   }
 
   get canGoForward(): boolean {
-    return this.shiftMonth(this.firstMonth, this.months) <= this.lastDay;
+    return this.shiftMonth(this.firstMonth, this.shownMonths) <= this.lastDay;
   }
 
   move(by: number): void {
