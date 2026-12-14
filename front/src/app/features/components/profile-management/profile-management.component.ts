@@ -302,8 +302,12 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       this.keepTabInUrl(item.tab);
       await new Promise(resolve => setTimeout(resolve, 100)); // the tab's fields are drawn
     }
-    const field = document.querySelector<HTMLElement>(`[data-field="${item.field}"]`);
-    if (!field) return;
+    const block = document.querySelector<HTMLElement>(`[data-field="${item.field}"]`);
+    if (!block) return;
+    // The field itself: one marked in the block (email, phone), else its first input (zone selector), else the block
+    const field = block.querySelector<HTMLElement>('[data-flash]')
+      ?? (block.tagName === 'ION-ITEM' ? block : block.querySelector<HTMLElement>('ion-item'))
+      ?? block;
     field.scrollIntoView({behavior: 'smooth', block: 'center'});
     field.classList.remove('field-flash');
     void field.offsetWidth; // restarts the animation when the same pill is clicked again
