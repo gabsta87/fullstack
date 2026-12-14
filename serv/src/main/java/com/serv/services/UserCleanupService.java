@@ -65,6 +65,8 @@ public class UserCleanupService {
         worker.setDescription(null);
         worker.setShortDescription(null);
         worker.setPhone(null);
+        worker.setPhoneVerifiedAt(null);
+        worker.clearPendingPhone();
         worker.setActive(false);
         worker.setHidden(true);
         worker.setLocked(true);

@@ -201,6 +201,31 @@ public class Worker extends VenusUser {
     @Column(name = "closed_at")
     private Instant closedAt;
 
+    /**
+     * When the advertiser confirmed {@link #phone} with a code received by SMS (required to publish). The number is
+     * changed only through that confirmation: a new number waits in {@link #pendingPhone} until its code is typed.
+     */
+    @Column(name = "phone_verified_at")
+    private Instant phoneVerifiedAt;
+
+    /** Number waiting for its code (E.164); the current {@link #phone} stays until then. */
+    @Column(name = "pending_phone", length = 16)
+    private String pendingPhone;
+
+    /** Hash of the code sent to {@link #pendingPhone} (never the code itself). */
+    @Column(name = "phone_code_hash", length = 100)
+    private String phoneCodeHash;
+
+    @Column(name = "phone_code_sent_at")
+    private Instant phoneCodeSentAt;
+
+    @Column(name = "phone_code_expires_at")
+    private Instant phoneCodeExpiresAt;
+
+    /** Wrong codes typed for the current code. */
+    @Column(name = "phone_code_attempts", nullable = false, columnDefinition = "int default 0")
+    private int phoneCodeAttempts;
+
     public static final java.time.Period IDENTITY_RETENTION = java.time.Period.ofYears(10);
     public static final int CHOSEN_AGE_MIN = 18;
     public static final int CHOSEN_AGE_MAX = 99;
@@ -329,12 +354,26 @@ public class Worker extends VenusUser {
 
     /** Published: adult with a certified age, not closed, and none of the hiding states. */
     public boolean isValid(){
-        return getAge() >= 18 && hasAgeCertificationOnRecord() && !isClosed() && !isInvalid() && !isBanned()
+        return getAge() >= 18 && hasAgeCertificationOnRecord() && isPhoneVerified() && !isClosed() && !isInvalid() && !isBanned()
                 && !isExpired() && !isHidden() && !isLocked() && termsAllowPublic();
     }
 
     public boolean isClosed() {
         return closedAt != null;
+    }
+
+    /** The current number was confirmed with a code received by SMS. */
+    public boolean isPhoneVerified() {
+        return phoneVerifiedAt != null && !isBlank(phone);
+    }
+
+    /** Forgets the number waiting for its code. */
+    public void clearPendingPhone() {
+        pendingPhone = null;
+        phoneCodeHash = null;
+        phoneCodeSentAt = null;
+        phoneCodeExpiresAt = null;
+        phoneCodeAttempts = 0;
     }
 
     /** The age shown on the profile and the gallery card (null: hidden), as chosen by the advertiser. */
@@ -382,6 +421,7 @@ public class Worker extends VenusUser {
         if (isExpired) issues.add("EXPIRED");
         if (!termsAllowPublic()) issues.add("TERMS");
         if (!hasAgeCertificationOnRecord()) issues.add("AGE_NOT_CERTIFIED");
+        if (!isBlank(phone) && phoneVerifiedAt == null) issues.add("PHONE_NOT_VERIFIED");
         if (isClosed()) issues.add("CLOSED");
         return issues;
     }

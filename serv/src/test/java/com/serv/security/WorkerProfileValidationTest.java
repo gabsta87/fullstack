@@ -46,11 +46,10 @@ class WorkerProfileValidationTest extends IntegrationTest {
     @Test
     @DisplayName("Valid fields are saved and trimmed")
     void validUpdate() throws Exception {
-        patchProfile(Map.of("username", "  Luna  ", "phone", "+41791234567", "bodyType", "athletic",
+        patchProfile(Map.of("username", "  Luna  ", "bodyType", "athletic",
                 "birthdate", "1995-06-15", "description", "Hello")).andExpect(status().isOk());
         Worker w = fresh();
         assertThat(w.getUsername()).isEqualTo("Luna");
-        assertThat(w.getPhone()).isEqualTo("+41791234567");
         assertThat(w.getBodyType().name()).isEqualTo("ATHLETIC");
         assertThat(w.getAge()).isGreaterThanOrEqualTo(18);
     }
@@ -64,16 +63,16 @@ class WorkerProfileValidationTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("Phone numbers are stored like the directory's: Swiss without prefix when valid, otherwise digits as typed")
-    void phoneStoredForm() throws Exception {
-        patchProfile(Map.of("phone", "0791234567")).andExpect(status().isOk());
-        assertThat(fresh().getPhone()).isEqualTo("+41791234567");
-        patchProfile(Map.of("phone", "0033612345678")).andExpect(status().isOk());
-        assertThat(fresh().getPhone()).isEqualTo("+33612345678");
-        patchProfile(Map.of("phone", "015123456789")).andExpect(status().isOk());
-        assertThat(fresh().getPhone()).isEqualTo("015123456789");
-        patchProfile(Map.of("phone", "")).andExpect(status().isOk());
+    @DisplayName("The phone number is not changed by the profile form: only with a code received by SMS")
+    void phoneChangedOnlyBySms() throws Exception {
+        patchProfile(Map.of("phone", "0791234567")).andExpect(status().isConflict());
+        patchProfile(Map.of("phone", "")).andExpect(status().isOk()); // unchanged (no number yet)
         assertThat(fresh().getPhone()).isNull();
+        jdbc.update("UPDATE workers SET phone = '+41791234567' WHERE id = ?", worker.getId());
+        // The same number, typed differently, is accepted (the page may send the form back)
+        patchProfile(Map.of("phone", "0791234567")).andExpect(status().isOk());
+        patchProfile(Map.of("phone", "")).andExpect(status().isConflict());
+        assertThat(fresh().getPhone()).isEqualTo("+41791234567");
     }
 
     @ParameterizedTest

@@ -66,7 +66,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     }
 
     /** nginx sets X-Real-IP; falls back to the socket address. */
-    static String clientIp(HttpServletRequest request) {
+    public static String clientIp(HttpServletRequest request) {
         String realIp = request.getHeader("X-Real-IP");
         return (realIp != null && !realIp.isBlank()) ? realIp : request.getRemoteAddr();
     }

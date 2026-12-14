@@ -58,10 +58,15 @@ public class WorkerProfileService {
         Worker worker = accounts.loadWithPhotos(user);
 
         // 1. Validate and resolve everything first: an invalid field must not leave a half-updated profile.
-        // Phone: same stored form as the directory (E.164, or digits only when the country is unknown)
-        String phone = req.phone() == null || req.phone().isBlank() ? null
-                : PhoneNumbers.normalize(req.phone())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number."));
+        // Phone: changed only with a code received by SMS (PhoneVerificationService); the same number is accepted
+        // (the page may send the whole form back)
+        if (req.phone() != null) {
+            String phone = req.phone().isBlank() ? null : PhoneNumbers.normalize(req.phone())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid phone number."));
+            if (!Objects.equals(phone, worker.getPhone())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "The phone number is changed with a code received by SMS.");
+            }
+        }
         BodyType bodyType = parseEnum(BodyType.class, req.bodyType());
         EyeColor eyeColor = parseEnum(EyeColor.class, req.eyeColor());
         HairColor hairColor = parseEnum(HairColor.class, req.hairColor());
@@ -114,7 +119,6 @@ public class WorkerProfileService {
         if (req.bodyType() != null) worker.setBodyType(bodyType);
         if (req.eyeColor() != null) worker.setEyeColor(eyeColor);
         if (req.hairColor() != null) worker.setHairColor(hairColor);
-        if (req.phone() != null) worker.setPhone(phone);
         if (mainPhoto != null) worker.setMainPhoto(mainPhoto);
         if (services != null) worker.setServices(services);
 
