@@ -6,13 +6,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
- * Stand-in while no SMS provider is set up ({@code app.sms.provider=log}, the default): nothing is sent, the text is
- * written to the logs ({@code docker logs venus-backend 2>&1 | grep "SMS not sent"}) so the verification can be
- * tested. The number itself is never logged (its last two digits only). Never for a real production site.
+ * Development and staging only ({@code app.sms.provider=log}, set in application-dev, -staging and -test): nothing is
+ * sent, the text (with the code) is written to the logs ({@code docker logs venus-backend 2>&1 | grep "SMS not sent"})
+ * so the verification can be tested. The number itself is never logged (its last two digits only). Production never
+ * uses it: without a real provider it gets {@link DisabledSmsSender}.
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "app.sms.provider", havingValue = "log", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.sms.provider", havingValue = "log")
 public class LogSmsSender implements SmsSender {
 
     public LogSmsSender() {
