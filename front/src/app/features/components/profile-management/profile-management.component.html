@@ -23,16 +23,6 @@
             </div>
           </div>
         }
-        <!-- Identity documents required: the profile is published only once an admin certified the age -->
-        @if (!me.ageCertified) {
-          <div class="terms-deadline-banner age-required-banner" role="status">
-            <ion-icon name="id-card-outline"></ion-icon>
-            <p>{{ languageService.msg(me.ageVerification?.status === 'PENDING_APPROVAL' ? 'age_required_pending' : 'age_required_notice') }}</p>
-            @if (me.ageVerification?.status !== 'PENDING_APPROVAL') {
-              <ion-button size="small" (click)="openAgeCertification(me)">{{ languageService.msg('age_cert_btn') }}</ion-button>
-            }
-          </div>
-        }
         <!-- New version of the terms: still public until the deadline, then hidden until accepted -->
         @if (workerTerms.deadline; as deadline) {
           <div class="terms-deadline-banner" role="status">
