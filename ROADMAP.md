@@ -13,7 +13,7 @@ Cocher `[x]` quand c'est mergé dans `master`.
 
 TODO
 
-- [ ] SMS : brancher ASPSMS (vérification du téléphone, `feat/phone-verification`). **À faire par le propriétaire** : créer le compte sur aspsms.com (nom, adresse, téléphone ; aucun paiement à l'inscription), demander les SMS de test gratuits (page Balance, « Request Free Test SMS Volumes », réponse sous un jour ouvré), puis acheter des crédits (dès 500 crédits = 45 CHF, carte en CHF, virement ou TWINT ; sans abonnement, les crédits n'expirent pas). Ensuite Claude ajoute `AspsmsSmsSender` (implémentation de `SmsSender`, activée par `app.sms.provider=aspsms`, identifiants `ASPSMS_USERKEY` / `ASPSMS_PASSWORD` en secrets, jamais versionnés) et la teste avec les SMS gratuits. À vérifier alors : l'API à utiliser (la documentation conseille la nouvelle « WebAPI » plutôt que l'ancienne API JSON), l'expéditeur (11 lettres max, ex. « Venus »), les prix vers la France, l'Allemagne, l'Italie, l'Autriche et le Liechtenstein. *En attendant, `LogSmsSender` écrit le texte du SMS (avec le code) dans les logs du backend au lieu de l'envoyer : `docker logs venus-backend 2>&1 | grep "SMS not sent"` en local, `ssh venus-nas-logs logs venus-backend 300` sur le staging. À ne jamais garder pour un vrai site de production*
+- [ ] SMS : brancher ASPSMS (vérification du téléphone). *Fait : compte créé par le propriétaire et SMS de test gratuits demandés le 14.12.2026 (page Balance ; ASPSMS débloque à la main, sous un jour ouvré). Reste* : **propriétaire** — attendre les crédits de test (solde > 0 sur « Credit Balance »), copier le Userkey et le mot de passe API (« API Credentials ») dans `.env.local` et les secrets GitHub `ASPSMS_USERKEY` / `ASPSMS_PASSWORD` (jamais dans le chat ni dans un fichier versionné), puis plus tard acheter des crédits (dès 500 = 45 CHF) ; **Claude** — écrire `AspsmsSmsSender` sur la WebAPI (`app.sms.provider=aspsms`, expéditeur « Venus »), le tester avec un vrai SMS vers un numéro donné par le propriétaire, vérifier les prix vers FR, DE, IT, AT, LI. *Depuis le lot 31, les SMS ne sont écrits dans les logs qu'en dev et en staging (`app.sms.provider=log`) ; sans fournisseur (production), l'envoi est refusé et le code n'est écrit nulle part (`DisabledSmsSender`)*
 
 
 ## 2. Fonctionnalités (une branche chacune)
@@ -175,6 +175,12 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 ---
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
+
+Branche du trente-et-unième lot : `fix/batch-31`.
+
+- [x] front/profile-management/description : supprimer la ligne qui sépare le texte du comptage de caractères — *Ionic dessine une ligne au-dessus de la rangée du compteur (`.textarea-bottom`) : retirée pour ce champ*
+- [x] front/profile : si la page n'est pas assez large, on n'affiche qu'un seul mois du calendrier — *avant, le 2e mois passait sous le premier. Le calendrier mesure sa largeur (et la suit quand elle change) : deux mois côte à côte s'il y a la place, sinon un seul, les flèches pour les suivants ; aussi dans l'onglet Calendrier de l'annonceur*
+- [x] SMS : codes dans les logs seulement en dev et en staging (demandé en discussion) — *`app.sms.provider=log` dans `application-dev`, `-staging` et `-test` ; par défaut `none` (`SMS_PROVIDER`) : un `DisabledSmsSender` refuse l'envoi (« SMS non envoyé ») sans rien écrire. Le staging tourne en `prod,staging` : le profil staging l'emporte. Le point ASPSMS du TODO est mis à jour avec ce qui reste à faire*
 
 Branche du trentième lot : `fix/batch-30`.
 
