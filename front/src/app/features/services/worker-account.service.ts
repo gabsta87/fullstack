@@ -1,3 +1,4 @@
+import {PresenceStay} from '../utils/presence';
 import {Injectable} from '@angular/core';
 import {BehaviorSubject, firstValueFrom, Observable, of} from "rxjs";
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
@@ -106,6 +107,15 @@ export class WorkerAccountService {
       this.http.patch<WorkerPrivateProfile>(`${this.base}/visibility`, { hidden }));
     this.accountSubject.next(updatedAccount);
     return updatedAccount;
+  }
+
+  /** Saves the whole presence calendar (a forecast shown on the profile); returns the stays not over yet. */
+  async savePresence(periods: PresenceStay[]): Promise<PresenceStay[]> {
+    const saved = await firstValueFrom(this.http.put<PresenceStay[]>(`${this.base}/presence`,
+      {periods: periods.map(({start, end, zoneId}) => ({start, end, zoneId}))}));
+    const current = this.accountSubject.value;
+    if (current) this.accountSubject.next({...current, presence: saved});
+    return saved;
   }
 
   async updateProfile(data: WorkerProfileUpdate): Promise<WorkerPrivateProfile> {

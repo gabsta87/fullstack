@@ -31,7 +31,8 @@ public record WorkerMinimalProfileDTO (
                 w.getId().toString(),
                 w.getUsername(),
                 w.getDisplayedAge(),
-                w.getGeographicZone() != null ? new ZoneLightDTO(w.getGeographicZone().getId(), w.getGeographicZone().getName()) : null,
+                // The city of the stay under way (presence calendar), otherwise the profile's zone
+                w.getShownZone() != null ? new ZoneLightDTO(w.getShownZone().getId(), w.getShownZone().getName()) : null,
                 w.getBodyType() != null ? w.getBodyType().toString() : null,
                 w.getHairColor() != null ? w.getHairColor().toString() : null,
                 w.getEyeColor() != null ? w.getEyeColor().toString() : null,

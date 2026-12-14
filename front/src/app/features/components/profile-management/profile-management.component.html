@@ -155,6 +155,9 @@
               <ion-label [class.tab-error]="isFieldMissing('photos', me)">{{ t.profile_management?.tabs?.media }}
               </ion-label>
             </ion-segment-button>
+            <ion-segment-button value="calendar">
+              <ion-label>{{ languageService.msg('presence_tab') }}</ion-label>
+            </ion-segment-button>
             <ion-segment-button value="settings">
               <ion-label [class.tab-error]="isFieldMissing('email', me)">{{ t.profile_management?.tabs?.account }}
               </ion-label>
@@ -606,6 +609,26 @@
                       }
                     </ion-row>
                   </ion-grid>
+                </div>
+              }
+              <!-- PRESENCE CALENDAR TAB: a forecast shown on the profile, never a booking -->
+              @if (activeTab === 'calendar') {
+                <div class="fade-in presence-tab">
+                  <h2>{{ languageService.msg('presence_title') }}</h2>
+                  <div class="presence-notice">
+                    <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+                    <div>
+                      <p>{{ languageService.msg('presence_worker_notice') }}</p>
+                      <p>{{ languageService.msg('presence_worker_city_notice') }}</p>
+                      <p class="presence-available-notice">{{ languageService.msg('presence_worker_available_notice', {online: t.common?.online ?? ''}) }}</p>
+                    </div>
+                  </div>
+                  <app-presence-calendar [editable]="true" [stays]="me.presence" [zones]="allLocations"
+                    [homeZoneId]="me.geographicZone?.id ?? null" [busy]="presenceBusy"
+                    (staysChange)="savePresence($event)"></app-presence-calendar>
+                  @if (presenceError) {
+                    <p class="field-message error" role="alert">{{ languageService.msg('presence_save_error') }}</p>
+                  }
                 </div>
               }
               <!-- ACCOUNT TAB -->

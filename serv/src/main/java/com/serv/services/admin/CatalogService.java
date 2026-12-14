@@ -37,6 +37,7 @@ public class CatalogService {
     private final ServiceRepository serviceRepository;
     private final GeographicZoneRepository zoneRepository;
     private final WorkerRepository workerRepository;
+    private final com.serv.database.repositories.PresencePeriodRepository presencePeriodRepository;
     private final ClientRepository clientRepository;
     private final SseStreamService sse;
     private final AdminAuditService audit;
@@ -135,7 +136,7 @@ public class CatalogService {
 
     /**
      * Deletes a zone and its cities (cascade), refused (409) while an advertiser is attached to one of them;
-     * the visitors' city alerts on them end.
+     * the visitors' city alerts on them end, and so do the advertisers' planned stays there (a forecast only).
      */
     @Transactional
     public List<GeographicZoneWithChildrenDTO> deleteZone(int id, Admin admin) {
@@ -152,6 +153,7 @@ public class CatalogService {
         }
         String name = zone.getName();
         clientRepository.clearAlertsOn(ids);
+        presencePeriodRepository.deleteByZoneIds(ids);
         zoneRepository.delete(zone);
         audit.log(admin, "DELETE_REGION", Map.of("id", id, "name", name), "Region deleted: " + name, null);
 

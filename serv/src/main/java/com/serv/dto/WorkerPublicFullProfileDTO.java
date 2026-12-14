@@ -37,7 +37,9 @@ public record WorkerPublicFullProfileDTO(
         // Age checked by an admin on an identity document
         Boolean           ageCertified,
         // Optional address chosen by the advertiser (a street, a district or a full address)
-        String            address
+        String            address,
+        // Presence calendar (a forecast): the stays not over yet, empty when the advertiser set none
+        List<PresencePeriodDTO> presence
 ) {
     /** As seen by anyone: flagged comments are left out. */
     public static WorkerPublicFullProfileDTO from(Worker w) {
@@ -53,7 +55,8 @@ public record WorkerPublicFullProfileDTO(
                 w.getId(),
                 w.getUsername(),
                 w.getRole().name(),
-                GeographicZoneWithChildrenDTO.from(w.getGeographicZone()),
+                // The city of the stay under way (presence calendar), otherwise the profile's zone
+                GeographicZoneWithChildrenDTO.from(w.getShownZone()),
                 w.getBodyType() != null ? w.getBodyType().name() : null,
                 w.getEyeColor() != null ? w.getEyeColor().name() : null,
                 w.getHairColor() != null ? w.getHairColor().name() : null,
@@ -78,7 +81,8 @@ public record WorkerPublicFullProfileDTO(
                         .toList(),
                 w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
                 w.isAgeBadgeShown(),
-                w.getAddress()
+                w.getAddress(),
+                PresencePeriodDTO.upcoming(w)
         );
     }
 }

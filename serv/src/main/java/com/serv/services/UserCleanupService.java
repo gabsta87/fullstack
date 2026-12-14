@@ -65,6 +65,7 @@ public class UserCleanupService {
         worker.setDescription(null);
         worker.setShortDescription(null);
         worker.setAddress(null);
+        worker.getPresencePeriods().clear();
         worker.setPhone(null);
         worker.setPhoneVerifiedAt(null);
         worker.clearPendingPhone();

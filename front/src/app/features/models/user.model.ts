@@ -1,3 +1,4 @@
+import {PresenceStay} from '../utils/presence';
 import type { AdminRight as AdminRightName } from './roles';
 import { PhotoItem, Comment, VideoItem } from "./items.model";
 import { GeographicZone, GeographicZoneWithParent } from "./filter.model";
@@ -51,6 +52,8 @@ export interface WorkerPublicFullProfile extends WorkerMinimalProfile {
   phone?: string;
   /** Optional address, as precise as the advertiser chose (street, district or full address). */
   address?: string | null;
+  /** Presence calendar (a forecast, never a booking): the stays not over yet; empty when none was set. */
+  presence?: PresenceStay[];
   description?: string;
   photos: PhotoItem[];
   videos: VideoItem[];

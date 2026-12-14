@@ -831,3 +831,26 @@
     color: var(--ion-color-success-shade);
   }
 }
+
+// Presence calendar tab
+.presence-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h2 { margin: 0; font-size: 1.15rem; }
+}
+
+.presence-notice {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  font-size: 0.9rem;
+
+  ion-icon { font-size: 1.3rem; flex-shrink: 0; color: var(--ion-color-primary); }
+  p { margin: 0 0 4px; }
+  p:last-child { margin-bottom: 0; }
+  .presence-available-notice { font-weight: 600; }
+}

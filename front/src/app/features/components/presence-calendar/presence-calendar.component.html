@@ -1,0 +1,72 @@
+<div class="presence-calendar" [class.editable]="editable">
+  @if (editable) {
+    <div class="toolbar">
+      <div class="brush-zone">
+        <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+        <ion-select interface="popover" [ngModel]="brushZoneId" (ngModelChange)="onBrushZone($event)"
+                    [attr.aria-label]="languageService.msg('presence_city')" [label]="languageService.msg('presence_city')"
+                    labelPlacement="start" [disabled]="busy">
+          @for (zone of zoneOptions; track zone.id) {
+            <ion-select-option [value]="zone.id">{{ zone.label }}</ion-select-option>
+          }
+        </ion-select>
+        <span class="swatch" [style.background]="colorFor(brushZoneId)"></span>
+      </div>
+      <div class="actions">
+        <ion-button size="small" fill="outline" (click)="startToday()" [disabled]="busy">
+          <ion-icon slot="start" name="today-outline"></ion-icon>{{ languageService.msg('presence_from_today') }}
+        </ion-button>
+        @if (legend.length) {
+          <ion-button size="small" fill="clear" color="medium" (click)="clearAll()" [disabled]="busy">
+            <ion-icon slot="start" name="trash-outline"></ion-icon>{{ languageService.msg('presence_clear') }}
+          </ion-button>
+        }
+      </div>
+    </div>
+    <p class="hint" [class.active]="anchor" aria-live="polite">{{ hint }}</p>
+  }
+
+  <div class="months-nav">
+    <button type="button" class="nav" (click)="move(-1)" [disabled]="!canGoBack" [attr.aria-label]="languageService.msg('presence_previous_month')">
+      <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+    </button>
+    <div class="months">
+      @for (month of view; track month.key) {
+        <div class="month">
+          <div class="month-title">{{ month.title }}</div>
+          <div class="grid" role="grid">
+            @for (w of weekdays; track $index) { <span class="weekday" aria-hidden="true">{{ w }}</span> }
+            @for (o of month.offset; track $index) { <span class="empty"></span> }
+            @for (cell of month.days; track cell.iso) {
+              <button type="button" class="day"
+                      [class.marked]="cell.zoneId != null"
+                      [class.today]="cell.iso === today"
+                      [class.past]="cell.past || cell.outside"
+                      [class.anchor]="cell.iso === anchor"
+                      [class.preview]="inPreview(cell.iso)"
+                      [class.erase]="mode === 'erase'"
+                      [style.background]="cell.zoneId != null && !(inPreview(cell.iso) && mode === 'erase') ? colorFor(cell.zoneId) : null"
+                      [style.--preview]="colorFor(brushZoneId)"
+                      [disabled]="!editable || cell.past || cell.outside || busy"
+                      [attr.aria-label]="dayLabel(cell)"
+                      [attr.aria-pressed]="editable ? cell.zoneId != null : null"
+                      [title]="cell.zoneId != null ? zoneName(cell.zoneId) : ''"
+                      (click)="onDay(cell)" (mouseenter)="hover = cell.iso" (focus)="hover = cell.iso">{{ cell.day }}</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <button type="button" class="nav" (click)="move(1)" [disabled]="!canGoForward" [attr.aria-label]="languageService.msg('presence_next_month')">
+      <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+
+  @if (legend.length > 1 || (editable && legend.length)) {
+    <ul class="legend">
+      @for (item of legend; track item.id) {
+        <li><span class="swatch" [style.background]="item.color"></span>{{ item.name }}</li>
+      }
+    </ul>
+  }
+</div>

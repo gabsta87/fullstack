@@ -44,8 +44,7 @@ import {
   addCircleOutline, camera, cloudUploadOutline, move, star, starOutline, trashOutline,timeOutline, cameraOutline,
   warningOutline, shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, eyeOffOutline,
   eyeOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-  arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline
-} from 'ionicons/icons';
+  arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline, informationCircleOutline} from 'ionicons/icons';
 import {AccountSettingsComponent} from "../account-settings/account-settings.component";
 import {DirectoryComponent} from "../directory/directory.component";
 import {GeographicZone} from "../../models/filter.model";
@@ -71,9 +70,11 @@ import {formatFileSize} from "../../utils/file-size";
 import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "../../utils/file-drag";
 
 import {InputLimits} from '../../utils/input-limits';
+import {PresenceStay} from '../../utils/presence';
+import {PresenceCalendarComponent} from '../presence-calendar/presence-calendar.component';
 @Component({
     selector: 'app-profile-management',
-    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent, SupportComponent,
+    imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent, SupportComponent, PresenceCalendarComponent,
       CdkDropList, CdkDrag, CdkDragPlaceholder],
     templateUrl: './profile-management.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -84,7 +85,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
   readonly descriptionMax = InputLimits.DESCRIPTION_MAX;
 
 
-  activeTab     : 'profile' | 'photos' | 'settings' | 'directory' | 'messages' | 'subscription' = 'profile';
+  activeTab     : 'profile' | 'photos' | 'calendar' | 'settings' | 'directory' | 'messages' | 'subscription' = 'profile';
   /** Unread replies of the admins (badge on the Messages tab). */
   readonly unreadSupport$ = inject(SupportService).unreadCount$;
 
@@ -125,11 +126,25 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       addCircleOutline, trashOutline, move, camera, warningOutline, star, starOutline, cloudUploadOutline,
       shieldCheckmarkOutline, shieldOutline, chevronDownCircleOutline, closeCircleOutline, timeOutline,cameraOutline,
       eyeOutline, eyeOffOutline, mailOutline, closeCircle, addOutline, alertCircleOutline, personCircleOutline, downloadOutline,
-      arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline
+      arrowUpCircleOutline, documentTextOutline, moonOutline, shieldCheckmark, idCardOutline, informationCircleOutline
     });
   }
 
   /** The open tab stays in the address (?tab=), without a new history entry: the header's Messages link always works. */
+  /** Saves the presence calendar after each gesture; on error, the account (and so the calendar) is reloaded. */
+  async savePresence(stays: PresenceStay[]): Promise<void> {
+    this.presenceBusy = true;
+    this.presenceError = false;
+    try {
+      await this.workerAccountService.savePresence(stays);
+    } catch {
+      this.presenceError = true;
+      await this.workerAccountService.refreshAccount().catch(() => undefined);
+    } finally {
+      this.presenceBusy = false;
+    }
+  }
+
   keepTabInUrl(tab: string): void {
     this.router.navigate([], {queryParams: {tab}, queryParamsHandling: 'merge', replaceUrl: true});
   }
@@ -380,8 +395,11 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Same limit as the server (InputLimits.ADDRESS_MAX). */
-  readonly addressMax = 150;
+  readonly addressMax = InputLimits.ADDRESS_MAX;
+
+  /** Presence calendar: a save under way, and the last error (the calendar then goes back to the saved one). */
+  presenceBusy = false;
+  presenceError = false;
 
   readonly ageDisplays: AgeDisplay[] = ['REAL', 'CHOSEN', 'HIDDEN'];
   readonly chosenAgeBounds = {min: 18, max: 99};

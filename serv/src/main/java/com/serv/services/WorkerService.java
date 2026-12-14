@@ -1,6 +1,7 @@
 package com.serv.services;
 
 import com.serv.common.*;
+import com.serv.database.entities.PresencePeriod;
 import com.serv.database.entities.Worker;
 import com.serv.database.repositories.WorkerRepository;
 import com.serv.database.repositories.filters.WorkerSpecifications;
@@ -76,7 +77,27 @@ public class WorkerService {
                     var parentJoin = zoneJoin.join("parent", JoinType.LEFT);
                     Predicate isDirectlyInZone = cb.equal(zoneJoin.get("id"), zoneId);
                     Predicate isInSubZone = cb.equal(parentJoin.get("id"), zoneId);
-                    predicates.add(cb.or(isDirectlyInZone, isInSubZone));
+                    // Presence calendar: during a stay, the advertiser is shown in the stay's city instead of the
+                    // profile's zone (same rule as Worker.getShownZone)
+                    LocalDate today = com.serv.common.PresenceCalendar.today();
+                    Subquery<Integer> stayHere = query.subquery(Integer.class);
+                    Root<PresencePeriod> here = stayHere.from(PresencePeriod.class);
+                    var hereZone = here.join("zone");
+                    var hereParent = hereZone.join("parent", JoinType.LEFT);
+                    stayHere.select(cb.literal(1)).where(
+                            cb.equal(here.get("worker"), root),
+                            cb.lessThanOrEqualTo(here.get("startDate"), today),
+                            cb.greaterThanOrEqualTo(here.get("endDate"), today),
+                            cb.or(cb.equal(hereZone.get("id"), zoneId), cb.equal(hereParent.get("id"), zoneId)));
+                    Subquery<Integer> anyStay = query.subquery(Integer.class);
+                    Root<PresencePeriod> any = anyStay.from(PresencePeriod.class);
+                    anyStay.select(cb.literal(1)).where(
+                            cb.equal(any.get("worker"), root),
+                            cb.lessThanOrEqualTo(any.get("startDate"), today),
+                            cb.greaterThanOrEqualTo(any.get("endDate"), today));
+                    predicates.add(cb.or(
+                            cb.exists(stayHere),
+                            cb.and(cb.not(cb.exists(anyStay)), cb.or(isDirectlyInZone, isInSubZone))));
                 } catch (NumberFormatException ignored) {}
             }
 
