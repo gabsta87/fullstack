@@ -260,7 +260,7 @@
                             @if (me.phoneVerified) { {{ languageService.msg('phone_code_keeps_current') }} }</p>
                           <div class="phone-code-row">
                             <input class="phone-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
-                                   [attr.aria-label]="languageService.msg('phone_code_label')" [placeholder]="languageService.msg('phone_code_label')"
+                                   [attr.aria-label]="languageService.msg('phone_code_label')" placeholder="000000"
                                    [(ngModel)]="phoneCode" (keyup.enter)="confirmPhoneCode()" />
                             <ion-button size="small" [disabled]="phoneBusy" (click)="confirmPhoneCode()">{{ languageService.msg('phone_code_confirm') }}</ion-button>
                             <ion-button size="small" fill="clear" [disabled]="phoneBusy" (click)="sendPhoneCode()">{{ languageService.msg('phone_code_resend') }}</ion-button>

@@ -202,8 +202,9 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
           chosenAge: user.chosenAge ?? null
         };
 
-        // The phone is stored without spaces but shown grouped ("+41 79 123 45 67").
-        this.profileForm = { ...this.lastServerState, phone: formatPhone(user.phone) };
+        // The phone is stored without spaces but shown grouped ("+41 79 123 45 67"); a number waiting for its SMS
+        // code is shown instead of the current one (the field is read-only meanwhile)
+        this.profileForm = { ...this.lastServerState, phone: formatPhone(user.pendingPhone ?? user.phone) };
       })
     );
 
