@@ -1,17 +1,15 @@
-// Wide screens: list (left) and conversation (right) side by side
+// One column: title, the requests (when there are several), then the open conversation over the whole width
 .support-page {
-  display: grid;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-  gap: 20px;
-  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 900px;
   margin: 0 auto;
   padding: 8px 0 20px;
-  align-items: start;
 
   &.full-width { max-width: none; }
 }
 
-.ticket-list,
 .ticket-detail {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -20,12 +18,11 @@
   min-width: 0;
 }
 
-// ── List ─────────────────────────────────────────────────────────────────────
-.list-head {
+.support-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
 
   h1 {
     margin: 0;
@@ -35,44 +32,45 @@
   }
 
   .new-btn {
+    flex-shrink: 0;
     margin: 0;
     --border-radius: 8px;
     --box-shadow: none;
     text-transform: none;
     letter-spacing: 0;
+    font-size: 0.8rem;
   }
 }
 
 .intro {
-  margin: 8px 0 12px;
+  margin: 4px 0 0;
   font-size: 0.85rem;
   color: var(--text-muted);
   line-height: 1.4;
 }
 
-.empty,
 .loading {
   padding: 24px 0;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.9rem;
 }
 
-ul {
+// One line per request
+.ticket-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ticket-row {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg);
@@ -86,18 +84,11 @@ ul {
   &.unread .row-subject { font-weight: 700; }
 }
 
-.row-top,
-.row-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-
 .row-subject {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -132,19 +123,6 @@ ul {
 }
 
 // ── Conversation / form ──────────────────────────────────────────────────────
-.back-link {
-  display: none; // phones only
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 8px -4px;
-  padding: 4px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
 
 .conversation-head {
   display: flex;
@@ -279,30 +257,11 @@ ul {
   color: var(--ion-color-danger, #eb445a);
 }
 
-.select-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 60px 16px;
-  color: var(--text-muted);
-  text-align: center;
 
-  ion-icon { font-size: 3rem; opacity: 0.4; }
-}
-
-// ── Phones: one panel at a time ──────────────────────────────────────────────
+// ── Phones ───────────────────────────────────────────────────────────────────
 @media (max-width: 767px) {
-  .support-page {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px;
-  }
-
-  .back-link { display: inline-flex; }
-
-  .support-page:not(.has-detail) .ticket-detail { display: none; }
-  .support-page.has-detail .ticket-list { display: none; }
-
+  .support-page { padding: 12px; }
   .thread { max-height: none; }
   .bubble { max-width: 92%; }
+  .row-date { display: none; }
 }

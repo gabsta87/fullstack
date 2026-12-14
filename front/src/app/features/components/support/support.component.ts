@@ -5,7 +5,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
 import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {addOutline, chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
+import {addOutline, sendOutline} from 'ionicons/icons';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {SupportService} from '../../services/support.service';
 import {SupportTicket} from '../../models/support.model';
@@ -14,7 +14,8 @@ import {canSend, supportErrorKey, ticketStatusKey} from '../../utils/support';
 
 /**
  * "Contact us" for visitors and advertisers, in the Messages tab of their account page: their conversations with the admins.
- * Wide screens show the list and the open conversation side by side; phones show one at a time.
+ * One column: the open conversation takes the whole width. Usually there is one request; when there are several,
+ * a compact list above lets the user switch, and the most recent one opens by itself.
  */
 @Component({
   selector: 'app-support',
@@ -50,7 +51,7 @@ export class SupportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(public languageService: LanguageManagerService, private supportService: SupportService) {
-    addIcons({addOutline, chatbubblesOutline, chevronBackOutline, sendOutline});
+    addIcons({addOutline, sendOutline});
   }
 
   ngOnInit(): void {
@@ -68,6 +69,8 @@ export class SupportComponent implements OnInit {
         this.tickets = tickets;
         // First visit with no conversation yet: go straight to the form
         if (tickets.length === 0 && !this.selected) this.startNew();
+        // Otherwise the most recent conversation is open at once
+        else if (tickets.length > 0 && !this.selected && !this.composing) this.open(tickets[0].id);
       },
       error: err => {
         console.error('Could not load the support tickets', err);
@@ -100,11 +103,12 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  /** Phones: back from a conversation (or the form) to the list. */
-  backToList(): void {
-    this.selected = null;
+  /** Gives up the new request: back to the most recent conversation. */
+  cancelNew(): void {
     this.composing = false;
     this.errorKey = null;
+    const latest = this.tickets?.[0];
+    if (latest) this.open(latest.id);
   }
 
   sendNew(): void {
