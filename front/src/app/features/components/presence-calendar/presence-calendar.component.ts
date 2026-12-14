@@ -2,7 +2,7 @@ import {AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, El
 import {FormsModule} from '@angular/forms';
 import {IonButton, IonIcon, IonSelect, IonSelectOption} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {chevronBackOutline, chevronForwardOutline, locationOutline, todayOutline, trashOutline} from 'ionicons/icons';
+import {chevronBackOutline, chevronForwardOutline, locationOutline, trashOutline} from 'ionicons/icons';
 import {GeographicZone} from '../../models/filter.model';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {
@@ -79,7 +79,7 @@ export class PresenceCalendarComponent implements OnChanges, AfterViewInit, OnDe
 
   constructor(protected languageService: LanguageManagerService, private host: ElementRef<HTMLElement>,
               private changes: ChangeDetectorRef) {
-    addIcons({chevronBackOutline, chevronForwardOutline, locationOutline, todayOutline, trashOutline});
+    addIcons({chevronBackOutline, chevronForwardOutline, locationOutline, trashOutline});
   }
 
   ngAfterViewInit(): void {
@@ -223,16 +223,6 @@ export class PresenceCalendarComponent implements OnChanges, AfterViewInit, OnDe
     this.anchor = null;
     this.hover = null;
     this.commit(map);
-  }
-
-  /** "I'm here from today": the gesture starts today, only the last day is left to click. */
-  startToday(): void {
-    if (this.busy || this.brushZoneId == null) return;
-    this.firstMonth = this.today.slice(0, 8) + '01';
-    this.anchor = this.today;
-    this.mode = 'paint';
-    this.hover = this.today;
-    this.build();
   }
 
   clearAll(): void {

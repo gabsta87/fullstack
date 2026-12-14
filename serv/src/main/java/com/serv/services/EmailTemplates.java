@@ -35,6 +35,22 @@ public class EmailTemplates {
         return render(kind, url, null, locale, args);
     }
 
+    /**
+     * Code confirming a new email address: sent to that address, no link (the code is typed in the account page,
+     * where the change was asked).
+     */
+    public RenderedEmail renderEmailCode(String code, long minutes, Locale locale) {
+        String html = "<html><head><meta charset=\"UTF-8\"></head><body>"
+                + "<p>" + text("email.greeting", locale) + "</p>"
+                + "<p>" + text("email.code.intro", locale, minutes) + "</p>"
+                + "<p style='margin: 20px 0; font-size: 28px; font-weight: bold; letter-spacing: 6px;'>"
+                + HtmlUtils.htmlEscape(code, "UTF-8") + "</p>"
+                + "<p>" + text("email.code.ignore", locale) + "</p>"
+                + "<p>" + text("email.signature", locale) + "<br>" + text("email.team", locale) + "</p>"
+                + "</body></html>";
+        return new RenderedEmail(messageSource.getMessage("email.code.subject", null, locale), html);
+    }
+
     /** City alert: {0} the profile's name, {1} the city; ends with the link that stops the alert. */
     public RenderedEmail renderCityAlert(String profileUrl, String unsubscribeUrl, Locale locale, String name, String city) {
         return render(Kind.CITY_ALERT, profileUrl, unsubscribeUrl, locale, name, city);

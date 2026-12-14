@@ -1,0 +1,114 @@
+:host { display: block; }
+
+.contact-change {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// Same fields as the password ones (account settings)
+.venus-input {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  height: 58px;
+}
+
+.current-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 36px;
+}
+
+.current-label {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  min-width: 130px;
+}
+
+.current-value {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+
+  &.none {
+    font-weight: normal;
+    color: var(--ion-color-medium);
+  }
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+
+  &.ok { color: var(--ion-color-success-shade); }
+  &.warn { color: var(--ion-color-danger); }
+  &.wait { color: var(--ion-color-warning-shade); }
+}
+
+.change-btn { margin: 0 0 0 auto; }
+
+// Fields side by side over the whole width, buttons at the end of the row (they wrap below on narrow screens)
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+
+  .grow { flex: 1 1 240px; min-width: 0; }
+  .code-item { flex: 0 0 170px; }
+}
+
+.code-input { letter-spacing: 0.2em; }
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+
+  &.start { margin-left: 0; justify-content: flex-start; }
+
+  ion-button { margin: 0; }
+}
+
+// Same look as the "Change the password" button
+.action-btn {
+  --border-radius: 12px;
+  height: 46px;
+  font-weight: 600;
+
+  &:not([fill]):not([color]) {
+    --background: var(--ion-color-primary, #3880ff);
+    --color: #faf9f7;
+  }
+}
+
+.pending-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px dashed var(--ion-color-warning, #ffc409);
+  background: color-mix(in srgb, var(--ion-color-warning, #ffc409) 8%, transparent);
+}
+
+.hint {
+  margin: 0 4px;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+}
+
+.error {
+  margin: 0 4px;
+  font-size: 0.8rem;
+  color: var(--ion-color-danger, #eb445a);
+}

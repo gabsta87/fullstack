@@ -13,9 +13,6 @@
         <span class="swatch" [style.background]="colorFor(brushZoneId)"></span>
       </div>
       <div class="actions">
-        <ion-button size="small" fill="outline" (click)="startToday()" [disabled]="busy">
-          <ion-icon slot="start" name="today-outline"></ion-icon>{{ languageService.msg('presence_from_today') }}
-        </ion-button>
         @if (legend.length) {
           <ion-button size="small" fill="clear" color="medium" (click)="clearAll()" [disabled]="busy">
             <ion-icon slot="start" name="trash-outline"></ion-icon>{{ languageService.msg('presence_clear') }}

@@ -36,12 +36,15 @@ public class AbuseProtectionService {
     private final RateLimiter smsPerNumber;
     private final RateLimiter smsPerIp;
     private final RateLimiter smsTotal;
+    private final RateLimiter emailCodes;
 
     /** Verification SMS: per advertiser, per number and per IP address in 24 hours, and for the whole site. */
     public static final int SMS_PER_ACCOUNT_PER_DAY = 5;
     public static final int SMS_PER_NUMBER_PER_DAY = 3;
     public static final int SMS_PER_IP_PER_DAY = 10;
     public static final int SMS_TOTAL_PER_DAY = 300;
+    /** Codes sent to a new email address, per account (each one also needs the password). */
+    public static final int EMAIL_CODES_PER_ACCOUNT_PER_DAY = 5;
 
     public AbuseProtectionService() {
         this(Clock.systemUTC());
@@ -56,6 +59,7 @@ public class AbuseProtectionService {
         this.smsPerNumber = new RateLimiter(SMS_PER_NUMBER_PER_DAY, Duration.ofDays(1), clock);
         this.smsPerIp = new RateLimiter(SMS_PER_IP_PER_DAY, Duration.ofDays(1), clock);
         this.smsTotal = new RateLimiter(SMS_TOTAL_PER_DAY, Duration.ofDays(1), clock);
+        this.emailCodes = new RateLimiter(EMAIL_CODES_PER_ACCOUNT_PER_DAY, Duration.ofDays(1), clock);
     }
 
     /**
@@ -73,6 +77,11 @@ public class AbuseProtectionService {
         smsPerIp.record(ipKey);
         smsTotal.record("all");
         return true;
+    }
+
+    /** @return false if this account asked for too many email-change codes in the last 24 hours */
+    public boolean tryEmailChangeCode(UUID userId) {
+        return emailCodes.tryAcquire(userId.toString());
     }
 
     public boolean isLoginBlocked(String email) {
@@ -111,6 +120,7 @@ public class AbuseProtectionService {
         smsPerNumber.clear();
         smsPerIp.clear();
         smsTotal.clear();
+        emailCodes.clear();
     }
 
     @Scheduled(fixedRate = 10 * 60 * 1000L)
@@ -123,6 +133,7 @@ public class AbuseProtectionService {
         smsPerNumber.evictExpired();
         smsPerIp.evictExpired();
         smsTotal.evictExpired();
+        emailCodes.evictExpired();
     }
 
     private static String key(String email) {

@@ -6,7 +6,6 @@ import com.serv.database.entities.*;
 import com.serv.database.repositories.UserRepository;
 import com.serv.dto.*;
 import com.serv.requests.AccountData;
-import com.serv.services.EmailVerificationService;
 import com.serv.services.SseStreamService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,6 @@ public class AccountController {
 
     private final UserRepository           userRepository;
     private final SseStreamService         sseStreamService;
-    private final EmailVerificationService emailVerificationService;
     private final JwtProvider              jwtProvider;
     private final com.serv.services.AccountNotificationService accountNotificationService;
 
@@ -50,8 +48,8 @@ public class AccountController {
 
     /**
      * PATCH /account/data
-     * Update username, email, or password — works for all roles.
-     * Requires the current password for email or password changes.
+     * Update username or password — works for all roles. Requires the current password for a password change.
+     * The email address changes only through a code sent to the new address ({@link EmailChangeController}).
      */
     @PatchMapping("/data")
     @Transactional
@@ -61,11 +59,15 @@ public class AccountController {
         boolean isPasswordChanging = req.password() != null && !req.password().isEmpty();
         boolean isEmailChanging = req.email() != null && !req.email().isBlank()
                 && !Email.normalize(req.email()).equals(user.getEmail().getValue());
+        if (isEmailChanging) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "The email address is changed with a code: use /account/email/code."));
+        }
 
-        if (isPasswordChanging || isEmailChanging) {
+        if (isPasswordChanging) {
             if (req.oldPassword() == null || req.oldPassword().isBlank()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(Map.of("error", "Old password is required for email or password change."));
+                        .body(Map.of("error", "Old password is required for a password change."));
             }
 
             if (!user.checkPassword(req.oldPassword())) {
@@ -76,15 +78,6 @@ public class AccountController {
 
         if (isPasswordChanging && !PasswordPolicy.isValid(req.password())) {
             return ResponseEntity.badRequest().body(Map.of("error", PasswordPolicy.MESSAGE));
-        }
-
-        if (isEmailChanging) {
-            if (!Email.isValid(req.email())) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Invalid email format."));
-            }
-            if (userRepository.findByEmail(req.email()).isPresent()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email already taken."));
-            }
         }
 
         // A visitor signs reviews with this name: it must not be another account's (anyone could pose as them)
@@ -118,25 +111,12 @@ public class AccountController {
             }
         }
 
-        Email previousEmail = user.getEmail();
-        if (isEmailChanging) {
-            user.setEmail(new Email(req.email()));
-            user.setLocked(true); // locked again until the new address is verified
-            user.revokeTokens();
-        }
-
         if (isPasswordChanging) {
             user.setPassword(req.password()); // also revokes existing tokens
         }
 
         VenusUser patchedUser = userRepository.save(user);
         if (isPasswordChanging) log.info("Password changed for account {}: other sessions revoked", user.getId());
-        if (isEmailChanging) log.info("Email changed for account {}: verification required", user.getId());
-
-        if (isEmailChanging) {
-            emailVerificationService.createTokenAndSendEmail(patchedUser);
-            accountNotificationService.emailChanged(previousEmail);
-        }
         if (isPasswordChanging) {
             accountNotificationService.passwordChanged(patchedUser.getEmail());
         }
@@ -149,7 +129,7 @@ public class AccountController {
         };
 
         ResponseEntity.BodyBuilder response = ResponseEntity.ok();
-        if (isEmailChanging || isPasswordChanging) {
+        if (isPasswordChanging) {
             response.header(NEW_TOKEN_HEADER, jwtProvider.generateToken(patchedUser));
         }
         return response.body(dtoToSend);

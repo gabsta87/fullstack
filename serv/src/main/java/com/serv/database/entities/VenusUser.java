@@ -59,6 +59,29 @@ public abstract class VenusUser {
     @Column(name = "token_version", nullable = false, columnDefinition = "INT NOT NULL DEFAULT 0")
     protected int tokenVersion = 0;
 
+    /**
+     * New address waiting for the code sent to it (normalized): the current {@link #email} stays until the code is
+     * typed, so a typo never locks anyone out. See {@code EmailChangeService}.
+     */
+    @Column(name = "pending_email", length = Email.MAX_LENGTH)
+    @ToString.Exclude
+    private String pendingEmail;
+
+    /** Hash of the code sent to {@link #pendingEmail} (never the code itself). */
+    @Column(name = "email_code_hash", length = 100)
+    @ToString.Exclude
+    private String emailCodeHash;
+
+    @Column(name = "email_code_sent_at")
+    private Instant emailCodeSentAt;
+
+    @Column(name = "email_code_expires_at")
+    private Instant emailCodeExpiresAt;
+
+    /** Wrong codes typed for the current code. */
+    @Column(name = "email_code_attempts", nullable = false, columnDefinition = "int default 0")
+    private int emailCodeAttempts;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "geographic_zone_id")
     @ToString.Exclude
@@ -96,6 +119,14 @@ public abstract class VenusUser {
     }
 
     /** Invalidates every JWT previously issued to this user. */
+    public void clearPendingEmail() {
+        pendingEmail = null;
+        emailCodeHash = null;
+        emailCodeSentAt = null;
+        emailCodeExpiresAt = null;
+        emailCodeAttempts = 0;
+    }
+
     public void revokeTokens() {
         this.tokenVersion++;
     }
