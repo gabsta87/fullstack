@@ -36,6 +36,14 @@
                     {{ worker.geographicZone?.name }}
                   </p>
                 }
+                <!-- Address chosen by the advertiser: a link only, no map on the page (no Google cookies here) -->
+                @if (worker.address) {
+                  <p class="location address">
+                    <ion-icon name="map-outline" aria-hidden="true"></ion-icon>
+                    <a [href]="mapsUrl(worker)" target="_blank" rel="noopener noreferrer"
+                       [title]="languageService.msg('address_open_maps')">{{ worker.address }}</a>
+                  </p>
+                }
                 @if (refreshedAgo(); as ago) {
                   <p class="location refreshed">
                     <ion-icon name="arrow-up-circle-outline" aria-hidden="true"></ion-icon>
