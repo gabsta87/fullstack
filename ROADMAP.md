@@ -175,6 +175,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du trentième lot : `fix/batch-30`.
+
+- [x] profile-management : l'âge à certifier dans le bandeau rouge, bouton de certification de l'âge en rouge (demandé en discussion) — *« Âge non certifié » (ou « Âge : en vérification » une fois la demande envoyée) fait partie des éléments manquants du bandeau rouge ; le bandeau jaune séparé de `feat/age-reference-selfie` est retiré. Le bouton « Certifier mon âge » de la rangée de pastilles est rouge tant que rien n'est envoyé (gris pendant la vérification, vert une fois certifié)*
+
 Branche du vingt-neuvième lot : `fix/batch-29`.
 
 - [x] front : pour les comptes visiteur et annonceur, si on a la pastille sur le bouton "nous contacter", pas besoin de le doubler sur "mon compte". — *fait : la pastille des réponses des admins n'est plus que sur « Nous contacter » (et l'onglet Messages) ; « Mon compte » ne la garde que pour les admins, où elle compte autre chose (messages d'un autre admin). Annule l'ajout du lot 28*

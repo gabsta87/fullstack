@@ -243,6 +243,10 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
     // During the delay given by a new version the profile is still public: a separate notice, not a missing item
     if (this.workerTerms.pending && !this.workerTerms.deadline) missing.push(this.languageService.msg('missing_terms'));
+    // Required to publish: the button is in the row of badges under the name (red until sent)
+    if (!me.ageCertified) {
+      missing.push(this.languageService.msg(me.ageVerification?.status === 'PENDING_APPROVAL' ? 'age_cert_btn_pending' : 'issue_age_not_certified'));
+    }
 
     return missing;
   }
@@ -366,8 +370,8 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
       case 'NOT_CERTIFIED':
         return {color: 'danger', icon: 'alert-circle-outline', text: 'age_cert_btn', hint: 'age_cert_refused', alert: true, disabled: false};
       default:
-        // Required to publish the profile
-        return {color: 'warning', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: true, disabled: false};
+        // Required to publish the profile: red like the missing items of the banner
+        return {color: 'danger', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: true, disabled: false};
     }
   }
 
