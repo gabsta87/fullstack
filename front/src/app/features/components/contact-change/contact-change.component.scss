@@ -14,9 +14,6 @@
   display: flex;
   align-items: center;
   height: 58px;
-
-  // Required and still empty (same red as the profile's missing fields)
-  &.invalid { border-color: var(--ion-color-danger); }
 }
 
 .current-row {

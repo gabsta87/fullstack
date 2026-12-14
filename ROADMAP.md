@@ -177,6 +177,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du trente-quatrième lot : `fix/batch-34`.
+
+- [x] profile-management : en cliquant une pastille de la banderole rouge, c'est le fond du champ qui doit clignoter en jaune, pas sa bordure (qui reste rouge) ; vérifier tous les champs et unifier le SCSS (demandé en discussion) — *le clignotement change maintenant le fond intérieur des champs Ionic (`--background`) et le fond des blocs simples ; plus de halo autour de la bordure. Le champ visé est le champ lui-même : la Région pour la localisation, le champ du nouveau numéro (ou du code en attente) pour le téléphone et l'e-mail, la zone de dépôt pour les photos. Un seul `.invalid-item` dans `styles.scss` (il existait en deux versions, dont une qui forçait le fond avec `!important` et empêchait le clignotement), utilisé aussi par le sélecteur de zone et les blocs e-mail / téléphone. Vérifié pastille par pastille : nom, description, localisation, date de naissance, services, photos, téléphone*
+
 Branche du trente-troisième lot : `fix/batch-33`.
 
 - [x] profile-management : le bouton brun « Lire et accepter le contrat » de la banderole rouge ne respectait pas le style du site (demandé en discussion) — *retiré : les pastilles de la banderole deviennent cliquables. Chacune mène à ce qui manque : l'onglet s'ouvre, la page défile jusqu'au champ, qui clignote deux fois en jaune ; « Contrat d'utilisation non accepté » ouvre le contrat, « Âge non certifié » la fenêtre de certification. Le bouton « Contrat » à côté de la photo reste tel quel. Téléphone manquant : en plus de l'onglet « Compte » en rouge, le bloc Téléphone s'affiche maintenant en rouge (« Aucun pour l'instant » et le bord du champ)*

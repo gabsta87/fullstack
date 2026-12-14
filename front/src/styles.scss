@@ -265,14 +265,22 @@ ion-modal.age-certification-modal {
   opacity: 0.5;
 }
 
-// A field reached from the red banner of the advertiser's page: flashes yellow twice
+// ── Required fields still empty, and the flash of a field reached from the red banner ──────────────────
+// One rule for every page (profile, zone selector, email and phone blocks). Ionic items paint their inner
+// background from --background: the flash changes that one, so the red border stays and the inside flashes.
+.invalid-item {
+  border-color: var(--ion-color-danger, #eb445a) !important;
+  --background: rgba(235, 68, 90, 0.02);
+}
+
+// Two yellow flashes (the animation runs twice); --background for Ionic items, background-color for plain blocks
 @keyframes venus-field-flash {
-  0%, 50%, 100% { background-color: transparent; box-shadow: none; }
-  25%, 75% { background-color: #fff3b0; box-shadow: 0 0 0 4px #ffe066; }
+  30%, 70% {
+    --background: #fff3b0;
+    background-color: #fff3b0;
+  }
 }
 
 .field-flash {
-  animation: venus-field-flash 1.6s ease-in-out;
-  --background: transparent;
-  border-radius: var(--radius-sm, 8px);
+  animation: venus-field-flash 0.8s ease-in-out 2;
 }

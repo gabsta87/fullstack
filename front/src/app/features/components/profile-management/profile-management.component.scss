@@ -474,11 +474,6 @@
   }
 }
 
-.invalid-item {
-  border-color: var(--ion-color-danger, #eb445a) !important;
-  background: rgba(235, 68, 90, 0.02) !important;
-}
-
 .invalid-container {
   border: 1px solid var(--ion-color-danger, #eb445a) !important;
   border-radius: var(--radius-md);

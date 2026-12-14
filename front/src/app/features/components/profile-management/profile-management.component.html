@@ -459,7 +459,7 @@
                   </div>
 
                   <div class="drop-zone-column">
-                    <div class="drop-zone" role="button" tabindex="0"
+                    <div class="drop-zone" role="button" tabindex="0" data-field="photos"
                       [class.drop-zone-armed]="isFileDragOnPage"
                       (click)="fileInput.click()" (keydown.enter)="fileInput.click()">
                       <ion-icon [name]="isFileDragOnPage ? 'download-outline' : 'cloud-upload-outline'" size="large"></ion-icon>
@@ -494,7 +494,7 @@
                 </div>
 
                 <!-- Photo gallery: drag to reorder, or onto the profile photo slot -->
-                <div class="media-section-title" data-field="photos">
+                <div class="media-section-title">
                   <h3 [class.tab-error]="isFieldMissing('photos', me)">{{ t.common?.photos }} <span class="required-asterisk">*</span></h3>
                   @if (photos.length > 1) {
                     <span class="media-hint">{{ t.profile_management?.media?.reorder_hint }}</span>
