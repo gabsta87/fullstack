@@ -259,3 +259,8 @@ ion-modal.age-certification-modal {
   table > tbody > tr:last-child > td { border-bottom: none; }
   table > tbody > tr:hover > td { background: #faf7f4; }
 }
+
+// Support conversations drop-down (popover outside the component): closed conversations greyed
+.support-ticket-popover .ticket-closed {
+  opacity: 0.5;
+}

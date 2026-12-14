@@ -966,13 +966,13 @@
       "you": "You",
       "reply_placeholder": "Your message…",
       "back": "Back to messages",
-      "select_hint": "Pick a conversation or write a new request.",
       "closed_hint": "This request was handled. Write below to reopen it.",
       "new_reply": "New reply",
       "error_open_limit": "You already have 5 requests waiting for an answer. Wait for a reply before opening a new one.",
       "error_rate_limit": "Too many messages sent. Try again in a while.",
       "error_full": "This conversation is full: open a new request.",
-      "error_generic": "The message could not be sent. Please try again."
+      "error_generic": "The message could not be sent. Please try again.",
+      "conversation": "Conversation"
     },
     "directory": {
       "title": "Phone directory",
@@ -2001,13 +2001,13 @@
       "you": "Vous",
       "reply_placeholder": "Votre message…",
       "back": "Retour aux messages",
-      "select_hint": "Choisissez une conversation ou écrivez une nouvelle demande.",
       "closed_hint": "Cette demande a été traitée. Écrivez ci-dessous pour la rouvrir.",
       "new_reply": "Nouvelle réponse",
       "error_open_limit": "Vous avez déjà 5 demandes en attente de réponse. Attendez une réponse avant d'en ouvrir une nouvelle.",
       "error_rate_limit": "Trop de messages envoyés. Réessayez dans un moment.",
       "error_full": "Cette conversation est pleine : ouvrez une nouvelle demande.",
-      "error_generic": "Le message n'a pas pu être envoyé. Réessayez."
+      "error_generic": "Le message n'a pas pu être envoyé. Réessayez.",
+      "conversation": "Discussion"
     },
     "directory": {
       "title": "Annuaire téléphonique",
@@ -3031,13 +3031,13 @@
       "you": "Sie",
       "reply_placeholder": "Ihre Nachricht…",
       "back": "Zurück zu den Nachrichten",
-      "select_hint": "Wählen Sie eine Unterhaltung oder schreiben Sie eine neue Anfrage.",
       "closed_hint": "Diese Anfrage wurde erledigt. Schreiben Sie unten, um sie wieder zu öffnen.",
       "new_reply": "Neue Antwort",
       "error_open_limit": "Sie haben bereits 5 Anfragen, die auf eine Antwort warten. Warten Sie auf eine Antwort, bevor Sie eine neue stellen.",
       "error_rate_limit": "Zu viele Nachrichten gesendet. Versuchen Sie es später erneut.",
       "error_full": "Diese Unterhaltung ist voll: Stellen Sie eine neue Anfrage.",
-      "error_generic": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen."
+      "error_generic": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
+      "conversation": "Unterhaltung"
     },
     "directory": {
       "title": "Telefonverzeichnis",
@@ -4061,13 +4061,13 @@
       "you": "Tú",
       "reply_placeholder": "Tu mensaje…",
       "back": "Volver a los mensajes",
-      "select_hint": "Elige una conversación o escribe una nueva solicitud.",
       "closed_hint": "Esta solicitud fue atendida. Escribe abajo para reabrirla.",
       "new_reply": "Nueva respuesta",
       "error_open_limit": "Ya tienes 5 solicitudes esperando respuesta. Espera una respuesta antes de abrir otra.",
       "error_rate_limit": "Demasiados mensajes enviados. Inténtalo de nuevo más tarde.",
       "error_full": "Esta conversación está llena: abre una nueva solicitud.",
-      "error_generic": "No se pudo enviar el mensaje. Inténtalo de nuevo."
+      "error_generic": "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+      "conversation": "Conversación"
     },
     "directory": {
       "title": "Directorio telefónico",
@@ -5091,13 +5091,13 @@
       "you": "Você",
       "reply_placeholder": "A sua mensagem…",
       "back": "Voltar às mensagens",
-      "select_hint": "Escolha uma conversa ou escreva um novo pedido.",
       "closed_hint": "Este pedido foi tratado. Escreva abaixo para o reabrir.",
       "new_reply": "Nova resposta",
       "error_open_limit": "Já tem 5 pedidos a aguardar resposta. Aguarde uma resposta antes de abrir outro.",
       "error_rate_limit": "Demasiadas mensagens enviadas. Tente novamente daqui a pouco.",
       "error_full": "Esta conversa está cheia: abra um novo pedido.",
-      "error_generic": "Não foi possível enviar a mensagem. Tente novamente."
+      "error_generic": "Não foi possível enviar a mensagem. Tente novamente.",
+      "conversation": "Conversa"
     },
     "directory": {
       "title": "Diretório telefónico",
@@ -6121,13 +6121,13 @@
       "you": "Tu",
       "reply_placeholder": "Il tuo messaggio…",
       "back": "Torna ai messaggi",
-      "select_hint": "Scegli una conversazione o scrivi una nuova richiesta.",
       "closed_hint": "Questa richiesta è stata gestita. Scrivi qui sotto per riaprirla.",
       "new_reply": "Nuova risposta",
       "error_open_limit": "Hai già 5 richieste in attesa di risposta. Attendi una risposta prima di aprirne un'altra.",
       "error_rate_limit": "Troppi messaggi inviati. Riprova tra poco.",
       "error_full": "Questa conversazione è piena: apri una nuova richiesta.",
-      "error_generic": "Impossibile inviare il messaggio. Riprova."
+      "error_generic": "Impossibile inviare il messaggio. Riprova.",
+      "conversation": "Conversazione"
     },
     "directory": {
       "title": "Elenco telefonico",
@@ -7151,13 +7151,13 @@
       "you": "Вы",
       "reply_placeholder": "Ваше сообщение…",
       "back": "Назад к сообщениям",
-      "select_hint": "Выберите диалог или напишите новый запрос.",
       "closed_hint": "Этот запрос обработан. Напишите ниже, чтобы открыть его снова.",
       "new_reply": "Новый ответ",
       "error_open_limit": "У вас уже 5 запросов, ожидающих ответа. Дождитесь ответа, прежде чем открыть новый.",
       "error_rate_limit": "Слишком много сообщений. Повторите попытку позже.",
       "error_full": "Этот диалог заполнен: откройте новый запрос.",
-      "error_generic": "Не удалось отправить сообщение. Повторите попытку."
+      "error_generic": "Не удалось отправить сообщение. Повторите попытку.",
+      "conversation": "Обсуждение"
     },
     "directory": {
       "title": "Телефонный справочник",
@@ -8181,13 +8181,13 @@
       "you": "Ви",
       "reply_placeholder": "Ваше повідомлення…",
       "back": "Назад до повідомлень",
-      "select_hint": "Виберіть розмову або напишіть новий запит.",
       "closed_hint": "Цей запит опрацьовано. Напишіть нижче, щоб відкрити його знову.",
       "new_reply": "Нова відповідь",
       "error_open_limit": "У вас уже 5 запитів, що очікують відповіді. Дочекайтеся відповіді, перш ніж відкрити новий.",
       "error_rate_limit": "Забагато повідомлень. Спробуйте пізніше.",
       "error_full": "Ця розмова заповнена: відкрийте новий запит.",
-      "error_generic": "Не вдалося надіслати повідомлення. Спробуйте ще раз."
+      "error_generic": "Не вдалося надіслати повідомлення. Спробуйте ще раз.",
+      "conversation": "Обговорення"
     },
     "directory": {
       "title": "Телефонний довідник",
@@ -9211,13 +9211,13 @@
       "you": "أنت",
       "reply_placeholder": "رسالتك…",
       "back": "العودة إلى الرسائل",
-      "select_hint": "اختر محادثة أو اكتب طلبًا جديدًا.",
       "closed_hint": "تمت معالجة هذا الطلب. اكتب أدناه لإعادة فتحه.",
       "new_reply": "رد جديد",
       "error_open_limit": "لديك بالفعل 5 طلبات بانتظار الرد. انتظر ردًا قبل فتح طلب جديد.",
       "error_rate_limit": "تم إرسال رسائل كثيرة جدًا. حاول مرة أخرى بعد قليل.",
       "error_full": "هذه المحادثة ممتلئة: افتح طلبًا جديدًا.",
-      "error_generic": "تعذر إرسال الرسالة. حاول مرة أخرى."
+      "error_generic": "تعذر إرسال الرسالة. حاول مرة أخرى.",
+      "conversation": "المحادثة"
     },
     "directory": {
       "title": "دليل الهاتف",

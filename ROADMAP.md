@@ -177,6 +177,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du trente-deuxième lot : `fix/batch-32`.
+
+- [x] Messages des visiteurs et annonceurs : une seule colonne, la discussion sur toute la largeur, bouton « Nouvelle demande » plus petit (demandé en discussion) — *en pratique une seule demande à la fois : la liste n'apparaît que s'il y en a plusieurs ; « Nouvelle demande » devient un petit bouton à contour, et le formulaire a un « Annuler » qui revient à la discussion. Ensuite (demandé en discussion) : la liste devient un menu déroulant « Discussion » : d'abord les discussions actives, puis les traitées (fermées, grisées), chaque groupe trié du plus récent au plus ancien ; la première (la plus récente encore active) s'ouvre par défaut. Plusieurs demandes restent possibles (le propriétaire n'en voit pas l'usage, mais rien n'est interdit côté serveur)*
+
 Branche du trente-et-unième lot : `fix/batch-31`.
 
 - [x] front/profile-management/description : supprimer la ligne qui sépare le texte du comptage de caractères — *Ionic dessine une ligne au-dessus de la rangée du compteur (`.textarea-bottom`) : retirée pour ce champ*

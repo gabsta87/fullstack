@@ -3,22 +3,23 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
-import {IonButton, IonIcon, IonSpinner} from '@ionic/angular';
+import {IonButton, IonIcon, IonSpinner, IonItem, IonSelect, IonSelectOption} from '@ionic/angular';
 import {addIcons} from 'ionicons';
-import {addOutline, chatbubblesOutline, chevronBackOutline, sendOutline} from 'ionicons/icons';
+import {addOutline, sendOutline} from 'ionicons/icons';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {SupportService} from '../../services/support.service';
 import {SupportTicket} from '../../models/support.model';
 import {InputLimits} from '../../utils/input-limits';
-import {canSend, supportErrorKey, ticketStatusKey} from '../../utils/support';
+import {canSend, supportErrorKey, ticketStatusKey, defaultTicket, sortTickets} from '../../utils/support';
 
 /**
  * "Contact us" for visitors and advertisers, in the Messages tab of their account page: their conversations with the admins.
- * Wide screens show the list and the open conversation side by side; phones show one at a time.
+ * One column: the open conversation takes the whole width. Usually there is one request; when there are several,
+ * a compact list above lets the user switch, and the most recent one opens by itself.
  */
 @Component({
   selector: 'app-support',
-  imports: [CommonModule, FormsModule, IonIcon, IonButton, IonSpinner],
+  imports: [CommonModule, FormsModule, IonIcon, IonButton, IonSpinner, IonItem, IonSelect, IonSelectOption],
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -50,7 +51,7 @@ export class SupportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(public languageService: LanguageManagerService, private supportService: SupportService) {
-    addIcons({addOutline, chatbubblesOutline, chevronBackOutline, sendOutline});
+    addIcons({addOutline, sendOutline});
   }
 
   ngOnInit(): void {
@@ -65,9 +66,14 @@ export class SupportComponent implements OnInit {
   loadTickets(): void {
     this.supportService.myTickets().subscribe({
       next: tickets => {
-        this.tickets = tickets;
+        this.tickets = sortTickets(tickets);
         // First visit with no conversation yet: go straight to the form
         if (tickets.length === 0 && !this.selected) this.startNew();
+        // Otherwise the most recent active conversation is open at once
+        else if (!this.selected && !this.composing) {
+          const first = defaultTicket(tickets);
+          if (first) this.open(first.id);
+        }
       },
       error: err => {
         console.error('Could not load the support tickets', err);
@@ -100,11 +106,18 @@ export class SupportComponent implements OnInit {
     });
   }
 
-  /** Phones: back from a conversation (or the form) to the list. */
-  backToList(): void {
-    this.selected = null;
+  /** Gives up the new request: back to the most recent active conversation. */
+  cancelNew(): void {
     this.composing = false;
     this.errorKey = null;
+    const first = defaultTicket(this.tickets ?? []);
+    if (first) this.open(first.id);
+  }
+
+  /** A conversation picked in the list (the list also reports the value set by the page: ignored). */
+  choose(id: number | null | undefined): void {
+    if (id == null || id === this.selected?.id) return;
+    this.open(id);
   }
 
   sendNew(): void {
