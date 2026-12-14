@@ -3,7 +3,7 @@
   <!-- The current value -->
   <div class="current-row">
     <span class="current-label">{{ languageService.msg(kind === 'email' ? 'contact_current_email' : 'contact_current_phone') }}</span>
-    <span class="current-value" [class.none]="!current">{{ current ? show(current) : languageService.msg('contact_none') }}</span>
+    <span class="current-value" [class.none]="!current" [class.missing]="missing">{{ current ? show(current) : languageService.msg('contact_none') }}</span>
     @if (current && kind === 'phone') {
       @if (verified) {
         <span class="state ok"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>{{ languageService.msg('phone_verified') }}</span>
@@ -67,7 +67,7 @@
   } @else if (editing || !current) {
     <!-- A new value: a code is sent only with the button -->
     <form class="field-row" (ngSubmit)="send()">
-      <ion-item lines="none" class="venus-input grow">
+      <ion-item lines="none" class="venus-input grow" [class.invalid]="missing">
         <ion-label position="stacked">{{ languageService.msg(kind === 'email' ? 'contact_new_email' : 'contact_new_phone') }}</ion-label>
         @if (kind === 'email') {
           <ion-input type="email" name="value" autocomplete="email" maxlength="254" [(ngModel)]="value"

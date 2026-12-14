@@ -69,6 +69,17 @@ import {ALLOWED_UPLOAD_TYPES, isFileDrag, isOverlayOpen, splitUploadable} from "
 import {InputLimits} from '../../utils/input-limits';
 import {PresenceStay} from '../../utils/presence';
 import {PresenceCalendarComponent} from '../presence-calendar/presence-calendar.component';
+/** Tabs of the advertiser's account page. */
+type PmTab = 'profile' | 'photos' | 'calendar' | 'settings' | 'directory' | 'messages' | 'subscription';
+
+/** Something missing to publish: a field to reach in a tab, or a window to open. */
+interface MissingItem {
+  label: string;
+  tab?: PmTab;
+  field?: string;
+  action?: () => void;
+}
+
 @Component({
     selector: 'app-profile-management',
     imports: [CommonModule, FormsModule, IonAvatar, IonBadge, IonButton, IonCard, IonCardContent, IonCheckbox, IonChip, IonCol, IonContent, IonFabButton, IonGrid, IonIcon, IonInput, IonItem, IonLabel, IonProgressBar, IonRow, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner, IonTextarea, IonToolbar, HeaderComponent, AccountSettingsComponent, ZoneSelectorComponent, ServiceInfoComponent, DirectoryComponent, SupportComponent, PresenceCalendarComponent,
@@ -82,7 +93,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
   readonly descriptionMax = InputLimits.DESCRIPTION_MAX;
 
 
-  activeTab     : 'profile' | 'photos' | 'calendar' | 'settings' | 'directory' | 'messages' | 'subscription' = 'profile';
+  activeTab     : PmTab = 'profile';
   /** Unread replies of the admins (badge on the Messages tab). */
   readonly unreadSupport$ = inject(SupportService).unreadCount$;
 
@@ -243,28 +254,61 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  getMissingFieldsList(me: any): string[] {
-    const missing: string[] = [];
+  /**
+   * What is still missing to publish, shown as pills in the red banner. Each pill leads to its field: the tab opens,
+   * the page scrolls to the field and it flashes; the terms and the age certification open their window.
+   */
+  getMissingFieldsList(me: any): MissingItem[] {
+    const missing: MissingItem[] = [];
     if (!me) return missing;
 
-    const checks: [string, string][] = [
-      ['username', 'missing_username'], ['email', 'missing_email'], ['description', 'missing_description'],
-      ['geographicZoneId', 'missing_location'], ['phone', 'missing_phone'], ['birthday', 'missing_birthdate'],
-      ['services', 'missing_service'], ['photos', 'missing_photo'],
+    const checks: [string, string, PmTab][] = [
+      ['username', 'missing_username', 'profile'], ['email', 'missing_email', 'settings'],
+      ['description', 'missing_description', 'profile'], ['geographicZoneId', 'missing_location', 'profile'],
+      ['phone', 'missing_phone', 'settings'], ['birthday', 'missing_birthdate', 'profile'],
+      ['services', 'missing_service', 'profile'], ['photos', 'missing_photo', 'photos'],
     ];
-    for (const [field, key] of checks) {
-      if (this.isFieldMissing(field, me)) missing.push(this.languageService.msg(key));
+    for (const [field, key, tab] of checks) {
+      if (this.isFieldMissing(field, me)) missing.push({label: this.languageService.msg(key), tab, field});
     }
     // During the delay given by a new version the profile is still public: a separate notice, not a missing item
-    if (this.workerTerms.pending && !this.workerTerms.deadline) missing.push(this.languageService.msg('missing_terms'));
+    if (this.workerTerms.pending && !this.workerTerms.deadline) {
+      missing.push({label: this.languageService.msg('missing_terms'), action: () => this.workerTerms.show()});
+    }
     // Required to publish: a number confirmed by SMS (the "missing phone" item covers an empty number)
-    if (me.phone && !me.phoneVerified) missing.push(this.languageService.msg('issue_phone_not_verified'));
+    if (me.phone && !me.phoneVerified) {
+      missing.push({label: this.languageService.msg('issue_phone_not_verified'), tab: 'settings', field: 'phone'});
+    }
     // Required to publish: the button is in the row of badges under the name (red until sent)
     if (!me.ageCertified) {
-      missing.push(this.languageService.msg(me.ageVerification?.status === 'PENDING_APPROVAL' ? 'age_cert_btn_pending' : 'issue_age_not_certified'));
+      missing.push({
+        label: this.languageService.msg(me.ageVerification?.status === 'PENDING_APPROVAL' ? 'age_cert_btn_pending' : 'issue_age_not_certified'),
+        action: () => this.openAgeCertification(me),
+      });
     }
 
     return missing;
+  }
+
+  /** A pill of the red banner: opens the tab, scrolls to the field and makes it flash twice. */
+  async goToMissing(item: MissingItem): Promise<void> {
+    if (item.action) {
+      item.action();
+      return;
+    }
+    if (!item.tab || !item.field) return;
+    if (this.activeTab !== item.tab) {
+      this.activeTab = item.tab;
+      this.keepTabInUrl(item.tab);
+      await new Promise(resolve => setTimeout(resolve, 100)); // the tab's fields are drawn
+    }
+    const field = document.querySelector<HTMLElement>(`[data-field="${item.field}"]`);
+    if (!field) return;
+    field.scrollIntoView({behavior: 'smooth', block: 'center'});
+    field.classList.remove('field-flash');
+    void field.offsetWidth; // restarts the animation when the same pill is clicked again
+    field.classList.add('field-flash');
+    setTimeout(() => field.classList.remove('field-flash'), 1800);
   }
 
   // ── Certification ────────────────────────────────────────────────────────

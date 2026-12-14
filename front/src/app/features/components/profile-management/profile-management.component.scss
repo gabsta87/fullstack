@@ -440,13 +440,20 @@
     flex-wrap: wrap;
     gap: 6px;
 
+    // Each pill leads to what is missing
     .tag {
       background: var(--ion-color-danger, #eb445a);
       color: #fff;
       padding: 4px 10px;
+      border: none;
       border-radius: 20px;
+      font: inherit;
       font-size: 0.75rem;
       font-weight: 500;
+      cursor: pointer;
+      transition: filter 0.15s;
+
+      &:hover, &:focus-visible { filter: brightness(0.88); }
     }
   }
 }
