@@ -23,13 +23,13 @@ export function canSend(text: string | null | undefined, max: number): boolean {
   return trimmed.length > 0 && trimmed.length <= max;
 }
 
-/** Most recent first (the last message of each conversation). */
-export function sortTickets<T extends { lastMessageAt: string }>(tickets: T[]): T[] {
-  return [...tickets].sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt));
+/** Active conversations first, then the closed ones; in each group the most recent (last message) first. */
+export function sortTickets<T extends { status: TicketStatus; lastMessageAt: string }>(tickets: T[]): T[] {
+  const closed = (t: T) => t.status === 'CLOSED' ? 1 : 0;
+  return [...tickets].sort((a, b) => closed(a) - closed(b) || b.lastMessageAt.localeCompare(a.lastMessageAt));
 }
 
 /** The conversation opened first: the most recent one still active (not closed), else the most recent one. */
 export function defaultTicket<T extends { status: TicketStatus; lastMessageAt: string }>(tickets: T[]): T | null {
-  const sorted = sortTickets(tickets);
-  return sorted.find(t => t.status !== 'CLOSED') ?? sorted[0] ?? null;
+  return sortTickets(tickets)[0] ?? null;
 }

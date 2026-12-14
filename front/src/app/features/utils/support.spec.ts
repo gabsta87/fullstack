@@ -30,9 +30,10 @@ describe('support utils', () => {
 describe('support conversations order', () => {
   const t = (id: number, status: 'OPEN' | 'ANSWERED' | 'CLOSED', at: string) => ({id, status, lastMessageAt: at});
 
-  it('puts the most recent first', () => {
-    expect(sortTickets([t(1, 'OPEN', '2026-12-01T10:00:00Z'), t(2, 'CLOSED', '2026-12-10T10:00:00Z')]).map(x => x.id))
-      .toEqual([2, 1]);
+  it('puts the active conversations first, then the closed ones, the most recent first in each group', () => {
+    expect(sortTickets([t(1, 'OPEN', '2026-12-01T10:00:00Z'), t(2, 'CLOSED', '2026-12-10T10:00:00Z'),
+      t(3, 'ANSWERED', '2026-12-05T10:00:00Z'), t(4, 'CLOSED', '2026-12-12T10:00:00Z')]).map(x => x.id))
+      .toEqual([3, 1, 4, 2]);
   });
 
   it('opens the most recent active conversation, else the most recent one', () => {
