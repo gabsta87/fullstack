@@ -202,6 +202,13 @@ public class Worker extends VenusUser {
     private Instant closedAt;
 
     /**
+     * Address shown on the profile with a link to open it in a map site; optional, and as precise as the advertiser
+     * chooses (a street, a district, or the full address of a salon).
+     */
+    @Column(name = "address", length = com.serv.common.InputLimits.ADDRESS_MAX)
+    private String address;
+
+    /**
      * When the advertiser confirmed {@link #phone} with a code received by SMS (required to publish). The number is
      * changed only through that confirmation: a new number waits in {@link #pendingPhone} until its code is typed.
      */

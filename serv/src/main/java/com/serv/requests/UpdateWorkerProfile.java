@@ -25,6 +25,8 @@ public record UpdateWorkerProfile(
         @Size(max = 10) String birthdate,
         // REAL, CHOSEN or HIDDEN (com.serv.common.AgeDisplay); CHOSEN needs chosenAge (sent now or already saved)
         @Size(max = 16) String ageDisplay,
-        @Min(com.serv.database.entities.Worker.CHOSEN_AGE_MIN) @Max(com.serv.database.entities.Worker.CHOSEN_AGE_MAX) Integer chosenAge
+        @Min(com.serv.database.entities.Worker.CHOSEN_AGE_MIN) @Max(com.serv.database.entities.Worker.CHOSEN_AGE_MAX) Integer chosenAge,
+        // Optional, free text (blank: removed); one line, no control characters
+        @Size(max = InputLimits.ADDRESS_MAX) @Pattern(regexp = "^[^\\p{Cntrl}]*$") String address
 ) {
 }

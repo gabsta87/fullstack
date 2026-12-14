@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -73,6 +74,33 @@ class WorkerProfileValidationTest extends IntegrationTest {
         patchProfile(Map.of("phone", "0791234567")).andExpect(status().isOk());
         patchProfile(Map.of("phone", "")).andExpect(status().isConflict());
         assertThat(fresh().getPhone()).isEqualTo("+41791234567");
+    }
+
+    @Test
+    @DisplayName("The address is optional free text, as precise as the advertiser chooses, shown on the public profile")
+    void address() throws Exception {
+        patchProfile(Map.of("address", "  Rue de Berne 12, 1201 Genève  ")).andExpect(status().isOk());
+        assertThat(fresh().getAddress()).isEqualTo("Rue de Berne 12, 1201 Genève");
+        patchProfile(Map.of("address", "Quartier des Pâquis")).andExpect(status().isOk());
+        assertThat(fresh().getAddress()).isEqualTo("Quartier des Pâquis");
+        patchProfile(Map.of("address", "   ")).andExpect(status().isOk());
+        assertThat(fresh().getAddress()).isNull();
+
+        Worker visible = createVisibleWorker("visible@venus.test");
+        mvc.perform(patch("/account/worker/profile").header("Authorization", bearer(visible))
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("address", "Rue du Rhône 1"))))
+                .andExpect(status().isOk());
+        mvc.perform(get("/workers/" + visible.getId())).andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.address").value("Rue du Rhône 1"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"line\nbreak", "tab\there", "nul\u0000char"})
+    @DisplayName("An address with control characters (line breaks…) is rejected")
+    void addressControlCharacters(String address) throws Exception {
+        patchProfile(Map.of("address", address.translateEscapes())).andExpect(status().isBadRequest());
+        patchProfile(Map.of("address", "x".repeat(com.serv.common.InputLimits.ADDRESS_MAX + 1))).andExpect(status().isBadRequest());
+        assertThat(fresh().getAddress()).isNull();
     }
 
     @ParameterizedTest

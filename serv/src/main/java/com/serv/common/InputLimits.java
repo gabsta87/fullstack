@@ -20,6 +20,8 @@ public final class InputLimits {
     public static final int AVAILABILITY_ALERTS_MAX = 200;
     public static final int DESCRIPTION_MAX = 5000;
     public static final int SHORT_DESCRIPTION_MAX = 45;
+    /** Address shown on the profile, as precise as the advertiser chooses (street, district or full address). */
+    public static final int ADDRESS_MAX = 150;
     /** Digits with an optional leading '+', 6 to 20 characters (same rule as the front). */
     public static final String PHONE_PATTERN = "^$|^(?=.{6,20}$)\\+?[0-9]+$";
 
