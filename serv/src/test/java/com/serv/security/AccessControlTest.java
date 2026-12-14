@@ -232,7 +232,7 @@ class AccessControlTest extends IntegrationTest {
         }
 
         @Test
-        @DisplayName("A password change notifies the account; an email change notifies the previous address")
+        @DisplayName("A password change notifies the account")
         void credentialChangeNotices() throws Exception {
             Client c = createClient("client@venus.test");
             mvc.perform(patch("/account/data").header("Authorization", bearer(c)).header("Accept-Language", "fr")
@@ -244,15 +244,7 @@ class AccessControlTest extends IntegrationTest {
             assertThat(sent.getValue().getSubject()).isEqualTo("Votre mot de passe Venus a été modifié");
             assertThat(sent.getValue().getAllRecipients()[0].toString()).isEqualTo("client@venus.test");
 
-            org.mockito.Mockito.clearInvocations(mailSender);
-            mvc.perform(patch("/account/data").header("Authorization", bearer(clientRepository.findById(c.getId()).orElseThrow()))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(toJson(Map.of("oldPassword", "Another-Horse-77", "email", "new@venus.test"))))
-                    .andExpect(status().isOk());
-            org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(2)).send(sent.capture());
-            assertThat(sent.getAllValues().stream().map(m -> {
-                try { return m.getAllRecipients()[0] + " " + m.getSubject(); } catch (Exception e) { throw new RuntimeException(e); }
-            })).contains("client@venus.test The email address of your Venus account was changed");
+            // The email change (and its notice to the previous address) is in EmailChangeTest
 
             // Wrong current password: nothing changes, nothing is sent
             org.mockito.Mockito.clearInvocations(mailSender);
@@ -358,13 +350,16 @@ class AccessControlTest extends IntegrationTest {
         }
 
         @Test
-        @DisplayName("Changing the email requires the current password and a free, valid address")
+        @DisplayName("The email is never changed through the account data (only with a code, see EmailChangeTest)")
         void emailChange() throws Exception {
             Client c = createClient("client@venus.test");
             createClient("taken@venus.test");
             patchData(c, Map.of("email", "new@venus.test")).andExpect(status().isBadRequest());
-            patchData(c, Map.of("email", "TAKEN@venus.test", "oldPassword", PASSWORD)).andExpect(status().isConflict());
+            patchData(c, Map.of("email", "TAKEN@venus.test", "oldPassword", PASSWORD)).andExpect(status().isBadRequest());
             patchData(c, Map.of("email", "not-an-email", "oldPassword", PASSWORD)).andExpect(status().isBadRequest());
+            patchData(c, Map.of("email", "new@venus.test", "oldPassword", PASSWORD)).andExpect(status().isBadRequest());
+            // The current address, in any case, is accepted (the page sends it with a password change)
+            patchData(c, Map.of("email", "Client@venus.test", "username", "Bob")).andExpect(status().isOk());
             assertThat(reload(c).getEmail().getValue()).isEqualTo("client@venus.test");
         }
 

@@ -173,6 +173,10 @@ class AuthorizationMatrixTest extends IntegrationTest {
     static Stream<Endpoint> authenticatedEndpoints() {
         return Stream.of(
                 new Endpoint(HttpMethod.PATCH, "/account/data"),
+                new Endpoint(HttpMethod.GET, "/account/email"),
+                new Endpoint(HttpMethod.POST, "/account/email/code"),
+                new Endpoint(HttpMethod.POST, "/account/email/verify"),
+                new Endpoint(HttpMethod.DELETE, "/account/email/code"),
                 new Endpoint(HttpMethod.GET, "/account/stream"),
                 new Endpoint(HttpMethod.GET, "/auth/session-check")
         );
