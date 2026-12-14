@@ -25,6 +25,7 @@ public final class TableNames {
     public static final String CERTIFICATION_REQUESTS = "certification_requests";
     public static final String AGE_VERIFICATIONS = "age_verifications";
     public static final String IDENTITY_DOCUMENTS = "identity_documents";
+    public static final String PRESENCE_PERIODS = "worker_presence_periods";
 
     // Client data
     public static final String CLIENT_FAVORITES = "client_favorites";

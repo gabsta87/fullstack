@@ -254,6 +254,32 @@ public class Worker extends VenusUser {
     @ToString.Exclude
     private List<Report> reports = new ArrayList<>();
 
+    /** Presence calendar: the stays the advertiser forecasts, by date (past ones are ignored, removed at the next save). */
+    // Loaded with the account (DTOs are built outside transactions), by a separate query batched over the gallery
+    @OneToMany(mappedBy = "worker", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SELECT)
+    @OrderBy("startDate ASC")
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<PresencePeriod> presencePeriods = new ArrayList<>();
+
+    /** The stays not over yet (the current one first), from the presence calendar. */
+    public List<PresencePeriod> upcomingPresence() {
+        java.time.LocalDate today = com.serv.common.PresenceCalendar.today();
+        return presencePeriods.stream().filter(p -> !p.getEndDate().isBefore(today)).toList();
+    }
+
+    /**
+     * The zone the profile shows: the city of the stay under way, otherwise the profile's own zone. The gallery's
+     * zone filter follows the same rule (WorkerService).
+     */
+    public GeographicZone getShownZone() {
+        java.time.LocalDate today = com.serv.common.PresenceCalendar.today();
+        return presencePeriods.stream().filter(p -> p.includes(today)).findFirst()
+                .map(PresencePeriod::getZone).orElse(getGeographicZone());
+    }
+
     public Worker(Email email, String password) {
         super(email, password, null);
         // The inactivity clock starts at registration: a new profile has INACTIVE_AFTER to make its first refresh
