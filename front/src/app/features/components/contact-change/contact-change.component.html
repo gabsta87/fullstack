@@ -12,7 +12,7 @@
       }
     }
     @if (!pending && !editing && current) {
-      <ion-button size="small" fill="outline" class="change-btn" [disabled]="busy" (click)="startEditing()">
+      <ion-button class="action-btn change-btn" [disabled]="busy" (click)="startEditing()">
         {{ languageService.msg('contact_change') }}
       </ion-button>
     }

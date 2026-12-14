@@ -51,7 +51,7 @@
   &.wait { color: var(--ion-color-warning-shade); }
 }
 
-.change-btn { margin-left: auto; }
+.change-btn { margin: 0 0 0 auto; }
 
 // Fields side by side over the whole width, buttons at the end of the row (they wrap below on narrow screens)
 .field-row {
@@ -79,10 +79,16 @@
   ion-button { margin: 0; }
 }
 
+// Same look as the "Change the password" button
 .action-btn {
   --border-radius: 12px;
   height: 46px;
   font-weight: 600;
+
+  &:not([fill]):not([color]) {
+    --background: var(--ion-color-primary, #3880ff);
+    --color: #faf9f7;
+  }
 }
 
 .pending-box {
