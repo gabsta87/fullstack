@@ -245,7 +245,7 @@
                   </ion-row>
                   <ion-row>
                     <!-- Date de Naissance -->
-                    <ion-col size="12" size-sm="6">
+                    <ion-col size="12" size-sm="4">
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('birthday', me)">
                         <ion-label position="stacked">{{ t.common?.birthdate }} *</ion-label>
                         <!-- Sent when the field is left (not while typing: half-typed dates are not valid yet);
@@ -265,33 +265,32 @@
                         <p class="field-message error">{{ languageService.msg(birthdateErrorKey) }}</p>
                       }
                     </ion-col>
-                  </ion-row>
-                  <!-- Age shown on the profile: certified (badge), chosen (no badge) or none -->
-                  <ion-row>
-                    <ion-col size="12">
-                      <div class="age-display" role="radiogroup" [attr.aria-label]="languageService.msg('age_display_title')">
-                        <span class="age-display-title">{{ languageService.msg('age_display_title') }}</span>
-                        <div class="age-display-options">
+                    <!-- Age shown on the profile: certified (badge), chosen (no badge) or none -->
+                    <ion-col size="12" size-sm="4">
+                      <ion-item lines="none" class="venus-input">
+                        <ion-select [label]="languageService.msg('age_display_title')" label-placement="stacked"
+                                    interface="popover" [value]="profileForm.ageDisplay ?? 'REAL'"
+                                    (ionChange)="setAgeDisplay($event.detail.value)">
                           @for (display of ageDisplays; track display) {
-                            <label class="age-display-option" [class.selected]="profileForm.ageDisplay === display">
-                              <input type="radio" name="ageDisplay" [value]="display"
-                                     [checked]="profileForm.ageDisplay === display" (change)="setAgeDisplay(display)" />
-                              {{ languageService.msg('age_display_' + display) }}
-                            </label>
+                            <ion-select-option [value]="display">{{ languageService.msg('age_display_' + display) }}</ion-select-option>
                           }
-                          @if (profileForm.ageDisplay === 'CHOSEN') {
-                            <input class="chosen-age" type="number" inputmode="numeric"
-                                   [min]="chosenAgeBounds.min" [max]="chosenAgeBounds.max"
-                                   [value]="profileForm.chosenAge ?? ''" [attr.aria-label]="languageService.msg('age_chosen_label')"
-                                   [placeholder]="languageService.msg('age_chosen_label')"
-                                   (change)="saveChosenAge($any($event.target).value)" />
-                          }
-                        </div>
-                        <p class="field-message">{{ languageService.msg('age_display_hint_' + (profileForm.ageDisplay ?? 'REAL')) }}</p>
-                        @if (chosenAgeErrorKey) {
-                          <p class="field-message error">{{ languageService.msg(chosenAgeErrorKey) }}</p>
-                        }
-                      </div>
+                        </ion-select>
+                      </ion-item>
+                    </ion-col>
+                    @if (profileForm.ageDisplay === 'CHOSEN') {
+                      <ion-col size="12" size-sm="4">
+                        <ion-item lines="none" class="venus-input" [class.invalid-item]="!!chosenAgeErrorKey">
+                          <ion-label position="stacked">{{ languageService.msg('age_chosen_label') }}</ion-label>
+                          <ion-input type="number" inputmode="numeric" [min]="chosenAgeBounds.min" [max]="chosenAgeBounds.max"
+                                     [value]="profileForm.chosenAge ?? ''" (ionChange)="saveChosenAge($event.detail.value)"></ion-input>
+                        </ion-item>
+                      </ion-col>
+                    }
+                    <ion-col size="12">
+                      <p class="field-message">{{ languageService.msg('age_display_hint_' + (profileForm.ageDisplay ?? 'REAL')) }}</p>
+                      @if (chosenAgeErrorKey) {
+                        <p class="field-message error">{{ languageService.msg(chosenAgeErrorKey) }}</p>
+                      }
                     </ion-col>
                   </ion-row>
                   <ion-row>
