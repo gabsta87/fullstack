@@ -376,6 +376,7 @@
 
   .hero-card    { order: 1; }
   .actions-card { order: 2; }
+  .presence-card { order: 2; } // after the contact buttons (same order, later in the page)
   .media-card   { order: 3; }
   .about-card   { order: 4; }
   .details-card { order: 5; }
@@ -790,3 +791,32 @@
 
 // A comment an admin kept after a flag: the flag is shown greyed, it cannot be used again
 .comment-flag.kept { opacity: 0.35; cursor: not-allowed; display: inline-flex; }
+
+// Presence calendar (a forecast of the advertiser)
+.presence-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .presence-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .presence-now { margin: 0; font-weight: 600; color: var(--ion-color-primary); }
+  .presence-next { margin: 0; }
+
+  .presence-disclaimer {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+
+    ion-icon { flex-shrink: 0; margin-top: 2px; }
+  }
+}

@@ -133,6 +133,33 @@
                 }
               </section>
             }
+
+            <!-- Presence calendar: shown only when the advertiser set days; a forecast, never a booking -->
+            @if (presence(worker); as p) {
+              <section class="profile-card presence-card" aria-labelledby="presence-title">
+                <h2 id="presence-title" class="presence-heading">
+                  <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('presence_public_title') }}
+                </h2>
+                @if (p.current; as c) {
+                  <p class="presence-now">
+                    @if (c.daysLeft === 1) {
+                      {{ languageService.msg('presence_here_last_day', {city: c.stay.zoneName ?? ''}) }}
+                    } @else {
+                      {{ languageService.msg('presence_here_days_left', {city: c.stay.zoneName ?? '', days: c.daysLeft, end: formatDay(c.stay.end)}) }}
+                    }
+                  </p>
+                }
+                @if (p.next; as n) {
+                  <p class="presence-next">
+                    {{ languageService.msg(p.current ? 'presence_then' : 'presence_next', {city: n.zoneName ?? '', dates: formatStay(n)}) }}
+                  </p>
+                }
+                <app-presence-calendar [stays]="worker.presence" [months]="2"></app-presence-calendar>
+                <p class="presence-disclaimer">
+                  <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>{{ languageService.msg('presence_public_notice') }}
+                </p>
+              </section>
+            }
             <!-- Characteristics + languages -->
             <section class="profile-card details-card">
               <h3>{{ t.worker_profile?.details }}</h3>

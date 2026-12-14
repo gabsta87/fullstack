@@ -1,0 +1,127 @@
+.presence-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .brush-zone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 220px;
+
+    ion-select { flex: 1; --padding-start: 0; }
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 4px; }
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+
+  &.active { color: var(--ion-color-primary); font-weight: 600; }
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.months-nav {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.nav {
+  background: none;
+  border: none;
+  padding: 6px;
+  margin-top: 0;
+  color: var(--ion-color-primary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  border-radius: 50%;
+
+  &:disabled { opacity: 0.3; cursor: default; }
+  &:not(:disabled):hover { background: rgba(0, 0, 0, 0.05); }
+}
+
+.months {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.month-title {
+  text-align: center;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: 4px 0 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.day {
+  aspect-ratio: 1;
+  min-height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0;
+  cursor: default;
+  transition: background-color 0.1s, box-shadow 0.1s;
+
+  &.marked { color: #fff; font-weight: 600; }
+  &.today { box-shadow: inset 0 0 0 2px var(--ion-color-primary); }
+  &.past { opacity: 0.35; }
+  &:disabled { cursor: default; }
+}
+
+.editable .day:not(:disabled) {
+  cursor: pointer;
+
+  &:hover { box-shadow: inset 0 0 0 2px var(--ion-color-primary); }
+  &.preview:not(.erase) { background: var(--preview); color: #fff; opacity: 0.75; }
+  &.preview.erase { background: repeating-linear-gradient(45deg, #eee, #eee 4px, #ddd 4px, #ddd 8px); color: inherit; }
+  &.anchor { outline: 3px solid var(--ion-color-primary); outline-offset: 1px; opacity: 1; }
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+
+  li { display: flex; align-items: center; gap: 6px; }
+}

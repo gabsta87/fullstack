@@ -17,8 +17,11 @@ import {timeAgo} from '../../utils/time-ago';
 import {WorkerAccountService} from '../../services/worker-account.service';
 import {addIcons} from 'ionicons';
 import {mapsSearchUrl} from '../../utils/maps';
+import {presenceSummary, PresenceStay, PresenceSummary, presenceToday, upcomingStays} from '../../utils/presence';
+import {PresenceCalendarComponent} from '../presence-calendar/presence-calendar.component';
 import {
   mapOutline,
+  informationCircleOutline,
   alertCircleOutline,
   arrowUpCircleOutline,
   flag,
@@ -67,7 +70,7 @@ import {UserRole} from "../../models/roles";
     templateUrl: './profile.component.html',
     styleUrls: ['./profile.component.scss'],
     imports: [
-        CommonModule, FormsModule, IonContent, IonButton, IonIcon, HeaderComponent, IonModal, IonTextarea, IonSpinner, ServiceInfoComponent,
+        CommonModule, FormsModule, IonContent, IonButton, IonIcon, HeaderComponent, IonModal, IonTextarea, IonSpinner, ServiceInfoComponent, PresenceCalendarComponent,
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -115,7 +118,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
               private workerAccountService: WorkerAccountService
   ) {
     addIcons({
-      callOutline, logoWhatsapp, heartOutline, heart, mapOutline,
+      callOutline, logoWhatsapp, heartOutline, heart, mapOutline, informationCircleOutline,
       notificationsOutline, notifications, warningOutline,
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
@@ -489,6 +492,30 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   protected readonly formatPhone = formatPhone;
   protected readonly whatsappNumber = whatsappNumber;
+
+  /** Presence calendar summary, or null when the advertiser set no days to come (then nothing is shown). */
+  presence(worker: WorkerPublicFullProfile): PresenceSummary | null {
+    const today = presenceToday();
+    return upcomingStays(worker.presence, today).length ? presenceSummary(worker.presence, today) : null;
+  }
+
+  private dateLocale(): string {
+    const code = (this.languageService.currentCode || 'fr').toLowerCase();
+    return code === 'ua' ? 'uk' : code;
+  }
+
+  /** "19 December" in the site's language. */
+  formatDay(day: string): string {
+    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: 'long', timeZone: 'UTC'})
+      .format(new Date(day + 'T00:00:00Z'));
+  }
+
+  /** "3 – 8 January" (one day: "3 January"). */
+  formatStay(stay: PresenceStay): string {
+    if (stay.start === stay.end) return this.formatDay(stay.start);
+    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: 'long', timeZone: 'UTC'})
+      .formatRange(new Date(stay.start + 'T00:00:00Z'), new Date(stay.end + 'T00:00:00Z'));
+  }
 
   /** Google Maps search of the address the advertiser chose (opened in a new tab). */
   mapsUrl(worker: WorkerPublicFullProfile): string {
