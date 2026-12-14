@@ -806,37 +806,6 @@
   }
 }
 
-.phone-verification {
-  margin-top: 6px;
-
-  ion-button { margin: 4px 4px 0 0; }
-
-  .phone-code-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .phone-code {
-    width: 110px;
-    padding: 6px 10px;
-    border: 1px solid var(--ion-color-light-shade, #ddd);
-    border-radius: 8px;
-    font-size: 1rem;
-    letter-spacing: 0.2em;
-  }
-
-  .phone-verified {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 4px;
-    font-size: 0.85rem;
-    color: var(--ion-color-success-shade);
-  }
-}
-
 // Presence calendar tab
 .presence-tab {
   display: flex;

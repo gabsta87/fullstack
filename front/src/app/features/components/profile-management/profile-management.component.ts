@@ -57,9 +57,6 @@ import {RefreshModalComponent} from "../refresh-modal/refresh-modal.component";
 import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService} from "../../services/account-service";
 import {WorkerTermsService} from "../../services/worker-terms.service";
-import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
-import {formatPhone, parsePhone, phoneReading} from "../../utils/phone";
-import {HttpErrorResponse} from "@angular/common/http";
 import {birthdateBounds, birthdateError} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
@@ -218,9 +215,8 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
           chosenAge: user.chosenAge ?? null
         };
 
-        // The phone is stored without spaces but shown grouped ("+41 79 123 45 67"); a number waiting for its SMS
-        // code is shown instead of the current one (the field is read-only meanwhile)
-        this.profileForm = { ...this.lastServerState, phone: formatPhone(user.pendingPhone ?? user.phone) };
+        // The phone is changed in the account tab (code by SMS), not with the profile fields
+        this.profileForm = { ...this.lastServerState };
       })
     );
 
@@ -581,103 +577,12 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Phone: digits and spaces, with an optional leading "+".
-   * The field is corrected while typing (ionInput); on leaving the field (ionChange)
-   * the number is confirmed with a code received by SMS (sendPhoneCode), which saves it.
-   */
-  async onPhoneInput(event: CustomEvent): Promise<void> {
-    const input = event.target as HTMLIonInputElement;
-    const raw = String((event as any).detail?.value ?? '');
-    const cleaned = sanitizePhoneTyping(raw);
-    this.profileForm.phone = cleaned;
-    if (cleaned !== raw) {
-      // When the cleaned value did not change since the previous keystroke,
-      // ion-input does not re-render: fix the native <input> directly.
-      input.value = cleaned;
-      const native = await input.getInputElement();
-      native.value = cleaned;
-    }
-  }
-
   /** Message key explaining why a video could not be processed. */
   videoFailureKey(video: VideoItem): string {
     switch (video.failureReason) {
       case 'VIDEO_TOO_LONG': return 'video_too_long';
       case 'VIDEO_UNREADABLE': return 'video_unreadable';
       default: return 'video_processing_failed';
-    }
-  }
-
-  /** How the number typed is read (Swiss, unknown country), shown under the field; null for a prefixed one. */
-  get phoneReading(): string | null {
-    const reading = phoneReading(parsePhone(this.profileForm.phone));
-    return reading ? this.languageService.msg(reading.key, { phone: reading.phone }) : null;
-  }
-
-  // ── Phone confirmed by SMS (required to publish) ─────────────────────────
-
-  phoneCode = '';
-  protected readonly formatPhone = formatPhone;
-  phoneBusy = false;
-  phoneErrorKey: string | null = null;
-  phoneErrorParams: Record<string, string> = {};
-
-  /** The number typed, in the stored form (E.164, or digits for an unknown country). */
-  private get typedPhone(): string {
-    return parsePhone(this.profileForm.phone)?.value ?? sanitizePhone(this.profileForm.phone ?? '');
-  }
-
-  /** The number typed is the profile's, already confirmed. */
-  phoneIsVerified(me: WorkerPrivateProfile): boolean {
-    return !!me.phoneVerified && !!me.phone && this.typedPhone === me.phone;
-  }
-
-  /** The number changes only with a code received by SMS: the code goes to the number typed. */
-  async sendPhoneCode() {
-    const phone = this.typedPhone;
-    if (!phone || this.phoneBusy) return;
-    await this.phoneRequest(async () => {
-      await this.workerAccountService.sendPhoneCode(phone, this.languageService.currentCode.toLowerCase());
-      this.phoneCode = '';
-    });
-  }
-
-  async confirmPhoneCode() {
-    const code = this.phoneCode.replace(/\s/g, '');
-    if (!/^\d{6}$/.test(code) || this.phoneBusy) {
-      this.phoneErrorKey = 'phone_err_CODE_FORMAT';
-      return;
-    }
-    await this.phoneRequest(async () => {
-      const me = await this.workerAccountService.confirmPhoneCode(code);
-      this.phoneCode = '';
-      this.lastServerState.phone = me.phone;
-      this.profileForm.phone = formatPhone(me.phone);
-    });
-  }
-
-  /** Gives up the new number: the field shows the profile's number again. */
-  async cancelPhoneCode() {
-    await this.phoneRequest(async () => {
-      const me = await this.workerAccountService.cancelPhoneCode();
-      this.phoneCode = '';
-      this.profileForm.phone = formatPhone(me.phone);
-    });
-  }
-
-  private async phoneRequest(action: () => Promise<void>) {
-    this.phoneBusy = true;
-    this.phoneErrorKey = null;
-    try {
-      await action();
-    } catch (err) {
-      const error = (err as HttpErrorResponse)?.error;
-      const reason = typeof error?.reason === 'string' ? error.reason : null;
-      this.phoneErrorKey = reason ? `phone_err_${reason}` : 'phone_err_generic';
-      this.phoneErrorParams = { n: String(error?.attemptsLeft ?? '') };
-    } finally {
-      this.phoneBusy = false;
     }
   }
 

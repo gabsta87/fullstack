@@ -63,6 +63,11 @@ export class LanguageManagerService {
    * alerts, confirmations, error messages. Falls back to English, then to the key itself.
    * `{name}` placeholders are replaced with `params.name`.
    */
+  /** The key has a text (in the current language or in English). */
+  has(key: string): boolean {
+    return key in (this.currentLanguage$.value?.messages ?? {}) || key in ((languageData.en as any).messages ?? {});
+  }
+
   msg(key: string, params: Record<string, string | number> = {}): string {
     const current = this.currentLanguage$.value?.messages ?? {};
     const english = (languageData.en as any).messages ?? {};
