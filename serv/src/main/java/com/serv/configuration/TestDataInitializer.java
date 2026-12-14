@@ -204,6 +204,9 @@ public class TestDataInitializer implements ApplicationRunner {
         w.setTermsLanguage("en");
         w.setTermsVersion(1);
         w.setTermsAcceptedAt(Instant.now());
+        // Published profiles need a number confirmed by SMS: a made-up Swiss mobile number, counted as confirmed
+        w.setPhone(String.format("+417900%05d", java.util.concurrent.ThreadLocalRandom.current().nextInt(100_000)));
+        w.setPhoneVerifiedAt(Instant.now());
         w.setRemainingDaysCredit(remainingDays);
         w.setActive(remainingDays > 0 && available);
 

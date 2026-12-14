@@ -90,6 +90,12 @@ export interface WorkerPrivateProfile extends WorkerPublicFullProfile {
   chosenAge?: number | null;
   /** The age shown to visitors (null: hidden). */
   displayedAge?: number | null;
+  /** The phone number was confirmed with a code received by SMS (required to publish). */
+  phoneVerified?: boolean;
+  /** A number waiting for its SMS code (the profile keeps its number until then), when the code ends, next code. */
+  pendingPhone?: string | null;
+  phoneCodeExpiresAt?: string | null;
+  phoneResendAt?: string | null;
 }
 
 // ==========================================

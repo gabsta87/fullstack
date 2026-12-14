@@ -82,6 +82,8 @@ public abstract class IntegrationTest {
     @Autowired protected CommentRepository commentRepository;
 
     @MockitoBean protected JavaMailSender mailSender;
+    /** No SMS in tests: each test reads the texts "sent" from this mock. */
+    @MockitoBean protected com.serv.services.sms.SmsSender smsSender;
     /** ffmpeg is not needed by the tests: each video test says what the "transcoder" does. */
     @MockitoBean protected com.serv.services.video.VideoTranscoder videoTranscoder;
 
@@ -144,6 +146,7 @@ public abstract class IntegrationTest {
         worker.setDescription("A complete description");
         worker.setShortDescription("Short");
         worker.setPhone("+41790000000");
+        worker.setPhoneVerifiedAt(java.time.Instant.now());
         worker.setGeographicZone(zone);
         worker.setServices(new java.util.ArrayList<>(List.of(service)));
         worker.setBirthdate(LocalDate.now().minusYears(25));

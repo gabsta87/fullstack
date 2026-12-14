@@ -20,6 +20,7 @@ export const PROFILE_ISSUE_KEYS: Record<string, string> = {
   LOCATION: 'missing_location', PHONE: 'missing_phone', BIRTHDATE: 'missing_birthdate',
   SERVICES: 'missing_service', PHOTOS: 'missing_photo', MINOR: 'issue_minor', EXPIRED: 'subscription_expired',
   TERMS: 'missing_terms', AGE_NOT_CERTIFIED: 'issue_age_not_certified', CLOSED: 'issue_closed',
+  PHONE_NOT_VERIFIED: 'issue_phone_not_verified',
 };
 
 export function profileIssueKeys(issues: string[] | undefined): string[] {

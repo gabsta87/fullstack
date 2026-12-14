@@ -32,6 +32,16 @@ public class AbuseProtectionService {
     private final RateLimiter resetRequests;
     private final RateLimiter supportMessages;
     private final RateLimiter directoryLookups;
+    private final RateLimiter smsPerAccount;
+    private final RateLimiter smsPerNumber;
+    private final RateLimiter smsPerIp;
+    private final RateLimiter smsTotal;
+
+    /** Verification SMS: per advertiser, per number and per IP address in 24 hours, and for the whole site. */
+    public static final int SMS_PER_ACCOUNT_PER_DAY = 5;
+    public static final int SMS_PER_NUMBER_PER_DAY = 3;
+    public static final int SMS_PER_IP_PER_DAY = 10;
+    public static final int SMS_TOTAL_PER_DAY = 300;
 
     public AbuseProtectionService() {
         this(Clock.systemUTC());
@@ -42,6 +52,27 @@ public class AbuseProtectionService {
         this.resetRequests = new RateLimiter(MAX_RESET_REQUESTS, RESET_WINDOW, clock);
         this.supportMessages = new RateLimiter(InputLimits.SUPPORT_MESSAGES_PER_HOUR, Duration.ofHours(1), clock);
         this.directoryLookups = new RateLimiter(DIRECTORY_LOOKUPS_PER_DAY, Duration.ofDays(1), clock);
+        this.smsPerAccount = new RateLimiter(SMS_PER_ACCOUNT_PER_DAY, Duration.ofDays(1), clock);
+        this.smsPerNumber = new RateLimiter(SMS_PER_NUMBER_PER_DAY, Duration.ofDays(1), clock);
+        this.smsPerIp = new RateLimiter(SMS_PER_IP_PER_DAY, Duration.ofDays(1), clock);
+        this.smsTotal = new RateLimiter(SMS_TOTAL_PER_DAY, Duration.ofDays(1), clock);
+    }
+
+    /**
+     * Counts a verification SMS against every limit, only if none is reached (a refused one counts nowhere).
+     * @return false when one of the limits is reached
+     */
+    public synchronized boolean tryVerificationSms(UUID workerId, String number, String ip) {
+        String ipKey = ip == null ? "" : ip;
+        if (!smsPerAccount.isAllowed(workerId.toString()) || !smsPerNumber.isAllowed(number)
+                || !smsPerIp.isAllowed(ipKey) || !smsTotal.isAllowed("all")) {
+            return false;
+        }
+        smsPerAccount.record(workerId.toString());
+        smsPerNumber.record(number);
+        smsPerIp.record(ipKey);
+        smsTotal.record("all");
+        return true;
     }
 
     public boolean isLoginBlocked(String email) {
@@ -76,6 +107,10 @@ public class AbuseProtectionService {
         resetRequests.clear();
         supportMessages.clear();
         directoryLookups.clear();
+        smsPerAccount.clear();
+        smsPerNumber.clear();
+        smsPerIp.clear();
+        smsTotal.clear();
     }
 
     @Scheduled(fixedRate = 10 * 60 * 1000L)
@@ -84,6 +119,10 @@ public class AbuseProtectionService {
         resetRequests.evictExpired();
         supportMessages.evictExpired();
         directoryLookups.evictExpired();
+        smsPerAccount.evictExpired();
+        smsPerNumber.evictExpired();
+        smsPerIp.evictExpired();
+        smsTotal.evictExpired();
     }
 
     private static String key(String email) {

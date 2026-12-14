@@ -19,6 +19,7 @@ public class WorkerSpecifications {
                     cb.lessThanOrEqualTo(root.<LocalDate>get("birthdate"), maxBirthDate), // Majeur (âge >= 18)
                     cb.isNotNull(root.get("ageCertifiedAt")),                  // age certified from identity documents
                     cb.isNull(root.get("closedAt")),                           // account not closed
+                    cb.isNotNull(root.get("phoneVerifiedAt")),                 // number confirmed by SMS
                     cb.equal(root.get("isLocked"), false),                     // !isLocked()
                     cb.equal(root.get("isBanned"), false),                     // !isBanned()
                     cb.equal(root.get("isExpired"), false),                    // !isExpired()

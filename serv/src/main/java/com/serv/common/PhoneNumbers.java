@@ -56,4 +56,36 @@ public final class PhoneNumbers {
             return Optional.empty();
         }
     }
+
+    /** Countries whose mobile numbers can receive a verification SMS (decided: Switzerland and its neighbours). */
+    public static final java.util.Set<String> SMS_REGIONS = java.util.Set.of("CH", "LI", "FR", "DE", "IT", "AT");
+
+    /** Why a stored number (E.164) cannot receive a verification SMS. */
+    public enum SmsRefusal { NOT_INTERNATIONAL, COUNTRY, NOT_MOBILE }
+
+    /**
+     * Whether this stored number can receive a verification SMS: a mobile number of {@link #SMS_REGIONS}
+     * (also against "SMS pumping", robots making a site send SMS to premium numbers abroad).
+     */
+    public static Optional<SmsRefusal> smsRefusal(String stored) {
+        if (stored == null || !stored.startsWith("+")) return Optional.of(SmsRefusal.NOT_INTERNATIONAL);
+        try {
+            Phonenumber.PhoneNumber number = UTIL.parse(stored, DEFAULT_REGION);
+            if (!SMS_REGIONS.contains(UTIL.getRegionCodeForNumber(number))) return Optional.of(SmsRefusal.COUNTRY);
+            PhoneNumberUtil.PhoneNumberType type = UTIL.getNumberType(number);
+            if (type != PhoneNumberUtil.PhoneNumberType.MOBILE
+                    && type != PhoneNumberUtil.PhoneNumberType.FIXED_LINE_OR_MOBILE) {
+                return Optional.of(SmsRefusal.NOT_MOBILE);
+            }
+            return Optional.empty();
+        } catch (NumberParseException e) {
+            return Optional.of(SmsRefusal.NOT_INTERNATIONAL);
+        }
+    }
+
+    /** The end of a number, for messages and logs that must not show it ("…67"). */
+    public static String masked(String stored) {
+        if (stored == null || stored.length() < 2) return "…";
+        return "…" + stored.substring(stored.length() - 2);
+    }
 }

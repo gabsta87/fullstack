@@ -48,7 +48,14 @@ public record WorkerFullProfileDTO(
         String        ageDisplay,
         Integer       chosenAge,
         // The age shown to visitors (null: hidden)
-        Integer       displayedAge
+        Integer       displayedAge,
+        // The phone number was confirmed by SMS (required to publish)
+        Boolean       phoneVerified,
+        // A number waiting for its SMS code (the current phone stays until then), when the code ends,
+        // and when another code can be asked for
+        String        pendingPhone,
+        String        phoneCodeExpiresAt,
+        String        phoneResendAt
 ) {
     public record AgeVerificationStateDTO(String status, String comment, String sentAt) {
         static AgeVerificationStateDTO from(com.serv.database.entities.AgeVerification v) {
@@ -102,7 +109,12 @@ public record WorkerFullProfileDTO(
                 AgeVerificationStateDTO.from(w.getAgeVerification()),
                 (w.getAgeDisplay() != null ? w.getAgeDisplay() : com.serv.common.AgeDisplay.REAL).name(),
                 w.getChosenAge(),
-                w.getDisplayedAge()
+                w.getDisplayedAge(),
+                w.isPhoneVerified(),
+                w.getPendingPhone(),
+                w.getPendingPhone() != null && w.getPhoneCodeExpiresAt() != null ? w.getPhoneCodeExpiresAt().toString() : null,
+                w.getPhoneCodeSentAt() != null
+                        ? w.getPhoneCodeSentAt().plus(com.serv.services.worker.PhoneVerificationService.RESEND_DELAY).toString() : null
         );
     }
 }

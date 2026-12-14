@@ -27,7 +27,8 @@ import java.time.LocalDateTime;
 /**
  * Test data only (dev and staging profiles, never prod): the test advertiser accounts created before identity
  * documents became mandatory get generated specimen documents (drawn shapes, no real document) and a certified age,
- * so they stay published. Accounts created after {@link #CUTOFF} go through the real flow. Minors are left alone.
+ * so they stay published; their phone number counts as confirmed by SMS. Accounts created after {@link #CUTOFF} go
+ * through the real flow. Minors are left alone.
  * Idempotent: an account that already has documents is skipped.
  */
 @Slf4j
@@ -63,6 +64,17 @@ public class TestIdentityDocuments implements ApplicationRunner {
             }
         }
         if (done > 0) log.info("Test data: specimen identity documents and certified age for {} worker(s)", done);
+
+        // The phone number confirmed by SMS became mandatory too: the numbers of these test accounts count as confirmed
+        int phones = 0;
+        for (Worker worker : workerRepository.findAll()) {
+            if (worker.isClosed() || worker.getCreatedAt() == null || !worker.getCreatedAt().isBefore(CUTOFF)) continue;
+            if (worker.getPhone() == null || worker.getPhone().isBlank() || worker.getPhoneVerifiedAt() != null) continue;
+            worker.setPhoneVerifiedAt(Instant.now());
+            workerRepository.save(worker);
+            phones++;
+        }
+        if (phones > 0) log.info("Test data: phone number considered verified for {} worker(s)", phones);
     }
 
     /** Generated front, back and selfie, recorded as a certified sending. Also used for generated test profiles. */
