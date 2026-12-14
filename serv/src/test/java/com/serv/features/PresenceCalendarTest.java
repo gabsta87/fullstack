@@ -30,8 +30,6 @@ class PresenceCalendarTest extends IntegrationTest {
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.serv.services.UserCleanupService userCleanupService;
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.serv.services.PresenceArrivalCheck arrivalCheck;
 
     private Worker worker;
     private GeographicZone lausanne;
@@ -228,44 +226,50 @@ class PresenceCalendarTest extends IntegrationTest {
         org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(sentSoFar)).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
     }
 
+    private void setAvailable(boolean available) throws Exception {
+        mvc.perform(patch("/account/worker/availability").header("Authorization", bearer(worker))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"available\":" + available + "}"))
+                .andExpect(status().is2xxSuccessful());
+    }
+
     @Test
-    @DisplayName("A stay starting today, saved today: the visitors watching its city and those waiting for the profile are told at once, only once")
+    @DisplayName("Available advertiser saving a stay that starts today: the visitors watching its city are told at once, only once")
     void stayStartingTodayIsAnnounced() throws Exception {
         homeAlreadyAnnounced();
         watcher("lausanne-watcher@venus.test", lausanne);
         watcher("elsewhere@venus.test", zoneRepository.save(new GeographicZone("Zurich-" + UUID.randomUUID(), null)));
-        follower("follower@venus.test");
 
         save(worker, List.of(stay(today, today.plusDays(3), lausanne.getId()))).andExpect(status().isOk());
-        assertThat(recipients(2)).containsExactlyInAnyOrder("lausanne-watcher@venus.test", "follower@venus.test");
+        assertThat(recipients(1)).containsExactly("lausanne-watcher@venus.test");
 
         // Saving the calendar again (another stay added) does not announce the stay under way twice
         save(worker, List.of(stay(today, today.plusDays(3), lausanne.getId()), stay(today.plusDays(10), today.plusDays(11), homeZone())))
                 .andExpect(status().isOk());
-        arrivalCheck.forget();
-        mvc.perform(get("/workers")).andExpect(status().isOk());
-        noMoreMail(2);
+        noMoreMail(1);
     }
 
     @Test
-    @DisplayName("A stay planned ahead is announced on its first day, by the first gallery visit of the day, once")
-    void futureStayAnnouncedOnItsFirstDay() throws Exception {
+    @DisplayName("The calendar never makes anyone available: a stay of an unavailable advertiser is announced only when they switch to available")
+    void announcedOnlyWhenAvailable() throws Exception {
         homeAlreadyAnnounced();
         watcher("lausanne-watcher@venus.test", lausanne);
-        save(worker, List.of(stay(today.plusDays(1), today.plusDays(3), lausanne.getId()))).andExpect(status().isOk());
-        arrivalCheck.forget();
+        follower("follower@venus.test"); // the advertiser is now unavailable
+
+        // The stay starts (saved for today, or planned earlier: a day passing does nothing either)
+        save(worker, List.of(stay(today, today.plusDays(3), lausanne.getId()))).andExpect(status().isOk());
         mvc.perform(get("/workers")).andExpect(status().isOk());
+        mvc.perform(get("/workers/" + worker.getId())).andExpect(status().isOk());
         noMoreMail(0);
+        assertThat(reload(worker).isAvailable()).isFalse();
 
-        // A day later (simulated: the stay now starts today)
-        jdbc.update("UPDATE worker_presence_periods SET start_date = ? WHERE worker_id = ?", today, worker.getId());
-        arrivalCheck.forget();
-        mvc.perform(get("/workers")).andExpect(status().isOk());
-        assertThat(recipients(1)).containsExactly("lausanne-watcher@venus.test");
+        // The advertiser switches to available: the visitors waiting for them and those watching the stay's city
+        setAvailable(true);
+        assertThat(recipients(2)).containsExactlyInAnyOrder("lausanne-watcher@venus.test", "follower@venus.test");
 
-        arrivalCheck.forget();
-        mvc.perform(get("/workers")).andExpect(status().isOk());
-        noMoreMail(1);
+        // Off and on again during the same stay: nothing more
+        setAvailable(false);
+        setAvailable(true);
+        noMoreMail(2);
     }
 
     @Test
