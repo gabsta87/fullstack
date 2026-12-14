@@ -270,14 +270,18 @@ public class Worker extends VenusUser {
         return presencePeriods.stream().filter(p -> !p.getEndDate().isBefore(today)).toList();
     }
 
+    /** The stay under way, if any (presence calendar). */
+    public java.util.Optional<PresencePeriod> currentStay() {
+        java.time.LocalDate today = com.serv.common.PresenceCalendar.today();
+        return presencePeriods.stream().filter(p -> p.includes(today)).findFirst();
+    }
+
     /**
      * The zone the profile shows: the city of the stay under way, otherwise the profile's own zone. The gallery's
      * zone filter follows the same rule (WorkerService).
      */
     public GeographicZone getShownZone() {
-        java.time.LocalDate today = com.serv.common.PresenceCalendar.today();
-        return presencePeriods.stream().filter(p -> p.includes(today)).findFirst()
-                .map(PresencePeriod::getZone).orElse(getGeographicZone());
+        return currentStay().map(PresencePeriod::getZone).orElse(getGeographicZone());
     }
 
     public Worker(Email email, String password) {

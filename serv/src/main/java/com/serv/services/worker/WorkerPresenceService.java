@@ -70,9 +70,16 @@ public class WorkerPresenceService {
         if (zones.size() != zoneIds.size()) throw bad("Unknown zone.");
 
         Worker worker = accounts.load(user);
+        // The stay under way was already announced to the visitors: saving the calendar again must not announce it
+        // twice (the stays are recreated), as long as it is still under way in the same city
+        var announced = worker.currentStay().filter(p -> p.getAnnouncedAt() != null);
         worker.getPresencePeriods().clear();
-        stays.forEach(s -> worker.getPresencePeriods()
-                .add(new PresencePeriod(worker, s.start(), s.end(), zones.get(s.zoneId()))));
+        stays.forEach(s -> {
+            PresencePeriod period = new PresencePeriod(worker, s.start(), s.end(), zones.get(s.zoneId()));
+            announced.filter(a -> period.includes(today) && a.getZone().getId().equals(s.zoneId()))
+                    .ifPresent(a -> period.setAnnouncedAt(a.getAnnouncedAt()));
+            worker.getPresencePeriods().add(period);
+        });
         workerRepository.save(worker);
         log.info("Presence calendar of account {} saved: {} stay(s)", worker.getId(), stays.size());
         return PresencePeriodDTO.upcoming(worker);

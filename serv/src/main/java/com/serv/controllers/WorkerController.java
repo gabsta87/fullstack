@@ -35,6 +35,7 @@ import java.util.UUID;
 public class WorkerController {
     private final WorkerRepository workerRepository;
     private final WorkerService    galleryService;
+    private final com.serv.services.PresenceArrivalCheck presenceArrivalCheck;
 
     @GetMapping
     public ResponseEntity<List<WorkerMinimalProfileDTO>> getGallery(WorkersFilters req) {
@@ -67,6 +68,7 @@ public class WorkerController {
         if (req.services()  != null && !req.services().isEmpty()) allFilters.put("services", req.services());
         if (req.languages() != null && !req.languages().isEmpty()) allFilters.put("languages", req.languages());
 
+        presenceArrivalCheck.runOnceToday(); // stays starting today: their arrival is announced (once a day)
         return ResponseEntity.ok(galleryService.getGalleryPage(req.getPageOrZero(), allFilters));
     }
 

@@ -25,8 +25,9 @@ import java.util.concurrent.Executor;
 /**
  * City alerts: a visitor chooses a zone (a city, or a region and its cities) and gets an email when a profile
  * arrives there: a public profile showing up in a zone it was not announced in yet (new profile, move to another
- * city). Checked after each change of an advertiser (see CityArrivalInterceptor) and after admin actions that
- * make a profile public again. Nothing is scheduled.
+ * city, start of a stay of the presence calendar). Checked after each change of an advertiser (see
+ * CityArrivalInterceptor), after admin actions that make a profile public again, and once a day for the stays that
+ * start or end (PresenceArrivalCheck, run by the first gallery visit of the day). Nothing is scheduled.
  */
 @Slf4j
 @Service
@@ -46,6 +47,7 @@ public class CityAlertService {
     private final EmailTemplates emailTemplates;
     private final MailService mailService;
     private final Executor mailExecutor;
+    private final AvailabilityAlertService availabilityAlertService;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -53,7 +55,8 @@ public class CityAlertService {
     public CityAlertService(ClientRepository clientRepository, WorkerRepository workerRepository,
                             GeographicZoneRepository zoneRepository, CityAlertSentRepository sentRepository,
                             EmailTemplates emailTemplates, MailService mailService,
-                            @Qualifier("mailExecutor") Executor mailExecutor) {
+                            @Qualifier("mailExecutor") Executor mailExecutor,
+                            AvailabilityAlertService availabilityAlertService) {
         this.clientRepository = clientRepository;
         this.workerRepository = workerRepository;
         this.zoneRepository = zoneRepository;
@@ -61,6 +64,7 @@ public class CityAlertService {
         this.emailTemplates = emailTemplates;
         this.mailService = mailService;
         this.mailExecutor = mailExecutor;
+        this.availabilityAlertService = availabilityAlertService;
     }
 
     /** The visitor's alert zone, null when none. */
@@ -107,16 +111,24 @@ public class CityAlertService {
     }
 
     /**
-     * After a change of this advertiser: if the profile is public in a zone where its arrival was not announced
-     * yet, the visitors watching that zone (or its parent region) are told, once the transaction commits.
+     * After a change of this advertiser (or a day passing, for the presence calendar): if the profile is public in
+     * a zone where its arrival was not announced yet, or a stay of its calendar starts (even in the same city), the
+     * visitors watching that zone (or its parent region) are told, once the transaction commits. At the start of a
+     * stay, the visitors waiting for this profile ("notify me" alerts) are told too.
      */
     @Transactional
     public void checkArrival(UUID workerId) {
         Worker worker = workerRepository.findById(workerId).orElse(null);
-        if (worker == null || !worker.isValid() || worker.getGeographicZone() == null) return;
-        GeographicZone zone = worker.getGeographicZone();
-        if (Objects.equals(zone.getId(), worker.getAnnouncedZoneId())) return;
+        if (worker == null || !worker.isValid()) return;
+        GeographicZone zone = worker.getShownZone();
+        if (zone == null) return;
+        PresencePeriod newStay = worker.currentStay().filter(s -> s.getAnnouncedAt() == null).orElse(null);
+        if (Objects.equals(zone.getId(), worker.getAnnouncedZoneId()) && newStay == null) return;
         worker.setAnnouncedZoneId(zone.getId());
+        if (newStay != null) {
+            newStay.setAnnouncedAt(Instant.now());
+            availabilityAlertService.onBackOnline(worker); // emails sent after the commit
+        }
 
         List<Integer> zoneIds = new ArrayList<>(List.of(zone.getId()));
         if (zone.getParent() != null) zoneIds.add(zone.getParent().getId());

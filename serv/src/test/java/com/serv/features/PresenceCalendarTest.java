@@ -30,6 +30,8 @@ class PresenceCalendarTest extends IntegrationTest {
 
     @org.springframework.beans.factory.annotation.Autowired
     private com.serv.services.UserCleanupService userCleanupService;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.serv.services.PresenceArrivalCheck arrivalCheck;
 
     private Worker worker;
     private GeographicZone lausanne;
@@ -184,5 +186,106 @@ class PresenceCalendarTest extends IntegrationTest {
         save(worker, List.of(stay(today, today.plusDays(2), homeZone()))).andExpect(status().isOk());
         tx.executeWithoutResult(t -> userCleanupService.closeWorker(workerRepository.findById(worker.getId()).orElseThrow()));
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM worker_presence_periods WHERE worker_id = ?", Integer.class, worker.getId())).isZero();
+    }
+
+    // ── Arrivals: city alerts and "notify me" alerts ─────────────────────────────────────────────
+
+    /** The profile's own zone is already announced (as for any profile public for a while). */
+    private void homeAlreadyAnnounced() {
+        jdbc.update("UPDATE workers SET announced_zone_id = ? WHERE id = ?", homeZone(), worker.getId());
+    }
+
+    private com.serv.database.entities.Client watcher(String email, GeographicZone zone) throws Exception {
+        var client = createClient(email);
+        mvc.perform(put("/account/client/city-alert").header("Authorization", bearer(client)).header("Accept-Language", "fr")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"zoneId\":" + zone.getId() + "}")).andExpect(status().isOk());
+        return client;
+    }
+
+    /** A visitor waiting for this profile ("notify me", only possible while it is unavailable). */
+    private com.serv.database.entities.Client follower(String email) throws Exception {
+        Worker w = workerRepository.findById(worker.getId()).orElseThrow();
+        w.setAvailable(false);
+        workerRepository.save(w);
+        var client = createClient(email);
+        mvc.perform(put("/account/client/availability-alerts/" + worker.getId()).header("Authorization", bearer(client))
+                .header("Accept-Language", "fr")).andExpect(status().is2xxSuccessful());
+        return client;
+    }
+
+    private List<String> recipients(int expected) {
+        var captor = org.mockito.ArgumentCaptor.forClass(jakarta.mail.internet.MimeMessage.class);
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.timeout(5000).times(expected)).send(captor.capture());
+        List<String> to = new ArrayList<>();
+        for (var m : captor.getAllValues()) {
+            try { to.add(m.getAllRecipients()[0].toString()); } catch (jakarta.mail.MessagingException e) { throw new IllegalStateException(e); }
+        }
+        return to;
+    }
+
+    private void noMoreMail(int sentSoFar) throws InterruptedException {
+        Thread.sleep(300);
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.times(sentSoFar)).send(org.mockito.ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+    }
+
+    @Test
+    @DisplayName("A stay starting today, saved today: the visitors watching its city and those waiting for the profile are told at once, only once")
+    void stayStartingTodayIsAnnounced() throws Exception {
+        homeAlreadyAnnounced();
+        watcher("lausanne-watcher@venus.test", lausanne);
+        watcher("elsewhere@venus.test", zoneRepository.save(new GeographicZone("Zurich-" + UUID.randomUUID(), null)));
+        follower("follower@venus.test");
+
+        save(worker, List.of(stay(today, today.plusDays(3), lausanne.getId()))).andExpect(status().isOk());
+        assertThat(recipients(2)).containsExactlyInAnyOrder("lausanne-watcher@venus.test", "follower@venus.test");
+
+        // Saving the calendar again (another stay added) does not announce the stay under way twice
+        save(worker, List.of(stay(today, today.plusDays(3), lausanne.getId()), stay(today.plusDays(10), today.plusDays(11), homeZone())))
+                .andExpect(status().isOk());
+        arrivalCheck.forget();
+        mvc.perform(get("/workers")).andExpect(status().isOk());
+        noMoreMail(2);
+    }
+
+    @Test
+    @DisplayName("A stay planned ahead is announced on its first day, by the first gallery visit of the day, once")
+    void futureStayAnnouncedOnItsFirstDay() throws Exception {
+        homeAlreadyAnnounced();
+        watcher("lausanne-watcher@venus.test", lausanne);
+        save(worker, List.of(stay(today.plusDays(1), today.plusDays(3), lausanne.getId()))).andExpect(status().isOk());
+        arrivalCheck.forget();
+        mvc.perform(get("/workers")).andExpect(status().isOk());
+        noMoreMail(0);
+
+        // A day later (simulated: the stay now starts today)
+        jdbc.update("UPDATE worker_presence_periods SET start_date = ? WHERE worker_id = ?", today, worker.getId());
+        arrivalCheck.forget();
+        mvc.perform(get("/workers")).andExpect(status().isOk());
+        assertThat(recipients(1)).containsExactly("lausanne-watcher@venus.test");
+
+        arrivalCheck.forget();
+        mvc.perform(get("/workers")).andExpect(status().isOk());
+        noMoreMail(1);
+    }
+
+    @Test
+    @DisplayName("A stay in the profile's own city is announced too (the advertiser becomes present there)")
+    void stayInTheOwnCityIsAnnounced() throws Exception {
+        homeAlreadyAnnounced();
+        watcher("home-watcher@venus.test", reload(worker).getGeographicZone());
+        save(worker, List.of(stay(today, today.plusDays(1), homeZone()))).andExpect(status().isOk());
+        assertThat(recipients(1)).containsExactly("home-watcher@venus.test");
+    }
+
+    @Test
+    @DisplayName("No announcement for a profile that is not public")
+    void hiddenProfileNotAnnounced() throws Exception {
+        homeAlreadyAnnounced();
+        watcher("lausanne-watcher@venus.test", lausanne);
+        Worker w = workerRepository.findById(worker.getId()).orElseThrow();
+        w.setHidden(true);
+        workerRepository.save(w);
+        save(worker, List.of(stay(today, today.plusDays(1), lausanne.getId()))).andExpect(status().isOk());
+        noMoreMail(0);
     }
 }

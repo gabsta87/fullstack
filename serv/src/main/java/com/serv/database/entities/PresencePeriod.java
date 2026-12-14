@@ -42,6 +42,13 @@ public class PresencePeriod {
     @EqualsAndHashCode.Exclude
     private GeographicZone zone;
 
+    /**
+     * When the visitors were told the advertiser arrived for this stay (city alerts, "notify me" alerts): once per
+     * stay, kept when the calendar is saved again with the stay under way in the same city.
+     */
+    @Column(name = "announced_at")
+    private java.time.Instant announcedAt;
+
     public PresencePeriod(Worker worker, LocalDate startDate, LocalDate endDate, GeographicZone zone) {
         this.worker = worker;
         this.startDate = startDate;
