@@ -35,7 +35,9 @@ public record WorkerPublicFullProfileDTO(
         List<SpokenLanguageDTO> spokenLanguages,
         String            lastRefreshed,
         // Age checked by an admin on an identity document
-        Boolean           ageCertified
+        Boolean           ageCertified,
+        // Optional address chosen by the advertiser (a street, a district or a full address)
+        String            address
 ) {
     /** As seen by anyone: flagged comments are left out. */
     public static WorkerPublicFullProfileDTO from(Worker w) {
@@ -75,7 +77,8 @@ public record WorkerPublicFullProfileDTO(
                         .sorted(Comparator.comparingInt(SpokenLanguageDTO::level).reversed())
                         .toList(),
                 w.getLastRefreshed() != null ? w.getLastRefreshed().toString() : null,
-                w.isAgeBadgeShown()
+                w.isAgeBadgeShown(),
+                w.getAddress()
         );
     }
 }

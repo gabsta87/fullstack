@@ -227,6 +227,20 @@
                     </ion-col>
                   </ion-row>
                   <ion-row>
+                    <!-- Address (optional): shown on the profile with a link to open it in Google Maps -->
+                    <ion-col size="12">
+                      <ion-item lines="none" class="venus-input">
+                        <ion-label position="stacked">{{ languageService.msg('address_label') }}</ion-label>
+                        <ion-input type="text" autocomplete="street-address"
+                          [(ngModel)]="profileForm.address"
+                          [maxlength]="addressMax"
+                          (ionChange)="updateProfileField('address', ($event.detail.value ?? '').trim())"
+                          [placeholder]="languageService.msg('address_placeholder')"></ion-input>
+                      </ion-item>
+                      <p class="field-hint">{{ languageService.msg('address_hint') }}</p>
+                    </ion-col>
+                  </ion-row>
+                  <ion-row>
                     <!-- Phone -->
                     <ion-col size="12" size-sm="6">
                       <ion-item lines="none" class="venus-input" [class.invalid-item]="isFieldMissing('phone', me)">

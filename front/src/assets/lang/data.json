@@ -900,7 +900,11 @@
       "phone_err_ALREADY_VERIFIED": "This number is already verified.",
       "phone_err_CODE_FORMAT": "The code has 6 digits.",
       "phone_err_generic": "Something went wrong. Try again.",
-      "issue_phone_not_verified": "Phone not verified"
+      "issue_phone_not_verified": "Phone not verified",
+      "address_label": "Address (optional)",
+      "address_placeholder": "E.g. Rue de Berne, Pâquis district, or the full address",
+      "address_hint": "Shown on your profile with a link to Google Maps. You are not required to give your exact address: a street or a district is enough.",
+      "address_open_maps": "Open in Google Maps"
     },
     "support": {
       "title": "Messages",
@@ -1888,7 +1892,11 @@
       "phone_err_ALREADY_VERIFIED": "Ce numéro est déjà vérifié.",
       "phone_err_CODE_FORMAT": "Le code a 6 chiffres.",
       "phone_err_generic": "Une erreur est survenue. Réessayez.",
-      "issue_phone_not_verified": "Téléphone non vérifié"
+      "issue_phone_not_verified": "Téléphone non vérifié",
+      "address_label": "Adresse (facultatif)",
+      "address_placeholder": "Ex. : rue de Berne, quartier des Pâquis, ou l'adresse complète",
+      "address_hint": "Affichée sur votre profil avec un lien vers Google Maps. Vous n'êtes pas obligé·e de donner l'adresse exacte : une rue ou un quartier suffit.",
+      "address_open_maps": "Ouvrir dans Google Maps"
     },
     "support": {
       "title": "Messages",
@@ -2871,7 +2879,11 @@
       "phone_err_ALREADY_VERIFIED": "Diese Nummer ist bereits bestätigt.",
       "phone_err_CODE_FORMAT": "Der Code hat 6 Ziffern.",
       "phone_err_generic": "Ein Fehler ist aufgetreten. Versuchen Sie es erneut.",
-      "issue_phone_not_verified": "Telefon nicht bestätigt"
+      "issue_phone_not_verified": "Telefon nicht bestätigt",
+      "address_label": "Adresse (optional)",
+      "address_placeholder": "Z. B. Rue de Berne, Quartier Pâquis oder die vollständige Adresse",
+      "address_hint": "Wird auf Ihrem Profil mit einem Link zu Google Maps angezeigt. Sie müssen nicht die genaue Adresse angeben: eine Straße oder ein Quartier genügt.",
+      "address_open_maps": "In Google Maps öffnen"
     },
     "support": {
       "title": "Nachrichten",
@@ -3854,7 +3866,11 @@
       "phone_err_ALREADY_VERIFIED": "Este número ya está verificado.",
       "phone_err_CODE_FORMAT": "El código tiene 6 cifras.",
       "phone_err_generic": "Se produjo un error. Inténtelo de nuevo.",
-      "issue_phone_not_verified": "Teléfono no verificado"
+      "issue_phone_not_verified": "Teléfono no verificado",
+      "address_label": "Dirección (opcional)",
+      "address_placeholder": "Ej.: calle de Berna, barrio de Pâquis o la dirección completa",
+      "address_hint": "Se muestra en su perfil con un enlace a Google Maps. No está obligado/a a dar la dirección exacta: basta una calle o un barrio.",
+      "address_open_maps": "Abrir en Google Maps"
     },
     "support": {
       "title": "Mensajes",
@@ -4837,7 +4853,11 @@
       "phone_err_ALREADY_VERIFIED": "Este número já está verificado.",
       "phone_err_CODE_FORMAT": "O código tem 6 dígitos.",
       "phone_err_generic": "Ocorreu um erro. Tente novamente.",
-      "issue_phone_not_verified": "Telefone não verificado"
+      "issue_phone_not_verified": "Telefone não verificado",
+      "address_label": "Morada (opcional)",
+      "address_placeholder": "Ex.: Rue de Berne, bairro de Pâquis ou a morada completa",
+      "address_hint": "Aparece no seu perfil com um link para o Google Maps. Não é obrigatório indicar a morada exata: basta uma rua ou um bairro.",
+      "address_open_maps": "Abrir no Google Maps"
     },
     "support": {
       "title": "Mensagens",
@@ -5820,7 +5840,11 @@
       "phone_err_ALREADY_VERIFIED": "Questo numero è già verificato.",
       "phone_err_CODE_FORMAT": "Il codice ha 6 cifre.",
       "phone_err_generic": "Si è verificato un errore. Riprova.",
-      "issue_phone_not_verified": "Telefono non verificato"
+      "issue_phone_not_verified": "Telefono non verificato",
+      "address_label": "Indirizzo (facoltativo)",
+      "address_placeholder": "Es.: rue de Berne, quartiere Pâquis o l'indirizzo completo",
+      "address_hint": "Mostrato sul profilo con un link a Google Maps. Non sei obbligato/a a indicare l'indirizzo esatto: basta una via o un quartiere.",
+      "address_open_maps": "Apri in Google Maps"
     },
     "support": {
       "title": "Messaggi",
@@ -6803,7 +6827,11 @@
       "phone_err_ALREADY_VERIFIED": "Этот номер уже подтверждён.",
       "phone_err_CODE_FORMAT": "Код состоит из 6 цифр.",
       "phone_err_generic": "Произошла ошибка. Попробуйте снова.",
-      "issue_phone_not_verified": "Телефон не подтверждён"
+      "issue_phone_not_verified": "Телефон не подтверждён",
+      "address_label": "Адрес (необязательно)",
+      "address_placeholder": "Напр.: улица, район или полный адрес",
+      "address_hint": "Отображается в профиле со ссылкой на Google Maps. Указывать точный адрес не обязательно: достаточно улицы или района.",
+      "address_open_maps": "Открыть в Google Maps"
     },
     "support": {
       "title": "Сообщения",
@@ -7786,7 +7814,11 @@
       "phone_err_ALREADY_VERIFIED": "Цей номер уже підтверджено.",
       "phone_err_CODE_FORMAT": "Код складається з 6 цифр.",
       "phone_err_generic": "Сталася помилка. Спробуйте ще раз.",
-      "issue_phone_not_verified": "Телефон не підтверджено"
+      "issue_phone_not_verified": "Телефон не підтверджено",
+      "address_label": "Адреса (необов'язково)",
+      "address_placeholder": "Напр.: вулиця, район або повна адреса",
+      "address_hint": "Показується в профілі з посиланням на Google Maps. Вказувати точну адресу не обов'язково: достатньо вулиці чи району.",
+      "address_open_maps": "Відкрити в Google Maps"
     },
     "support": {
       "title": "Повідомлення",
@@ -8769,7 +8801,11 @@
       "phone_err_ALREADY_VERIFIED": "تم التحقق من هذا الرقم مسبقًا.",
       "phone_err_CODE_FORMAT": "يتكون الرمز من 6 أرقام.",
       "phone_err_generic": "حدث خطأ. حاول مرة أخرى.",
-      "issue_phone_not_verified": "الهاتف غير موثّق"
+      "issue_phone_not_verified": "الهاتف غير موثّق",
+      "address_label": "العنوان (اختياري)",
+      "address_placeholder": "مثال: اسم الشارع أو الحي أو العنوان الكامل",
+      "address_hint": "يظهر في ملفك مع رابط إلى خرائط Google. لست ملزمًا بإعطاء العنوان الدقيق: يكفي اسم الشارع أو الحي.",
+      "address_open_maps": "فتح في خرائط Google"
     },
     "support": {
       "title": "الرسائل",

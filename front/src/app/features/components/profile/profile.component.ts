@@ -16,7 +16,9 @@ import {AuthModalComponent} from '../auth-modal/auth-modal.component';
 import {timeAgo} from '../../utils/time-ago';
 import {WorkerAccountService} from '../../services/worker-account.service';
 import {addIcons} from 'ionicons';
+import {mapsSearchUrl} from '../../utils/maps';
 import {
+  mapOutline,
   alertCircleOutline,
   arrowUpCircleOutline,
   flag,
@@ -113,7 +115,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
               private workerAccountService: WorkerAccountService
   ) {
     addIcons({
-      callOutline, logoWhatsapp, heartOutline, heart,
+      callOutline, logoWhatsapp, heartOutline, heart, mapOutline,
       notificationsOutline, notifications, warningOutline,
       chevronBackOutline, chevronForwardOutline, closeOutline,
       playCircleOutline, locationOutline, calendarOutline,
@@ -487,4 +489,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   protected readonly formatPhone = formatPhone;
   protected readonly whatsappNumber = whatsappNumber;
+
+  /** Google Maps search of the address the advertiser chose (opened in a new tab). */
+  mapsUrl(worker: WorkerPublicFullProfile): string {
+    return mapsSearchUrl(worker.address, worker.geographicZone?.name) ?? '';
+  }
 }

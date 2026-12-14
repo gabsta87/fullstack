@@ -196,6 +196,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
           geographicZoneId: user.geographicZone?.id,
           description: user.description,
           shortDescription : user.shortDescription,
+          address: user.address ?? '',
           phone: user.phone,
           birthdate: cleanBirthdate,
           ageDisplay: user.ageDisplay ?? 'REAL',
@@ -378,6 +379,9 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
         return {color: 'danger', icon: 'id-card-outline', text: 'age_cert_btn', hint: 'age_cert_hint', alert: true, disabled: false};
     }
   }
+
+  /** Same limit as the server (InputLimits.ADDRESS_MAX). */
+  readonly addressMax = 150;
 
   readonly ageDisplays: AgeDisplay[] = ['REAL', 'CHOSEN', 'HIDDEN'];
   readonly chosenAgeBounds = {min: 18, max: 99};

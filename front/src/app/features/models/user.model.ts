@@ -49,6 +49,8 @@ export interface WorkerPublicFullProfile extends WorkerMinimalProfile {
   banned: boolean;
   locked: boolean;
   phone?: string;
+  /** Optional address, as precise as the advertiser chose (street, district or full address). */
+  address?: string | null;
   description?: string;
   photos: PhotoItem[];
   videos: VideoItem[];
@@ -160,6 +162,7 @@ export interface WorkerProfileUpdate {
   birthdate?: string;
   ageDisplay?: AgeDisplay;
   chosenAge?: number | null;
+  address?: string;
 }
 
 /** What the profile says about the age (mirror of common/AgeDisplay): certified age with badge, chosen age, nothing. */

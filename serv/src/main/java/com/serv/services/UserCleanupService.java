@@ -64,6 +64,7 @@ public class UserCleanupService {
         worker.getGalleryRefreshes().clear();
         worker.setDescription(null);
         worker.setShortDescription(null);
+        worker.setAddress(null);
         worker.setPhone(null);
         worker.setPhoneVerifiedAt(null);
         worker.clearPendingPhone();

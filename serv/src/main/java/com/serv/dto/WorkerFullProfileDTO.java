@@ -55,7 +55,9 @@ public record WorkerFullProfileDTO(
         // and when another code can be asked for
         String        pendingPhone,
         String        phoneCodeExpiresAt,
-        String        phoneResendAt
+        String        phoneResendAt,
+        // Optional address shown on the profile (free text, precision chosen by the advertiser)
+        String        address
 ) {
     public record AgeVerificationStateDTO(String status, String comment, String sentAt) {
         static AgeVerificationStateDTO from(com.serv.database.entities.AgeVerification v) {
@@ -114,7 +116,8 @@ public record WorkerFullProfileDTO(
                 w.getPendingPhone(),
                 w.getPendingPhone() != null && w.getPhoneCodeExpiresAt() != null ? w.getPhoneCodeExpiresAt().toString() : null,
                 w.getPhoneCodeSentAt() != null
-                        ? w.getPhoneCodeSentAt().plus(com.serv.services.worker.PhoneVerificationService.RESEND_DELAY).toString() : null
+                        ? w.getPhoneCodeSentAt().plus(com.serv.services.worker.PhoneVerificationService.RESEND_DELAY).toString() : null,
+                w.getAddress()
         );
     }
 }

@@ -116,6 +116,7 @@ public class WorkerProfileService {
         if (req.description() != null) worker.setDescription(blankToNull(req.description()));
         if (req.username() != null) worker.setUsername(blankToNull(req.username()));
         if (req.shortDescription() != null) worker.setShortDescription(blankToNull(req.shortDescription()));
+        if (req.address() != null) worker.setAddress(blankToNull(req.address()));
         if (req.bodyType() != null) worker.setBodyType(bodyType);
         if (req.eyeColor() != null) worker.setEyeColor(eyeColor);
         if (req.hairColor() != null) worker.setHairColor(hairColor);

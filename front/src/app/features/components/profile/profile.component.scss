@@ -121,6 +121,16 @@
     font-size: 0.95rem;
 
     &.refreshed { font-size: 0.85rem; }
+
+    // The address opens Google Maps in a new tab
+    &.address a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+
+      &:hover { color: var(--ion-color-primary); }
+    }
   }
 }
 
