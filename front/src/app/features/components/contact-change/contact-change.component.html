@@ -34,67 +34,75 @@
           @if (verified && current) { {{ languageService.msg('phone_code_keeps_current') }} }
         }
       </p>
-      <div class="code-row">
-        <input class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
-               [attr.aria-label]="languageService.msg('phone_code_label')" placeholder="000000"
-               [(ngModel)]="code" (keyup.enter)="confirm()" />
-        <ion-button size="small" [disabled]="busy" (click)="confirm()">
-          @if (busy) { <ion-spinner name="crescent" slot="start"></ion-spinner> }
-          {{ languageService.msg('phone_code_confirm') }}
-        </ion-button>
-        <ion-button size="small" fill="clear" [disabled]="busy" (click)="resend()">{{ languageService.msg('phone_code_resend') }}</ion-button>
-        <ion-button size="small" fill="clear" color="medium" [disabled]="busy" (click)="cancel()">{{ languageService.msg('phone_code_cancel') }}</ion-button>
+      <div class="field-row">
+        <ion-item lines="none" class="venus-input code-item">
+          <ion-label position="stacked">{{ languageService.msg('phone_code_label') }}</ion-label>
+          <ion-input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"
+                     class="code-input" [(ngModel)]="code" (keyup.enter)="confirm()"></ion-input>
+        </ion-item>
+        @if (askPasswordAgain) {
+          <ion-item lines="none" class="venus-input grow">
+            <ion-label position="stacked">{{ t.account_settings?.current_password_label }}</ion-label>
+            <ion-input type="password" name="password" autocomplete="current-password" maxlength="200" [(ngModel)]="password"
+                       (keyup.enter)="send()"></ion-input>
+          </ion-item>
+        }
+        <div class="row-actions">
+          <ion-button fill="clear" color="medium" [disabled]="busy" (click)="cancel()">{{ languageService.msg('phone_code_cancel') }}</ion-button>
+          @if (askPasswordAgain) {
+            <ion-button fill="outline" class="action-btn" [disabled]="busy || !password" (click)="send()">{{ languageService.msg('contact_send_code') }}</ion-button>
+          } @else {
+            <ion-button fill="outline" class="action-btn" [disabled]="busy" (click)="resend()">{{ languageService.msg('phone_code_resend') }}</ion-button>
+          }
+          <ion-button class="action-btn" [disabled]="busy" (click)="confirm()">
+            @if (busy) { <ion-spinner name="crescent" slot="start"></ion-spinner> }
+            {{ languageService.msg('phone_code_confirm') }}
+          </ion-button>
+        </div>
       </div>
       @if (askPasswordAgain) {
         <p class="hint">{{ languageService.msg('email_resend_password') }}</p>
-        <form class="edit-form" (ngSubmit)="send()">
-          <ion-item lines="none" class="venus-input">
-            <ion-label position="stacked">{{ t.account_settings?.current_password_label }}</ion-label>
-            <ion-input type="password" name="password" autocomplete="current-password" maxlength="200" [(ngModel)]="password"></ion-input>
-          </ion-item>
-          <div class="actions">
-            <ion-button type="submit" size="small" [disabled]="busy || !password">{{ languageService.msg('email_send_code') }}</ion-button>
-          </div>
-        </form>
       }
     </div>
   } @else if (editing || !current) {
     <!-- A new value: a code is sent only with the button -->
-    <form class="edit-form" (ngSubmit)="send()">
-      <ion-item lines="none" class="venus-input">
+    <form class="field-row" (ngSubmit)="send()">
+      <ion-item lines="none" class="venus-input grow">
         <ion-label position="stacked">{{ languageService.msg(kind === 'email' ? 'contact_new_email' : 'contact_new_phone') }}</ion-label>
         @if (kind === 'email') {
           <ion-input type="email" name="value" autocomplete="email" maxlength="254" [(ngModel)]="value"
                      [placeholder]="t.account_settings?.email_placeholder"></ion-input>
         } @else {
           <ion-input type="tel" name="value" inputmode="tel" autocomplete="tel" [maxlength]="25" [(ngModel)]="value"
-                     (ionInput)="onPhoneInput($event)" [placeholder]="t.profile_management.form?.phone_placeholder"></ion-input>
+                     (ionInput)="onPhoneInput($event)" [placeholder]="t.profile_management?.form?.phone_placeholder"></ion-input>
         }
       </ion-item>
-      @if (phoneReading; as reading) {
-        <p class="hint">{{ reading }}</p>
-      }
       @if (needsPassword) {
-        <ion-item lines="none" class="venus-input">
+        <ion-item lines="none" class="venus-input grow">
           <ion-label position="stacked">{{ t.account_settings?.current_password_label }}</ion-label>
           <ion-input type="password" name="password" autocomplete="current-password" maxlength="200" [(ngModel)]="password"></ion-input>
         </ion-item>
       }
-      <p class="hint">{{ languageService.msg(kind === 'email' ? 'email_change_hint' : 'phone_verify_hint') }}</p>
-      <div class="actions">
+      <div class="row-actions">
         @if (current) {
-          <ion-button fill="clear" color="medium" size="small" [disabled]="busy" (click)="stopEditing()">{{ languageService.msg('phone_code_cancel') }}</ion-button>
+          <ion-button fill="clear" color="medium" [disabled]="busy" (click)="stopEditing()">{{ languageService.msg('phone_code_cancel') }}</ion-button>
         }
-        <ion-button type="submit" size="small" [disabled]="busy || !value || (needsPassword && !password)">
+        <ion-button type="submit" class="action-btn" [disabled]="busy || !value || (needsPassword && !password)">
           @if (busy) { <ion-spinner name="crescent" slot="start"></ion-spinner> }
-          {{ languageService.msg(kind === 'email' ? 'email_send_code' : 'phone_send_code') }}
+          {{ languageService.msg('contact_send_code') }}
         </ion-button>
       </div>
     </form>
+    @if (phoneReading; as reading) {
+      <p class="hint">{{ reading }}</p>
+    }
+    <p class="hint">{{ languageService.msg(kind === 'email' ? 'email_change_hint' : 'phone_verify_hint') }}</p>
   } @else if (kind === 'phone' && !verified) {
     <!-- A number from before the verification: its code is asked for as it is -->
     <p class="hint">{{ languageService.msg('phone_verify_hint') }}</p>
-    <ion-button size="small" color="danger" [disabled]="busy" (click)="verifyCurrent()">{{ languageService.msg('phone_send_code') }}</ion-button>
+    <div class="row-actions start">
+      <ion-button color="danger" class="action-btn" [disabled]="busy" (click)="verifyCurrent()">{{ languageService.msg('contact_send_code') }}</ion-button>
+    </div>
   }
 
   @if (errorKey) {
