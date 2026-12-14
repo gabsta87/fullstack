@@ -246,13 +246,38 @@
                           autocomplete="tel"
                           [maxlength]="25"
                           [(ngModel)]="profileForm.phone"
+                          [readonly]="!!me.pendingPhone"
                           (ionInput)="onPhoneInput($event)"
-                          (ionChange)="onPhoneChange($event.detail.value)"
                         [placeholder]="$safeNavigationMigration(t.profile_management?.form?.phone_placeholder)"></ion-input>
                       </ion-item>
                       @if (phoneReading; as reading) {
                         <p class="field-hint">{{ reading }}</p>
                       }
+                      <!-- The number is changed only with a code received by SMS (required to publish) -->
+                      <div class="phone-verification">
+                        @if (me.pendingPhone) {
+                          <p class="field-hint">{{ languageService.msg('phone_code_sent', { phone: formatPhone(me.pendingPhone) }) }}
+                            @if (me.phoneVerified) { {{ languageService.msg('phone_code_keeps_current') }} }</p>
+                          <div class="phone-code-row">
+                            <input class="phone-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                                   [attr.aria-label]="languageService.msg('phone_code_label')" [placeholder]="languageService.msg('phone_code_label')"
+                                   [(ngModel)]="phoneCode" (keyup.enter)="confirmPhoneCode()" />
+                            <ion-button size="small" [disabled]="phoneBusy" (click)="confirmPhoneCode()">{{ languageService.msg('phone_code_confirm') }}</ion-button>
+                            <ion-button size="small" fill="clear" [disabled]="phoneBusy" (click)="sendPhoneCode()">{{ languageService.msg('phone_code_resend') }}</ion-button>
+                            <ion-button size="small" fill="clear" color="medium" [disabled]="phoneBusy" (click)="cancelPhoneCode()">{{ languageService.msg('phone_code_cancel') }}</ion-button>
+                          </div>
+                        } @else if (phoneIsVerified(me)) {
+                          <p class="phone-verified"><ion-icon name="shield-checkmark" aria-hidden="true"></ion-icon>{{ languageService.msg('phone_verified') }}</p>
+                        } @else {
+                          <p class="field-hint">{{ languageService.msg('phone_verify_hint') }}</p>
+                          <ion-button size="small" color="danger" [disabled]="phoneBusy || !profileForm.phone" (click)="sendPhoneCode()">
+                            {{ languageService.msg('phone_send_code') }}
+                          </ion-button>
+                        }
+                        @if (phoneErrorKey) {
+                          <p class="field-message error" role="alert">{{ languageService.msg(phoneErrorKey, phoneErrorParams) }}</p>
+                        }
+                      </div>
                     </ion-col>
                     <!-- Date de Naissance -->
                     <ion-col size="12" size-sm="6">

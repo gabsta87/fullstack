@@ -60,6 +60,7 @@ import {AccountService} from "../../services/account-service";
 import {WorkerTermsService} from "../../services/worker-terms.service";
 import {sanitizePhone, sanitizePhoneTyping} from "../../utils/input-limits";
 import {formatPhone, parsePhone, phoneReading} from "../../utils/phone";
+import {HttpErrorResponse} from "@angular/common/http";
 import {birthdateBounds, birthdateError} from "../../utils/birthdate";
 import {settingsErrorKey} from "../../utils/error-messages";
 import {certificationState} from "../../utils/certification-state";
@@ -243,6 +244,8 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     }
     // During the delay given by a new version the profile is still public: a separate notice, not a missing item
     if (this.workerTerms.pending && !this.workerTerms.deadline) missing.push(this.languageService.msg('missing_terms'));
+    // Required to publish: a number confirmed by SMS (the "missing phone" item covers an empty number)
+    if (me.phone && !me.phoneVerified) missing.push(this.languageService.msg('issue_phone_not_verified'));
 
     return missing;
   }
@@ -554,7 +557,7 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
   /**
    * Phone: digits and spaces, with an optional leading "+".
    * The field is corrected while typing (ionInput); on leaving the field (ionChange)
-   * the number is saved without spaces and shown grouped again (onPhoneChange).
+   * the number is confirmed with a code received by SMS (sendPhoneCode), which saves it.
    */
   async onPhoneInput(event: CustomEvent): Promise<void> {
     const input = event.target as HTMLIonInputElement;
@@ -585,11 +588,70 @@ export class ProfileManagementComponent implements OnInit, OnDestroy {
     return reading ? this.languageService.msg(reading.key, { phone: reading.phone }) : null;
   }
 
-  /** Saved in the common stored form (E.164, or digits only for an unknown country); the backend checks it again. */
-  async onPhoneChange(value: string | null | undefined): Promise<void> {
-    const phone = parsePhone(value)?.value ?? sanitizePhone(value ?? '');
-    await this.updateProfileField('phone', phone);
-    this.profileForm.phone = formatPhone(this.lastServerState.phone);
+  // ── Phone confirmed by SMS (required to publish) ─────────────────────────
+
+  phoneCode = '';
+  protected readonly formatPhone = formatPhone;
+  phoneBusy = false;
+  phoneErrorKey: string | null = null;
+  phoneErrorParams: Record<string, string> = {};
+
+  /** The number typed, in the stored form (E.164, or digits for an unknown country). */
+  private get typedPhone(): string {
+    return parsePhone(this.profileForm.phone)?.value ?? sanitizePhone(this.profileForm.phone ?? '');
+  }
+
+  /** The number typed is the profile's, already confirmed. */
+  phoneIsVerified(me: WorkerPrivateProfile): boolean {
+    return !!me.phoneVerified && !!me.phone && this.typedPhone === me.phone;
+  }
+
+  /** The number changes only with a code received by SMS: the code goes to the number typed. */
+  async sendPhoneCode() {
+    const phone = this.typedPhone;
+    if (!phone || this.phoneBusy) return;
+    await this.phoneRequest(async () => {
+      await this.workerAccountService.sendPhoneCode(phone, this.languageService.currentCode.toLowerCase());
+      this.phoneCode = '';
+    });
+  }
+
+  async confirmPhoneCode() {
+    const code = this.phoneCode.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code) || this.phoneBusy) {
+      this.phoneErrorKey = 'phone_err_CODE_FORMAT';
+      return;
+    }
+    await this.phoneRequest(async () => {
+      const me = await this.workerAccountService.confirmPhoneCode(code);
+      this.phoneCode = '';
+      this.lastServerState.phone = me.phone;
+      this.profileForm.phone = formatPhone(me.phone);
+    });
+  }
+
+  /** Gives up the new number: the field shows the profile's number again. */
+  async cancelPhoneCode() {
+    await this.phoneRequest(async () => {
+      const me = await this.workerAccountService.cancelPhoneCode();
+      this.phoneCode = '';
+      this.profileForm.phone = formatPhone(me.phone);
+    });
+  }
+
+  private async phoneRequest(action: () => Promise<void>) {
+    this.phoneBusy = true;
+    this.phoneErrorKey = null;
+    try {
+      await action();
+    } catch (err) {
+      const error = (err as HttpErrorResponse)?.error;
+      const reason = typeof error?.reason === 'string' ? error.reason : null;
+      this.phoneErrorKey = reason ? `phone_err_${reason}` : 'phone_err_generic';
+      this.phoneErrorParams = { n: String(error?.attemptsLeft ?? '') };
+    } finally {
+      this.phoneBusy = false;
+    }
   }
 
   /**

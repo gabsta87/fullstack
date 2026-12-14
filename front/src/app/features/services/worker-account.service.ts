@@ -116,6 +116,26 @@ export class WorkerAccountService {
     return updatedAccount;
   }
 
+  /** Sends a code by SMS to this number; it replaces the profile's number once the code is confirmed. */
+  async sendPhoneCode(phone: string, language: string): Promise<WorkerPrivateProfile> {
+    return this.refreshWith(this.http.post<WorkerPrivateProfile>(`${this.base}/phone/code`, {phone, language}));
+  }
+
+  async confirmPhoneCode(code: string): Promise<WorkerPrivateProfile> {
+    return this.refreshWith(this.http.post<WorkerPrivateProfile>(`${this.base}/phone/verify`, {code}));
+  }
+
+  /** Gives up the number waiting for its code (the profile keeps its number). */
+  async cancelPhoneCode(): Promise<WorkerPrivateProfile> {
+    return this.refreshWith(this.http.delete<WorkerPrivateProfile>(`${this.base}/phone/code`));
+  }
+
+  private async refreshWith(request: Observable<WorkerPrivateProfile>): Promise<WorkerPrivateProfile> {
+    const updatedAccount = await firstValueFrom(request);
+    this.accountSubject.next(updatedAccount);
+    return updatedAccount;
+  }
+
   async updateServices(services: number[]): Promise<WorkerPrivateProfile> {
     const updatedAccount = await firstValueFrom(
       this.http.patch<WorkerPrivateProfile>(`${this.base}/updateservices`, services)
