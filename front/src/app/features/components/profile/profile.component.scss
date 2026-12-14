@@ -376,7 +376,7 @@
 
   .hero-card    { order: 1; }
   .actions-card { order: 2; }
-  .presence-card { order: 2; } // after the contact buttons (same order, later in the page)
+  .presence-card { order: 7; } // at the very bottom, after the reviews
   .media-card   { order: 3; }
   .about-card   { order: 4; }
   .details-card { order: 5; }
@@ -820,3 +820,18 @@
     ion-icon { flex-shrink: 0; margin-top: 2px; }
   }
 }
+
+// Presence calendar in short, in the header: a link down to the calendar
+.presence-summary button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ion-color-primary);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+#presence { scroll-margin-top: 70px; }

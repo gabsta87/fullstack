@@ -923,7 +923,12 @@
       "presence_here_last_day": "In {city}: last day today",
       "presence_then": "Then: {city}, {dates}",
       "presence_next": "Next stay: {city}, {dates}",
-      "presence_public_notice": "A forecast given by the advertiser, with no commitment: it can change at any time. No appointment is booked through the site: arrange it directly with the advertiser."
+      "presence_public_notice": "A forecast given by the advertiser, with no commitment: it can change at any time. No appointment is booked through the site: arrange it directly with the advertiser.",
+      "presence_short_until": "In {city} until {end}",
+      "presence_short_last_day": "In {city} today (last day)",
+      "presence_short_then": "then {city} {dates}",
+      "presence_short_next": "Next: {city} {dates}",
+      "presence_see_calendar": "See the presence calendar"
     },
     "support": {
       "title": "Messages",
@@ -1934,7 +1939,12 @@
       "presence_here_last_day": "À {city} : dernier jour aujourd'hui",
       "presence_then": "Ensuite : {city}, {dates}",
       "presence_next": "Prochaine présence : {city}, {dates}",
-      "presence_public_notice": "Prévision indicative de l'annonceur, sans engagement : elle peut changer à tout moment. Aucun rendez-vous n'est réservé par le site : convenez-en directement avec l'annonceur."
+      "presence_public_notice": "Prévision indicative de l'annonceur, sans engagement : elle peut changer à tout moment. Aucun rendez-vous n'est réservé par le site : convenez-en directement avec l'annonceur.",
+      "presence_short_until": "À {city} jusqu'au {end}",
+      "presence_short_last_day": "À {city} aujourd'hui (dernier jour)",
+      "presence_short_then": "puis {city} {dates}",
+      "presence_short_next": "Prochainement : {city} {dates}",
+      "presence_see_calendar": "Voir le calendrier de présence"
     },
     "support": {
       "title": "Messages",
@@ -2940,7 +2950,12 @@
       "presence_here_last_day": "In {city}: heute letzter Tag",
       "presence_then": "Danach: {city}, {dates}",
       "presence_next": "Nächster Aufenthalt: {city}, {dates}",
-      "presence_public_notice": "Unverbindliche Vorschau der inserierenden Person: Sie kann sich jederzeit ändern. Über die Website wird kein Termin gebucht: Vereinbaren Sie ihn direkt."
+      "presence_public_notice": "Unverbindliche Vorschau der inserierenden Person: Sie kann sich jederzeit ändern. Über die Website wird kein Termin gebucht: Vereinbaren Sie ihn direkt.",
+      "presence_short_until": "In {city} bis {end}",
+      "presence_short_last_day": "In {city} heute (letzter Tag)",
+      "presence_short_then": "dann {city} {dates}",
+      "presence_short_next": "Demnächst: {city} {dates}",
+      "presence_see_calendar": "Anwesenheitskalender ansehen"
     },
     "support": {
       "title": "Nachrichten",
@@ -3946,7 +3961,12 @@
       "presence_here_last_day": "En {city}: hoy es el último día",
       "presence_then": "Después: {city}, {dates}",
       "presence_next": "Próxima estancia: {city}, {dates}",
-      "presence_public_notice": "Previsión orientativa del anunciante, sin compromiso: puede cambiar en cualquier momento. El sitio no reserva citas: acuérdala directamente con el anunciante."
+      "presence_public_notice": "Previsión orientativa del anunciante, sin compromiso: puede cambiar en cualquier momento. El sitio no reserva citas: acuérdala directamente con el anunciante.",
+      "presence_short_until": "En {city} hasta el {end}",
+      "presence_short_last_day": "En {city} hoy (último día)",
+      "presence_short_then": "luego {city} {dates}",
+      "presence_short_next": "Próximamente: {city} {dates}",
+      "presence_see_calendar": "Ver el calendario de presencia"
     },
     "support": {
       "title": "Mensajes",
@@ -4952,7 +4972,12 @@
       "presence_here_last_day": "Em {city}: último dia hoje",
       "presence_then": "Depois: {city}, {dates}",
       "presence_next": "Próxima estadia: {city}, {dates}",
-      "presence_public_notice": "Previsão indicativa do anunciante, sem compromisso: pode mudar a qualquer momento. O site não reserva encontros: combine-o diretamente com o anunciante."
+      "presence_public_notice": "Previsão indicativa do anunciante, sem compromisso: pode mudar a qualquer momento. O site não reserva encontros: combine-o diretamente com o anunciante.",
+      "presence_short_until": "Em {city} até {end}",
+      "presence_short_last_day": "Em {city} hoje (último dia)",
+      "presence_short_then": "depois {city} {dates}",
+      "presence_short_next": "Em breve: {city} {dates}",
+      "presence_see_calendar": "Ver o calendário de presença"
     },
     "support": {
       "title": "Mensagens",
@@ -5958,7 +5983,12 @@
       "presence_here_last_day": "A {city}: oggi l'ultimo giorno",
       "presence_then": "Poi: {city}, {dates}",
       "presence_next": "Prossimo soggiorno: {city}, {dates}",
-      "presence_public_notice": "Previsione indicativa dell'inserzionista, senza impegno: può cambiare in qualsiasi momento. Il sito non prenota appuntamenti: accordati direttamente con l'inserzionista."
+      "presence_public_notice": "Previsione indicativa dell'inserzionista, senza impegno: può cambiare in qualsiasi momento. Il sito non prenota appuntamenti: accordati direttamente con l'inserzionista.",
+      "presence_short_until": "A {city} fino al {end}",
+      "presence_short_last_day": "A {city} oggi (ultimo giorno)",
+      "presence_short_then": "poi {city} {dates}",
+      "presence_short_next": "Prossimamente: {city} {dates}",
+      "presence_see_calendar": "Vedi il calendario di presenza"
     },
     "support": {
       "title": "Messaggi",
@@ -6964,7 +6994,12 @@
       "presence_here_last_day": "{city}: сегодня последний день",
       "presence_then": "Затем: {city}, {dates}",
       "presence_next": "Следующее пребывание: {city}, {dates}",
-      "presence_public_notice": "Ориентировочный прогноз от автора объявления, без обязательств: он может измениться в любой момент. Сайт не бронирует встречи: договаривайтесь напрямую."
+      "presence_public_notice": "Ориентировочный прогноз от автора объявления, без обязательств: он может измениться в любой момент. Сайт не бронирует встречи: договаривайтесь напрямую.",
+      "presence_short_until": "{city} до {end}",
+      "presence_short_last_day": "{city} сегодня (последний день)",
+      "presence_short_then": "затем {city} {dates}",
+      "presence_short_next": "Скоро: {city} {dates}",
+      "presence_see_calendar": "Посмотреть календарь присутствия"
     },
     "support": {
       "title": "Сообщения",
@@ -7970,7 +8005,12 @@
       "presence_here_last_day": "{city}: сьогодні останній день",
       "presence_then": "Потім: {city}, {dates}",
       "presence_next": "Наступне перебування: {city}, {dates}",
-      "presence_public_notice": "Орієнтовний прогноз від автора оголошення, без зобов'язань: він може змінитися будь-коли. Сайт не бронює зустрічей: домовляйтеся напряму."
+      "presence_public_notice": "Орієнтовний прогноз від автора оголошення, без зобов'язань: він може змінитися будь-коли. Сайт не бронює зустрічей: домовляйтеся напряму.",
+      "presence_short_until": "{city} до {end}",
+      "presence_short_last_day": "{city} сьогодні (останній день)",
+      "presence_short_then": "потім {city} {dates}",
+      "presence_short_next": "Незабаром: {city} {dates}",
+      "presence_see_calendar": "Переглянути календар присутності"
     },
     "support": {
       "title": "Повідомлення",
@@ -8976,7 +9016,12 @@
       "presence_here_last_day": "في {city}: اليوم هو آخر يوم",
       "presence_then": "بعد ذلك: {city}، {dates}",
       "presence_next": "الإقامة القادمة: {city}، {dates}",
-      "presence_public_notice": "توقع إرشادي من المعلِن دون أي التزام: قد يتغير في أي وقت. لا يحجز الموقع أي موعد: اتفق مباشرة مع المعلِن."
+      "presence_public_notice": "توقع إرشادي من المعلِن دون أي التزام: قد يتغير في أي وقت. لا يحجز الموقع أي موعد: اتفق مباشرة مع المعلِن.",
+      "presence_short_until": "في {city} حتى {end}",
+      "presence_short_last_day": "في {city} اليوم (آخر يوم)",
+      "presence_short_then": "ثم {city} {dates}",
+      "presence_short_next": "قريبًا: {city} {dates}",
+      "presence_see_calendar": "عرض تقويم الحضور"
     },
     "support": {
       "title": "الرسائل",

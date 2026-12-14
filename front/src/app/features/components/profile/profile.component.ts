@@ -499,21 +499,46 @@ export class ProfileComponent implements OnInit, OnDestroy {
     return upcomingStays(worker.presence, today).length ? presenceSummary(worker.presence, today) : null;
   }
 
+  /**
+   * The presence calendar in a few words, for the header: "In Geneva until 17 Dec · then Lausanne 4–8 Jan".
+   * Null when the advertiser set no days to come.
+   */
+  presenceShort(worker: WorkerPublicFullProfile): string | null {
+    const p = this.presence(worker);
+    if (!p) return null;
+    const parts: string[] = [];
+    if (p.current) {
+      const city = p.current.stay.zoneName ?? '';
+      parts.push(p.current.daysLeft === 1
+        ? this.languageService.msg('presence_short_last_day', {city})
+        : this.languageService.msg('presence_short_until', {city, end: this.formatDay(p.current.stay.end, true)}));
+    }
+    if (p.next) {
+      const params = {city: p.next.zoneName ?? '', dates: this.formatStay(p.next, true)};
+      parts.push(this.languageService.msg(p.current ? 'presence_short_then' : 'presence_short_next', params));
+    }
+    return parts.join(' · ');
+  }
+
+  scrollToPresence(): void {
+    document.getElementById('presence')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
   private dateLocale(): string {
     const code = (this.languageService.currentCode || 'fr').toLowerCase();
     return code === 'ua' ? 'uk' : code;
   }
 
-  /** "19 December" in the site's language. */
-  formatDay(day: string): string {
-    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: 'long', timeZone: 'UTC'})
+  /** "19 December" (short: "19 Dec") in the site's language. */
+  formatDay(day: string, short = false): string {
+    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: short ? 'short' : 'long', timeZone: 'UTC'})
       .format(new Date(day + 'T00:00:00Z'));
   }
 
-  /** "3 – 8 January" (one day: "3 January"). */
-  formatStay(stay: PresenceStay): string {
-    if (stay.start === stay.end) return this.formatDay(stay.start);
-    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: 'long', timeZone: 'UTC'})
+  /** "3 – 8 January" (one day: "3 January"; short: "3–8 Jan"). */
+  formatStay(stay: PresenceStay, short = false): string {
+    if (stay.start === stay.end) return this.formatDay(stay.start, short);
+    return new Intl.DateTimeFormat(this.dateLocale(), {day: 'numeric', month: short ? 'short' : 'long', timeZone: 'UTC'})
       .formatRange(new Date(stay.start + 'T00:00:00Z'), new Date(stay.end + 'T00:00:00Z'));
   }
 
