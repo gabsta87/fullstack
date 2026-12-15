@@ -178,6 +178,10 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du trente-sixième lot : `fix/batch-36` (au-dessus de `feat/site-config`).
+
+- [x] base de données : listes de valeurs figées (trouvé en faisant `feat/site-config`, demandé en discussion) — *à la création d'une table, Hibernate y inscrivait la liste des valeurs de chaque enum (contrainte CHECK), jamais mise à jour ensuite : une valeur ajoutée plus tard aurait donné une erreur 500. Il ne les crée plus (`NoCheckDialectResolver`), et celles des bases existantes sont retirées au démarrage (`SchemaUpgrades`, sans toucher aux données). Les catégories d'avis de l'annuaire, dernière colonne ENUM native, passent en texte. Deux tests empêchent le retour du problème ; vérifié sur la base locale et sur une base MySQL neuve*
+
 Branche du trente-cinquième lot : `fix/batch-35`.
 
 - [x] admin-account / messages : affichage cassé (demandé en discussion) — *régression du lot 32 : cette page empruntait la mise en page de l'onglet Messages des annonceurs, retirée quand celui-ci est passé en une colonne. Elle a maintenant la sienne (discussions à gauche, discussion ouverte à droite ; un panneau à la fois sur mobile). Un admin sans pseudo y apparaît avec son adresse e-mail*
