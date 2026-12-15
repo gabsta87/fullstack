@@ -5,7 +5,7 @@ import {auditTime, shareReplay, startWith, switchMap, tap} from 'rxjs/operators'
 import {environment} from "../../../environments/environment";
 import {AdminUser, TeamAdmin, WorkerPrivateProfile} from "../models/user.model";
 import {GeographicZoneWithParent} from "../models/filter.model";
-import {AdminLog, AdminSetting, AgeVerificationRequest, CertificationRequest, IdentityDocumentSet, Service} from "../models/common.model";
+import {AdminLog, AdminSetting, ConfigGroupName, SiteConfig, AgeVerificationRequest, CertificationRequest, IdentityDocumentSet, Service} from "../models/common.model";
 import {AuthService} from "./auth.service";
 import {AdminRight} from "../models/roles";
 import {AdminWorkerReport, FlaggedComment} from "../models/items.model";
@@ -81,6 +81,30 @@ export class AdminService {
     switchMap(() => this.http.get<AdminSetting[]>(`${this.apiUrl}/settings`)),
     shareReplay(1)
   );
+
+  /** Mail server, SMS provider and contact settings (SITE right only). */
+  public siteConfig$: Observable<SiteConfig> = this.settingsRefresh$.pipe(
+    startWith(undefined),
+    switchMap(() => this.http.get<SiteConfig>(`${this.apiUrl}/config`)),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  /** Saves a whole group once the server has checked that it works. */
+  async saveConfig(group: ConfigGroupName, values: Record<string, string>, password: string): Promise<void> {
+    await firstValueFrom(this.http.put(`${this.apiUrl}/config/${group}`, { values, password }));
+    this.settingsRefresh$.next();
+  }
+
+  /** Back to the server's own configuration. */
+  async resetConfig(group: ConfigGroupName, password: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${this.apiUrl}/config/${group}/reset`, { values: {}, password }));
+    this.settingsRefresh$.next();
+  }
+
+  /** Sends an email to the admin's own address with these values, saved or not. */
+  async sendTestMail(values: Record<string, string>): Promise<void> {
+    await firstValueFrom(this.http.post(`${this.apiUrl}/config/mail-test`, { values }));
+  }
 
   /** Saves the given values (all or nothing on the server) and returns the settings as stored. */
   async updateSettings(values: Record<string, number>): Promise<AdminSetting[]> {

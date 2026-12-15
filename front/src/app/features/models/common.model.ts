@@ -71,15 +71,33 @@ export interface AdminLog {
 export interface AdminSetting {
   key: 'CERTIFICATION_VALIDITY_MONTHS' | 'CERTIFICATION_RENEWAL_MONTHS' | 'STORAGE_LIMIT_MB'
     | 'DIRECTORY_INITIAL_ACCESS_DAYS' | 'DIRECTORY_ACCESS_DAYS_PER_RATING' | 'DIRECTORY_RATING_INTERVAL_MINUTES'
-    | 'TERMS_ACCEPTANCE_DAYS' | 'REAL_SMS';
+    | 'TERMS_ACCEPTANCE_DAYS' | 'REAL_SMS' | 'REAL_MAIL';
   value: number;
   defaultValue: number;
   min: number;
   max: number;
   /** Only exists on test environments, shown in its own section. */
   testOnly?: boolean;
-  /** False when this server cannot apply it (real SMS without a provider). */
+  /** False when this server cannot apply it (real SMS without a provider, real emails without a saved mail server). */
   available?: boolean;
+}
+
+export type ConfigGroupName = 'MAIL' | 'SMS' | 'SITE';
+
+/** One group of the site's configuration (SiteConfigDTO). */
+export interface ConfigGroup {
+  group: ConfigGroupName;
+  /** Saved in the dashboard; false: the server's own configuration is in use. */
+  custom: boolean;
+  values: Record<string, string>;
+  /** For each password, whether one is stored (never the password itself). */
+  secrets: Record<string, boolean>;
+}
+
+export interface SiteConfig {
+  /** Each change asks for the admin's own password (production). */
+  passwordRequired: boolean;
+  groups: ConfigGroup[];
 }
 
 /** An age verification waiting for an admin (AgeVerificationDTO). */
