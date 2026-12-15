@@ -485,16 +485,6 @@
   }
 }
 
-.tab-error {
-  color: var(--ion-color-danger, #eb445a) !important;
-  font-weight: bold;
-  position: relative;
-
-  &::after {
-    content: ' •';
-    color: var(--ion-color-danger, #eb445a);
-  }
-}
 
 // ── PHOTOS TAB (PROFILE PHOTO SLOT, DROP ZONE, GALLERY) ─────────────────────
 .media-top {

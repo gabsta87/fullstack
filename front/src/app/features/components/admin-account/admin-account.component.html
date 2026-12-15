@@ -18,7 +18,7 @@
             <ion-label>{{ t.account?.tabs?.messages }}@if (unread$ | async; as unread) { <span class="tab-badge">{{ unread }}</span>}</ion-label>
           </ion-segment-button>
           <ion-segment-button value="account">
-            <ion-label>{{ t.account?.tabs?.account }}</ion-label>
+            <ion-label [class.tab-error]="locked">{{ t.account?.tabs?.account }}</ion-label>
           </ion-segment-button>
         </ion-segment>
       </ion-toolbar>
@@ -28,7 +28,7 @@
       } @else {
         <ion-card class="account-card ion-no-margin">
           <ion-card-content>
-            <account-settings [initialEmail]="email" [initialUsername]="pseudonym"
+            <account-settings [initialEmail]="email" [initialUsername]="pseudonym" [usernameRequired]="true"
                               [usernameHint]="t.admin_account?.pseudonym_hint"
                               [usernameInvalid]="t.admin_account?.pseudonym_invalid"
                               (usernameSaved)="pseudonymSaved()"></account-settings>
