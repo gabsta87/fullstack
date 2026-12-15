@@ -3,7 +3,7 @@ package com.serv.services.sms;
 import java.util.UUID;
 
 /**
- * Sends a text message. One implementation is active, chosen by {@code app.sms.provider} ({@code log} by default):
+ * Sends a text message. One implementation is active, chosen by {@code app.sms.provider} ({@code none} by default):
  * changing provider means adding an implementation, nothing else.
  */
 public interface SmsSender {
