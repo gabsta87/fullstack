@@ -24,10 +24,16 @@ public enum SettingKey {
      */
     TERMS_ACCEPTANCE_DAYS(30, 0, 365),
     /**
-     * Test environments only: 1 sends real (paid) SMS, 0 writes their texts to the logs. Needs a real provider
-     * ({@code app.sms.provider=aspsms}). Unknown in production, where the codes must never reach the logs.
+     * Test environments only: 1 sends real (paid) SMS, 0 writes their texts to the logs. Needs an SMS provider
+     * ({@link ConfigKey#SMS_PROVIDER}). Unknown in production, where the codes must never reach the logs.
      */
-    REAL_SMS(1, 0, 1, true);
+    REAL_SMS(1, 0, 1, true),
+    /**
+     * Test environments only: 1 sends the emails through the mail server saved in the dashboard, 0 through the one
+     * of the server's configuration (a catch-all inbox such as the Mailtrap sandbox). Never written to the logs:
+     * they hold valid password-reset links.
+     */
+    REAL_MAIL(0, 0, 1, true);
 
     private final int defaultValue;
     private final int min;

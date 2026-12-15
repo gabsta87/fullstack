@@ -1,6 +1,7 @@
 package com.serv.services;
 
 import com.serv.database.entities.Email;
+import com.serv.services.config.SiteConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -18,12 +19,10 @@ public class AccountNotificationService {
 
     private final EmailTemplates emailTemplates;
     private final MailService mailService;
+    private final SiteConfigService siteConfig;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
-
-    @Value("${app.support-email:support@venus-app.com}")
-    private String supportEmail;
 
     public void passwordChanged(Email to) {
         send(to, emailTemplates.render(EmailTemplates.Kind.PASSWORD_CHANGED, frontendUrl + "/forgot-password"));
@@ -31,7 +30,7 @@ public class AccountNotificationService {
 
     /** @param previousAddress the address the account had before the change */
     public void emailChanged(Email previousAddress) {
-        send(previousAddress, emailTemplates.render(EmailTemplates.Kind.EMAIL_CHANGED, "mailto:" + supportEmail));
+        send(previousAddress, emailTemplates.render(EmailTemplates.Kind.EMAIL_CHANGED, "mailto:" + siteConfig.supportEmail()));
     }
 
     private void send(Email to, EmailTemplates.RenderedEmail email) {

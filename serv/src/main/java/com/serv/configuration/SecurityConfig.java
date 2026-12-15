@@ -102,6 +102,8 @@ public class SecurityConfig {
                                 "/admin/regions-flat", "/admin/admins", "/admin/legal",
                                 "/admin/legal/*/*").hasAnyRole(ADMIN, SUPER_ADMIN)
                         .requestMatchers(HttpMethod.PUT, "/admin/settings").hasAuthority(right(AdminRight.SITE))
+                        // Mail server, SMS provider: reading included (hosts and account names)
+                        .requestMatchers("/admin/config/**").hasAuthority(right(AdminRight.SITE))
                         .requestMatchers(HttpMethod.POST, "/admin/service", "/admin/region").hasAuthority(right(AdminRight.SITE))
                         .requestMatchers(HttpMethod.DELETE, "/admin/services/**", "/admin/regions/**").hasAuthority(right(AdminRight.SITE))
                         .requestMatchers(HttpMethod.POST, "/admin/legal").hasAuthority(right(AdminRight.LEGAL))

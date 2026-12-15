@@ -13,9 +13,9 @@ import com.serv.services.AuthService;
 import com.serv.services.EmailVerificationService;
 import com.serv.services.PasswordResetService;
 import jakarta.validation.Valid;
+import com.serv.services.config.SiteConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,8 +51,7 @@ public class AuthController {
     private final AuthService authService;
     private final JwtProvider jwtProvider;
 
-    @Value("${app.registration.email-verification-required:true}")
-    private boolean emailVerificationRequired;
+    private final SiteConfigService siteConfig;
 
     // ── Login / Logout ────────────────────────────────────────────────────────
 
@@ -147,6 +146,7 @@ public class AuthController {
         VenusUser user = creator.apply(new Email(req.email()));
         log.info("Account {} registered ({})", user.getId(), user.getRole());
 
+        boolean emailVerificationRequired = siteConfig.emailVerificationRequired();
         if (emailVerificationRequired) {
             user.setLocked(true);
             verificationTokenService.createTokenAndSendEmail(user);
