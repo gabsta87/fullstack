@@ -82,7 +82,7 @@ jobs:
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           MAIL_SENDER: ${{ secrets.MAIL_SENDER }}
           # SMS: repository variable SMS_PROVIDER=aspsms for real SMS, else the codes go to the logs
-          SMS_PROVIDER: ${{ vars.SMS_PROVIDER || 'log' }}
+          SMS_PROVIDER: ${{ vars.SMS_PROVIDER || 'none' }}
           ASPSMS_USERKEY: ${{ secrets.ASPSMS_USERKEY }}
           ASPSMS_PASSWORD: ${{ secrets.ASPSMS_PASSWORD }}
           # Staging profile (docker-compose.yml default): the first super admin is admin@test.com
