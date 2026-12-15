@@ -31,6 +31,18 @@ docker logs -f venus-backend                                        # logs du ba
 docker compose -p venus-local --env-file .env.local down            # arrêt (les données restent dans les volumes)
 ```
 
+### Configuration du site (serveur mail, SMS, contact)
+
+Se change dans le dashboard admin, onglet Réglages (droit « site »), **sans redémarrage** : serveur mail, fournisseur de
+SMS, adresse du support, vérification d'e-mail obligatoire. Tant qu'une carte n'a pas été enregistrée, les valeurs du
+serveur (variables ci-dessous) s'appliquent ; « Revenir aux valeurs du serveur » y ramène.
+
+- Table `site_config`, clés dans `common/ConfigKey`, code dans `services/config`. Ne jamais lire ces valeurs avec `@Value` : passer par `SiteConfigService`.
+- Mots de passe chiffrés (clé dérivée de `JWT_SECRET` : si ce secret change, les retaper), jamais renvoyés au navigateur, ni dans les logs, ni dans le journal admin.
+- Un serveur mail ou un compte ASPSMS est vérifié avant l'enregistrement. Un mot de passe enregistré n'est jamais envoyé à un autre serveur : changer l'hôte ou l'utilisateur oblige à le retaper.
+- En production (`app.test-settings=false`), chaque changement redemande le mot de passe de l'admin connecté.
+- Restent dans la configuration du serveur : base de données, `JWT_SECRET`, adresse du site, dossiers des médias, premier super admin.
+
 ### E-mails de test (Mailtrap)
 
 Les e-mails (vérification de compte, mot de passe oublié, invitation d'admin…) partent par SMTP. Pour les tests,
@@ -38,14 +50,15 @@ une boîte **Mailtrap Email Testing** les attrape tous : rien n'arrive dans de v
 
 - Local : remplir `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_SENDER`, `FRONTEND_URL` dans `.env.local` (voir `.env.example`), puis relancer la stack.
 - Staging : mêmes valeurs dans les secrets GitHub `MAIL_HOST`, `MAIL_PORT`, `MAIL_USER`, `MAIL_PASS`, `MAIL_SENDER` (vides = serveur de production par défaut).
+- Vrais e-mails en dev et staging : enregistrer un serveur mail dans le dashboard, puis activer « Envoi de vrais e-mails » (section « Réglages de test »). Désactivé = les valeurs `MAIL_*` ci-dessus. Jamais de contenu d'e-mail dans les logs.
 - Les identifiants Mailtrap restent secrets (la boîte contient des liens de réinitialisation valides) : jamais dans un fichier versionné.
-- Pour exiger la vérification par e-mail avant d'utiliser un compte : `EMAIL_VERIFICATION_REQUIRED=true`.
+- Pour exiger la vérification par e-mail avant d'utiliser un compte : dashboard, carte « Site » (valeur de départ : `EMAIL_VERIFICATION_REQUIRED=true`).
 
 ### SMS (ASPSMS)
 
-- `SMS_PROVIDER` : `log` (défaut en dev et staging, le code est écrit dans les logs : `docker logs venus-backend 2>&1 | grep "SMS not sent"`), `none` (défaut en production, envoi refusé), `aspsms` (vrais SMS, payants).
-- `aspsms` demande `ASPSMS_USERKEY` et `ASPSMS_PASSWORD` : dans `.env.local` en local ; sur le staging, secrets GitHub du même nom et variable de dépôt `SMS_PROVIDER`. Sans eux, le backend refuse de démarrer.
-- Environnements de test (`app.test-settings=true` : dev et staging) avec `aspsms` : l'envoi réel se coupe et se remet dans le dashboard admin, onglet Réglages, section « Réglages de test » (coupé = codes dans les logs). Jamais en production : le réglage n'y existe pas.
+- Valeurs de départ (avant un enregistrement dans le dashboard) : `SMS_PROVIDER` = `none` ou `aspsms` (vrais SMS, payants), avec `ASPSMS_USERKEY` et `ASPSMS_PASSWORD` : dans `.env.local` en local ; sur le staging, secrets GitHub du même nom et variable de dépôt `SMS_PROVIDER`.
+- Sans fournisseur utilisable : en dev et staging, le code est écrit dans les logs (`docker logs venus-backend 2>&1 | grep "SMS not sent"`) ; en production, l'envoi est refusé et rien n'est écrit.
+- Environnements de test (`app.test-settings=true` : dev et staging) : l'envoi réel se coupe et se remet dans le dashboard admin, onglet Réglages, section « Réglages de test » (coupé = codes dans les logs). Jamais en production : le réglage n'y existe pas.
 - Les tests n'appellent jamais ASPSMS.
 
 ### Logs
