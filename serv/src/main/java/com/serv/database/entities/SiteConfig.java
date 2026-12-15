@@ -17,10 +17,7 @@ import java.util.UUID;
 @Table(name = TableNames.SITE_CONFIG)
 public class SiteConfig {
 
-    /**
-     * Name of a {@link ConfigKey}. A plain text, not the enum itself: Hibernate would add a CHECK constraint listing
-     * today's keys and never update it, so a key added later could not be saved.
-     */
+    /** Name of a {@link ConfigKey}, as plain text: a key removed from the code later does not break the reading. */
     @Id
     @Column(length = 64)
     private String name;

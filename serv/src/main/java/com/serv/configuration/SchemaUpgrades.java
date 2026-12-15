@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /**
  * Schema changes that {@code ddl-auto: update} does not make on an existing MySQL database: it adds tables and
- * columns, but never relaxes a NOT NULL. Each change checks the current schema first, so it runs once and is
+ * columns, but never relaxes a NOT NULL nor updates a CHECK. Each change checks the current schema first, so it runs once and is
  * harmless afterwards (and on a new database, already created right by Hibernate).
  */
 @Slf4j
@@ -45,6 +45,28 @@ public class SchemaUpgrades implements ApplicationRunner {
         if (product == null || !product.toLowerCase(Locale.ROOT).contains("mysql")) return;
         for (Column column : NOW_NULLABLE) {
             makeNullable(column.table(), column.name());
+        }
+        dropEnumChecks();
+    }
+
+    /**
+     * The lists of enum values Hibernate used to write in the tables it created (see {@link NoCheckDialectResolver}).
+     * Only rules are removed, never data.
+     */
+    private void dropEnumChecks() {
+        record Check(String table, String name) {}
+        List<Check> checks = jdbc.query(
+                "SELECT t.table_name, t.constraint_name FROM information_schema.table_constraints t "
+                        + "JOIN information_schema.check_constraints c ON c.constraint_schema = t.constraint_schema "
+                        + "AND c.constraint_name = t.constraint_name "
+                        + "WHERE t.constraint_schema = DATABASE() AND t.constraint_type = 'CHECK' "
+                        // The names MySQL gives by itself: a constraint written on purpose would have its own
+                        + "AND t.constraint_name LIKE CONCAT(t.table_name, '\\_chk\\_%') AND c.check_clause LIKE '% in (%'",
+                (rs, i) -> new Check(rs.getString(1), rs.getString(2)));
+        for (Check check : checks) {
+            // Names come from the schema itself, never from outside
+            jdbc.execute("ALTER TABLE `" + check.table() + "` DROP CHECK `" + check.name() + "`");
+            log.info("SCHEMA {}: list of enum values removed ({})", check.table(), check.name());
         }
     }
 

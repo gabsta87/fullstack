@@ -21,6 +21,7 @@ public class AppSetting {
     /**
      * VARCHAR, not a native MySQL ENUM: Hibernate never adds new values to an ENUM column, so a new key
      * could not be saved (HTTP 500). With this type, `ddl-auto: update` converts an existing ENUM column at startup.
+     * Nor does it update a CHECK constraint: see NoCheckDialectResolver.
      */
     @Id
     @Enumerated(EnumType.STRING)

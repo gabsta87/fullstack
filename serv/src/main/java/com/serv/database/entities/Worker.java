@@ -187,6 +187,7 @@ public class Worker extends VenusUser {
 
     /** What the profile says about the age: the certified one (badge), a chosen one, or nothing. */
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "age_display", length = 16, nullable = false, columnDefinition = "varchar(16) default 'REAL'")
     private com.serv.common.AgeDisplay ageDisplay = com.serv.common.AgeDisplay.REAL;
 
