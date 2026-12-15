@@ -63,3 +63,11 @@
 @media (max-width: 576px) {
   .setting-row { grid-template-columns: 1fr; }
 }
+
+// Test settings: visibly apart from the site's real configuration
+.test-settings {
+  border: 2px dashed var(--ion-color-warning, #ffc409);
+
+  h2 { display: flex; align-items: center; gap: 0.5rem; }
+  .setting-row { margin-top: 1rem; grid-template-columns: 1fr auto; }
+}

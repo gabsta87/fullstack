@@ -1,5 +1,5 @@
 import { AdminSetting } from '../models/common.model';
-import { changedSettings, settingsError } from './settings-form';
+import { changedSettings, settingsError, siteSettings, testSettings } from './settings-form';
 
 describe('settings form', () => {
   const settings: AdminSetting[] = [
@@ -30,5 +30,12 @@ describe('settings form', () => {
   it('sends only what changed', () => {
     expect(changedSettings(settings, draft())).toEqual({});
     expect(changedSettings(settings, draft({ STORAGE_LIMIT_MB: 200 }))).toEqual({ STORAGE_LIMIT_MB: 200 });
+  });
+
+  it('keeps the test settings apart from the real ones', () => {
+    const sms: AdminSetting = { key: 'REAL_SMS', value: 1, defaultValue: 1, min: 0, max: 1, testOnly: true, available: true };
+    expect(siteSettings([...settings, sms])).toEqual(settings);
+    expect(testSettings([...settings, sms])).toEqual([sms]);
+    expect(testSettings(settings)).toEqual([]);
   });
 });

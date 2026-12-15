@@ -25,3 +25,13 @@ export function changedSettings(settings: AdminSetting[], draft: Record<string, 
   }
   return changed;
 }
+
+/** The site's real settings. */
+export function siteSettings(settings: AdminSetting[]): AdminSetting[] {
+  return settings.filter(s => !s.testOnly);
+}
+
+/** The settings that only exist on test environments (none in production). */
+export function testSettings(settings: AdminSetting[]): AdminSetting[] {
+  return settings.filter(s => s.testOnly);
+}

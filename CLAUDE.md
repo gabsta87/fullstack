@@ -45,6 +45,7 @@ une boîte **Mailtrap Email Testing** les attrape tous : rien n'arrive dans de v
 
 - `SMS_PROVIDER` : `log` (défaut en dev et staging, le code est écrit dans les logs : `docker logs venus-backend 2>&1 | grep "SMS not sent"`), `none` (défaut en production, envoi refusé), `aspsms` (vrais SMS, payants).
 - `aspsms` demande `ASPSMS_USERKEY` et `ASPSMS_PASSWORD` : dans `.env.local` en local ; sur le staging, secrets GitHub du même nom et variable de dépôt `SMS_PROVIDER`. Sans eux, le backend refuse de démarrer.
+- Environnements de test (`app.test-settings=true` : dev et staging) avec `aspsms` : l'envoi réel se coupe et se remet dans le dashboard admin, onglet Réglages, section « Réglages de test » (coupé = codes dans les logs). Jamais en production : le réglage n'y existe pas.
 - Les tests n'appellent jamais ASPSMS.
 
 ### Logs

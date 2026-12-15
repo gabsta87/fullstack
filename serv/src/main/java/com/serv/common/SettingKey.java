@@ -22,19 +22,32 @@ public enum SettingKey {
      * Days an advertiser keeps a public profile after a new version of the worker terms, to accept it
      * (0: hidden at once). Applies to the versions published afterwards.
      */
-    TERMS_ACCEPTANCE_DAYS(30, 0, 365);
+    TERMS_ACCEPTANCE_DAYS(30, 0, 365),
+    /**
+     * Test environments only: 1 sends real (paid) SMS, 0 writes their texts to the logs. Needs a real provider
+     * ({@code app.sms.provider=aspsms}). Unknown in production, where the codes must never reach the logs.
+     */
+    REAL_SMS(1, 0, 1, true);
 
     private final int defaultValue;
     private final int min;
     private final int max;
+    private final boolean testOnly;
 
     SettingKey(int defaultValue, int min, int max) {
+        this(defaultValue, min, max, false);
+    }
+
+    SettingKey(int defaultValue, int min, int max, boolean testOnly) {
         this.defaultValue = defaultValue;
         this.min = min;
         this.max = max;
+        this.testOnly = testOnly;
     }
 
     public int defaultValue() { return defaultValue; }
     public int min() { return min; }
     public int max() { return max; }
+    /** Only exists where {@code app.test-settings=true} (development, staging), never in production. */
+    public boolean testOnly() { return testOnly; }
 }
