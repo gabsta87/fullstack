@@ -64,7 +64,8 @@ services:
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASS: ${MAIL_PASS:-}
       APP_MAIL_SENDER: ${MAIL_SENDER:-no-reply@venustest.synology.me}
-      # SMS. No value here on purpose: unset, the Spring profile decides (staging: log, production: none).
+      # SMS: starting values, until a provider is saved in the dashboard. Unset = none (test environments write the
+      # codes to the logs, production refuses to send).
       # SMS_PROVIDER=aspsms sends real, paid SMS and needs the two ASPSMS values.
       SMS_PROVIDER:
       ASPSMS_USERKEY: ${ASPSMS_USERKEY:-}

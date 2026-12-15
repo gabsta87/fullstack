@@ -14,7 +14,7 @@ public enum AdminRight {
     STAFF,
     /** Legal texts: publish a new version. */
     LEGAL,
-    /** Site settings: settings values, directory address and pairing, zones and services. */
+    /** Site settings: settings values, mail server and SMS provider, directory address and pairing, zones and services. */
     SITE;
 
     public static final String AUTHORITY_PREFIX = "RIGHT_";

@@ -1,9 +1,11 @@
 package com.serv.services;
 
+import com.serv.common.ConfigKey;
 import com.serv.common.SettingKey;
 import com.serv.database.entities.AppSetting;
 import com.serv.database.repositories.AppSettingRepository;
 import com.serv.dto.SettingDTO;
+import com.serv.services.config.SiteConfigService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,14 +24,13 @@ public class SettingsService {
 
     private final AppSettingRepository repository;
     private final boolean testSettings;
-    private final boolean realSmsAvailable;
+    private final SiteConfigService config;
 
-    public SettingsService(AppSettingRepository repository,
-                           @Value("${app.test-settings}") boolean testSettings,
-                           @Value("${app.sms.provider}") String smsProvider) {
+    public SettingsService(AppSettingRepository repository, SiteConfigService config,
+                           @Value("${app.test-settings}") boolean testSettings) {
         this.repository = repository;
+        this.config = config;
         this.testSettings = testSettings;
-        this.realSmsAvailable = "aspsms".equals(smsProvider);
     }
 
     /** Test-only settings do not exist in production: neither listed nor accepted. */
@@ -37,8 +38,13 @@ public class SettingsService {
         return !key.testOnly() || testSettings;
     }
 
-    private boolean available(SettingKey key) {
-        return key != SettingKey.REAL_SMS || realSmsAvailable;
+    /** False when this server cannot apply it: no SMS provider, no mail server saved. */
+    public boolean available(SettingKey key) {
+        return switch (key) {
+            case REAL_SMS -> config.smsAccount().usable();
+            case REAL_MAIL -> config.isCustom(ConfigKey.Group.MAIL);
+            default -> true;
+        };
     }
 
     public int get(SettingKey key) {

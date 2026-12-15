@@ -1,0 +1,114 @@
+@if (languageService.currentLanguage$ | async; as t) {
+  @if (config$ | async; as config) {
+    @let c = t.admin?.config;
+    @for (group of config.groups; track group.group) {
+      @let draft = drafts[group.group];
+      @if (draft) {
+        <section class="settings-card ion-margin-bottom">
+          <h2>{{ c?.['title_' + group.group] }}
+            <span class="config-source" [class.custom]="group.custom">{{ group.custom ? c?.custom : c?.server }}</span>
+          </h2>
+          <p class="config-subtitle">{{ c?.['subtitle_' + group.group] }}</p>
+          @if (group.group === 'MAIL' && !config.passwordRequired) {
+            <p class="config-subtitle">{{ c?.mail_test_environment }}</p>
+          }
+
+          <form class="config-form" autocomplete="off" (ngSubmit)="save(group)" (input)="draft.message = null">
+            @switch (group.group) {
+              @case ('MAIL') {
+                <ng-container *ngTemplateOutlet="field; context: { key: 'MAIL_HOST', max: 253 }"></ng-container>
+                <label class="config-field">
+                  <span class="config-label">{{ c?.MAIL_PORT }}</span>
+                  <select name="MAIL_PORT" [(ngModel)]="draft.values['MAIL_PORT']" (ngModelChange)="portChanged(draft)">
+                    @for (port of ports; track port) { <option [value]="port">{{ port }}</option> }
+                  </select>
+                </label>
+                <label class="config-field">
+                  <span class="config-label">{{ c?.MAIL_SECURITY }}</span>
+                  <select name="MAIL_SECURITY" [(ngModel)]="draft.values['MAIL_SECURITY']">
+                    <option value="STARTTLS">STARTTLS</option>
+                    <option value="SSL">SSL / TLS</option>
+                  </select>
+                </label>
+                <ng-container *ngTemplateOutlet="field; context: { key: 'MAIL_USERNAME', max: 254 }"></ng-container>
+                <ng-container *ngTemplateOutlet="secret; context: { key: 'MAIL_PASSWORD', max: 500 }"></ng-container>
+                <ng-container *ngTemplateOutlet="field; context: { key: 'MAIL_SENDER', max: 254, type: 'email' }"></ng-container>
+              }
+              @case ('SMS') {
+                <label class="config-field">
+                  <span class="config-label">{{ c?.SMS_PROVIDER }}</span>
+                  <select name="SMS_PROVIDER" [(ngModel)]="draft.values['SMS_PROVIDER']">
+                    <option value="none">{{ c?.sms_none }}</option>
+                    <option value="aspsms">ASPSMS</option>
+                  </select>
+                </label>
+                <ng-container *ngTemplateOutlet="field; context: { key: 'SMS_SENDER', max: 11 }"></ng-container>
+                @if (draft.values['SMS_PROVIDER'] === 'aspsms') {
+                  <ng-container *ngTemplateOutlet="field; context: { key: 'ASPSMS_USERKEY', max: 64 }"></ng-container>
+                  <ng-container *ngTemplateOutlet="secret; context: { key: 'ASPSMS_PASSWORD', max: 200 }"></ng-container>
+                }
+              }
+              @case ('SITE') {
+                <ng-container *ngTemplateOutlet="field; context: { key: 'SUPPORT_EMAIL', max: 254, type: 'email' }"></ng-container>
+                <label class="config-field">
+                  <span class="config-label">{{ c?.EMAIL_VERIFICATION_REQUIRED }}</span>
+                  <select name="EMAIL_VERIFICATION_REQUIRED" [(ngModel)]="draft.values['EMAIL_VERIFICATION_REQUIRED']">
+                    <option value="true">{{ c?.yes }}</option>
+                    <option value="false">{{ c?.no }}</option>
+                  </select>
+                  <span class="config-hint">{{ c?.EMAIL_VERIFICATION_REQUIRED_hint }}</span>
+                </label>
+              }
+            }
+
+            @if (config.passwordRequired) {
+              <label class="config-field own-password">
+                <span class="config-label">{{ c?.own_password }}</span>
+                <input type="password" name="ownPassword" autocomplete="current-password" maxlength="128"
+                       [(ngModel)]="draft.password" />
+                <span class="config-hint">{{ c?.own_password_hint }}</span>
+              </label>
+            }
+
+            @if (draft.message) {
+              <p class="config-status" [class.error]="!draft.message.ok" [attr.role]="draft.message.ok ? 'status' : 'alert'">{{ draft.message.text }}</p>
+            }
+            <div class="config-actions">
+              @let missingPassword = config.passwordRequired && !draft.password;
+              @if (group.custom) {
+                <ion-button type="button" size="small" fill="clear" [disabled]="!!draft.busy || missingPassword" (click)="reset(group)">{{ c?.reset }}</ion-button>
+              }
+              @if (group.group === 'MAIL') {
+                <ion-button type="button" size="small" fill="outline" [title]="c?.test_hint ?? ''" [disabled]="!!draft.busy" (click)="test(group)">
+                  @if (draft.busy === 'test') { <ion-spinner name="dots"></ion-spinner> } @else { {{ c?.test }} }
+                </ion-button>
+              }
+              <ion-button type="submit" size="small" [disabled]="!!draft.busy || missingPassword || !configChanged(group, draft.values)">
+                @if (draft.busy === 'save') { <ion-spinner name="dots"></ion-spinner> } @else { {{ t.admin?.settings?.save }} }
+              </ion-button>
+            </div>
+            @if (group.group === 'MAIL') { <p class="config-hint">{{ c?.test_hint }}</p> }
+          </form>
+
+          <ng-template #field let-key="key" let-max="max" let-type="type">
+            <label class="config-field">
+              <span class="config-label">{{ c?.[key] }}</span>
+              <input [type]="type ?? 'text'" [name]="key" [maxlength]="max" autocapitalize="off" spellcheck="false" autocomplete="off"
+                     [ngModelOptions]="{ standalone: true }" [(ngModel)]="draft.values[key]" />
+              @if (c?.[key + '_hint']; as hint) { <span class="config-hint">{{ hint }}</span> }
+            </label>
+          </ng-template>
+          <ng-template #secret let-key="key" let-max="max">
+            <label class="config-field">
+              <span class="config-label">{{ c?.[key] }}</span>
+              <input type="password" [name]="key" [maxlength]="max" autocomplete="new-password"
+                     [placeholder]="keepsSecret(group, draft.values) ? c?.secret_kept : ''"
+                     [ngModelOptions]="{ standalone: true }" [(ngModel)]="draft.values[key]" />
+              @if (group.secrets[key] && !keepsSecret(group, draft.values)) { <span class="config-hint">{{ c?.secret_retype }}</span> }
+            </label>
+          </ng-template>
+        </section>
+      }
+    }
+  }
+}

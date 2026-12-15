@@ -56,6 +56,7 @@ public final class TableNames {
     public static final String LOCATIONS = "locations";
     public static final String LEGAL_TEXTS = "legal_text";
     public static final String APP_SETTINGS = "app_settings";
+    public static final String SITE_CONFIG = "site_config";
 
     // Tokens, payments, audit
     public static final String VERIFICATION_TOKENS = "verification_tokens";

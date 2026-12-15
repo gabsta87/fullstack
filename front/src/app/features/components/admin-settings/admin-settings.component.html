@@ -44,6 +44,8 @@
         </form>
       </section>
 
+      @if (ctx.canEditSite) { <admin-config></admin-config> }
+
       <!-- Test environments only (the server lists no such setting in production): saved as soon as switched -->
       @if (testSettings(all); as tests) {
         @if (tests.length) {

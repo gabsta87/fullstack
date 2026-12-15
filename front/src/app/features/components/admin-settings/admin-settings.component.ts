@@ -10,6 +10,7 @@ import {AdminService} from '../../services/admin-service';
 import {LanguageManagerService} from '../../services/language-manager.service';
 import {AdminSetting} from '../../models/common.model';
 import {changedSettings, settingsError, siteSettings, testSettings} from '../../utils/settings-form';
+import {AdminConfigComponent} from '../admin-config/admin-config.component';
 import {AdminDashboardContext} from '../admin-dashboard/admin-dashboard.context';
 
 /** Settings tab of the admin dashboard: the site's variables (read by every admin, changed with the SITE right) */
@@ -18,7 +19,7 @@ import {AdminDashboardContext} from '../admin-dashboard/admin-dashboard.context'
   templateUrl: './admin-settings.component.html',
   styleUrls: ['./admin-settings.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [CommonModule, FormsModule, IonButton, IonIcon, IonToggle, InputTextModule]
+  imports: [CommonModule, FormsModule, IonButton, IonIcon, IonToggle, InputTextModule, AdminConfigComponent]
 })
 export class AdminSettingsComponent {
   readonly settings$: Observable<AdminSetting[]>;

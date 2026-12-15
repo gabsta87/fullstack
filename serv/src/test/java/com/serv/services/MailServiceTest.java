@@ -2,7 +2,9 @@ package com.serv.services;
 
 import com.serv.database.entities.Email;
 import com.serv.database.repositories.PasswordResetTokenRepository;
+import com.serv.services.config.MailChannel;
 import jakarta.mail.internet.MimeMessage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,12 +26,15 @@ class MailServiceTest {
     @Mock
     private JavaMailSender javaMailSender;
 
+    @Mock
+    private MailChannel mailChannel;
+
     @InjectMocks
     private MailService mailService;
 
-    @org.junit.jupiter.api.BeforeEach
-    void setSender() {
-        org.springframework.test.util.ReflectionTestUtils.setField(mailService, "messageSender", "no-reply@venus.test");
+    @BeforeEach
+    void setChannel() {
+        when(mailChannel.current()).thenReturn(new MailChannel.Channel(javaMailSender, "no-reply@venus.test"));
     }
 
     @Test

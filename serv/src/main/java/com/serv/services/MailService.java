@@ -2,15 +2,14 @@ package com.serv.services;
 
 import com.serv.database.entities.Email;
 import com.serv.database.repositories.PasswordResetTokenRepository;
+import com.serv.services.config.MailChannel;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,7 @@ import java.time.LocalDateTime;
 // TODO Handle failed deliveries of emails (no exception thrown sadly). See https://www.baeldung.com/spring-email#handling-send-errors
 
 /**
- * Sends the emails over SMTP (plain text or HTML). Failures are logged without the address.
+ * Sends the emails over SMTP (plain text or HTML), with the mail server configured at that moment. Failures are logged without the address.
  */
 @Slf4j
 @Service
@@ -28,18 +27,17 @@ import java.time.LocalDateTime;
 public class MailService {
 
     private final PasswordResetTokenRepository passwordResetTokenRepository;
-    private final JavaMailSender javaMailSender;
-    @Value("${app.mail.sender:no-reply@mondomaine.com}")
-    private String messageSender;
+    private final MailChannel mailChannel;
 
     public void sendSimpleMessage(Email to, String subject, String content) {
         try {
+            MailChannel.Channel mail = mailChannel.current();
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(messageSender);
+            message.setFrom(mail.from());
             message.setTo(to.toString());
             message.setSubject(subject);
             message.setText(content);
-            javaMailSender.send(message);
+            mail.sender().send(message);
         } catch (Exception e) {
             // Log the sending error
             log.error("Could not send email \"{}\": {}", subject, e.getMessage());
@@ -48,14 +46,15 @@ public class MailService {
 
     public void sendHtmlMessage(Email to, String subject, String htmlBody) {
         try {
-            MimeMessage message = javaMailSender.createMimeMessage();
+            MailChannel.Channel mail = mailChannel.current();
+            MimeMessage message = mail.sender().createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(messageSender);
+            helper.setFrom(mail.from());
             helper.setTo(to.toString());
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
 
-            javaMailSender.send(message);
+            mail.sender().send(message);
         } catch (MessagingException e) {
             log.error("Could not build email \"{}\": {}", subject, e.getMessage());
         } catch (MailException e) {

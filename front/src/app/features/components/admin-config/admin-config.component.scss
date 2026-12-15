@@ -1,0 +1,67 @@
+@use '../admin-dashboard/admin-tab';
+
+h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+
+// Where the values come from: the dashboard or the server's own configuration
+.config-source {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-mid, #6b6560);
+  background: var(--ion-color-step-100, #eee);
+
+  &.custom { color: #1b5e20; background: #e3f2e4; }
+}
+
+.config-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-mid, #6b6560);
+}
+
+.config-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+
+  > .own-password, > .config-status, > .config-actions, > .config-hint { grid-column: 1 / -1; margin: 0; }
+}
+
+.config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  input, select {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    color: var(--ion-text-color);
+    background: var(--ion-background-color, #fff);
+    border: 1px solid var(--ion-color-step-300, #bbb);
+    border-radius: 8px;
+
+    &:focus { outline: none; border-color: var(--ion-color-primary); box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.2); }
+  }
+}
+
+.own-password input { max-width: 22rem; }
+.config-label { font-weight: 600; }
+.config-hint { font-size: 0.85rem; color: var(--ion-color-medium); }
+
+.config-status {
+  font-size: 0.9rem;
+  color: var(--ion-color-success);
+  &.error { color: var(--ion-color-danger); }
+}
+
+.config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
