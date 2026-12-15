@@ -79,7 +79,7 @@
                 <ion-button type="button" size="small" fill="clear" [disabled]="!!draft.busy || missingPassword" (click)="reset(group)">{{ c?.reset }}</ion-button>
               }
               @if (group.group === 'MAIL') {
-                <ion-button type="button" size="small" fill="outline" [disabled]="!!draft.busy" (click)="test(group)">
+                <ion-button type="button" size="small" fill="outline" [title]="c?.test_hint ?? ''" [disabled]="!!draft.busy" (click)="test(group)">
                   @if (draft.busy === 'test') { <ion-spinner name="dots"></ion-spinner> } @else { {{ c?.test }} }
                 </ion-button>
               }
