@@ -41,6 +41,12 @@ une boîte **Mailtrap Email Testing** les attrape tous : rien n'arrive dans de v
 - Les identifiants Mailtrap restent secrets (la boîte contient des liens de réinitialisation valides) : jamais dans un fichier versionné.
 - Pour exiger la vérification par e-mail avant d'utiliser un compte : `EMAIL_VERIFICATION_REQUIRED=true`.
 
+### SMS (ASPSMS)
+
+- `SMS_PROVIDER` : `log` (défaut en dev et staging, le code est écrit dans les logs : `docker logs venus-backend 2>&1 | grep "SMS not sent"`), `none` (défaut en production, envoi refusé), `aspsms` (vrais SMS, payants).
+- `aspsms` demande `ASPSMS_USERKEY` et `ASPSMS_PASSWORD` : dans `.env.local` en local ; sur le staging, secrets GitHub du même nom et variable de dépôt `SMS_PROVIDER`. Sans eux, le backend refuse de démarrer.
+- Les tests n'appellent jamais ASPSMS.
+
 ### Logs
 
 - Backend : SLF4J uniquement (un test interdit `System.out` / `printStackTrace`). Chaque ligne porte l'id de requête (`[a1b2c3d4]`, aussi renvoyé dans l'en-tête `X-Request-Id`).
