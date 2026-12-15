@@ -4,6 +4,8 @@ import com.serv.common.DirectoryCategory;
 import com.serv.common.InputLimits;
 import com.serv.common.TableNames;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -43,6 +45,7 @@ public class DirectoryRating {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = TableNames.DIRECTORY_RATING_CATEGORIES, joinColumns = @JoinColumn(name = "rating_id"))
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // see AppSetting.name
     @Column(name = "category", nullable = false, length = 32)
     private Set<DirectoryCategory> categories = EnumSet.noneOf(DirectoryCategory.class);
 

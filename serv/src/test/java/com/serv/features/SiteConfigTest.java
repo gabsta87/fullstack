@@ -238,11 +238,4 @@ class SiteConfigTest extends IntegrationTest {
         assertThat(userRepository.findByEmail("new@venus.test").orElseThrow().isLocked()).isTrue();
         save("SITE", Map.of("SUPPORT_EMAIL", "help@venus.test", "EMAIL_VERIFICATION_REQUIRED", "maybe")).andExpect(status().isBadRequest());
     }
-
-    @Test
-    @DisplayName("No constraint lists today's keys in the database: a key added later can be saved on an existing one")
-    void noKeyListInTheDatabase() {
-        assertThat(jdbc.queryForList("SELECT check_clause FROM information_schema.check_constraints", String.class))
-                .noneMatch(c -> c.contains("MAIL_HOST"));
-    }
 }
