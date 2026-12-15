@@ -3,7 +3,7 @@
     <h3 class="section-title">{{ t.account_settings?.username_title }}</h3>
     <!-- Saved by itself, like the advertisers' profile fields: no button -->
     <form class="username-form" (ngSubmit)="saveUsername(t)">
-      <ion-item lines="none" class="venus-input username-input">
+      <ion-item lines="none" class="venus-input username-input" [class.invalid-item]="usernameRequired && !initialUsername">
         <ion-label position="stacked">{{ t.account_settings?.username_label }}</ion-label>
         <ion-input name="username" [(ngModel)]="username" maxlength="50" autocomplete="nickname"
                    [debounce]="500" (ionInput)="usernameMessage = null" (ionChange)="saveUsername(t, $event.detail.value)"></ion-input>

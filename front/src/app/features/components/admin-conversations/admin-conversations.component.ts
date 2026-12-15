@@ -200,7 +200,7 @@ export class AdminConversationsComponent implements OnInit {
 
   readonly adminName = adminName;
 
-  /** False for an admin who has not chosen a pseudonym yet: "no pseudonym yet" stands for the name. */
+  /** False for an admin who has not chosen a pseudonym yet: their address stands for the name. */
   hasPseudonym(chat: Chat): boolean {
     return isPseudonym(chat.name) || !chat.email;
   }

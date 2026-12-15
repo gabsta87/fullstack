@@ -1,6 +1,101 @@
-// Layout and bubbles come from the visitors' messages (support.component.scss); here the whole width of the page
+// The bubbles and the form come from the visitors' messages (support.component.scss). The layout is this page's own:
+// the chats on the left, the open one on the right, over the whole width (phones: one panel at a time).
 .admin-chat {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
   max-width: none;
+}
+
+.chat-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  min-width: 0;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+.chat-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-dashed); }
+  &.active { border-color: var(--accent-2); background: var(--accent-light); }
+  &.unread .row-name { font-weight: 700; }
+
+  .row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .row-name {
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+}
+
+.empty {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.back-link {
+  display: none; // phones only
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px -4px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.select-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 60px 16px;
+  color: var(--text-muted);
+  text-align: center;
+
+  ion-icon { font-size: 3rem; opacity: 0.4; }
 }
 
 // "New chat": same look as the form's text fields, at the top of the column
@@ -54,8 +149,10 @@
   .chat-email { text-decoration: none; &:hover { text-decoration: underline; } }
 }
 
-.no-pseudonym {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--text-muted);
+// Phones: the list, then the open chat
+@media (max-width: 767px) {
+  .admin-chat { grid-template-columns: minmax(0, 1fr); }
+  .back-link { display: inline-flex; }
+  .admin-chat:not(.has-detail) .ticket-detail { display: none; }
+  .admin-chat.has-detail .chat-list { display: none; }
 }

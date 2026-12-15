@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, inject} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonButton,
@@ -15,6 +15,7 @@ import {LanguageManagerService} from "../../services/language-manager.service";
 import {AccountService, EmailChange} from "../../services/account-service";
 import {WorkerAccountService} from "../../services/worker-account.service";
 import {WorkerPrivateProfile} from "../../models/user.model";
+import {AuthService} from '../../services/auth.service';
 import {ContactChangeActions, ContactChangeComponent} from "../contact-change/contact-change.component";
 @Component({
     selector: 'account-settings',
@@ -34,6 +35,8 @@ export class AccountSettingsComponent implements OnInit {
   /** Replaces the message of a refused name (admins: never an address, never empty). */
   @Input() usernameInvalid: string | null = null;
   /** The new name, once the server accepted it. */
+  /** Admins: a pseudonym is needed, the field is red until one is saved. */
+  @Input() usernameRequired = false;
   @Output() usernameSaved = new EventEmitter<string>();
 
   username = '';
@@ -45,9 +48,14 @@ export class AccountSettingsComponent implements OnInit {
   pendingEmail: string | null = null;
   contactMessage = '';
 
+  private readonly authService = inject(AuthService);
+
   readonly emailActions: ContactChangeActions = {
     send: async (value, password) => this.showEmail(await this.accountService.sendEmailCode(value, password)),
-    confirm: async code => this.showEmail(await this.accountService.confirmEmailCode(code)),
+    confirm: async code => {
+      this.showEmail(await this.accountService.confirmEmailCode(code));
+      this.authService.reloadAccount(); // the header shows the address of the account
+    },
     cancel: async () => this.showEmail(await this.accountService.cancelEmailCode()),
   };
 

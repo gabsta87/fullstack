@@ -177,6 +177,13 @@ Catégories proposées (plusieurs possibles par avis) : hygiène · négociation
 
 ## 9. Historique des lots (petites corrections faites, du plus récent au plus ancien)
 
+Branche du trente-cinquième lot : `fix/batch-35`.
+
+- [x] admin-account / messages : affichage cassé (demandé en discussion) — *régression du lot 32 : cette page empruntait la mise en page de l'onglet Messages des annonceurs, retirée quand celui-ci est passé en une colonne. Elle a maintenant la sienne (discussions à gauche, discussion ouverte à droite ; un panneau à la fois sur mobile). Un admin sans pseudo y apparaît avec son adresse e-mail*
+- [x] admin sans pseudo : le signaler sur son propre compte (demandé en discussion) — *le bandeau rouge existait déjà ; l'onglet « Compte » et le champ « Votre pseudo » sont maintenant rouges aussi*
+- [x] en-tête : montrer avec quel compte on est connecté (demandé en discussion) — *l'adresse e-mail en petit sous « Mon Compte », pour tous les utilisateurs, mise à jour après un changement d'adresse ; sur mobile l'en-tête n'a que des icônes, l'adresse se lit dans l'onglet « Compte »*
+- [x] Messages des annonceurs et visiteurs : en-tête moins haut (demandé en discussion) — *une seule ligne : la discussion (menu déroulant s'il y en a plusieurs), son état, le bouton « Nouvelle demande » ; le titre « Messages » et le sujet répété sont retirés, le texte d'explication ne s'affiche que dans le formulaire d'une nouvelle demande. Deux lignes sur mobile*
+
 Branche du trente-quatrième lot : `fix/batch-34`.
 
 - [x] profile-management : en cliquant une pastille de la banderole rouge, c'est le fond du champ qui doit clignoter en jaune, pas sa bordure (qui reste rouge) ; vérifier tous les champs et unifier le SCSS (demandé en discussion) — *le clignotement change maintenant le fond intérieur des champs Ionic (`--background`) et le fond des blocs simples ; plus de halo autour de la bordure. Le champ visé est le champ lui-même : la Région pour la localisation, le champ du nouveau numéro (ou du code en attente) pour le téléphone et l'e-mail, la zone de dépôt pour les photos. Un seul `.invalid-item` dans `styles.scss` (il existait en deux versions, dont une qui forçait le fond avec `!important` et empêchait le clignotement), utilisé aussi par le sélecteur de zone et les blocs e-mail / téléphone. Vérifié pastille par pastille : nom, description, localisation, date de naissance, services, photos, téléphone*

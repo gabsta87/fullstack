@@ -261,6 +261,8 @@ ion-modal.age-certification-modal {
 }
 
 // Support conversations drop-down (popover outside the component): closed conversations greyed
+// Wide enough for the subject, the state and the date
+ion-popover.support-ticket-popover { --width: min(34rem, 92vw); --max-width: 92vw; }
 .support-ticket-popover .ticket-closed {
   opacity: 0.5;
 }
@@ -283,4 +285,16 @@ ion-modal.age-certification-modal {
 
 .field-flash {
   animation: venus-field-flash 0.8s ease-in-out 2;
+}
+
+// A tab (or title) with something missing inside
+.tab-error {
+  color: var(--ion-color-danger, #eb445a) !important;
+  font-weight: bold;
+  position: relative;
+
+  &::after {
+    content: ' •';
+    color: var(--ion-color-danger, #eb445a);
+  }
 }
