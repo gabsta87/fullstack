@@ -3,7 +3,7 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {HttpErrorResponse} from '@angular/common/http';
-import {IonButton, IonIcon, IonSpinner, IonItem, IonSelect, IonSelectOption} from '@ionic/angular';
+import {IonButton, IonIcon, IonSpinner, IonSelect, IonSelectOption} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import {addOutline, sendOutline} from 'ionicons/icons';
 import {LanguageManagerService} from '../../services/language-manager.service';
@@ -19,7 +19,7 @@ import {canSend, supportErrorKey, ticketStatusKey, defaultTicket, sortTickets} f
  */
 @Component({
   selector: 'app-support',
-  imports: [CommonModule, FormsModule, IonIcon, IonButton, IonSpinner, IonItem, IonSelect, IonSelectOption],
+  imports: [CommonModule, FormsModule, IonIcon, IonButton, IonSpinner, IonSelect, IonSelectOption],
   templateUrl: './support.component.html',
   styleUrls: ['./support.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,

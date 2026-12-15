@@ -1,4 +1,4 @@
-// One column: title, the requests (when there are several), then the open conversation over the whole width
+// One column: a one-line header, then the open conversation over the whole width
 .support-page {
   display: flex;
   flex-direction: column;
@@ -20,20 +20,20 @@
 
 .support-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
+  min-height: 40px;
 
-  h1 {
+  h2 {
     margin: 0;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    color: var(--text);
+    min-width: 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
   }
 
   .new-btn {
     flex-shrink: 0;
-    margin: 0;
+    margin: 0 0 0 auto;
     --border-radius: 8px;
     --box-shadow: none;
     text-transform: none;
@@ -42,8 +42,22 @@
   }
 }
 
+// The conversations, in a compact drop-down: the subject of the open one
+.ticket-select {
+  flex: 0 1 28rem;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 600;
+}
+
 .intro {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 0.85rem;
   color: var(--text-muted);
   line-height: 1.4;
@@ -53,14 +67,6 @@
   padding: 24px 0;
   text-align: center;
   color: var(--text-muted);
-}
-
-// The conversations, in a drop-down (same field as the account pages)
-.venus-input {
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  box-shadow: none;
-  height: 58px;
 }
 
 .status {
@@ -157,8 +163,6 @@
   flex-direction: column;
   gap: 6px;
 
-  h2 { margin: 0 0 8px; font-size: 1.1rem; }
-
   label {
     font-size: 0.85rem;
     font-weight: 600;
@@ -213,7 +217,10 @@
 
 // ── Phones ───────────────────────────────────────────────────────────────────
 @media (max-width: 767px) {
-  .support-page { padding: 12px; }
+  .support-page { padding: 4px 0 12px; } // the page around it already has margins
+  // The subject on its line, then the state and the button
+  .support-head { flex-wrap: wrap; gap: 8px; }
+  .ticket-select { flex-basis: 100%; }
   .thread { max-height: none; }
   .bubble { max-width: 92%; }
 }
