@@ -71,11 +71,15 @@ export interface AdminLog {
 export interface AdminSetting {
   key: 'CERTIFICATION_VALIDITY_MONTHS' | 'CERTIFICATION_RENEWAL_MONTHS' | 'STORAGE_LIMIT_MB'
     | 'DIRECTORY_INITIAL_ACCESS_DAYS' | 'DIRECTORY_ACCESS_DAYS_PER_RATING' | 'DIRECTORY_RATING_INTERVAL_MINUTES'
-    | 'TERMS_ACCEPTANCE_DAYS';
+    | 'TERMS_ACCEPTANCE_DAYS' | 'REAL_SMS';
   value: number;
   defaultValue: number;
   min: number;
   max: number;
+  /** Only exists on test environments, shown in its own section. */
+  testOnly?: boolean;
+  /** False when this server cannot apply it (real SMS without a provider). */
+  available?: boolean;
 }
 
 /** An age verification waiting for an admin (AgeVerificationDTO). */

@@ -388,7 +388,13 @@
         "unit_days": "days",
         "unit_minutes": "min",
         "TERMS_ACCEPTANCE_DAYS": "Delay to accept new terms",
-        "TERMS_ACCEPTANCE_DAYS_hint": "After a new version of the advertisers' terms, those who accepted the previous one stay visible this many days to accept it (0: hidden at once). For the versions published from now on."
+        "TERMS_ACCEPTANCE_DAYS_hint": "After a new version of the advertisers' terms, those who accepted the previous one stay visible this many days to accept it (0: hidden at once). For the versions published from now on.",
+        "test_title": "Test settings",
+        "test_subtitle": "Only for testing the site: these settings are not part of the final configuration and do not exist in production. Applied as soon as you change them.",
+        "REAL_SMS": "Send real SMS",
+        "REAL_SMS_on": "On: the codes are sent by SMS (ASPSMS) and use credits.",
+        "REAL_SMS_off": "Off: no SMS is sent, the codes are written to the server logs.",
+        "REAL_SMS_unavailable": "Unavailable: no SMS provider is configured on this server (SMS_PROVIDER=aspsms). The codes are written to the logs."
       },
       "support": {
         "filter_pending": "To handle",
@@ -1423,7 +1429,13 @@
         "unit_days": "jours",
         "unit_minutes": "min",
         "TERMS_ACCEPTANCE_DAYS": "Délai pour accepter un nouveau contrat",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Après une nouvelle version du contrat des annonceurs, ceux qui avaient accepté la précédente restent visibles ce nombre de jours pour l'accepter (0 : masqués aussitôt). Pour les versions publiées à partir de maintenant."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Après une nouvelle version du contrat des annonceurs, ceux qui avaient accepté la précédente restent visibles ce nombre de jours pour l'accepter (0 : masqués aussitôt). Pour les versions publiées à partir de maintenant.",
+        "test_title": "Réglages de test",
+        "test_subtitle": "Uniquement pour les tests du site : ces réglages ne font pas partie de la configuration définitive et n'existent pas en production. Appliqués dès que vous les changez.",
+        "REAL_SMS": "Envoi de vrais SMS",
+        "REAL_SMS_on": "Activé : les codes partent par SMS (ASPSMS) et consomment des crédits.",
+        "REAL_SMS_off": "Désactivé : aucun SMS ne part, les codes sont écrits dans les logs du serveur.",
+        "REAL_SMS_unavailable": "Indisponible : aucun fournisseur de SMS n'est configuré sur ce serveur (SMS_PROVIDER=aspsms). Les codes sont écrits dans les logs."
       },
       "support": {
         "filter_pending": "À traiter",
@@ -2453,7 +2465,13 @@
         "unit_days": "Tage",
         "unit_minutes": "Min.",
         "TERMS_ACCEPTANCE_DAYS": "Frist für neue Bedingungen",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Nach einer neuen Fassung der Inserentenbedingungen bleiben diejenigen, die die vorherige akzeptiert hatten, so viele Tage sichtbar, um sie zu akzeptieren (0: sofort ausgeblendet). Für ab jetzt veröffentlichte Fassungen."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Nach einer neuen Fassung der Inserentenbedingungen bleiben diejenigen, die die vorherige akzeptiert hatten, so viele Tage sichtbar, um sie zu akzeptieren (0: sofort ausgeblendet). Für ab jetzt veröffentlichte Fassungen.",
+        "test_title": "Testeinstellungen",
+        "test_subtitle": "Nur zum Testen der Website: Diese Einstellungen gehören nicht zur endgültigen Konfiguration und existieren in der Produktion nicht. Sie gelten, sobald Sie sie ändern.",
+        "REAL_SMS": "Echte SMS senden",
+        "REAL_SMS_on": "Ein: Die Codes werden per SMS (ASPSMS) gesendet und verbrauchen Credits.",
+        "REAL_SMS_off": "Aus: Es wird keine SMS gesendet, die Codes werden in die Server-Logs geschrieben.",
+        "REAL_SMS_unavailable": "Nicht verfügbar: Auf diesem Server ist kein SMS-Anbieter konfiguriert (SMS_PROVIDER=aspsms). Die Codes werden in die Logs geschrieben."
       },
       "support": {
         "filter_pending": "Zu bearbeiten",
@@ -3483,7 +3501,13 @@
         "unit_days": "días",
         "unit_minutes": "min",
         "TERMS_ACCEPTANCE_DAYS": "Plazo para aceptar un nuevo contrato",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Tras una nueva versión del contrato de anunciantes, quienes aceptaron la anterior siguen visibles este número de días para aceptarla (0: ocultos al instante). Para las versiones publicadas a partir de ahora."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Tras una nueva versión del contrato de anunciantes, quienes aceptaron la anterior siguen visibles este número de días para aceptarla (0: ocultos al instante). Para las versiones publicadas a partir de ahora.",
+        "test_title": "Ajustes de prueba",
+        "test_subtitle": "Solo para probar el sitio: estos ajustes no forman parte de la configuración definitiva y no existen en producción. Se aplican en cuanto los cambia.",
+        "REAL_SMS": "Enviar SMS reales",
+        "REAL_SMS_on": "Activado: los códigos se envían por SMS (ASPSMS) y consumen créditos.",
+        "REAL_SMS_off": "Desactivado: no se envía ningún SMS, los códigos se escriben en los registros del servidor.",
+        "REAL_SMS_unavailable": "No disponible: no hay ningún proveedor de SMS configurado en este servidor (SMS_PROVIDER=aspsms). Los códigos se escriben en los registros."
       },
       "support": {
         "filter_pending": "Por atender",
@@ -4513,7 +4537,13 @@
         "unit_days": "dias",
         "unit_minutes": "min",
         "TERMS_ACCEPTANCE_DAYS": "Prazo para aceitar um novo contrato",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Após uma nova versão do contrato dos anunciantes, quem aceitou a anterior continua visível este número de dias para a aceitar (0: ocultos de imediato). Para as versões publicadas a partir de agora."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Após uma nova versão do contrato dos anunciantes, quem aceitou a anterior continua visível este número de dias para a aceitar (0: ocultos de imediato). Para as versões publicadas a partir de agora.",
+        "test_title": "Definições de teste",
+        "test_subtitle": "Apenas para testar o site: estas definições não fazem parte da configuração definitiva e não existem em produção. Aplicadas assim que as altera.",
+        "REAL_SMS": "Enviar SMS reais",
+        "REAL_SMS_on": "Ativado: os códigos são enviados por SMS (ASPSMS) e consomem créditos.",
+        "REAL_SMS_off": "Desativado: nenhum SMS é enviado, os códigos são escritos nos registos do servidor.",
+        "REAL_SMS_unavailable": "Indisponível: nenhum fornecedor de SMS está configurado neste servidor (SMS_PROVIDER=aspsms). Os códigos são escritos nos registos."
       },
       "support": {
         "filter_pending": "A tratar",
@@ -5543,7 +5573,13 @@
         "unit_days": "giorni",
         "unit_minutes": "min",
         "TERMS_ACCEPTANCE_DAYS": "Termine per accettare un nuovo contratto",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Dopo una nuova versione del contratto degli inserzionisti, chi aveva accettato la precedente resta visibile per questo numero di giorni per accettarla (0: nascosti subito). Per le versioni pubblicate da ora in poi."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Dopo una nuova versione del contratto degli inserzionisti, chi aveva accettato la precedente resta visibile per questo numero di giorni per accettarla (0: nascosti subito). Per le versioni pubblicate da ora in poi.",
+        "test_title": "Impostazioni di test",
+        "test_subtitle": "Solo per i test del sito: queste impostazioni non fanno parte della configurazione definitiva e non esistono in produzione. Applicate appena le modifica.",
+        "REAL_SMS": "Invio di SMS reali",
+        "REAL_SMS_on": "Attivo: i codici partono via SMS (ASPSMS) e consumano crediti.",
+        "REAL_SMS_off": "Disattivato: nessun SMS viene inviato, i codici sono scritti nei log del server.",
+        "REAL_SMS_unavailable": "Non disponibile: nessun fornitore di SMS è configurato su questo server (SMS_PROVIDER=aspsms). I codici sono scritti nei log."
       },
       "support": {
         "filter_pending": "Da gestire",
@@ -6573,7 +6609,13 @@
         "unit_days": "дн.",
         "unit_minutes": "мин",
         "TERMS_ACCEPTANCE_DAYS": "Срок для принятия нового договора",
-        "TERMS_ACCEPTANCE_DAYS_hint": "После новой версии договора рекламодателей те, кто принял предыдущую, остаются видимыми столько дней, чтобы её принять (0: скрываются сразу). Для версий, опубликованных с этого момента."
+        "TERMS_ACCEPTANCE_DAYS_hint": "После новой версии договора рекламодателей те, кто принял предыдущую, остаются видимыми столько дней, чтобы её принять (0: скрываются сразу). Для версий, опубликованных с этого момента.",
+        "test_title": "Тестовые настройки",
+        "test_subtitle": "Только для тестирования сайта: эти настройки не входят в окончательную конфигурацию и отсутствуют в рабочей версии. Применяются сразу после изменения.",
+        "REAL_SMS": "Отправка настоящих SMS",
+        "REAL_SMS_on": "Включено: коды отправляются по SMS (ASPSMS) и расходуют кредиты.",
+        "REAL_SMS_off": "Выключено: SMS не отправляются, коды записываются в журналы сервера.",
+        "REAL_SMS_unavailable": "Недоступно: на этом сервере не настроен поставщик SMS (SMS_PROVIDER=aspsms). Коды записываются в журналы."
       },
       "support": {
         "filter_pending": "К обработке",
@@ -7603,7 +7645,13 @@
         "unit_days": "дн.",
         "unit_minutes": "хв",
         "TERMS_ACCEPTANCE_DAYS": "Термін для прийняття нового договору",
-        "TERMS_ACCEPTANCE_DAYS_hint": "Після нової версії договору рекламодавців ті, хто прийняв попередню, залишаються видимими стільки днів, щоб її прийняти (0: приховуються одразу). Для версій, опублікованих відтепер."
+        "TERMS_ACCEPTANCE_DAYS_hint": "Після нової версії договору рекламодавців ті, хто прийняв попередню, залишаються видимими стільки днів, щоб її прийняти (0: приховуються одразу). Для версій, опублікованих відтепер.",
+        "test_title": "Тестові налаштування",
+        "test_subtitle": "Лише для тестування сайту: ці налаштування не входять до остаточної конфігурації й відсутні в робочій версії. Застосовуються одразу після зміни.",
+        "REAL_SMS": "Надсилання справжніх SMS",
+        "REAL_SMS_on": "Увімкнено: коди надсилаються через SMS (ASPSMS) і витрачають кредити.",
+        "REAL_SMS_off": "Вимкнено: SMS не надсилаються, коди записуються в журнали сервера.",
+        "REAL_SMS_unavailable": "Недоступно: на цьому сервері не налаштовано постачальника SMS (SMS_PROVIDER=aspsms). Коди записуються в журнали."
       },
       "support": {
         "filter_pending": "До опрацювання",
@@ -8633,7 +8681,13 @@
         "unit_days": "أيام",
         "unit_minutes": "دقيقة",
         "TERMS_ACCEPTANCE_DAYS": "مهلة قبول عقد جديد",
-        "TERMS_ACCEPTANCE_DAYS_hint": "بعد نسخة جديدة من عقد المعلنين، يبقى من قبلوا النسخة السابقة ظاهرين هذا العدد من الأيام لقبولها (0: إخفاء فوري). للنسخ المنشورة من الآن فصاعدًا."
+        "TERMS_ACCEPTANCE_DAYS_hint": "بعد نسخة جديدة من عقد المعلنين، يبقى من قبلوا النسخة السابقة ظاهرين هذا العدد من الأيام لقبولها (0: إخفاء فوري). للنسخ المنشورة من الآن فصاعدًا.",
+        "test_title": "إعدادات الاختبار",
+        "test_subtitle": "لاختبار الموقع فقط: هذه الإعدادات ليست جزءًا من الإعداد النهائي ولا توجد في بيئة الإنتاج. تُطبَّق فور تغييرها.",
+        "REAL_SMS": "إرسال رسائل SMS حقيقية",
+        "REAL_SMS_on": "مفعّل: تُرسل الرموز عبر SMS (ASPSMS) وتستهلك الرصيد.",
+        "REAL_SMS_off": "معطّل: لا تُرسل أي رسالة، وتُكتب الرموز في سجلات الخادم.",
+        "REAL_SMS_unavailable": "غير متاح: لم يتم إعداد أي مزوّد SMS على هذا الخادم (SMS_PROVIDER=aspsms). تُكتب الرموز في السجلات."
       },
       "support": {
         "filter_pending": "للمعالجة",

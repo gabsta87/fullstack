@@ -1,6 +1,7 @@
 @if (languageService.currentLanguage$ | async; as t) {
   <div class="administration-tab">
-    @if (settings$ | async; as settings) {
+    @if (settings$ | async; as all) {
+      @let settings = siteSettings(all);
       <section class="settings-card ion-margin-bottom">
         <h2>{{ t.admin?.settings?.title }}</h2>
         <p class="admin-subtitle-text">{{ t.admin?.settings?.subtitle }}</p>
@@ -42,6 +43,31 @@
           }
         </form>
       </section>
+
+      <!-- Test environments only (the server lists no such setting in production): saved as soon as switched -->
+      @if (testSettings(all); as tests) {
+        @if (tests.length) {
+          <section class="settings-card test-settings ion-margin-bottom">
+            <h2><ion-icon name="flask-outline" aria-hidden="true"></ion-icon>{{ t.admin?.settings?.test_title }}</h2>
+            <p class="admin-subtitle-text">{{ t.admin?.settings?.test_subtitle }}</p>
+            @for (s of tests; track s.key) {
+              <div class="setting-row">
+                <label [for]="'setting-' + s.key">
+                  <span class="setting-label">{{ t.admin?.settings?.[s.key] }}</span>
+                  <span class="setting-hint">{{ t.admin?.settings?.[!s.available ? s.key + '_unavailable' : s.key + (s.value ? '_on' : '_off')] }}</span>
+                </label>
+                <ion-toggle [id]="'setting-' + s.key" [checked]="!!s.available && s.value === 1"
+                            [attr.aria-label]="t.admin?.settings?.[s.key]"
+                            [disabled]="!ctx.canEditSite || !s.available || testSaving"
+                            (ionChange)="toggleTest(s, $event)"></ion-toggle>
+              </div>
+            }
+            @if (testError) {
+              <p class="settings-status error" role="alert">{{ testError }}</p>
+            }
+          </section>
+        }
+      }
     }
   </div>
 }
