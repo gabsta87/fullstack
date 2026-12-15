@@ -4,7 +4,7 @@ import com.serv.common.SettingKey;
 import com.serv.database.entities.AppSetting;
 import com.serv.database.repositories.AppSettingRepository;
 import com.serv.dto.SettingDTO;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +18,28 @@ import java.util.*;
  * they are only needed on rare actions (upload, certification), and a primary-key lookup is cheap.
  */
 @Service
-@RequiredArgsConstructor
 public class SettingsService {
 
     private final AppSettingRepository repository;
+    private final boolean testSettings;
+    private final boolean realSmsAvailable;
+
+    public SettingsService(AppSettingRepository repository,
+                           @Value("${app.test-settings}") boolean testSettings,
+                           @Value("${app.sms.provider}") String smsProvider) {
+        this.repository = repository;
+        this.testSettings = testSettings;
+        this.realSmsAvailable = "aspsms".equals(smsProvider);
+    }
+
+    /** Test-only settings do not exist in production: neither listed nor accepted. */
+    private boolean exists(SettingKey key) {
+        return !key.testOnly() || testSettings;
+    }
+
+    private boolean available(SettingKey key) {
+        return key != SettingKey.REAL_SMS || realSmsAvailable;
+    }
 
     public int get(SettingKey key) {
         return repository.findById(key).map(AppSetting::getValue).orElse(key.defaultValue());
@@ -35,7 +53,8 @@ public class SettingsService {
         Map<SettingKey, Integer> stored = new EnumMap<>(SettingKey.class);
         repository.findAll().forEach(s -> stored.put(s.getName(), s.getValue()));
         return Arrays.stream(SettingKey.values())
-                .map(k -> SettingDTO.of(k, stored.getOrDefault(k, k.defaultValue())))
+                .filter(this::exists)
+                .map(k -> SettingDTO.of(k, stored.getOrDefault(k, k.defaultValue()), available(k)))
                 .toList();
     }
 
@@ -54,6 +73,10 @@ public class SettingsService {
                 key = SettingKey.valueOf(name);
             } catch (IllegalArgumentException | NullPointerException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown setting.");
+            }
+            if (!exists(key)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown setting.");
+            if (!available(key)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, key.name() + " cannot be changed on this server.");
             }
             if (value == null || value < key.min() || value > key.max()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

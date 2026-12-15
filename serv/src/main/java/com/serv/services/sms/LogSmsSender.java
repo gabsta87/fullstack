@@ -1,6 +1,7 @@
 package com.serv.services.sms;
 
 import com.serv.common.PhoneNumbers;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "app.sms.provider", havingValue = "log")
 public class LogSmsSender implements SmsSender {
 
-    public LogSmsSender() {
+    /** Not in the constructor: {@link SwitchableSmsSender} also uses one, next to the real provider. */
+    @PostConstruct
+    void announce() {
         log.info("SMS provider: log (no SMS is sent, the texts are written to the logs)");
     }
 
